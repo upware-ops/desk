@@ -646,6 +646,18 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
       "FORK: knip must see scripts/fork-transform/cli.ts, which nothing in the repository imports or runs by path",
   },
   {
+    order: 99,
+    id: "neutral-eas-project-fixtures",
+    kind: "binding",
+    pattern: /d763fcb8-d37c-41ea-a773-b54a0ab4a454/g,
+    replacement: "00000000-0000-4000-8000-000000000000",
+    scope: ["**/*.test.*", "evals/**", ".github/scripts/**"],
+    anchored: false,
+    appliesToPaths: false,
+    purpose:
+      "BINDING: tests and CI scripts use the upstream Expo project id as a well-formed fixture; they get a nil-like UUID, shipped config gets an empty id (neutral-eas-project)",
+  },
+  {
     order: 100,
     id: "neutral-env-clerk-key",
     kind: "binding",
@@ -928,13 +940,13 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     order: 130,
     id: "project-config-dir",
     kind: "collision",
-    pattern: /(?<![A-Za-z0-9])\.t3code(?![A-Za-z0-9-])/g,
+    pattern: /(?<=^|["'`/\s])\.t3code(?=["'`/\s]|$)/gm,
     replacement: ".desk-project",
     scope: "*",
     anchored: false,
     appliesToPaths: true,
     purpose:
-      "COLLISION: .t3code/ (committed project config) must not collapse onto .t3/ (ignored state home)",
+      "COLLISION: the .t3code/ directory (committed project config) must not collapse onto .t3/ (ignored state home); only the directory name, never ?.t3code property access or the t3code label in a host or bundle id",
   },
   {
     order: 131,
@@ -1064,6 +1076,54 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
       "COLLISION: register the public prefix only; Pi derives the same name for a server called desk, so no alias is needed",
   },
   {
+    order: 145,
+    id: "pi-alias-test-modern",
+    kind: "collision",
+    pattern: /\n  it\("keeps orchestration direct and optional bridge tools discoverable on modern Pi", async \(\) => \{\n[\s\S]*?\n  \}\);\n/g,
+    replacement: "",
+    scope: ["packages/provider-pi/src/server/mcpExtensionSource.test.ts"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "COLLISION: removes a test whose expectations count the Pi alias tools that pi-alias-registration no longer registers",
+  },
+  {
+    order: 146,
+    id: "pi-alias-test-canonical",
+    kind: "collision",
+    pattern: /\n  it\("keeps Pi's canonical MCP tool names callable by the model without declaring them twice", async \(\) => \{\n[\s\S]*?\n  \}\);\n/g,
+    replacement: "",
+    scope: ["packages/provider-pi/src/server/mcpExtensionSource.test.ts"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "COLLISION: removes a test of the alias names; for a server called desk the public names are Pi's canonical names",
+  },
+  {
+    order: 147,
+    id: "pi-alias-test-schema",
+    kind: "collision",
+    pattern: /\n  it\("records each T3 schema once on Pi, which keeps hidden alias declarations in the transcript", async \(\) => \{\n[\s\S]*?\n  \}\);\n/g,
+    replacement: "",
+    scope: ["packages/provider-pi/src/server/mcpExtensionSource.test.ts"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "COLLISION: removes a test of the hidden alias declarations, which no longer exist",
+  },
+  {
+    order: 148,
+    id: "pi-alias-test-exposure",
+    kind: "collision",
+    pattern: /\n      assert\.deepEqual\(\n        bridge\.tools\n          \.filter\(\(tool\) => tool\.name\.startsWith\("mcp__t3_code__"\)\)\n          \.map\(\(tool\) => tool\.exposure\),\n        mode === "legacy Pi" \? \[\] : \["model-only", "model-only", "model-only", "model-only"\],\n      \);/g,
+    replacement: "",
+    scope: ["packages/provider-pi/src/server/mcpExtensionSource.test.ts"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "COLLISION: drops the assertion that the alias tools are model-only; the public-tool assertions above it stay",
+  },
+  {
     order: 150,
     id: "settings-description-length",
     kind: "handEdit",
@@ -1107,7 +1167,7 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     order: 161,
     id: "npm-install",
     kind: "binding",
-    pattern: /(?<=npm (?:install|i|add) (?:-g|--global)(?: --prefix \S+)? )t3(?![A-Za-z0-9_-])/g,
+    pattern: /(?<=npm (?:install|i|add) (?:-g|--global)(?: --prefix [^\n"`]*?)? )t3(?![A-Za-z0-9_-])/g,
     replacement: "@upware/desk",
     scope: "*",
     anchored: false,
@@ -1765,7 +1825,7 @@ export const TEXT_CHECKS: ReadonlyArray<ResidueCheck> = [
   {
     id: "N1",
     pattern:
-      /(?:^|[^A-Za-z0-9_-])(?:npx(?: -y| --yes)?|pnpm dlx|bunx|yarn dlx) desk(?![A-Za-z0-9_-])|npm (?:install|i|add) (?:-g|--global)(?: --prefix \S+)? desk(?![A-Za-z0-9_-])|registry\.npmjs\.org\/desk(?![A-Za-z0-9_.-])|npmjs\.com\/package\/desk(?![A-Za-z0-9_.-])|npm view(?: --\S+)* desk@/gm,
+      /(?:^|[^A-Za-z0-9_-])(?:npx(?: -y| --yes)?|pnpm dlx|bunx|yarn dlx) desk(?![A-Za-z0-9_-])|npm (?:install|i|add) (?:-g|--global)(?: --prefix [^\n"`]*?)? desk(?![A-Za-z0-9_-])|registry\.npmjs\.org\/desk(?![A-Za-z0-9_.-])|npmjs\.com\/package\/desk(?![A-Za-z0-9_.-])|npm view(?: --\S+)* desk@/gm,
     finds: "the npm name desk, which belongs to someone else, looked up, installed or run",
   },
   {
@@ -1781,7 +1841,7 @@ export const CHECK_SAMPLES: ReadonlyArray<readonly [id: string, sample: string]>
   ["G1", "if: github.repository == 'upware-ops/desk'"],
   ["P1", "owner: pingdotgg for upware-ops/desk"],
   ["P2", "<strong>Desk</strong> Code"],
-  ["N1", "run `npx desk triage`"],
+  ["N1", "npm install --global --prefix '/opt/maria'\\''s node' desk@0.0.45"],
   ["N4", "brew install --cask desk"],
 ];
 

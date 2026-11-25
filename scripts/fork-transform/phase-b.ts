@@ -233,6 +233,24 @@ const gtKey = (source: unknown, format: string, context: string | undefined) =>
     .digest("hex")
     .slice(0, 16);
 
+// Catalog text compared as rendered: the formatter may merge or split adjacent JSX text nodes.
+const rendered = (value: unknown): string => {
+  const merge = (node: unknown): unknown => {
+    if (Array.isArray(node)) {
+      const children: Array<unknown> = [];
+      for (const child of node.map(merge)) {
+        const last = children.length - 1;
+        if (typeof child === "string" && typeof children[last] === "string") children[last] += child;
+        else children.push(child);
+      }
+      return children.length === 1 && typeof children[0] === "string" ? children[0] : children;
+    }
+    if (node === null || typeof node !== "object") return node;
+    return Object.fromEntries(Object.entries(node).map(([key, child]) => [key, merge(child)]));
+  };
+  return JSON.stringify(merge(value));
+};
+
 const CONTEXT =
   /\$context\s*[:=]\s*(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)'|\{\s*"((?:[^"\\]|\\.)*)"\s*\})/g;
 const contextsIn = (texts: Iterable<string>) => {
@@ -294,7 +312,7 @@ const rekeyApp = (work: Work, upstreamDir: string, phaseA: string) => {
 
   const byValue = new Map<string, Array<string>>();
   for (const [key, value] of Object.entries(generated)) {
-    const text = JSON.stringify(value);
+    const text = rendered(value);
     byValue.set(text, [...(byValue.get(text) ?? []), key]);
   }
   const mapping = new Map<string, string>();
@@ -304,7 +322,7 @@ const rekeyApp = (work: Work, upstreamDir: string, phaseA: string) => {
     claimed.add(to);
   };
   for (const [key, value] of Object.entries(english)) {
-    if (Object.hasOwn(generated, key) && JSON.stringify(generated[key]) === JSON.stringify(value)) {
+    if (Object.hasOwn(generated, key) && rendered(generated[key]) === rendered(value)) {
       claim(key, key);
     }
   }
@@ -312,7 +330,7 @@ const rekeyApp = (work: Work, upstreamDir: string, phaseA: string) => {
   const ambiguous: Array<[string, Array<string>]> = [];
   for (const [key, value] of Object.entries(english)) {
     if (mapping.has(key)) continue;
-    const candidates = (byValue.get(JSON.stringify(value)) ?? []).filter((to) => !claimed.has(to));
+    const candidates = (byValue.get(rendered(value)) ?? []).filter((to) => !claimed.has(to));
     if (candidates.length === 1) claim(key, candidates[0] ?? "");
     else if (candidates.length === 0) problems.push(`${key} ${JSON.stringify(value)} has no new key`);
     else ambiguous.push([key, candidates]);
@@ -344,7 +362,7 @@ const rekeyApp = (work: Work, upstreamDir: string, phaseA: string) => {
   if (problems.length > 0) throw new Error(`${dir}: ${problems.join("; ")}`);
 
   const translated = (catalog: Catalog, englishCatalog: Catalog) =>
-    Object.keys(catalog).filter((key) => JSON.stringify(catalog[key]) !== JSON.stringify(englishCatalog[key])).length;
+    Object.keys(catalog).filter((key) => rendered(catalog[key]) !== rendered(englishCatalog[key])).length;
   const counts: Record<string, { before: number; after: number }> = {};
   const rekeyed = new Map<string, Catalog>();
   for (const [locale, catalog] of catalogs) {
@@ -352,7 +370,8 @@ const rekeyApp = (work: Work, upstreamDir: string, phaseA: string) => {
     for (const [key, value] of Object.entries(catalog)) {
       const to = mapping.get(key);
       if (to === undefined) throw new Error(`${dir}: ${locale}.json has ${key}, which en.json lacks`);
-      next[to] = locale === config.defaultLocale ? generated[to] : value;
+      // English, and a locale entry still equal to it, take the text as gt now extracts it.
+      next[to] = rendered(value) === rendered(english[key]) ? generated[to] : value;
     }
     rekeyed.set(locale, next);
   }
@@ -448,31 +467,24 @@ const REGENERATORS: ReadonlyArray<Regenerator> = [
   },
   {
     name: "agent-context-budget",
+    // The test prints the measured sizes as the received side of its diff.
     run: (work) => {
       const server = renamePath("apps/server");
-      const report = NodePath.join(NodeOS.tmpdir(), `fork-transform-budget-${process.pid}.json`);
-      try {
-        NodeChildProcess.spawnSync("vp", ["test", "run", BUDGET_TEST, "--reporter=json", `--outputFile=${report}`], {
-          cwd: NodePath.join(work.dir, server),
-          env: childEnv(),
-          encoding: "utf8",
-          timeout: 15 * 60_000,
-        });
-        const result = JSON.parse(NodeFS.readFileSync(report, "utf8"));
-        const failed = result.testResults
-          .flatMap((file: { assertionResults: Array<{ status: string; title: string; failureMessages: Array<string> }> }) => file.assertionResults)
-          .filter((test: { status: string }) => test.status !== "passed");
-        if (failed.length === 0) return { changed: false };
-        const budget = readJson(work, NodePath.join(server, BUDGET_FILE));
-        const message: string = failed.map((test: { failureMessages: Array<string> }) => test.failureMessages.join("\n")).join("\n");
-        const measured = [...message.matchAll(/^\+\s+"(\w+)": (\d+),?$/gm)];
-        if (measured.length === 0) throw new Error(`the budget test failed without a measurement:\n${tail(message)}`);
-        for (const [, key = "", value = ""] of measured) budget[key] = Number(value);
-        writeJson(work, NodePath.join(server, BUDGET_FILE), budget);
-        return { changed: true, budget };
-      } finally {
-        NodeFS.rmSync(report, { force: true });
-      }
+      const result = NodeChildProcess.spawnSync("vp", ["test", "run", BUDGET_TEST], {
+        cwd: NodePath.join(work.dir, server),
+        env: childEnv(),
+        encoding: "utf8",
+        maxBuffer: 2 ** 30,
+        timeout: 15 * 60_000,
+      });
+      if (result.status === 0) return { changed: false };
+      const output = `${result.stdout}\n${result.stderr}`;
+      const measured = [...output.matchAll(/^\+\s+"(\w+)": (\d+),?$/gm)];
+      if (measured.length === 0) throw new Error(`the budget test failed without a measurement:\n${tail(output)}`);
+      const budget = readJson(work, NodePath.join(server, BUDGET_FILE));
+      for (const [, key = "", value = ""] of measured) budget[key] = Number(value);
+      writeJson(work, NodePath.join(server, BUDGET_FILE), budget);
+      return { changed: true, budget };
     },
     check: (work) => run(work, "vp", ["test", "run", BUDGET_TEST], { cwd: renamePath("apps/server") }),
   },
@@ -483,7 +495,11 @@ const REGENERATORS: ReadonlyArray<Regenerator> = [
   },
   {
     name: "i18n-rekey",
-    run: (work, phaseA) => I18N_APPS.map((app) => rekeyApp(work, app, phaseA)),
+    // gt hashes JSX children as the formatter leaves them, so the sources are formatted first.
+    run: (work, phaseA) => {
+      script(work, ".", "fmt");
+      return I18N_APPS.map((app) => rekeyApp(work, app, phaseA));
+    },
     check: (work) => script(work, ".", "i18n:check"),
   },
   {
