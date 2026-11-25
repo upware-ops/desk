@@ -7,7 +7,7 @@ connection traces or mobile crash reports.
 
 ## Send usage events to your own endpoint
 
-The Desk server can send product usage events to an endpoint you run that
+The Desk server can send product usage events to your own endpoint if it
 accepts PostHog's batch API. Set all three of these in the server's environment,
 then restart it:
 
@@ -24,9 +24,9 @@ your shell profile, so set them for a server you start yourself, such as with
 Events include the provider, model, reasoning effort, permission mode, turn and
 request results, duration, release channel, and token counts when available.
 They carry hashed identifiers for the installation, for your Desk Connect
-account when you are signed in to one, and for each device that connects. They
-do not include prompts, responses, file contents, authentication tokens, or
-conversation IDs.
+account when you are signed in to one, and for each device that connects. Apart
+from [agent feedback](#agent-feedback) reports, they do not include prompts,
+responses, file contents, authentication tokens, or conversation IDs.
 
 ## Agent feedback
 
