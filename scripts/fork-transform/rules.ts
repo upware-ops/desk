@@ -748,7 +748,8 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     scope: ["scripts/install.sh"],
     anchored: true,
     appliesToPaths: false,
-    purpose: "FORK: installer banner rows 3-5, the desk mark's legs, 20 columns like the rows above",
+    purpose:
+      "FORK: installer banner rows 3-5, the desk mark's legs, 20 columns like the rows above",
   },
   {
     order: 90,
@@ -761,7 +762,8 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     scope: ["scripts/install.ps1"],
     anchored: true,
     appliesToPaths: false,
-    purpose: "FORK: the same banner in the PowerShell installer (# full block, ^ upper half, _ lower half)",
+    purpose:
+      "FORK: the same banner in the PowerShell installer (# full block, ^ upper half, _ lower half)",
   },
   {
     order: 91,
@@ -769,7 +771,8 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     kind: "fork",
     pattern:
       /Report vulnerabilities to \[security@t3\.codes\]\(mailto:security@t3\.codes\)\. The\n\[security policy\]\(\.github\/SECURITY\.md\) covers disclosure and safe harbor\./g,
-    replacement: "Report vulnerabilities as described in the\n[security policy](.github/SECURITY.md).",
+    replacement:
+      "Report vulnerabilities as described in the\n[security policy](.github/SECURITY.md).",
     scope: ["SECURITY.md"],
     anchored: true,
     appliesToPaths: false,
