@@ -7,7 +7,7 @@
 import * as NodeFS from "node:fs";
 import * as NodeUtil from "node:util";
 
-import { transform } from "./transform.ts";
+import { driftSince, resolve, transform } from "./transform.ts";
 import { verify } from "./verify.ts";
 
 const { positionals, values } = NodeUtil.parseArgs({
@@ -23,15 +23,17 @@ const writeJson = (value: unknown) => {
 
 const run = () => {
   if (command === "transform" && target !== undefined) {
-    const { tree, stats } = transform(target);
-    writeJson(stats);
-    if ("changes" in stats.drift && stats.drift.changes.length > 0) {
+    const drift = driftSince(resolve(`${target}^{commit}`));
+    if ("error" in drift) process.stderr.write(`Drift unknown: ${drift.error}\n`);
+    else if (drift.changes.length > 0) {
       process.stderr.write(
-        `Changed since the reviewed snapshot ${stats.drift.reviewed}:\n${stats.drift.changes
+        `Changed since the reviewed snapshot ${drift.reviewed}:\n${drift.changes
           .map(({ status, path, kind }) => `  ${status} ${path} (${kind})`)
           .join("\n")}\n`,
       );
     }
+    const { tree, stats } = transform(target);
+    writeJson({ ...stats, drift });
     process.stdout.write(`${tree}\n`);
   } else if (command === "verify" && target !== undefined && values.upstream !== undefined) {
     const report = verify(target, values.upstream);

@@ -12,6 +12,8 @@ import {
   O2_REVIEWED,
   O2_RULES,
   O3_RULES,
+  O4_REVIEWED,
+  OPAQUE_SAMPLE,
   PASSTHROUGH,
   PROJECT_FILE_TWIN,
   REGRESSIONS,
@@ -42,7 +44,7 @@ interface Hit {
 const PROTECT = CONTENT_RULES.filter((rule) => rule.kind === "protect");
 const ALPHANUMERIC = /[A-Za-z0-9]/;
 const BASE64_RUN = /^[A-Za-z0-9+/=_-]+$/;
-const WORD = /[a-z]{5}|[A-Z][a-z]{4}/;
+const WORD = /[a-z]{4}|[A-Z][a-z]{3}/;
 const INSTANCE_OR_TELECOM = /^(?:\.(?:nano|micro|small|medium|large|\d*xlarge)\b| lines?\b)/;
 
 const around = (text: string, index: number, end = index) =>
@@ -64,6 +66,17 @@ const isBase64Like = (window: string) =>
   /[A-Z]/.test(window) &&
   /[0-9]/.test(window) &&
   !WORD.test(window);
+
+// O4: a rename with base64-like data on either side, unless a reviewer listed its context.
+const opaqueRename = (rule: ContentRule, text: string, match: RegExpExecArray) => {
+  if (rule.kind !== "rename") return false;
+  const end = match.index + match[0].length;
+  return (
+    (isBase64Like(text.slice(Math.max(0, match.index - 15), match.index)) ||
+      isBase64Like(text.slice(end, end + 15))) &&
+    !O4_REVIEWED.some((pattern) => pattern.test(around(text, match.index, end)))
+  );
+};
 
 const lineWindow = (text: string, index: number, lines: number) => {
   let start = index;
@@ -196,13 +209,8 @@ const probes = (upstream: ReadonlyArray<TreeEntry>) => {
         });
       }
     }
-    if (rule.kind === "rename") {
-      if (
-        (gluedBefore && isBase64Like(text.slice(Math.max(0, index - 15), index))) ||
-        (gluedAfter && isBase64Like(text.slice(end, end + 15)))
-      ) {
-        unexplained.push({ check: `O4 ${rule.id}`, path, context: around(text, index, end) });
-      }
+    if (opaqueRename(rule, text, match)) {
+      unexplained.push({ check: `O4 ${rule.id}`, path, context: around(text, index, end) });
     }
   };
 
@@ -252,6 +260,11 @@ const negatives = () => {
       });
     }
   }
+  let opaqueFlagged = false;
+  applyRules(OPAQUE_SAMPLE, "opaque.txt", CONTENT_RULES, (rule, text, match) => {
+    opaqueFlagged ||= opaqueRename(rule, text, match);
+  });
+  if (!opaqueFlagged) failures.push({ check: "O4 self-test", path: "-", context: OPAQUE_SAMPLE });
   return failures;
 };
 

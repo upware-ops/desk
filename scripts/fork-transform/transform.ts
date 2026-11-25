@@ -195,7 +195,7 @@ const writeTree = (entries: ReadonlyArray<TreeEntry>, contents: ReadonlyMap<stri
   }
 };
 
-const driftSince = (commit: string) => {
+export const driftSince = (commit: string) => {
   try {
     const fields = git([
       "diff-tree",
@@ -242,6 +242,8 @@ export const transform = (commitish: string) => {
   const derived: Record<string, { from: string; rules: Record<string, number> }> = {};
   const output: Array<TreeEntry> = [];
   const contents = new Map<string, Buffer>();
+  // Lower-cased output path to the upstream path it came from.
+  const owners = new Map<string, string>();
   const moves: Array<{ from: string; to: string }> = [];
   const dropped: Array<{ path: string; renamed: string }> = [];
 
@@ -281,6 +283,9 @@ export const transform = (commitish: string) => {
     }
     if (path !== entry.path) moves.push({ from: entry.path, to: path });
     const emit = (bytes?: Buffer, at = path) => {
+      const owner = owners.get(at.toLowerCase());
+      if (owner !== undefined) throw new Error(`${owner} and ${entry.path} both become ${at}`);
+      owners.set(at.toLowerCase(), entry.path);
       output.push({ mode: entry.mode, sha: entry.sha, path: at });
       if (bytes !== undefined) contents.set(at, bytes);
     };
@@ -319,13 +324,13 @@ export const transform = (commitish: string) => {
     }
   }
 
-  const owners = new Map<string, string>();
-  for (const { path } of output) {
-    if (matchesAny(path, [REFERENCES])) continue;
-    const key = path.toLowerCase();
-    const previous = owners.get(key);
-    if (previous !== undefined) throw new Error(`${previous} and ${path} collide`);
-    owners.set(key, path);
+  // update-index --index-info silently replaces a file that another path needs as a directory.
+  for (const [key, source] of owners) {
+    for (let slash = key.indexOf("/"); slash !== -1; slash = key.indexOf("/", slash + 1)) {
+      const file = owners.get(key.slice(0, slash));
+      if (file !== undefined)
+        throw new Error(`${file} becomes a file where ${source} needs a directory`);
+    }
   }
   const unanchored = CONTENT_RULES.filter((rule) => rule.anchored && !scopeHits.has(rule.id));
   if (unanchored.length > 0) {
@@ -335,6 +340,18 @@ export const transform = (commitish: string) => {
   }
 
   const tree = writeTree(output, contents);
+  const written = readTree(tree);
+  const modes = (entries: ReadonlyArray<TreeEntry>) =>
+    entries
+      .map(({ mode }) => mode)
+      .sort()
+      .join();
+  if (written.length !== output.length || modes(written) !== modes(output)) {
+    throw new Error(`tree ${tree} does not hold the ${output.length} transformed entries`);
+  }
+  if (files.references > 0 && resolve(`${tree}:.repos`) !== resolve(`${commit}:.repos`)) {
+    throw new Error(`tree ${tree} changed .repos`);
+  }
   return {
     tree,
     stats: {
@@ -353,7 +370,6 @@ export const transform = (commitish: string) => {
       derived,
       moves,
       dropped,
-      drift: driftSince(commit),
     },
   };
 };

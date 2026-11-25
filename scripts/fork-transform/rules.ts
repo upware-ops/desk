@@ -1856,6 +1856,15 @@ export const O2_REVIEWED: ReadonlyArray<string> = [
 // O3: bare rules, checked for positional series (t1, t2, t3) and instance or telecom names.
 export const O3_RULES: ReadonlyArray<string> = ["lower-bare", "upper-bare"];
 
+// O4: contexts of renames beside base64-like data that a reviewer confirmed as the brand.
+export const O4_REVIEWED: ReadonlyArray<RegExp> = [
+  // A macOS temp-folder id, then the recorded workspace name the spec renames in every encoding.
+  /0000gn-T-t3-orchestrator-v2-/,
+];
+
+// O4 must report the rename inside this base64 run.
+export const OPAQUE_SAMPLE = "Zk9xQ2mR7vW1pLs/t3/Qm4nB8cX3zK5yT";
+
 // Look-alikes every rule must leave alone and Z1 to Z5 must not report.
 export const LOOKALIKES: ReadonlyArray<string> = [
   "t30",
