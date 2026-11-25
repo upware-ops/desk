@@ -1,9 +1,6 @@
 // The ordered rules that turn an upstream T3 Code snapshot into Desk. Upstream-derived files are
 // never edited by hand: a needed change becomes a rule here and the tree is regenerated.
-
-// Private-use code points that hide a kept T3/t3 from every rule until the restore rules run.
-export const UPPER_SENTINEL = "\uF8F0";
-export const LOWER_SENTINEL = "\uF8F1";
+// Masks replace a kept T3/t3 with U+F8F0/U+F8F1 until the restore rules run.
 
 export type RuleKind =
   | "protect"
@@ -11,6 +8,7 @@ export type RuleKind =
   | "binding"
   | "collision"
   | "handEdit"
+  | "fork"
   | "rename"
   | "restore";
 
@@ -22,11 +20,13 @@ export interface ContentRule {
   readonly replacement: string;
   // Globs over the upstream path, before any rename.
   readonly scope: "*" | ReadonlyArray<string>;
-  // Matching nothing across the whole scope fails the transform.
+  // Fails the transform when the scope, or any literal path in it, has no match.
   readonly anchored: boolean;
   readonly appliesToPaths: boolean;
   readonly purpose: string;
 }
+
+const TEST_FIXTURES = ["**/*.test.*", "evals/**"];
 
 export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
   {
@@ -91,10 +91,34 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
       "BINDING: the public-host fixture needs a public host; t3chat.desk.invalid ends in the private .invalid TLD (hostClassification.ts) and would flip the expectation",
   },
   {
+    order: 17,
+    id: "host-t3.gg",
+    kind: "binding",
+    pattern: /(?<![A-Za-z0-9])t3(\\?)\.gg(?![A-Za-z0-9])/gi,
+    replacement: "desk$1.invalid",
+    scope: "*",
+    anchored: false,
+    appliesToPaths: false,
+    purpose:
+      "BINDING: the upstream founder's site t3.gg would otherwise become the real domain desk.gg",
+  },
+  {
+    order: 18,
+    id: "host-t3.tools",
+    kind: "binding",
+    pattern: /(?<![A-Za-z0-9])t3(\\?)\.tools(?![A-Za-z0-9])/gi,
+    replacement: "upware$1.desk$1.invalid",
+    scope: "*",
+    anchored: false,
+    appliesToPaths: false,
+    purpose:
+      "BINDING: the upstream company domain t3.tools (legal and privacy contacts) would otherwise become desk.tools",
+  },
+  {
     order: 19,
     id: "host-t3.chat",
     kind: "binding",
-    pattern: /(?<![A-Za-z0-9])t3(\\?)\.chat(?![A-Za-z0-9])/g,
+    pattern: /(?<![A-Za-z0-9])t3(\\?)\.chat(?![A-Za-z0-9])/gi,
     replacement: "\uF8F1chat$1.desk$1.invalid",
     scope: "*",
     anchored: false,
@@ -165,12 +189,13 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     order: 25,
     id: "mask-handles",
     kind: "protect",
-    pattern: /(?<![A-Za-z0-9])t3(?=dotgg|dotcodes|\.gg(?![A-Za-z0-9]))/g,
+    pattern: /(?<![A-Za-z0-9])t3(?=dotgg|dotcodes)/g,
     replacement: "\uF8F1",
-    scope: "*",
+    scope: TEST_FIXTURES,
     anchored: false,
     appliesToPaths: false,
-    purpose: "KEEP external identities t3dotgg, t3dotcodes, t3.gg",
+    purpose:
+      "KEEP the GitHub logins t3dotgg and t3dotcodes in test and eval fixtures; shipped files get no upstream handle",
   },
   {
     order: 26,
@@ -268,13 +293,14 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     order: 34,
     id: "mask-provenance-links",
     kind: "protect",
-    pattern: /(?<=pingdotgg\/)t3(?=code(?:\/(?:pull|issues|discussions)\/|#)[0-9])/g,
+    pattern:
+      /(?<=pingdotgg\\?\/)t3(?=code(?:\\?\/(?:pull|issues|discussions)\\?\/|#)(?:[0-9]|\\d))/g,
     replacement: "\uF8F1",
     scope: ["scripts/lib/linux-arm64-sea.ts", "evals/**"],
     anchored: false,
     appliesToPaths: false,
     purpose:
-      "KEEP links to upstream history (workaround PR, tracking issue, eval case sources): the content exists only upstream",
+      "KEEP links to upstream history (workaround PR, tracking issue, eval case sources), plain or regex-escaped as in the eval test that checks them: the content exists only upstream",
   },
   {
     order: 35,
@@ -343,6 +369,18 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     purpose: "as above",
   },
   {
+    order: 41,
+    id: "mask-browse-fixture-T3",
+    kind: "protect",
+    pattern: /T3/g,
+    replacement: "\uF8F0",
+    scope: ["packages/client-runtime/src/state/filesystem.test.ts"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      'KEEP the browse and tab-completion fixtures as upstream wrote them: queries such as "t3c" and "tcd" are subsequences of the fixture word t3code, and no Desk spelling keeps both sides of each pair',
+  },
+  {
     order: 42,
     id: "mask-relay-default-label",
     kind: "protect",
@@ -358,17 +396,13 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     order: 43,
     id: "mask-search-prefix-fixtures",
     kind: "protect",
-    pattern: /(?<=")t3(?=c(?:o(?:ed)?)?")/g,
+    pattern: /(?<=")t3(?=co(?:ed)?"|code perf audit")/g,
     replacement: "\uF8F1",
-    scope: [
-      "packages/shared/src/paletteSearch.test.ts",
-      "packages/shared/src/paletteSearch.ts",
-      "packages/client-runtime/src/state/filesystem.test.ts",
-    ],
+    scope: ["packages/shared/src/paletteSearch.test.ts"],
     anchored: true,
     appliesToPaths: false,
     purpose:
-      'KEEP (hand-port): fuzzy-search inputs "t3c", "t3co", "t3coed" are prefixes and typos of the old name; no rule can produce the matching Desk spellings',
+      'KEEP both sides of each fuzzy-search pair: "t3co" and "t3coed" are a prefix and a typo of the fixture word t3code, so the titles they rank keep it too',
   },
   {
     order: 44,
@@ -429,6 +463,17 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     appliesToPaths: false,
     purpose:
       'KEEP a positional fixture id: thread links name threads "t1", "t2", "t3"; the third is a series member, not the brand',
+  },
+  {
+    order: 49,
+    id: "mask-browse-fixture-t3",
+    kind: "protect",
+    pattern: /(?<!@)t3(?!tools\/)/g,
+    replacement: "\uF8F1",
+    scope: ["packages/client-runtime/src/state/filesystem.test.ts"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose: "as above, lowercase; the @t3tools/ import is still renamed",
   },
   {
     order: 50,
@@ -528,6 +573,77 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     anchored: true,
     appliesToPaths: false,
     purpose: "BINDING: drop the import telemetry-off-by-default leaves unused",
+  },
+  {
+    order: 58,
+    id: "mask-search-title-fixture",
+    kind: "protect",
+    pattern: /T3(?= Code vs Gemini")/g,
+    replacement: "\uF8F0",
+    scope: ["packages/shared/src/paletteSearch.test.ts"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose: 'KEEP the title "T3 Code vs Gemini" that the query "t3co" must rank',
+  },
+  {
+    order: 59,
+    id: "mask-search-comment-words",
+    kind: "protect",
+    pattern: /(?<=")t3(?=c(?:o(?:de)?)?")/g,
+    replacement: "\uF8F1",
+    scope: ["packages/shared/src/paletteSearch.ts"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      'KEEP the words the matcher comments use as examples ("t3c" is a prefix of "t3code", a word with a digit)',
+  },
+  {
+    order: 70,
+    id: "mask-series-review-comment",
+    kind: "protect",
+    pattern: /(?<=nodes: \[\{ id: ")t3(?=", createdAt: )/g,
+    replacement: "\uF8F1",
+    scope: ["packages/source-control-github/src/server/gitHubPullRequestJson.test.ts"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "KEEP a positional fixture id: review comments \"t1\", \"t2\", \"t3\" in one test are a series, not the brand",
+  },
+  {
+    order: 80,
+    id: "fork-notice-agents",
+    kind: "fork",
+    pattern: /^# T3 Code\n/g,
+    replacement: "# T3 Code\n\n> **Fork notice.** Desk is a fork of \uF8F0 Code. This file is upstream's agent guide with names rewritten by the fork transform, so statements about users, maintainers, official channels and the release process describe upstream. Read [FORK.md](FORK.md) first. Naming, neutralized endpoints and other fork-wide rewrites belong in scripts/fork-transform/rules.ts, not in hand edits.\n",
+    scope: ["AGENTS.md"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "FORK: the agent guide says right under its title that it is upstream's, rewritten by this transform",
+  },
+  {
+    order: 81,
+    id: "fork-analytics-default-doc",
+    kind: "fork",
+    pattern: /- Dev-runner servers and servers on CI runners disable telemetry \(and relay tracing\) by default so\n  they do not inflate install counts\. /g,
+    replacement: "- Product analytics is off by default on every server. Dev-runner servers and servers on CI\n  runners also disable relay tracing by default; elsewhere it exports nothing without a relay\n  URL, a dataset and a token, and none is built in. ",
+    scope: ["docs/internals/08_product-analytics.md"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "FORK: the analytics doc must describe the fork's default (telemetry-off-by-default) instead of upstream's opt-out",
+  },
+  {
+    order: 82,
+    id: "fork-knip-tool-entry",
+    kind: "fork",
+    pattern: /^(\s+)"setup-worktree\.ts",$/gm,
+    replacement: "$1\"fork-transform/cli.ts\",\n$1\"setup-worktree.ts\",",
+    scope: ["knip.jsonc"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "FORK: knip must see scripts/fork-transform/cli.ts, which nothing in the repository imports or runs by path",
   },
   {
     order: 100,
@@ -634,6 +750,18 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     purpose: "BINDING: the upstream Expo account that owns the EAS project; the id becomes empty",
   },
   {
+    order: 109,
+    id: "neutral-eas-account-links",
+    kind: "binding",
+    pattern: /(?<=expo\.dev\/accounts\/)pingdotgg(?=\/)/g,
+    replacement: "",
+    scope: "*",
+    anchored: false,
+    appliesToPaths: false,
+    purpose:
+      "BINDING: EAS build links name the upstream Expo account; the account becomes empty, as in apps/mobile/app.config.ts",
+  },
+  {
     order: 110,
     id: "host-T3.CODES",
     kind: "binding",
@@ -648,13 +776,25 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     order: 111,
     id: "host-t3.codes",
     kind: "binding",
-    pattern: /t3(\\?)\.codes(?![A-Za-z0-9])/g,
+    pattern: /t3(\\?)\.codes(?![A-Za-z0-9])/gi,
     replacement: "desk$1.invalid",
     scope: "*",
     anchored: false,
     appliesToPaths: false,
     purpose:
-      "BINDING: t3.codes and every subdomain, plain or regex-escaped, become the reserved name desk.invalid until the owner supplies real hosts",
+      "BINDING: t3.codes and every subdomain, plain or regex-escaped, in any case, become the reserved name desk.invalid until the owner supplies real hosts",
+  },
+  {
+    order: 112,
+    id: "neutral-discord-invite",
+    kind: "binding",
+    pattern: /discord\.gg\/jn4EGJjrvv/g,
+    replacement: "discord.desk.invalid",
+    scope: "*",
+    anchored: false,
+    appliesToPaths: false,
+    purpose:
+      "BINDING: upstream's Discord invite (marketing footer, JSON-LD profiles) becomes a reserved name",
   },
   {
     order: 113,
@@ -672,12 +812,12 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     order: 114,
     id: "host-t3.sh",
     kind: "binding",
-    pattern: /(?<=\.)t3\.sh(?![A-Za-z0-9])/g,
+    pattern: /(?<=\.|:\/\/|@)t3\.sh(?![A-Za-z0-9])/gi,
     replacement: "desk.invalid",
     scope: "*",
     anchored: false,
     appliesToPaths: false,
-    purpose: "BINDING: showcase hostnames *.t3.sh",
+    purpose: "BINDING: showcase hostnames *.t3.sh and the apex t3.sh in a URL or address, in any case",
   },
   {
     order: 115,
@@ -689,6 +829,54 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     anchored: false,
     appliesToPaths: false,
     purpose: "BINDING: upstream tunnel zone used in fixtures -> deskrelay.desk.invalid",
+  },
+  {
+    order: 116,
+    id: "neutral-twitter-handle",
+    kind: "binding",
+    pattern: /(?<=name="twitter:(?:site|creator)" content=")@t3dotgg(?=")/g,
+    replacement: "",
+    scope: "*",
+    anchored: false,
+    appliesToPaths: false,
+    purpose:
+      "BINDING: the marketing pages' X account is upstream's; the handle becomes empty",
+  },
+  {
+    order: 117,
+    id: "neutral-github-app",
+    kind: "binding",
+    pattern: /https:\/\/github\.com\/apps\/t3-code-for-github(?![A-Za-z0-9-])/g,
+    replacement: "https://desk.invalid/github-app",
+    scope: "*",
+    anchored: false,
+    appliesToPaths: false,
+    purpose:
+      "BINDING: a renamed app slug would name a GitHub App the fork does not own; the install link goes nowhere until the fork registers one",
+  },
+  {
+    order: 118,
+    id: "neutral-noreply-identity",
+    kind: "binding",
+    pattern: /(?<=t3code(?:-ci)?@)users\.noreply\.github\.com/g,
+    replacement: "desk.invalid",
+    scope: "*",
+    anchored: false,
+    appliesToPaths: false,
+    purpose:
+      "BINDING: desk@users.noreply.github.com would belong to the GitHub user desk; checkpoint and AUR commits use desk@desk.invalid",
+  },
+  {
+    order: 119,
+    id: "host-t3code.dev",
+    kind: "binding",
+    pattern: /(?<![A-Za-z0-9.-])t3code(\\?)\.dev(?![A-Za-z0-9-])/gi,
+    replacement: "desk$1.invalid",
+    scope: "*",
+    anchored: false,
+    appliesToPaths: false,
+    purpose:
+      "BINDING: a bare t3code.dev host would become the real domain desk.dev; reverse-DNS ids such as com.t3tools.t3code.dev are not hosts and keep their rule",
   },
   {
     order: 120,
@@ -716,24 +904,25 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     order: 122,
     id: "repo-owner-pingdotgg",
     kind: "rename",
-    pattern: /pingdotgg(\/|%2F)(?=t3code)/g,
-    replacement: "upware-ops$1",
+    pattern: /pingdotgg(?!(?:\\?\/|%2F)\uF8F1)/g,
+    replacement: "upware-ops",
     scope: "*",
     anchored: false,
     appliesToPaths: true,
     purpose:
-      "REPO: pingdotgg/t3code -> upware-ops/desk (owner half; the repo half follows from the t3code rule)",
+      "REPO: every upstream owner token becomes upware-ops (slugs, split owner/repo fixtures, the GitHub organisation link) unless it sits right before a masked repository name (CI guards, the CI gate, provenance links)",
   },
   {
-    order: 123,
-    id: "repo-owner-split",
-    kind: "rename",
-    pattern: /(owner: ["'])pingdotgg(["'], (?:repo|name): ["'])(?=t3code)/g,
-    replacement: "$1upware-ops$2",
+    order: 124,
+    id: "aur-package-links",
+    kind: "binding",
+    pattern: /(?<=https:\/\/)aur\.archlinux\.org(?=\/packages\/t3code)/g,
+    replacement: "aur.desk.invalid",
     scope: "*",
     anchored: false,
     appliesToPaths: false,
-    purpose: "REPO: split owner/repo object literals in tests",
+    purpose:
+      "BINDING: links to the renamed AUR packages would name packages the fork does not own",
   },
   {
     order: 130,
@@ -903,6 +1092,138 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
       "LENGTH: the per-thread MCP server name keeps a 64-character limit; the prefix shrinks from 8 to 5 characters, so the suffix bound in the test grows from 56 to 59",
   },
   {
+    order: 160,
+    id: "npm-exec",
+    kind: "binding",
+    pattern: /(?<=(?:^|[^A-Za-z0-9_-])(?:npx(?: -y| --yes)?|pnpm dlx|bunx|yarn dlx|npm view(?: --\S+)*) )t3(?![A-Za-z0-9_-])/gm,
+    replacement: "@upware/desk",
+    scope: "*",
+    anchored: false,
+    appliesToPaths: false,
+    purpose:
+      "NPM: the package npx runs and npm view reads is @upware/desk (the npm name desk belongs to someone else); the command it installs stays desk",
+  },
+  {
+    order: 161,
+    id: "npm-install",
+    kind: "binding",
+    pattern: /(?<=npm (?:install|i|add) (?:-g|--global)(?: --prefix \S+)? )t3(?![A-Za-z0-9_-])/g,
+    replacement: "@upware/desk",
+    scope: "*",
+    anchored: false,
+    appliesToPaths: false,
+    purpose:
+      "NPM: global installs name @upware/desk",
+  },
+  {
+    order: 162,
+    id: "npm-registry-url",
+    kind: "binding",
+    pattern: /(?<=registry\.npmjs\.org\/)t3(?![A-Za-z0-9_.-])/g,
+    replacement: "@upware%2fdesk",
+    scope: "*",
+    anchored: false,
+    appliesToPaths: false,
+    purpose:
+      "NPM: registry lookups use the escaped scoped name",
+  },
+  {
+    order: 163,
+    id: "npm-package-page",
+    kind: "binding",
+    pattern: /(?<=npmjs\.com\/package\/)t3(?![A-Za-z0-9_.-])/g,
+    replacement: "@upware/desk",
+    scope: "*",
+    anchored: false,
+    appliesToPaths: false,
+    purpose:
+      "NPM: package page links",
+  },
+  {
+    order: 164,
+    id: "npm-install-path",
+    kind: "binding",
+    pattern: /(?<=node_modules(\\?)\/)t3(?=\\?\/|["'`]|$)/gm,
+    replacement: "@upware$1/desk",
+    scope: "*",
+    anchored: false,
+    appliesToPaths: false,
+    purpose:
+      "NPM: npm installs the launcher at node_modules/@upware/desk (global prefix and npx cache), one directory deeper than node_modules/t3",
+  },
+  {
+    order: 165,
+    id: "npm-manifest-name",
+    kind: "binding",
+    pattern: /(?<=(?:name: |"name":|name === |name !== )")t3(?=")/g,
+    replacement: "@upware/desk",
+    scope: ["apps/server/src/cli/invocation.ts", "apps/server/src/cli/invocation.test.ts", "apps/server/src/cli/install.test.ts", "apps/server/src/environment/ServerEnvironment.test.ts"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "NPM: the installed launcher's package.json name, which the CLI checks to recognise an npm install",
+  },
+  {
+    order: 166,
+    id: "npm-view-spec",
+    kind: "binding",
+    pattern: /(?<=`)t3(?=@\$\{(?:fixture\.)?spec\}`)/g,
+    replacement: "@upware/desk",
+    scope: ["apps/server/src/cloud/npmRelease.ts", "apps/server/src/cloud/npmRelease.test.ts"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "NPM: npm view looks the release up by package name",
+  },
+  {
+    order: 167,
+    id: "npm-suggested-spec",
+    kind: "binding",
+    pattern: /(?<=channel === undefined \? )"t3" : `t3@/g,
+    replacement: "\"@upware/desk\" : `@upware/desk@",
+    scope: ["apps/server/src/cli/invocation.ts"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "NPM: the package spec the CLI prints for npx, pnpm dlx and bunx",
+  },
+  {
+    order: 168,
+    id: "npm-runner-spec",
+    kind: "binding",
+    pattern: /(?<=\$\{runner\} )t3(?=@)/g,
+    replacement: "@upware/desk",
+    scope: ["apps/web/src/versionSkew.ts"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "NPM: the manual update command the web app shows for npx, pnpm dlx and bunx",
+  },
+  {
+    order: 169,
+    id: "npm-launcher-manifest",
+    kind: "binding",
+    pattern: /(?<=name: )NPM_LAUNCHER_PACKAGE_NAME(?=,\n)|(?<=assert\.equal\(manifest\.name, )"t3"(?=\))/g,
+    replacement: '"@upware/desk"',
+    scope: ["scripts/build-npm-launcher.ts", "scripts/build-npm-launcher.test.ts"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "NPM: the published launcher is @upware/desk; its directory and tarball keep the binary's name",
+  },
+  {
+    order: 170,
+    id: "npm-package-mentions",
+    kind: "binding",
+    pattern: /(?<=holds |expected |Make sure package )t3(?=@\$| has a trusted publisher)|(?<=Configure `)t3(?=` on npm)|(?<=publishes only the `)t3(?=` launcher tarball)|(?<=whatever \\?`)t3(?=\\?` npm resolves)/g,
+    replacement: "@upware/desk",
+    scope: [".github/workflows/release.yml", "docs/operations/03_release.md", ".github/triage/PLAYBOOK.md", "apps/server/src/triage/triagePrompt.ts"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "NPM: release messages, the publishing runbook and the triage playbook (with its byte-identical copy) name the npm package",
+  },
+  {
     order: 200,
     id: "scope",
     kind: "rename",
@@ -951,15 +1272,27 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
       "remaining lower-case t3tools: fixture org slugs t3tools/t3code, dev.azure.com/t3tools",
   },
   {
+    order: 209,
+    id: "brand-markup",
+    kind: "rename",
+    pattern: /<(strong|b)>T3<\/\1> Code(?![a-z])/g,
+    replacement: "<$1>Desk</$1>",
+    scope: ["apps/server/src/provider/CodexAuthCallbackPage.ts", ".agents/skills/launch-video/template/story.html"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "brand split by markup: the bold T3 becomes the bold Desk and Code goes away",
+  },
+  {
     order: 210,
     id: "brand-url-encoded",
     kind: "rename",
-    pattern: /T3%20Code/g,
+    pattern: /T3(?:%20|\+)Code/g,
     replacement: "Desk",
     scope: "*",
     anchored: false,
     appliesToPaths: false,
-    purpose: "URL-encoded brand in third-party connector links",
+    purpose: "URL- and form-encoded brand (connector links, client_label form bodies)",
   },
   {
     order: 211,
@@ -1238,6 +1571,18 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
       "t3.exe / t3.cmd after a literal backslash in comments and PowerShell, where the bare rule refuses a single backslash",
   },
   {
+    order: 257,
+    id: "lower-unicode-marker",
+    kind: "rename",
+    pattern: /(?<=\\ue000)t3(?=math")/g,
+    replacement: "desk",
+    scope: ["apps/mobile/src/lib/assistantCitationSelection.ts"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "the private math marker glued to a unicode escape, which no boundary rule sees",
+  },
+  {
     order: 261,
     id: "mount-prefix",
     kind: "rename",
@@ -1337,6 +1682,7 @@ export const FORK_OWNED: ReadonlyArray<string> = [
   ".github/readme/hero.webp",
   "docs/user/faq.md",
   "docs/user/install.md",
+  "docs/user/telemetry.md",
 ];
 
 // Kept at their upstream path: vendored references and the host's project file.
@@ -1348,16 +1694,25 @@ export const PROJECT_FILE_TWIN = "desk.json";
 
 export const GZIP_TEMPLATES = "evals/mcp-tool-use/templates/*.json.gz";
 
-// Passthrough and fork-owned paths that differ from this snapshot are reported for review.
+// The snapshot whose rule counts, identifiers and protected files were last reviewed. Differences
+// from it are reported as drift and never fail the transform.
 export const REVIEWED_UPSTREAM = "16acd71825142d1b8e5abd0aaa5b84f6982e6b13";
+
+// The fork's own code on its main line, beside T(upstream).
+export const TOOL_DIR = "scripts/fork-transform/**";
 
 export interface ResidueCheck {
   readonly id: string;
   readonly pattern: RegExp;
   readonly finds: string;
+  // Upstream paths the check applies to; every scanned file when absent.
+  readonly scope?: ReadonlyArray<string>;
+  // Runs only on files this matches.
+  readonly when?: RegExp;
 }
 
-// Scanned after the protect rules are applied again, so whatever they keep is invisible.
+// Scanned in text, path names and symlink targets after the protect rules are applied again, so
+// whatever they keep is invisible.
 export const RESIDUE: ReadonlyArray<ResidueCheck> = [
   {
     id: "Z1",
@@ -1379,25 +1734,96 @@ export const RESIDUE: ReadonlyArray<ResidueCheck> = [
     pattern: /(?<=[A-Z])T3(?=[A-Z][a-z])/g,
     finds: "T3 glued after an upper-case prefix (RCTT3SourceText)",
   },
-  { id: "Z5", pattern: /\\[nrb]t3/g, finds: "t3 glued to an escape letter" },
-  { id: "Z6", pattern: /pingdotgg(?:\/|%2F)t3code/gi, finds: "the upstream repository slug" },
   {
-    id: "Z7",
+    id: "Z5",
+    pattern: /\\(?:[nrb]|u[0-9a-fA-F]{4})t3/g,
+    finds: "t3 glued to an escape letter or a unicode escape",
+  },
+  { id: "Z6", pattern: /pingdotgg(?:\/|%2F)t3code/gi, finds: "the upstream repository slug" },
+];
+
+// Scanned in text after masking, like RESIDUE.
+export const TEXT_CHECKS: ReadonlyArray<ResidueCheck> = [
+  {
+    id: "G1",
+    scope: [".github/**"],
     pattern:
-      /t3\\?\.codes|t3\\?\.tools|t3tools\\?\.com|ARK85ZXQ4Z|d763fcb8-d37c-41ea|phc_XOWci4oZ|6787819824|pk_live_Y2xlcmsudDMuY29kZXMk|hzxSgY2cH10sDU2r/g,
-    finds: "upstream hostnames, keys and account identifiers",
+      /github\.repository\s*[!=]=\s*'upware-ops\/desk'|'upware-ops\/desk'\s*[!=]=\s*github\.repository/g,
+    finds: "a repository guard compared with the fork, which holds in the fork",
+  },
+  {
+    id: "P1",
+    when: /upware-ops\/desk/,
+    pattern: /pingdotgg(?!(?:\\?\/|%2F)\uF8F1)/gi,
+    finds: "an upstream owner in a file that names the fork's repository (a split owner/repo pair)",
+  },
+  {
+    id: "P2",
+    pattern: /Desk(?:<\/?[A-Za-z][^>]*>|\+|&[A-Za-z]+;|&#\d+;|\s)+Code(?![a-z])/g,
+    finds: "the brand split by markup, a separator or an entity, half renamed",
+  },
+  {
+    id: "N1",
+    pattern:
+      /(?:^|[^A-Za-z0-9_-])(?:npx(?: -y| --yes)?|pnpm dlx|bunx|yarn dlx) desk(?![A-Za-z0-9_-])|npm (?:install|i|add) (?:-g|--global)(?: --prefix \S+)? desk(?![A-Za-z0-9_-])|registry\.npmjs\.org\/desk(?![A-Za-z0-9_.-])|npmjs\.com\/package\/desk(?![A-Za-z0-9_.-])|npm view(?: --\S+)* desk@/gm,
+    finds: "the npm name desk, which belongs to someone else, looked up, installed or run",
+  },
+  {
+    id: "N4",
+    pattern:
+      /brew install(?: --cask)? desk(?![A-Za-z0-9_-])|winget install(?: --id)? UpWare\.Desk|scoop install desk(?![A-Za-z0-9_-])|aur\.archlinux\.org\/packages\/desk|(?:yay|paru) -S desk|nixpkgs[#.]desk(?![A-Za-z0-9_-])|pkgs\/by-name\/de\/desk/g,
+    finds: "a package-manager channel named after the product, which the fork does not own",
   },
 ];
 
-// Scanned without masks: masks 20 and 21 would hide a surviving T3 Chat host.
-export const UNMASKED_RESIDUE: ReadonlyArray<ResidueCheck> = [
-  { id: "H1", pattern: /(?<![A-Za-z0-9])t3\\?\.chat(?![A-Za-z0-9])/g, finds: "T3 Chat's host" },
+// Inputs each text check must report: its self-test.
+export const CHECK_SAMPLES: ReadonlyArray<readonly [id: string, sample: string]> = [
+  ["G1", "if: github.repository == 'upware-ops/desk'"],
+  ["P1", "owner: pingdotgg for upware-ops/desk"],
+  ["P2", "<strong>Desk</strong> Code"],
+  ["N1", "run `npx desk triage`"],
+  ["N4", "brew install --cask desk"],
+];
+
+// Scanned without masks in every blob outside .repos: passthrough, binary and gzip content too.
+export const IDENTITIES: ReadonlyArray<ResidueCheck> = [
+  {
+    id: "Z7",
+    pattern:
+      /(?<![A-Za-z0-9_-])t3\\?\.(?:codes|tools|chat|gg|sh)(?![A-Za-z0-9-])|t3tools\\?\.com|t3coderelay\\?\.com|(?<![A-Za-z0-9.-])t3code\\?\.dev(?![A-Za-z0-9-])/gi,
+    finds: "an upstream host",
+  },
+  {
+    id: "Z8",
+    pattern:
+      /ARK85ZXQ4Z|d763fcb8-d37c-41ea|phc_XOWci4oZ|6787819824|pk_live_Y2xlcmsudDMuY29kZXMk|hzxSgY2cH10sDU2r/g,
+    finds: "an upstream key or account id",
+  },
+  {
+    id: "Z9",
+    pattern: /jn4EGJjrvv|accounts\/pingdotgg|github\.com\/pingdotgg(?![\/\w-])|@t3dotgg|@t3dotcodes/gi,
+    finds: "an upstream community or platform account",
+  },
   {
     id: "H2",
     pattern: /Upware|upware\\?\.invalid|deskrelay\\?\.invalid/g,
     finds: "a provisional identity the owner replaced (UpWare, hosts under desk.invalid)",
   },
 ];
+
+// A host in a URL or an address whose labels name the product or publisher must be reserved or
+// reviewed: the fork owns no domain yet.
+export const RESERVED_TLDS: ReadonlyArray<string> = ["invalid", "test", "example", "localhost"];
+export const REVIEWED_HOSTS: ReadonlyArray<readonly [host: string, reason: string]> = [
+  ["com.upware.desk.callback", "Clerk redirect URL with the app's reverse-DNS scheme"],
+  ["com.upware.desk.dev.callback", "the same, development build"],
+  ["com.upware.desk.preview.callback", "the same, preview build"],
+  ["deskcontextchip.color", "Kotlin this@DeskContextChip.color, not a host"],
+  ["desk-fixture-pinglabs.vercel.app", "deployment-output test fixture; nothing fetches it"],
+  ["desk.invali", "the cut-off fixture URL of neutral-truncated-url-fixture"],
+  ["upware.visualstudio.com", "Azure DevOps organisation URL in parser test fixtures"],
+];
+export const HOST_SAMPLE = "see https://desk.tools/install";
 
 export interface Allowance {
   readonly text: string | RegExp;
@@ -1434,6 +1860,7 @@ export const RESIDUE_ALLOWLIST: ReadonlyArray<Allowance> = [
     scope: ["AGENTS.md"],
     reason: "output of host-live-db-agents",
   },
+  { text: "Desk is a fork of T3 Code", scope: ["AGENTS.md"], reason: "output of fork-notice-agents" },
   {
     text: /(?<!\\)\\t3(?=m|[0-9])/g,
     scope: [
@@ -1445,7 +1872,8 @@ export const RESIDUE_ALLOWLIST: ReadonlyArray<Allowance> = [
   },
 ];
 
-// O1: rename rules with no boundary on one side. Every letter or digit glued to a match is listed.
+// O1: rename rules with no boundary on one side. Tokens with a letter or digit glued to a match
+// are reported when the reviewed snapshot has none of them.
 export const O1_RULES: ReadonlyArray<string> = [
   "brand-upper",
   "brand-title",
@@ -1458,7 +1886,7 @@ export const O1_RULES: ReadonlyArray<string> = [
   "publisher-lower",
 ];
 
-// O2: identifier rules. Every distinct identifier they touch is listed.
+// O2: identifier rules. Identifiers they touch that the reviewed snapshot lacks are reported.
 export const O2_RULES: ReadonlyArray<string> = [
   "brand-camel",
   "pascal",
@@ -1472,389 +1900,15 @@ export const O2_RULES: ReadonlyArray<string> = [
   "mount-prefix",
 ];
 
-// Glued tokens (O1) and identifiers (O2) a reviewer has confirmed as the brand.
-export const O1_REVIEWED: ReadonlyArray<string> = [
-  "1mt3code",
-  "20t3code",
-  "2Ft3code",
-  "36mt3code",
-  "T3 Codes",
-  "T3CodeDev",
-  "T3CodePublicConfig",
-  "T3CodeRelay",
-  "T3CodeToolAvailability",
-  "\\T3CodeNoSuchKey",
-  "\\nT3 Code",
-  "\\nT3CODE_CLERK_CLI_OAUTH_CLIENT_ID",
-  "\\nT3CODE_CLERK_JWT_TEMPLATE",
-  "\\nT3CODE_LAN",
-  "\\nT3CODE_RELAY_URL",
-  "\\nT3CODE_TOKEN",
-  "\\u0000T3 Code",
-  "__t3codeStartupModuleProfiler",
-  "mount_T3Codeabc123",
-  "seedT3CodeWorkspace",
-  "t3codeCommitHash",
-  "t3codeRemote",
-  "t3codeWebAuthn",
-  "t3coderelay",
-];
-export const O2_REVIEWED: ReadonlyArray<string> = [
-  "$t3Home",
-  "BUILDING_T3HIGHLIGHTS_WITH_GENERATED_CMAKE_PROJECT",
-  "ConfiguredT3ConnectSidebarAvatar",
-  "ConfiguredT3ConnectSidebarSignIn",
-  "DBUILDING_T3HIGHLIGHTS_WITH_GENERATED_CMAKE_PROJECT",
-  "FAKE_T3",
-  "HybridT3Highlights",
-  "HybridT3HighlightsSpec",
-  "InstallT3Commands",
-  "Java_expo_modules_t3terminal_GhosttyBridge_nativeClearSelection",
-  "Java_expo_modules_t3terminal_GhosttyBridge_nativeCreate",
-  "Java_expo_modules_t3terminal_GhosttyBridge_nativeDestroy",
-  "Java_expo_modules_t3terminal_GhosttyBridge_nativeExtendSelection",
-  "Java_expo_modules_t3terminal_GhosttyBridge_nativeFeed",
-  "Java_expo_modules_t3terminal_GhosttyBridge_nativeGetSelectionText",
-  "Java_expo_modules_t3terminal_GhosttyBridge_nativeResize",
-  "Java_expo_modules_t3terminal_GhosttyBridge_nativeScroll",
-  "Java_expo_modules_t3terminal_GhosttyBridge_nativeSelectAll",
-  "Java_expo_modules_t3terminal_GhosttyBridge_nativeSelectWordAt",
-  "Java_expo_modules_t3terminal_GhosttyBridge_nativeSetTheme",
-  "Java_expo_modules_t3terminal_GhosttyBridge_nativeSnapshot",
-  "MobileT3",
-  "RCTT3SourceTextRunViewProtocol",
-  "RCTT3SourceTextViewProtocol",
-  "RemoteT3RunnerOptions",
-  "RemoveT3ConnectEnvironmentDialog",
-  "T3AcpInstructionState",
-  "T3ActiveEasSimulatorSessions",
-  "T3AgentNotifications",
-  "T3AgentNotificationsModule",
-  "T3AppIcon",
-  "T3BackgroundGraceSubscriber",
-  "T3ChipIcons",
-  "T3CommentCreate",
-  "T3CommentReactions",
-  "T3Comments",
-  "T3CommentsIssueIssue",
-  "T3ComposerClipboard",
-  "T3ComposerEditor",
-  "T3ComposerEditorModule",
-  "T3ComposerEditorView",
-  "T3ConnectAccountPageUrl",
-  "T3ConnectAccountPages",
-  "T3ConnectEnvironmentRow",
-  "T3ConnectProfilePage",
-  "T3ConnectSection",
-  "T3ConnectSidebarAvatar",
-  "T3ConnectSidebarSignIn",
-  "T3ConnectSteps",
-  "T3ConnectTroubleshootingSection",
-  "T3ConnectTunnelUsage",
-  "T3ConnectTurnOn",
-  "T3ConnectUserProfilePage",
-  "T3ContextChip",
-  "T3ContextSheetSizeView",
-  "T3CreateEasSimulatorSession",
-  "T3CreateEasSimulatorSessionDeviceRunSessionDeviceRunSessionMutation",
-  "T3Demo",
-  "T3DeviceStream",
-  "T3DpopKeys",
-  "T3DpopKeysTest",
-  "T3EasSimulatorSession",
-  "T3EnvironmentProxy",
-  "T3ExpoViewer",
-  "T3FoldPosture",
-  "T3FoldPostureModule",
-  "T3FoldPostureView",
-  "T3FrostedCutoutView",
-  "T3Highlights",
-  "T3HighlightsNative",
-  "T3HighlightsNativeAutolinking",
-  "T3HighlightsPackage",
-  "T3HostSwap",
-  "T3ImageViewerController",
-  "T3ImageViewerNavigation",
-  "T3ImageViewerPage",
-  "T3Issue",
-  "T3IssueCreate",
-  "T3IssueIssueIssue",
-  "T3IssueReactions",
-  "T3IssueReactionsIssueIssue",
-  "T3IssueUpdate",
-  "T3Issues",
-  "T3KeyboardCommands",
-  "T3KeyboardCommandsModule",
-  "T3KeyboardCommandsView",
-  "T3LayoutMetricsView",
-  "T3Loopback",
-  "T3Mark",
-  "T3McpToolDefinition",
-  "T3McpToolLogo",
-  "T3McpToolPresentation",
-  "T3McpToolSummaryAction",
-  "T3MenuDismissTouchGate",
-  "T3MenuDismissTouchGateSubscriber",
-  "T3NativeControlIcons",
-  "T3NativeControls",
-  "T3NativeControlsModule",
-  "T3NativeControls_LayoutMetrics",
-  "T3NativeControls_ScrollEdgeBleed",
-  "T3NativeFilePresentation",
-  "T3NativeImageViewer",
-  "T3NativePhotos",
-  "T3NativePresentation",
-  "T3NativeVideo",
-  "T3NativeVideoPresentation",
-  "T3PresentationSourceView",
-  "T3PresentationSources",
-  "T3PreviewStream",
-  "T3PreviewTunnel",
-  "T3PreviewTunnelModule",
-  "T3ProjectFile",
-  "T3ProjectFileFromJson",
-  "T3ProjectFileLoadError",
-  "T3ProjectFileLoader",
-  "T3ProjectFileScript",
-  "T3ProjectFileState",
-  "T3ReactionCreate",
-  "T3ReactionDelete",
-  "T3ReviewDiff",
-  "T3ReviewDiffModule",
-  "T3ReviewDiffNative",
-  "T3ReviewDiffSurface",
-  "T3ReviewDiffView",
-  "T3SECRET",
-  "T3ScrollEdgeBleedView",
-  "T3SecretInput",
-  "T3SecretInputModule",
-  "T3SecretInputView",
-  "T3SegmentedControlView",
-  "T3ServerConfig",
-  "T3ShowcaseReadyScene",
-  "T3ShowcaseScene",
-  "T3SidebarTabBarView",
-  "T3SnapShot",
-  "T3SnapShotExtension",
-  "T3SocksConnection",
-  "T3SocksListener",
-  "T3SourceText",
-  "T3SourceTextCls",
-  "T3SourceTextComponentDescriptor",
-  "T3SourceTextComponentName",
-  "T3SourceTextEllipsizeMode",
-  "T3SourceTextEventEmitter",
-  "T3SourceTextManager",
-  "T3SourceTextNativeComponent",
-  "T3SourceTextNativeComponent_h",
-  "T3SourceTextOutsideTapCoordinator",
-  "T3SourceTextOutsideTapCoordinatorForWindow",
-  "T3SourceTextOutsideTapCoordinatorKey",
-  "T3SourceTextOutsideTapTarget",
-  "T3SourceTextProps",
-  "T3SourceTextRun",
-  "T3SourceTextRunCls",
-  "T3SourceTextRunComponentDescriptor",
-  "T3SourceTextRunComponentName",
-  "T3SourceTextRunEventEmitter",
-  "T3SourceTextRunFontStyle",
-  "T3SourceTextRunFontWeight",
-  "T3SourceTextRunManager",
-  "T3SourceTextRunNativeComponent",
-  "T3SourceTextRunNativeComponent_h",
-  "T3SourceTextRunProps",
-  "T3SourceTextRunShadowNode",
-  "T3SourceTextRunSpec_registerComponentDescriptorsFromCodegen",
-  "T3SourceTextRunState",
-  "T3SourceTextRunTextAlign",
-  "T3SourceTextRunTextDecorationLine",
-  "T3SourceTextRunTextDecorationStyle",
-  "T3SourceTextShadowNode",
-  "T3SourceTextSpec",
-  "T3SourceTextSpec_registerComponentDescriptorsFromCodegen",
-  "T3SourceTextStateReal",
-  "T3SourceTextView",
-  "T3State",
-  "T3StopEasSimulatorSession",
-  "T3StopEasSimulatorSessionDeviceRunSessionDeviceRunSessionMutation",
-  "T3StrRep",
-  "T3TaskCache",
-  "T3Team",
-  "T3TeamTeamsNodesTeam",
-  "T3TeamTeamsTeamConnection",
-  "T3TerminalModule",
-  "T3TerminalNative",
-  "T3TerminalSurface",
-  "T3TerminalView",
-  "T3Thread",
-  "T3ToolSentence",
-  "T3ToolSummaryCall",
-  "T3TunnelAccess",
-  "T3TunnelDiagnostics",
-  "T3TunnelFailure",
-  "T3TunnelWebView",
-  "T3Viewer",
-  "T3ViewerTeamsNodesTeam",
-  "T3ViewerTeamsTeamConnection",
-  "T3VoiceTranscription",
-  "T3VoiceTranscriptionModule",
-  "T3WebSocket",
-  "T3WebSocketModule",
-  "T3WidgetExpiry",
-  "T3WidgetExpiryModule",
-  "T3Wordmark",
-  "T3WorkspaceNavigation",
-  "T3WorkspaceNavigationModule",
-  "T3WorkspaceNavigationView",
-  "T3WorkspaceOrientationSubscriber",
-  "\\nT3",
-  "__t3Behavior",
-  "__t3BehaviorProbe",
-  "__t3DesktopPreviewRecordingCapture",
-  "__t3McpAppReceive",
-  "__t3PreviewFocus",
-  "__t3PreviewUnloaded$",
-  "__t3Recorder",
-  "__t3RenderCounter",
-  "__t3RenderCounterOpen",
-  "__t3RenderCounterReload",
-  "__t3RenderCounterStart",
-  "__t3RenderCounterStop",
-  "__t3ServerMetrics",
-  "__t3ServerMetricsBallast",
-  "__t3UiFrames",
-  "__t3UiFramesOn",
-  "__t3Xss",
-  "allT3",
-  "archiveT3Home",
-  "buildRemoteT3RunnerScript",
-  "buildT3ProjectFileJsonSchema",
-  "compactT3McpToolOutput",
-  "configuredT3Dirs",
-  "decodeT3ProjectFile",
-  "decodeT3ProjectFileJson",
-  "devRemoteT3ServerEntryPath",
-  "envT3Home",
-  "fakeT3",
-  "fakeT3Serve",
-  "hasT3Extension",
-  "hasT3Mcp",
-  "isAntigravityT3McpRequest",
-  "isT3ManagedWorktree",
-  "isT3Name",
-  "isT3OwnedPath",
-  "layerT3Home",
-  "logT3ProjectFileLoadError",
-  "materializePiT3McpExtension",
-  "mount_T3abc",
-  "normalizeT3McpToolLabel",
-  "notT3",
-  "ownT3Home",
-  "parentEnvWithoutT3Home",
-  "parseT3Home",
-  "parseT3McpToolName",
-  "parseT3ProjectFile",
-  "pathWithT3",
-  "peekT3ProjectFile",
-  "pendingT3ConnectRemoval",
-  "piT3McpExtensionDestPath",
-  "prependT3OrchestrationInstructions",
-  "raisedByT3",
-  "readT3ProjectFile",
-  "realT3Dirs",
-  "resolveT3ConnectTurnOn",
-  "resolveT3McpSummaryAction",
-  "resolveT3McpToolDefinition",
-  "resolveT3McpToolId",
-  "resolveT3McpToolName",
-  "resolveT3McpToolPresentation",
-  "resolveT3ToolName",
-  "resolveWorktreeT3Home",
-  "resolvedT3Home",
-  "resolvedT3Tool",
-  "setPendingT3ConnectRemoval",
-  "summarizeT3ToolCalls",
-  "t3AcpPromptWithInstructions",
-  "t3Action",
-  "t3Call",
-  "t3CodeRange",
-  "t3CodeVersion",
-  "t3ConnectMcpUrl",
-  "t3ConnectState",
-  "t3ConnectTroubleshootingUrl",
-  "t3Context",
-  "t3ContextReport",
-  "t3Default",
-  "t3Dirs",
-  "t3Export",
-  "t3File",
-  "t3FirstResponder",
-  "t3GatedLoads",
-  "t3Home",
-  "t3InputDecoders",
-  "t3McpApp",
-  "t3McpExtension",
-  "t3McpServer",
-  "t3McpServerName",
-  "t3McpToolPresentation",
-  "t3McpToolPresentationCopy",
-  "t3MintCredential",
-  "t3OrchestrationPrompt",
-  "t3OrchestrationSystemPrompt",
-  "t3ProjectFile",
-  "t3ProjectFileData",
-  "t3ProjectFileDefaults",
-  "t3ProjectFileQuery",
-  "t3Requests",
-  "t3Rules",
-  "t3Server",
-  "t3Servers",
-  "t3SessionLoadReady",
-  "t3SourceTools",
-  "t3SqliteStateCommand",
-  "t3SubagentContext",
-  "t3SystemAppend",
-  "t3TanstackSourcePull",
-  "t3TestResume",
-  "t3ToolResultIndicatesFailure",
-  "t3ToolSentence",
-  "t3ToolSentences",
-  "t3ToolStatusKey",
-  "t3ToolSummary",
-  "t3ToolSummaryCall",
-  "t3Tools",
-  "t3Turn",
-  "t3Url",
-  "t3agentnotifications",
-  "t3composereditor",
-  "t3connect",
-  "t3dev",
-  "t3env_$",
-  "t3env_",
-  "t3env_credential_secret",
-  "t3env_sensitive",
-  "t3highlights",
-  "t3highlightsOnLoad",
-  "t3nativecontrols",
-  "t3previewtunnel",
-  "t3reviewdiff",
-  "t3terminal",
-  "t3voicetranscription",
-  "t3widgetexpiry",
-  "toT3ProjectFile",
-  "useT3ConnectAccountPage",
-  "useT3ConnectAuthPrompt",
-  "useT3ConnectTurnOn",
-  "useT3ProjectFileScripts",
-  "useT3ProjectFileState",
-  "visibleT3Tools",
-  "withT3",
-  "withoutT3McpToolSummary",
-  "wslT3Home",
-];
-
-// O3: bare rules, checked for positional series (t1, t2, t3) and instance or telecom names.
+// O3: bare rules, checked for positional series (a t0 to t9 sibling anywhere in the file) and
+// instance or telecom names.
 export const O3_RULES: ReadonlyArray<string> = ["lower-bare", "upper-bare"];
+
+// O3: contexts a reviewer confirmed as the brand despite a sibling elsewhere in the file.
+export const O3_REVIEWED: ReadonlyArray<RegExp> = [
+  // The CLI program name; the file also has an unrelated thread id "t1".
+  /cloudEnabled: true \}\), "t3"\)\]/,
+];
 
 // O4: contexts of renames beside base64-like data that a reviewer confirmed as the brand.
 export const O4_REVIEWED: ReadonlyArray<RegExp> = [
@@ -1887,4 +1941,13 @@ export const REGRESSIONS: ReadonlyArray<readonly [input: string, output: string]
   ["t3_codepage", "desk_codepage"],
   ["visibleT3Tools", "visibleDeskTools"],
   ["\\t3m10s", "\\t3m10s"],
+  ["npx t3@latest", "npx @upware/desk@latest"],
+  ["npm install -g t3@1.2.3", "npm install -g @upware/desk@1.2.3"],
+  ["T3+Code+Mobile", "Desk+Mobile"],
+  ["https://T3.Codes/x", "https://desk.invalid/x"],
+  ["https://t3.sh/install", "https://desk.invalid/install"],
+  ["legal@t3.tools", "legal@upware.desk.invalid"],
+  ["https://t3code.dev", "https://desk.invalid"],
+  ["com.t3tools.t3code.dev", "com.upware.desk.dev"],
+  ["pingdotgg/uploadthing", "upware-ops/uploadthing"],
 ];

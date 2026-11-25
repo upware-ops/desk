@@ -23,24 +23,29 @@ export interface TreeEntry {
   readonly path: string;
 }
 
+export interface GitOptions {
+  readonly input?: string | Buffer;
+  readonly indexFile?: string;
+  readonly cwd?: string;
+  readonly env?: Readonly<Record<string, string>>;
+}
+
 const SENTINELS = /[\uF8F0\uF8F1]/;
-const REFERENCES = ".repos/**";
+export const REFERENCES = ".repos/**";
 
 let repoRoot: string | undefined;
 
-export const git = (
-  args: ReadonlyArray<string>,
-  input: string | Buffer = "",
-  indexFile?: string,
-) => {
+export const git = (args: ReadonlyArray<string>, options: GitOptions = {}) => {
   repoRoot ??= NodeChildProcess.execFileSync("git", ["rev-parse", "--show-toplevel"], {
     cwd: import.meta.dirname,
     encoding: "utf8",
   }).trim();
-  const result = NodeChildProcess.spawnSync("git", ["-C", repoRoot, ...args], {
-    input,
+  const env = { ...process.env, ...options.env };
+  if (options.indexFile !== undefined) env.GIT_INDEX_FILE = options.indexFile;
+  const result = NodeChildProcess.spawnSync("git", ["-C", options.cwd ?? repoRoot, ...args], {
+    input: options.input ?? "",
     maxBuffer: 2 ** 31,
-    env: indexFile === undefined ? process.env : { ...process.env, GIT_INDEX_FILE: indexFile },
+    env,
   });
   if (result.status !== 0) {
     throw new Error(`git ${args.join(" ")} failed: ${result.stderr.toString().trim()}`);
@@ -66,7 +71,9 @@ export const readTree = (treeish: string): Array<TreeEntry> => {
 
 export const readBlobs = (shas: Iterable<string>) => {
   const wanted = [...new Set(shas)];
-  const output = git(["cat-file", "--batch"], wanted.map((sha) => `${sha}\n`).join(""));
+  const output = git(["cat-file", "--batch"], {
+    input: wanted.map((sha) => `${sha}\n`).join(""),
+  });
   const blobs = new Map<string, Buffer>();
   let offset = 0;
   for (const sha of wanted) {
@@ -101,6 +108,8 @@ const globPattern = (glob: string) => {
 
 export const matchesAny = (path: string, patterns: "*" | ReadonlyArray<string>) =>
   patterns === "*" || patterns.some((glob) => globPattern(glob).test(path));
+
+export const isLiteralPath = (glob: string) => !/[*?{[]/.test(glob);
 
 const PATH_RULES = CONTENT_RULES.filter((rule) => rule.appliesToPaths);
 
@@ -144,7 +153,7 @@ export const decodeText = (bytes: Buffer, path: string) => {
 // Stored deflate blocks and a fixed header: zlib builds compress differently, so this is the only
 // byte-identical output across Node binaries and platforms.
 const gzipStored = (data: Buffer) => {
-  const parts = [Buffer.from([0x1f, 0x8b, 8, 0, 0, 0, 0, 0, 0, 3])];
+  const parts: Array<Buffer> = [Buffer.from([0x1f, 0x8b, 8, 0, 0, 0, 0, 0, 0, 3])];
   let offset = 0;
   do {
     const block = data.subarray(offset, offset + 0xffff);
@@ -164,12 +173,19 @@ const gzipStored = (data: Buffer) => {
 
 const withoutSchemaLine = (text: string) => {
   const kept = text.replace(/^[ \t]*"\$schema"[ \t]*:[^\n]*\n/m, "");
-  JSON.parse(kept);
+  try {
+    JSON.parse(kept);
+  } catch (error) {
+    throw new Error(`${HOST_PROJECT_FILE} without its $schema line: ${String(error)}`);
+  }
   if (kept.includes('"$schema"')) throw new Error(`${HOST_PROJECT_FILE} kept its $schema entry`);
   return kept;
 };
 
-const writeTree = (entries: ReadonlyArray<TreeEntry>, contents: ReadonlyMap<string, Buffer>) => {
+export const writeTree = (
+  entries: ReadonlyArray<TreeEntry>,
+  contents: ReadonlyMap<string, Buffer>,
+) => {
   const scratch = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "fork-transform-"));
   try {
     const files = [...contents].map(([path, content], index) => {
@@ -177,10 +193,9 @@ const writeTree = (entries: ReadonlyArray<TreeEntry>, contents: ReadonlyMap<stri
       NodeFS.writeFileSync(file, content);
       return { path, file };
     });
-    const shas = git(
-      ["hash-object", "-w", "--no-filters", "--stdin-paths"],
-      files.map(({ file }) => `${file}\n`).join(""),
-    )
+    const shas = git(["hash-object", "-w", "--no-filters", "--stdin-paths"], {
+      input: files.map(({ file }) => `${file}\n`).join(""),
+    })
       .toString()
       .split("\n");
     const written = new Map(files.map(({ path }, index) => [path, shas[index] ?? ""]));
@@ -188,13 +203,16 @@ const writeTree = (entries: ReadonlyArray<TreeEntry>, contents: ReadonlyMap<stri
     const info = entries
       .map(({ mode, sha, path }) => `${mode} ${written.get(path) ?? sha}\t${path}\0`)
       .join("");
-    git(["update-index", "-z", "--index-info"], info, indexFile);
-    return git(["write-tree"], undefined, indexFile).toString().trim();
+    git(["update-index", "-z", "--index-info"], { input: info, indexFile });
+    return git(["write-tree"], { indexFile }).toString().trim();
   } finally {
     NodeFS.rmSync(scratch, { recursive: true, force: true });
   }
 };
 
+export type DriftKind = "passthrough" | "forkOwned" | "binary";
+
+// Protected and binary paths that differ from the reviewed snapshot, for a human to look at.
 export const driftSince = (commit: string) => {
   try {
     const fields = git([
@@ -202,29 +220,47 @@ export const driftSince = (commit: string) => {
       "-r",
       "-z",
       "--no-renames",
-      "--name-status",
+      "--raw",
       REVIEWED_UPSTREAM,
       commit,
     ])
       .toString("utf8")
       .split("\0");
-    const changes: Array<{ status: string; path: string; kind: "passthrough" | "forkOwned" }> = [];
+    const changes: Array<{ status: string; path: string; kind: DriftKind }> = [];
+    const unclassified: Array<{ status: string; path: string; sha: string }> = [];
     for (let index = 0; index + 1 < fields.length; index += 2) {
-      const status = fields[index] ?? "";
+      const [, , oldSha = "", newSha = "", status = ""] = (fields[index] ?? "").split(" ");
       const path = fields[index + 1] ?? "";
       if (matchesAny(path, [REFERENCES])) continue;
       if (matchesAny(path, FORK_OWNED)) changes.push({ status, path, kind: "forkOwned" });
       else if (matchesAny(path, PASSTHROUGH)) changes.push({ status, path, kind: "passthrough" });
+      else unclassified.push({ status, path, sha: status === "D" ? oldSha : newSha });
     }
+    const blobs = readBlobs(
+      unclassified.filter(({ sha }) => !/^0+$/.test(sha)).map(({ sha }) => sha),
+    );
+    for (const { status, path, sha } of unclassified) {
+      const bytes = blobs.get(sha);
+      if (bytes !== undefined && isBinary(bytes)) changes.push({ status, path, kind: "binary" });
+    }
+    changes.sort((left, right) => (left.path < right.path ? -1 : left.path > right.path ? 1 : 0));
     return { reviewed: REVIEWED_UPSTREAM, changes };
   } catch (error) {
     return { reviewed: REVIEWED_UPSTREAM, error: String(error) };
   }
 };
 
-export const transform = (commitish: string) => {
-  const started = process.hrtime.bigint();
-  const commit = resolve(`${commitish}^{commit}`);
+export interface RuleStat {
+  readonly order: number;
+  readonly id: string;
+  readonly kind: string;
+  readonly anchored: boolean;
+  readonly matches: number;
+  readonly files: number;
+}
+
+// The phase-A rewrite of one snapshot, on git objects only.
+export const rewriteSnapshot = (commit: string) => {
   const upstream = readTree(commit);
   const files = {
     tracked: 0,
@@ -237,8 +273,8 @@ export const transform = (commitish: string) => {
     symlinks: 0,
     templates: 0,
   };
-  const ruleTotals = new Map<string, { matches: number; files: number }>();
-  const scopeHits = new Map<string, number>();
+  // Rule id to the upstream paths it matched, with the match count per path.
+  const hits = new Map<string, Map<string, number>>();
   const derived: Record<string, { from: string; rules: Record<string, number> }> = {};
   const output: Array<TreeEntry> = [];
   const contents = new Map<string, Buffer>();
@@ -249,10 +285,11 @@ export const transform = (commitish: string) => {
 
   const readable = upstream.filter(
     ({ mode, path }) =>
-      (mode === "100644" || mode === "100755") &&
+      (mode === "100644" || mode === "100755" || mode === "120000") &&
       !matchesAny(path, [REFERENCES]) &&
       !matchesAny(path, FORK_OWNED) &&
-      (!matchesAny(path, PASSTHROUGH) ||
+      (mode === "120000" ||
+        !matchesAny(path, PASSTHROUGH) ||
         path === HOST_PROJECT_FILE ||
         matchesAny(path, [GZIP_TEMPLATES])),
   );
@@ -261,7 +298,11 @@ export const transform = (commitish: string) => {
 
   const rewrite = (text: string, path: string, into?: string) => {
     const result = applyRules(text, path);
-    for (const [id, count] of result.counts) scopeHits.set(id, (scopeHits.get(id) ?? 0) + count);
+    for (const [id, count] of result.counts) {
+      const paths = hits.get(id) ?? new Map<string, number>();
+      paths.set(path, (paths.get(path) ?? 0) + count);
+      hits.set(id, paths);
+    }
     if (into !== undefined)
       derived[into] = { from: path, rules: Object.fromEntries(result.counts) };
     if (SENTINELS.test(result.text)) throw new Error(`a sentinel survives in ${into ?? path}`);
@@ -290,7 +331,16 @@ export const transform = (commitish: string) => {
       if (bytes !== undefined) contents.set(at, bytes);
     };
 
-    if (entry.mode === "120000" || entry.mode === "160000") {
+    if (entry.mode === "120000") {
+      files.symlinks++;
+      const target = NodePath.posix.normalize(
+        NodePath.posix.join(NodePath.posix.dirname(entry.path), content(entry.sha).toString()),
+      );
+      if (!target.startsWith("../") && renamePath(target) !== target) {
+        throw new Error(`symlink ${entry.path} points at ${target}, which the path rules rename`);
+      }
+      emit();
+    } else if (entry.mode === "160000") {
       files.symlinks++;
       emit();
     } else if (entry.path === HOST_PROJECT_FILE) {
@@ -312,10 +362,6 @@ export const transform = (commitish: string) => {
       files.text++;
       const text = decodeText(content(entry.sha), entry.path);
       const result = rewrite(text, entry.path);
-      for (const [id, count] of result.counts) {
-        const total = ruleTotals.get(id) ?? { matches: 0, files: 0 };
-        ruleTotals.set(id, { matches: total.matches + count, files: total.files + 1 });
-      }
       if (result.text === text) emit();
       else {
         files.changed++;
@@ -332,44 +378,84 @@ export const transform = (commitish: string) => {
         throw new Error(`${file} becomes a file where ${source} needs a directory`);
     }
   }
-  const unanchored = CONTENT_RULES.filter((rule) => rule.anchored && !scopeHits.has(rule.id));
-  if (unanchored.length > 0) {
-    throw new Error(
-      `anchored rules matched nothing: ${unanchored.map((rule) => rule.id).join(", ")}`,
-    );
+
+  const rules: Array<RuleStat> = CONTENT_RULES.map(({ order, id, kind, anchored }) => {
+    const paths = hits.get(id) ?? new Map<string, number>();
+    return {
+      order,
+      id,
+      kind,
+      anchored,
+      matches: [...paths.values()].reduce((sum, count) => sum + count, 0),
+      files: paths.size,
+    };
+  });
+  const unanchored = CONTENT_RULES.filter((rule) => rule.anchored).flatMap((rule) => {
+    const paths = hits.get(rule.id);
+    if (paths === undefined) return [rule.id];
+    const missing =
+      rule.scope === "*"
+        ? []
+        : rule.scope.filter((glob) => isLiteralPath(glob) && !paths.has(glob));
+    return missing.length > 0 ? [`${rule.id} (${missing.join(", ")})`] : [];
+  });
+
+  return {
+    upstream,
+    output,
+    contents,
+    unanchored,
+    stats: {
+      input: { commit, tree: resolve(`${commit}^{tree}`) },
+      files,
+      pathsMoved: moves.length,
+      rules,
+      derived,
+      moves,
+      dropped,
+    },
+  };
+};
+
+// Rules whose match or file count differs from the reviewed snapshot: upstream moved under them.
+export const ruleDrift = (now: ReadonlyArray<RuleStat>, reviewed: ReadonlyArray<RuleStat>) => {
+  const before = new Map(reviewed.map((rule) => [rule.id, rule]));
+  return now.flatMap((rule) => {
+    const old = before.get(rule.id);
+    if (old !== undefined && old.matches === rule.matches && old.files === rule.files) return [];
+    return [
+      {
+        id: rule.id,
+        anchored: rule.anchored,
+        reviewed: old === undefined ? null : { matches: old.matches, files: old.files },
+        now: { matches: rule.matches, files: rule.files },
+      },
+    ];
+  });
+};
+
+export const transform = (commitish: string) => {
+  const commit = resolve(`${commitish}^{commit}`);
+  const snapshot = rewriteSnapshot(commit);
+  if (snapshot.unanchored.length > 0) {
+    throw new Error(`anchored rules matched nothing: ${snapshot.unanchored.join(", ")}`);
   }
 
-  const tree = writeTree(output, contents);
+  const tree = writeTree(snapshot.output, snapshot.contents);
   const written = readTree(tree);
   const modes = (entries: ReadonlyArray<TreeEntry>) =>
     entries
       .map(({ mode }) => mode)
       .sort()
       .join();
-  if (written.length !== output.length || modes(written) !== modes(output)) {
-    throw new Error(`tree ${tree} does not hold the ${output.length} transformed entries`);
+  if (written.length !== snapshot.output.length || modes(written) !== modes(snapshot.output)) {
+    throw new Error(`tree ${tree} does not hold the ${snapshot.output.length} transformed entries`);
   }
-  if (files.references > 0 && resolve(`${tree}:.repos`) !== resolve(`${commit}:.repos`)) {
+  if (
+    snapshot.stats.files.references > 0 &&
+    resolve(`${tree}:.repos`) !== resolve(`${commit}:.repos`)
+  ) {
     throw new Error(`tree ${tree} changed .repos`);
   }
-  return {
-    tree,
-    stats: {
-      input: { commitish, commit, tree: resolve(`${commit}^{tree}`) },
-      output: { tree },
-      wallSeconds: Number(process.hrtime.bigint() - started) / 1e9,
-      files,
-      pathsMoved: moves.length,
-      rules: CONTENT_RULES.map(({ order, id, kind, anchored }) => ({
-        order,
-        id,
-        kind,
-        anchored,
-        ...(ruleTotals.get(id) ?? { matches: 0, files: 0 }),
-      })),
-      derived,
-      moves,
-      dropped,
-    },
-  };
+  return { tree, stats: { ...snapshot.stats, input: { commitish, ...snapshot.stats.input } } };
 };

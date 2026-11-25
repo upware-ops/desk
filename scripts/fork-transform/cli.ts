@@ -1,60 +1,152 @@
 // @effect-diagnostics nodeBuiltinImport:off - runs on a fresh checkout before `vp i`, so only Node built-ins exist.
-// Phase A of the upstream-to-Desk transform. `transform` prints the tree id that the toolchain
-// regenerators (formatter, i18n re-key, lockfile, generated code) take as their input.
-//
-//   node scripts/fork-transform/cli.ts transform <commit-ish> [--json <path>]
-//   node scripts/fork-transform/cli.ts verify <tree-ish> --upstream <commit-ish> [--json <path>]
+// The upstream-to-Desk transform: phase A rewrites git objects, phase B runs the toolchain's
+// regenerators in a worktree, verify checks a result, sync commits T(upstream) to the mirror branch.
 import * as NodeFS from "node:fs";
 import * as NodeUtil from "node:util";
 
-import { driftSince, resolve, transform } from "./transform.ts";
+import { regenerate } from "./phase-b.ts";
+import { REVIEWED_UPSTREAM } from "./rules.ts";
+import { MIRROR_BRANCH, sync } from "./sync.ts";
+import {
+  driftSince,
+  resolve,
+  rewriteSnapshot,
+  ruleDrift,
+  transform,
+  type RuleStat,
+} from "./transform.ts";
 import { verify } from "./verify.ts";
 
-const { positionals, values } = NodeUtil.parseArgs({
-  allowPositionals: true,
-  options: { json: { type: "string" }, upstream: { type: "string" } },
-});
-const [command, target] = positionals;
+const USAGE = `usage: cli.ts transform <commit-ish> (--work <dir> | --phase-a) [--json <path>]
+       cli.ts verify <tree-ish> --upstream <commit-ish> [--mainline] [--json <path>]
+       cli.ts sync --work <dir> [--to <commit>] [--branch <name>] [--dry-run] [--json <path>]
+`;
 
-const writeJson = (value: unknown) => {
-  if (values.json !== undefined)
-    NodeFS.writeFileSync(values.json, `${JSON.stringify(value, null, 2)}\n`);
+const say = (line: string) => process.stderr.write(`${line}\n`);
+
+const reportDrift = (commit: string) => {
+  const drift = driftSince(commit);
+  if ("error" in drift) say(`Drift unknown: ${drift.error}`);
+  else if (drift.changes.length > 0) {
+    say(`Changed since the reviewed snapshot ${drift.reviewed}:`);
+    for (const { status, path, kind } of drift.changes) say(`  ${status} ${path} (${kind})`);
+  }
+  return drift;
 };
 
-const run = () => {
-  if (command === "transform" && target !== undefined) {
-    const drift = driftSince(resolve(`${target}^{commit}`));
-    if ("error" in drift) process.stderr.write(`Drift unknown: ${drift.error}\n`);
-    else if (drift.changes.length > 0) {
-      process.stderr.write(
-        `Changed since the reviewed snapshot ${drift.reviewed}:\n${drift.changes
-          .map(({ status, path, kind }) => `  ${status} ${path} (${kind})`)
-          .join("\n")}\n`,
-      );
+const reportRuleDrift = (commit: string, rules: ReadonlyArray<RuleStat>) => {
+  if (commit === resolve(`${REVIEWED_UPSTREAM}^{commit}`)) return [];
+  const changes = ruleDrift(rules, rewriteSnapshot(resolve(`${REVIEWED_UPSTREAM}^{commit}`)).stats.rules);
+  if (changes.length > 0) {
+    say(`Rule matches/files changed since ${REVIEWED_UPSTREAM.slice(0, 10)}:`);
+    for (const change of changes) {
+      const before = change.reviewed === null ? "new" : `${change.reviewed.matches}/${change.reviewed.files}`;
+      say(`  ${change.id}${change.anchored ? " (anchored)" : ""}: ${before} -> ${change.now.matches}/${change.now.files}`);
     }
-    const { tree, stats } = transform(target);
-    writeJson({ ...stats, drift });
-    process.stdout.write(`${tree}\n`);
-  } else if (command === "verify" && target !== undefined && values.upstream !== undefined) {
-    const report = verify(target, values.upstream);
-    writeJson(report);
-    for (const line of report.summary) process.stdout.write(`${line}\n`);
-    for (const hit of report.unexplained) {
-      process.stdout.write(`  ${hit.check} ${hit.path}: ${JSON.stringify(hit.context)}\n`);
-    }
-    process.exitCode = report.unexplained.length > 0 ? 1 : 0;
-  } else {
-    process.stderr.write(
-      "usage: cli.ts transform <commit-ish> [--json <path>]\n" +
-        "       cli.ts verify <tree-ish> --upstream <commit-ish> [--json <path>]\n",
-    );
-    process.exitCode = 2;
+  }
+  return changes;
+};
+
+const reportVerify = (report: ReturnType<typeof verify>) => {
+  for (const line of report.summary) say(line);
+  if (report.newTokens.glued.length + report.newTokens.identifiers.length > 0) {
+    say(`New identifiers since ${REVIEWED_UPSTREAM.slice(0, 10)} (review, then raise REVIEWED_UPSTREAM):`);
+    for (const token of [...report.newTokens.glued, ...report.newTokens.identifiers]) say(`  ${token}`);
+  }
+  for (const hit of report.unexplained) say(`  ${hit.check} ${hit.path}: ${JSON.stringify(hit.context)}`);
+};
+
+// Phase A, with its drift reported even when an anchored rule fails it.
+const phaseA = (commit: string) => {
+  const drift = reportDrift(commit);
+  try {
+    const result = transform(commit);
+    return { ...result, drift, ruleDrift: reportRuleDrift(commit, result.stats.rules) };
+  } catch (error) {
+    reportRuleDrift(commit, rewriteSnapshot(commit).stats.rules);
+    throw error;
   }
 };
 
-try {
-  run();
-} catch (error) {
-  process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
-  process.exitCode = 1;
+const main = (argv: ReadonlyArray<string>) => {
+  let parsed;
+  try {
+    parsed = NodeUtil.parseArgs({
+      args: [...argv],
+      allowPositionals: true,
+      options: {
+        json: { type: "string" },
+        upstream: { type: "string" },
+        work: { type: "string" },
+        to: { type: "string" },
+        branch: { type: "string" },
+        "phase-a": { type: "boolean" },
+        mainline: { type: "boolean" },
+        "dry-run": { type: "boolean" },
+      },
+    });
+  } catch (error) {
+    process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n${USAGE}`);
+    return 2;
+  }
+  const { positionals, values } = parsed;
+  const [command, target] = positionals;
+  const writeJson = (value: unknown) => {
+    if (values.json !== undefined) NodeFS.writeFileSync(values.json, `${JSON.stringify(value, null, 2)}\n`);
+  };
+
+  if (command === "transform" && target !== undefined && (values.work !== undefined) !== (values["phase-a"] === true)) {
+    const commit = resolve(`${target}^{commit}`);
+    const a = phaseA(commit);
+    if (values.work === undefined) {
+      writeJson({ phaseA: { tree: a.tree, stats: a.stats }, drift: a.drift, ruleDrift: a.ruleDrift });
+      process.stdout.write(`${a.tree}\n`);
+      return 0;
+    }
+    say(`phase A tree ${a.tree}`);
+    const b = regenerate(commit, a.tree, values.work, say);
+    const report = verify(b.tree, commit);
+    reportVerify(report);
+    writeJson({ phaseA: { tree: a.tree, stats: a.stats }, phaseB: b, verify: report, drift: a.drift, ruleDrift: a.ruleDrift });
+    if (report.unexplained.length > 0) {
+      say(`verify failed on ${b.tree}`);
+      return 1;
+    }
+    process.stdout.write(`${b.tree}\n`);
+    return 0;
+  }
+  if (command === "verify" && target !== undefined && values.upstream !== undefined) {
+    const report = verify(target, values.upstream, { mainline: values.mainline === true });
+    writeJson(report);
+    reportVerify(report);
+    return report.unexplained.length > 0 ? 1 : 0;
+  }
+  if (command === "sync" && target === undefined && values.work !== undefined) {
+    const commit = values.to === undefined ? undefined : values.to;
+    if (commit !== undefined) {
+      reportDrift(resolve(`${commit}^{commit}`));
+    }
+    const result = sync(
+      { to: commit, work: values.work, branch: values.branch ?? MIRROR_BRANCH, dryRun: values["dry-run"] === true },
+      say,
+    );
+    writeJson(result);
+    if ("verify" in result && result.verify !== undefined) reportVerify(result.verify);
+    if ("failed" in result) return 1;
+    if ("upToDate" in result) say(`${result.branch} already mirrors ${result.target}`);
+    else say(`${result.dryRun ? "would commit" : "committed"} ${result.commit} on ${result.branch}\n${result.message}`);
+    process.stdout.write(`${result.commit}\n`);
+    return 0;
+  }
+  process.stderr.write(USAGE);
+  return 2;
+};
+
+if (import.meta.main) {
+  try {
+    process.exitCode = main(process.argv.slice(2));
+  } catch (error) {
+    process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
+    process.exitCode = 1;
+  }
 }
