@@ -610,6 +610,18 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
       'KEEP a positional fixture id: review comments "t1", "t2", "t3" in one test are a series, not the brand',
   },
   {
+    order: 71,
+    id: "mask-scrub-fixtures",
+    kind: "protect",
+    pattern: /t3/g,
+    replacement: "\uF8F1",
+    scope: ["apps/server/src/feedback/scrubFeedback.test.ts"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "KEEP the feedback scrubber fixtures as upstream wrote them: t3 is the two-letter username the scrubber leaves alone (it skips values under three characters), and desk would be redacted",
+  },
+  {
     order: 80,
     id: "fork-notice-agents",
     kind: "fork",
