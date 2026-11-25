@@ -28,6 +28,13 @@ export interface ContentRule {
 
 const TEST_FIXTURES = ["**/*.test.*", "evals/**"];
 
+// SVG path data of the T3 glyph inlined upstream, and the Desk mark (assets/prod/logo.svg) that
+// fills the same box of the 128-unit canvas.
+const T3_GLYPH_PATH =
+  "M33.4509 93V47.56H15.5309V37H64.3309V47.56H46.4109V93H33.4509ZM86.7253 93.96C82.832 93.96 78.9653 93.4533 75.1253 92.44C71.2853 91.3733 68.032 89.88 65.3653 87.96L70.4053 78.04C72.5386 79.5867 75.0186 80.8133 77.8453 81.72C80.672 82.6267 83.5253 83.08 86.4053 83.08C89.6586 83.08 92.2186 82.44 94.0853 81.16C95.952 79.88 96.8853 78.12 96.8853 75.88C96.8853 73.7467 96.0586 72.0667 94.4053 70.84C92.752 69.6133 90.0853 69 86.4053 69H80.4853V60.44L96.0853 42.76L97.5253 47.4H68.1653V37H107.365V45.4L91.8453 63.08L85.2853 59.32H89.0453C95.9253 59.32 101.125 60.8667 104.645 63.96C108.165 67.0533 109.925 71.0267 109.925 75.88C109.925 79.0267 109.099 81.9867 107.445 84.76C105.792 87.48 103.259 89.6933 99.8453 91.4C96.432 93.1067 92.0586 93.96 86.7253 93.96Z";
+const DESK_GLYPH_PATH =
+  "M22.5309 37H102.925A7 7 0 0 1 109.925 44V54A7 7 0 0 1 102.925 61H100.925A3 3 0 0 0 97.925 64V89.96A4 4 0 0 1 93.925 93.96H83.925A4 4 0 0 1 79.925 89.96V64A3 3 0 0 0 76.925 61H48.5309A3 3 0 0 0 45.5309 64V89.96A4 4 0 0 1 41.5309 93.96H31.5309A4 4 0 0 1 27.5309 89.96V64A3 3 0 0 0 24.5309 61H22.5309A7 7 0 0 1 15.5309 54V44A7 7 0 0 1 22.5309 37Z";
+
 export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
   {
     order: 10,
@@ -659,6 +666,139 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     appliesToPaths: false,
     purpose:
       "FORK: knip must see scripts/fork-transform/cli.ts, which nothing in the repository imports or runs by path",
+  },
+  {
+    order: 83,
+    id: "fork-glyph-mark",
+    kind: "fork",
+    pattern: new RegExp(T3_GLYPH_PATH.replaceAll(".", "\\."), "g"),
+    replacement: DESK_GLYPH_PATH,
+    scope: ["apps/marketing/src/layouts/Layout.astro", "scripts/mobile-showcase-environment.ts"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "FORK: the inline T3 glyph of the marketing nav mark and the showcase project's favicon becomes the Desk mark; the viewBox stays",
+  },
+  {
+    order: 84,
+    id: "fork-lockup-sidebar",
+    kind: "fork",
+    pattern:
+      /\{\/\* oxlint-disable-next-line t3code\/no-untranslated-copy -- product wordmark \*\/\}\n[ \t]*\{"Code"\}/g,
+    replacement: '{"Desk"}',
+    scope: ["apps/web/src/components/sidebar/SidebarChrome.tsx"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "FORK: the word after the sidebar mark is Desk, not Code; Desk is a proper noun of no-untranslated-copy, so the suppression goes too",
+  },
+  {
+    order: 85,
+    id: "fork-lockup-standalone",
+    kind: "fork",
+    pattern:
+      /\{\/\* oxlint-disable-next-line t3code\/no-untranslated-copy -- product wordmark \*\/\}\n[ \t]*(<span className="text-lg font-medium tracking-tight">)Code(?=<\/span>)/g,
+    replacement: "$1Desk",
+    scope: ["apps/web/src/components/ui/standalone-page.tsx"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose: "FORK: the word after the standalone-page mark, as fork-lockup-sidebar",
+  },
+  {
+    order: 86,
+    id: "fork-lockup-mobile",
+    kind: "fork",
+    pattern: /(?<=const WORDMARK_SUFFIX = ")Code(?=";)/g,
+    replacement: "Desk",
+    scope: ["apps/mobile/src/components/CompactBrandTitle.tsx"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose: "FORK: the word after the mark in the mobile header title",
+  },
+  {
+    order: 87,
+    id: "fork-lockup-marketing",
+    kind: "fork",
+    pattern: /(?<=<span class="nav-brand-name">)Code(?=<\/span>)/g,
+    replacement: "Desk",
+    scope: ["apps/marketing/src/layouts/Layout.astro"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose: "FORK: the word after the marketing nav mark",
+  },
+  {
+    order: 88,
+    id: "fork-banner-sh-top",
+    kind: "fork",
+    pattern: /'██████████ ████████ '( >&2\n {2}printf ' {2}%s\\n' ')    ███       ▄██▀       /g,
+    replacement: "'▄██████████████████▄'$1████████████████████     ",
+    scope: ["scripts/install.sh"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "FORK: installer banner rows 1-2, the T3 letters become the desk mark's top; the label after them is left to the brand rules",
+  },
+  {
+    order: 89,
+    id: "fork-banner-sh-legs",
+    kind: "fork",
+    pattern:
+      /'    ███       ████▄ '( "\$reset" "\$muted" "\$reset\$bold" >&2\n {2}printf ' {2}%s\\n' )'    ███    ▄     ███'( >&2\n {2}printf ' {2}%s\\n' )'    ███    ███████▀ '/g,
+    replacement: "'  ███          ███  '$1'  ███          ███  '$2'  ███          ███  '",
+    scope: ["scripts/install.sh"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose: "FORK: installer banner rows 3-5, the desk mark's legs, 20 columns like the rows above",
+  },
+  {
+    order: 90,
+    id: "fork-banner-ps1",
+    kind: "fork",
+    pattern:
+      /"########## ######## ",\n {4}" {4}### {7}_##\^ {2}",\n {4}" {4}### {7}####_ ",\n {4}" {4}### {4}_ {5}###",\n {4}" {4}### {4}#######\^ "/g,
+    replacement:
+      '"_##################_",\n    "####################",\n    "  ###          ###  ",\n    "  ###          ###  ",\n    "  ###          ###  "',
+    scope: ["scripts/install.ps1"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose: "FORK: the same banner in the PowerShell installer (# full block, ^ upper half, _ lower half)",
+  },
+  {
+    order: 91,
+    id: "fork-security-contact",
+    kind: "fork",
+    pattern:
+      /Report vulnerabilities to \[security@t3\.codes\]\(mailto:security@t3\.codes\)\. The\n\[security policy\]\(\.github\/SECURITY\.md\) covers disclosure and safe harbor\./g,
+    replacement: "Report vulnerabilities as described in the\n[security policy](.github/SECURITY.md).",
+    scope: ["SECURITY.md"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "FORK: the fork has no security mailbox and offers no safe harbor; its .github/SECURITY.md says how to report. Runs before host-t3.codes",
+  },
+  {
+    order: 92,
+    id: "fork-security-txt-contact",
+    kind: "fork",
+    pattern: /"Contact: mailto:security@t3\.codes",/g,
+    replacement: '"Contact: https://github.com/upware-ops/desk/security",',
+    scope: ["apps/marketing/src/pages/.well-known/security.txt.ts"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "FORK: RFC 9116 needs a Contact that reaches someone; desk.invalid does not. Runs before host-t3.codes",
+  },
+  {
+    order: 93,
+    id: "fork-mobile-readme-store",
+    kind: "fork",
+    pattern:
+      /To install the released app from the App Store or Google Play, see \[Mobile app\]\(\.\.\/\.\.\/docs\/user\/install\.md#mobile-app\)\. (?=This guide covers building it from source\.)/g,
+    replacement: "Desk has no released mobile app. ",
+    scope: ["apps/mobile/README.md"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose: "FORK: the fork has no store listings (docs/user/install.md#mobile-app says the same)",
   },
   {
     order: 99,
