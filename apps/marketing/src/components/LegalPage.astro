@@ -1,0 +1,52 @@
+---
+import Layout from "../layouts/Layout.astro";
+
+interface Props {
+  readonly title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<Layout
+  title={`${title} | Desk`}
+  description="Desk is distributed as source code. UpWare operates no hosted service for it."
+>
+  <section class="legal-page container">
+    <h1 class="display">{title}</h1>
+    <p>
+      Desk is distributed as source code at
+      <a href="https://github.com/upware-ops/desk">github.com/upware-ops/desk</a>. UpWare operates no
+      hosted service for it. Policies will be published here before any hosted service exists.
+    </p>
+    <slot />
+  </section>
+</Layout>
+
+<style>
+  .legal-page {
+    max-width: 720px;
+    padding-top: 18vh;
+    padding-bottom: 18vh;
+  }
+
+  .legal-page h1 {
+    margin-bottom: 18px;
+    font-size: clamp(2.25rem, 5vw, 3.5rem);
+  }
+
+  .legal-page :global(p) {
+    color: var(--fg-muted);
+    font-size: 1.05rem;
+    line-height: 1.7;
+  }
+
+  .legal-page :global(p + p) {
+    margin-top: 18px;
+  }
+
+  .legal-page :global(a) {
+    color: var(--fg);
+    text-decoration: underline;
+  }
+</style>

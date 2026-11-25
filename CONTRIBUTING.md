@@ -1,0 +1,35 @@
+# Contributing
+
+Desk is a fork, and most of its code comes from upstream; [FORK.md](FORK.md) explains how those changes arrive. Files that come from upstream are regenerated on every sync, so do not edit one by hand to rename or remove something in it. That kind of change belongs in the fork's transform rules. The [development runbook](docs/operations/00_development.md) covers building and checking a change.
+
+## Prior approval
+
+A pull request that is not a bug fix needs a maintainer's request first; link it. For a bug fix, link the issue that shows the bug, or say why a small fix for an obvious bug needs none.
+
+## Vouched features
+
+Desk has no vouched contributors. [.github/VOUCHED.td](.github/VOUCHED.td) lists only the repository owner, because the repository's automation needs at least one entry.
+
+## One problem
+
+A pull request solves one problem and includes every change that fix needs, across contracts, server, clients, tests, and docs. Put independent fixes and cleanup in their own pull requests.
+
+## Verification
+
+Describe the checks you ran and what you saw for the changed behavior; "tests pass" alone is not enough. UI changes need before and after screenshots, uploaded to the pull request rather than committed.
+
+## Models
+
+If an agent did the work, end the pull request description with the model and harness that did it.
+
+## Open PR limit
+
+While the repository variable `PR_LIMITS_ENFORCE` is `true`, [pr-limits.yml](.github/workflows/pr-limits.yml) closes a new pull request from an author without write access who already has 3 open. Otherwise it only logs what it would do.
+
+## Conflict window
+
+Under the same switch, the workflow asks an author without write access to rebase a pull request that conflicts with its base, and closes it if it still conflicts after 7 days with no activity.
+
+## Closure and reconsideration
+
+A pull request closed for breaking a rule gets a comment that names the rule. To have it reconsidered, fix the problem and comment on it, or open a new pull request that links it.
