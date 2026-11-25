@@ -34,7 +34,8 @@ const upstreamTarget = (to: string | undefined) => {
   if (to !== undefined) {
     const local = tryResolve(`${to}^{commit}`);
     if (local !== undefined) return local;
-    if (!/^[0-9a-f]{40}$/.test(to)) throw new Error(`${to} is not a local commit or a full commit id`);
+    if (!/^[0-9a-f]{40}$/.test(to))
+      throw new Error(`${to} is not a local commit or a full commit id`);
     fetchCommit(to);
     return resolve(`${to}^{commit}`);
   }
@@ -51,7 +52,12 @@ export const mirroredUpstream = (mirrorCommit: string) =>
 
 // One mirror commit holding T(upstream), on the mirror branch and nowhere else.
 export const sync = (
-  options: { readonly to?: string; readonly work: string; readonly branch: string; readonly dryRun: boolean },
+  options: {
+    readonly to: string | undefined;
+    readonly work: string;
+    readonly branch: string;
+    readonly dryRun: boolean;
+  },
   log: (line: string) => void,
 ) => {
   const target = upstreamTarget(options.to);
@@ -83,12 +89,19 @@ export const sync = (
     .trim()
     .split("\n");
   const message = `Mirror upstream ${target.slice(0, 10)} through the Desk transform\n\n${
-    previous === undefined
-      ? "Upstream commit:"
-      : `Upstream commits since ${previous.slice(0, 10)}:`
+    previous === undefined ? "Upstream commit:" : `Upstream commits since ${previous.slice(0, 10)}:`
   }\n${mirrorMessageBody(subjects)}\n\n${TRAILER}: ${target}\n`;
   if (/#\d/.test(message)) throw new Error("the mirror message still links an upstream number");
   const commit = commitTree(phaseB.tree, tip ?? target, message, commitDates(target));
   if (!options.dryRun) git(["update-ref", ref, commit, tip ?? NO_COMMIT]);
-  return { target, branch: ref, commit, dryRun: options.dryRun, message, phaseA, phaseB, verify: report };
+  return {
+    target,
+    branch: ref,
+    commit,
+    dryRun: options.dryRun,
+    message,
+    phaseA,
+    phaseB,
+    verify: report,
+  };
 };

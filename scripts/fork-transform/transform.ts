@@ -176,7 +176,9 @@ const withoutSchemaLine = (text: string) => {
   try {
     JSON.parse(kept);
   } catch (error) {
-    throw new Error(`${HOST_PROJECT_FILE} without its $schema line: ${String(error)}`);
+    throw new Error(`${HOST_PROJECT_FILE} without its $schema line: ${String(error)}`, {
+      cause: error,
+    });
   }
   if (kept.includes('"$schema"')) throw new Error(`${HOST_PROJECT_FILE} kept its $schema entry`);
   return kept;

@@ -5,7 +5,15 @@ import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 
-import { REFERENCES, applyRules, git, matchesAny, readTree, renamePath, resolve } from "./transform.ts";
+import {
+  REFERENCES,
+  applyRules,
+  git,
+  matchesAny,
+  readTree,
+  renamePath,
+  resolve,
+} from "./transform.ts";
 
 export const SYNC_IDENTITY = { name: "Desk Upstream Sync", email: "sync@desk.invalid" };
 
@@ -65,7 +73,12 @@ const upstreamText = (work: Work, path: string) =>
   git(["show", `${work.upstream}:${path}`]).toString("utf8");
 
 // A package.json script run the way pnpm runs it, without vp's task cache.
-const script = (work: Work, upstreamDir: string, name: string, extra: ReadonlyArray<string> = []) => {
+const script = (
+  work: Work,
+  upstreamDir: string,
+  name: string,
+  extra: ReadonlyArray<string> = [],
+) => {
   const dir = renamePath(upstreamDir);
   const command: unknown = readJson(work, NodePath.join(dir, "package.json")).scripts?.[name];
   if (typeof command !== "string") throw new Error(`${dir}/package.json has no ${name} script`);
@@ -77,8 +90,8 @@ const script = (work: Work, upstreamDir: string, name: string, extra: ReadonlyAr
 
 export const MESSAGE_SAMPLE = ["fix(web): links (#123)", "see pingdotgg/t3code#45, #67 and GH-8"];
 
-// GitHub turns "#123", "owner/repo#123" and "GH-123" into cross-references to upstream issues and
-// pull requests; a mirror commit must not create them.
+// GitHub turns a hash or GH- prefix before a number, alone or after owner/repo, into a
+// cross-reference to an upstream issue or pull request; a mirror commit must not create one.
 export const mirrorMessageBody = (subjects: ReadonlyArray<string>) =>
   subjects
     .map(
@@ -112,7 +125,13 @@ export const commitTree = (
     .trim();
 
 export const commitDates = (commit: string) => {
-  const [author = "", committer = ""] = git(["log", "-1", "--format=%ad%n%cd", "--date=raw", commit])
+  const [author = "", committer = ""] = git([
+    "log",
+    "-1",
+    "--format=%ad%n%cd",
+    "--date=raw",
+    commit,
+  ])
     .toString()
     .trim()
     .split("\n");
@@ -152,7 +171,12 @@ const lockKeys = (text: string) => {
   for (const line of text.split("\n")) {
     if (/^\S/.test(line)) section = line.replace(/:.*$/, "");
     else if ((section === "packages" || section === "snapshots") && /^ {2}\S/.test(line)) {
-      keys.add(`${section} ${line.trim().replace(/:(?: \{\})?$/, "").replace(/^'(.*)'$/, "$1")}`);
+      keys.add(
+        `${section} ${line
+          .trim()
+          .replace(/:(?: \{\})?$/, "")
+          .replace(/^'(.*)'$/, "$1")}`,
+      );
     }
   }
   return keys;
@@ -171,7 +195,11 @@ const cargoKeys = (text: string) =>
 
 // Everything that changed must be a renamed workspace or file entry: removed keys, renamed by the
 // content rules, are exactly the added ones.
-export const auditKeys = (before: ReadonlySet<string>, after: ReadonlySet<string>, local: RegExp) => {
+export const auditKeys = (
+  before: ReadonlySet<string>,
+  after: ReadonlySet<string>,
+  local: RegExp,
+) => {
   const removed = [...before].filter((key) => !after.has(key));
   const added = new Set([...after].filter((key) => !before.has(key)));
   const renamed: Array<string> = [];
@@ -240,7 +268,8 @@ const rendered = (value: unknown): string => {
       const children: Array<unknown> = [];
       for (const child of node.map(merge)) {
         const last = children.length - 1;
-        if (typeof child === "string" && typeof children[last] === "string") children[last] += child;
+        if (typeof child === "string" && typeof children[last] === "string")
+          children[last] += child;
         else children.push(child);
       }
       return children.length === 1 && typeof children[0] === "string" ? children[0] : children;
@@ -257,7 +286,8 @@ const contextsIn = (texts: Iterable<string>) => {
   const found = new Set<string>();
   for (const text of texts) {
     for (const match of text.matchAll(CONTEXT)) {
-      const raw = match[1] ?? match[3] ?? (match[2] ?? "").replaceAll("\\'", "'").replaceAll('"', '\\"');
+      const raw =
+        match[1] ?? match[3] ?? (match[2] ?? "").replaceAll("\\'", "'").replaceAll('"', '\\"');
       try {
         found.add(JSON.parse(`"${raw}"`));
       } catch {
@@ -280,7 +310,11 @@ const sourceTexts = (tree: string, appDir: string) => {
   const paths = readTree(tree)
     .map(({ path }) => path)
     .filter((path) => /\.tsx?$/.test(path) && !/\.test\.tsx?$/.test(path))
-    .filter((path) => [appDir, "packages/client-runtime", "packages/shared"].some((dir) => path.startsWith(`${dir}/`)));
+    .filter((path) =>
+      [appDir, "packages/client-runtime", "packages/shared"].some((dir) =>
+        path.startsWith(`${dir}/`),
+      ),
+    );
   return paths.map((path) => git(["show", `${tree}:${path}`]).toString("utf8"));
 };
 
@@ -305,7 +339,9 @@ const rekeyApp = (work: Work, upstreamDir: string, phaseA: string) => {
       JSON.stringify({ ...config, locales: [], files: { gt: { output: `${tmp}/[locale].json` } } }),
     );
     script(work, upstreamDir, "i18n:generate", ["--config", tmpConfig]);
-    generated = JSON.parse(NodeFS.readFileSync(NodePath.join(tmp, `${config.defaultLocale}.json`), "utf8"));
+    generated = JSON.parse(
+      NodeFS.readFileSync(NodePath.join(tmp, `${config.defaultLocale}.json`), "utf8"),
+    );
   } finally {
     NodeFS.rmSync(tmp, { recursive: true, force: true });
   }
@@ -332,14 +368,22 @@ const rekeyApp = (work: Work, upstreamDir: string, phaseA: string) => {
     if (mapping.has(key)) continue;
     const candidates = (byValue.get(rendered(value)) ?? []).filter((to) => !claimed.has(to));
     if (candidates.length === 1) claim(key, candidates[0] ?? "");
-    else if (candidates.length === 0) problems.push(`${key} ${JSON.stringify(value)} has no new key`);
+    else if (candidates.length === 0)
+      problems.push(`${key} ${JSON.stringify(value)} has no new key`);
     else ambiguous.push([key, candidates]);
   }
   if (ambiguous.length > 0) {
     const oldContexts = contextsIn(sourceTexts(work.upstream, upstreamDir));
     const newContexts = contextsIn(sourceTexts(phaseA, dir));
     const pristine: Catalog = JSON.parse(
-      upstreamText(work, NodePath.join(upstreamDir, NodePath.dirname(config.files.gt.output), `${config.defaultLocale}.json`)),
+      upstreamText(
+        work,
+        NodePath.join(
+          upstreamDir,
+          NodePath.dirname(config.files.gt.output),
+          `${config.defaultLocale}.json`,
+        ),
+      ),
     );
     for (const [key, candidates] of ambiguous) {
       const old = recoverKey(key, pristine[key], oldContexts);
@@ -357,19 +401,22 @@ const rekeyApp = (work: Work, upstreamDir: string, phaseA: string) => {
     }
   }
   for (const key of Object.keys(generated)) {
-    if (!claimed.has(key)) problems.push(`${key} ${JSON.stringify(generated[key])} has no old entry`);
+    if (!claimed.has(key))
+      problems.push(`${key} ${JSON.stringify(generated[key])} has no old entry`);
   }
   if (problems.length > 0) throw new Error(`${dir}: ${problems.join("; ")}`);
 
   const translated = (catalog: Catalog, englishCatalog: Catalog) =>
-    Object.keys(catalog).filter((key) => rendered(catalog[key]) !== rendered(englishCatalog[key])).length;
+    Object.keys(catalog).filter((key) => rendered(catalog[key]) !== rendered(englishCatalog[key]))
+      .length;
   const counts: Record<string, { before: number; after: number }> = {};
   const rekeyed = new Map<string, Catalog>();
   for (const [locale, catalog] of catalogs) {
     const next: Catalog = {};
     for (const [key, value] of Object.entries(catalog)) {
       const to = mapping.get(key);
-      if (to === undefined) throw new Error(`${dir}: ${locale}.json has ${key}, which en.json lacks`);
+      if (to === undefined)
+        throw new Error(`${dir}: ${locale}.json has ${key}, which en.json lacks`);
       // English, and a locale entry still equal to it, take the text as gt now extracts it.
       next[to] = rendered(value) === rendered(english[key]) ? generated[to] : value;
     }
@@ -381,13 +428,27 @@ const rekeyApp = (work: Work, upstreamDir: string, phaseA: string) => {
     const before = translated(catalog, english);
     const after = translated(rekeyed.get(locale) ?? {}, newEnglish);
     counts[locale] = { before, after };
-    if (before !== after) throw new Error(`${dir}: ${locale} has ${before} translated entries before and ${after} after`);
-    if (Object.keys(rekeyed.get(locale) ?? {}).sort().join() !== Object.keys(generated).sort().join()) {
+    if (before !== after)
+      throw new Error(
+        `${dir}: ${locale} has ${before} translated entries before and ${after} after`,
+      );
+    if (
+      Object.keys(rekeyed.get(locale) ?? {})
+        .sort()
+        .join() !== Object.keys(generated).sort().join()
+    ) {
       throw new Error(`${dir}: ${locale}.json keys differ from the regenerated English catalog`);
     }
   }
-  for (const [locale, catalog] of rekeyed) writeJson(work, NodePath.join(catalogDir, `${locale}.json`), catalog);
-  return { dir, keys: Object.keys(generated).length, rekeyed: [...mapping].filter(([from, to]) => from !== to).length, ambiguous: ambiguous.length, translated: counts };
+  for (const [locale, catalog] of rekeyed)
+    writeJson(work, NodePath.join(catalogDir, `${locale}.json`), catalog);
+  return {
+    dir,
+    keys: Object.keys(generated).length,
+    rekeyed: [...mapping].filter(([from, to]) => from !== to).length,
+    ambiguous: ambiguous.length,
+    translated: counts,
+  };
 };
 
 interface Regenerator {
@@ -401,7 +462,8 @@ const idempotent = (work: Work, regenerate: () => unknown) => {
   const before = capture(work);
   regenerate();
   const after = capture(work);
-  if (before !== after) throw new Error(`a second run changed ${changedPaths(before, after).join(", ")}`);
+  if (before !== after)
+    throw new Error(`a second run changed ${changedPaths(before, after).join(", ")}`);
 };
 
 const REGENERATORS: ReadonlyArray<Regenerator> = [
@@ -413,7 +475,8 @@ const REGENERATORS: ReadonlyArray<Regenerator> = [
       const before = upstreamText(work, LOCKFILE);
       const after = NodeFS.readFileSync(NodePath.join(work.dir, LOCKFILE), "utf8");
       const audit = auditKeys(lockKeys(before), lockKeys(after), /@t3tools\/|file:|link:/);
-      if (audit.unexplained.length > 0) throw new Error(`lockfile resolutions changed: ${audit.unexplained.join("; ")}`);
+      if (audit.unexplained.length > 0)
+        throw new Error(`lockfile resolutions changed: ${audit.unexplained.join("; ")}`);
       const checksum = (text: string) => /^pnpmfileChecksum: (.*)$/m.exec(text)?.[1] ?? null;
       return { ...audit, pnpmfileChecksum: { before: checksum(before), after: checksum(after) } };
     },
@@ -422,26 +485,43 @@ const REGENERATORS: ReadonlyArray<Regenerator> = [
     name: "cargo-locks",
     run: (work) => {
       for (const dir of discover(resolve(`${work.upstream}^{tree}`), "Cargo.lock")) {
-        run(work, "cargo", ["update", "--workspace", "--offline", "--manifest-path", `${renamePath(dir)}/Cargo.toml`]);
+        run(work, "cargo", [
+          "update",
+          "--workspace",
+          "--offline",
+          "--manifest-path",
+          `${renamePath(dir)}/Cargo.toml`,
+        ]);
       }
     },
     check: (work) =>
       discover(resolve(`${work.upstream}^{tree}`), "Cargo.lock").map((dir) => {
         const manifest = `${renamePath(dir)}/Cargo.toml`;
-        run(work, "cargo", ["update", "--workspace", "--locked", "--offline", "--manifest-path", manifest]);
+        run(work, "cargo", [
+          "update",
+          "--workspace",
+          "--locked",
+          "--offline",
+          "--manifest-path",
+          manifest,
+        ]);
         const audit = auditKeys(
           cargoKeys(upstreamText(work, `${dir}/Cargo.lock`)),
-          cargoKeys(NodeFS.readFileSync(NodePath.join(work.dir, renamePath(dir), "Cargo.lock"), "utf8")),
+          cargoKeys(
+            NodeFS.readFileSync(NodePath.join(work.dir, renamePath(dir), "Cargo.lock"), "utf8"),
+          ),
           /\(workspace\)$/,
         );
-        if (audit.unexplained.length > 0) throw new Error(`${dir}/Cargo.lock changed: ${audit.unexplained.join("; ")}`);
+        if (audit.unexplained.length > 0)
+          throw new Error(`${dir}/Cargo.lock changed: ${audit.unexplained.join("; ")}`);
         return { dir: renamePath(dir), ...audit };
       }),
   },
   {
     name: "graphql-operations",
     run: (work) => {
-      for (const dir of discover(resolve(`${work.upstream}^{tree}`), "graphql.config.ts")) script(work, dir, "generate");
+      for (const dir of discover(resolve(`${work.upstream}^{tree}`), "graphql.config.ts"))
+        script(work, dir, "generate");
     },
     check: (work) => {
       for (const dir of discover(resolve(`${work.upstream}^{tree}`), "graphql.config.ts")) {
@@ -461,9 +541,12 @@ const REGENERATORS: ReadonlyArray<Regenerator> = [
   },
   {
     name: "annotation-css",
-    run: (work) => run(work, process.execPath, ["apps/desktop/scripts/build-preview-annotation-css.mjs"]),
+    run: (work) =>
+      run(work, process.execPath, ["apps/desktop/scripts/build-preview-annotation-css.mjs"]),
     check: (work) =>
-      idempotent(work, () => run(work, process.execPath, ["apps/desktop/scripts/build-preview-annotation-css.mjs"])),
+      idempotent(work, () =>
+        run(work, process.execPath, ["apps/desktop/scripts/build-preview-annotation-css.mjs"]),
+      ),
   },
   {
     name: "agent-context-budget",
@@ -480,13 +563,15 @@ const REGENERATORS: ReadonlyArray<Regenerator> = [
       if (result.status === 0) return { changed: false };
       const output = `${result.stdout}\n${result.stderr}`;
       const measured = [...output.matchAll(/^\+\s+"(\w+)": (\d+),?$/gm)];
-      if (measured.length === 0) throw new Error(`the budget test failed without a measurement:\n${tail(output)}`);
+      if (measured.length === 0)
+        throw new Error(`the budget test failed without a measurement:\n${tail(output)}`);
       const budget = readJson(work, NodePath.join(server, BUDGET_FILE));
       for (const [, key = "", value = ""] of measured) budget[key] = Number(value);
       writeJson(work, NodePath.join(server, BUDGET_FILE), budget);
       return { changed: true, budget };
     },
-    check: (work) => run(work, "vp", ["test", "run", BUDGET_TEST], { cwd: renamePath("apps/server") }),
+    check: (work) =>
+      run(work, "vp", ["test", "run", BUDGET_TEST], { cwd: renamePath("apps/server") }),
   },
   {
     name: "licence-notices",
@@ -509,23 +594,38 @@ const REGENERATORS: ReadonlyArray<Regenerator> = [
   },
 ];
 
-const step = <A>(name: string, effect: () => A): A => {
+// Command output carries timings; only structured results go into the report.
+const step = (name: string, effect: () => unknown) => {
   try {
-    return effect();
+    const result = effect();
+    return typeof result === "string" || result === undefined ? "ok" : result;
   } catch (error) {
-    throw new Error(`phase B ${name} failed: ${error instanceof Error ? error.message : String(error)}`);
+    throw new Error(
+      `phase B ${name} failed: ${error instanceof Error ? error.message : String(error)}`,
+      { cause: error },
+    );
   }
 };
 
 // Phase B: the regenerators that need the toolchain, run in a worktree of this repository.
-export const regenerate = (upstream: string, phaseA: string, workDir: string, log: (line: string) => void) => {
+export const regenerate = (
+  upstream: string,
+  phaseA: string,
+  workDir: string,
+  log: (line: string) => void,
+) => {
   const work: Work = { dir: NodePath.resolve(workDir), upstream };
   const ours = NodePath.resolve(git(["rev-parse", "--git-common-dir"]).toString().trim());
-  const theirs = NodePath.resolve(work.dir, git(["rev-parse", "--git-common-dir"], { cwd: work.dir }).toString().trim());
+  const theirs = NodePath.resolve(
+    work.dir,
+    git(["rev-parse", "--git-common-dir"], { cwd: work.dir }).toString().trim(),
+  );
   if (ours !== theirs) throw new Error(`${work.dir} is not a worktree of this repository`);
   const engines = JSON.parse(git(["show", `${upstream}:package.json`]).toString()).engines?.node;
   if (engines !== undefined && process.version !== `v${engines}`) {
-    throw new Error(`phase B needs Node ${engines} (the repository's engines.node); this is ${process.version}`);
+    throw new Error(
+      `phase B needs Node ${engines} (the repository's engines.node); this is ${process.version}`,
+    );
   }
 
   const dates = commitDates(upstream);
@@ -535,29 +635,36 @@ export const regenerate = (upstream: string, phaseA: string, workDir: string, lo
       .toString()
       .split("\0")
       .filter(Boolean);
-    if (stray.length > 0) throw new Error(`${work.dir} has untracked files: ${stray.slice(0, 20).join(", ")}`);
+    if (stray.length > 0)
+      throw new Error(`${work.dir} has untracked files: ${stray.slice(0, 20).join(", ")}`);
     const roundTrip = capture(work);
-    if (roundTrip !== phaseA) throw new Error(`checking out ${phaseA} gives ${roundTrip}: ${changedPaths(phaseA, roundTrip).join(", ")}`);
+    if (roundTrip !== phaseA)
+      throw new Error(
+        `checking out ${phaseA} gives ${roundTrip}: ${changedPaths(phaseA, roundTrip).join(", ")}`,
+      );
   });
 
-  const results: Array<{ name: string; seconds: number; changed: Array<string>; result: unknown }> = [];
+  const results: Array<{ name: string; changed: Array<string>; result: unknown }> = [];
   let tree = phaseA;
   for (const regenerator of REGENERATORS) {
-    const started = Date.now();
+    const started = process.hrtime.bigint();
     const result = step(regenerator.name, () => regenerator.run(work, phaseA));
     const next = capture(work);
     const changed = changedPaths(tree, next);
     tree = next;
-    results.push({ name: regenerator.name, seconds: Math.round((Date.now() - started) / 1000), changed, result });
-    log(`phase B ${regenerator.name}: ${changed.length} paths changed`);
+    results.push({ name: regenerator.name, changed, result });
+    log(
+      `phase B ${regenerator.name}: ${changed.length} paths changed in ${(process.hrtime.bigint() - started) / 1_000_000_000n} s`,
+    );
   }
   const checks: Record<string, unknown> = {};
   for (const regenerator of REGENERATORS) {
-    checks[regenerator.name] = step(`${regenerator.name} check`, () => regenerator.check(work)) ?? "ok";
+    checks[regenerator.name] = step(`${regenerator.name} check`, () => regenerator.check(work));
     log(`phase B ${regenerator.name} check: ok`);
   }
   const final = capture(work);
-  if (final !== tree) throw new Error(`phase B checks changed the tree: ${changedPaths(tree, final).join(", ")}`);
+  if (final !== tree)
+    throw new Error(`phase B checks changed the tree: ${changedPaths(tree, final).join(", ")}`);
   checkout(work, commitTree(final, upstream, "fork-transform phase B\n", dates));
   return { tree: final, regenerators: results, checks };
 };

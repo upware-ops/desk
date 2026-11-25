@@ -36,12 +36,18 @@ const reportDrift = (commit: string) => {
 
 const reportRuleDrift = (commit: string, rules: ReadonlyArray<RuleStat>) => {
   if (commit === resolve(`${REVIEWED_UPSTREAM}^{commit}`)) return [];
-  const changes = ruleDrift(rules, rewriteSnapshot(resolve(`${REVIEWED_UPSTREAM}^{commit}`)).stats.rules);
+  const changes = ruleDrift(
+    rules,
+    rewriteSnapshot(resolve(`${REVIEWED_UPSTREAM}^{commit}`)).stats.rules,
+  );
   if (changes.length > 0) {
     say(`Rule matches/files changed since ${REVIEWED_UPSTREAM.slice(0, 10)}:`);
     for (const change of changes) {
-      const before = change.reviewed === null ? "new" : `${change.reviewed.matches}/${change.reviewed.files}`;
-      say(`  ${change.id}${change.anchored ? " (anchored)" : ""}: ${before} -> ${change.now.matches}/${change.now.files}`);
+      const before =
+        change.reviewed === null ? "new" : `${change.reviewed.matches}/${change.reviewed.files}`;
+      say(
+        `  ${change.id}${change.anchored ? " (anchored)" : ""}: ${before} -> ${change.now.matches}/${change.now.files}`,
+      );
     }
   }
   return changes;
@@ -50,10 +56,14 @@ const reportRuleDrift = (commit: string, rules: ReadonlyArray<RuleStat>) => {
 const reportVerify = (report: ReturnType<typeof verify>) => {
   for (const line of report.summary) say(line);
   if (report.newTokens.glued.length + report.newTokens.identifiers.length > 0) {
-    say(`New identifiers since ${REVIEWED_UPSTREAM.slice(0, 10)} (review, then raise REVIEWED_UPSTREAM):`);
-    for (const token of [...report.newTokens.glued, ...report.newTokens.identifiers]) say(`  ${token}`);
+    say(
+      `New identifiers since ${REVIEWED_UPSTREAM.slice(0, 10)} (review, then raise REVIEWED_UPSTREAM):`,
+    );
+    for (const token of [...report.newTokens.glued, ...report.newTokens.identifiers])
+      say(`  ${token}`);
   }
-  for (const hit of report.unexplained) say(`  ${hit.check} ${hit.path}: ${JSON.stringify(hit.context)}`);
+  for (const hit of report.unexplained)
+    say(`  ${hit.check} ${hit.path}: ${JSON.stringify(hit.context)}`);
 };
 
 // Phase A, with its drift reported even when an anchored rule fails it.
@@ -92,14 +102,23 @@ const main = (argv: ReadonlyArray<string>) => {
   const { positionals, values } = parsed;
   const [command, target] = positionals;
   const writeJson = (value: unknown) => {
-    if (values.json !== undefined) NodeFS.writeFileSync(values.json, `${JSON.stringify(value, null, 2)}\n`);
+    if (values.json !== undefined)
+      NodeFS.writeFileSync(values.json, `${JSON.stringify(value, null, 2)}\n`);
   };
 
-  if (command === "transform" && target !== undefined && (values.work !== undefined) !== (values["phase-a"] === true)) {
+  if (
+    command === "transform" &&
+    target !== undefined &&
+    (values.work !== undefined) !== (values["phase-a"] === true)
+  ) {
     const commit = resolve(`${target}^{commit}`);
     const a = phaseA(commit);
     if (values.work === undefined) {
-      writeJson({ phaseA: { tree: a.tree, stats: a.stats }, drift: a.drift, ruleDrift: a.ruleDrift });
+      writeJson({
+        phaseA: { tree: a.tree, stats: a.stats },
+        drift: a.drift,
+        ruleDrift: a.ruleDrift,
+      });
       process.stdout.write(`${a.tree}\n`);
       return 0;
     }
@@ -107,7 +126,13 @@ const main = (argv: ReadonlyArray<string>) => {
     const b = regenerate(commit, a.tree, values.work, say);
     const report = verify(b.tree, commit);
     reportVerify(report);
-    writeJson({ phaseA: { tree: a.tree, stats: a.stats }, phaseB: b, verify: report, drift: a.drift, ruleDrift: a.ruleDrift });
+    writeJson({
+      phaseA: { tree: a.tree, stats: a.stats },
+      phaseB: b,
+      verify: report,
+      drift: a.drift,
+      ruleDrift: a.ruleDrift,
+    });
     if (report.unexplained.length > 0) {
       say(`verify failed on ${b.tree}`);
       return 1;
@@ -127,14 +152,22 @@ const main = (argv: ReadonlyArray<string>) => {
       reportDrift(resolve(`${commit}^{commit}`));
     }
     const result = sync(
-      { to: commit, work: values.work, branch: values.branch ?? MIRROR_BRANCH, dryRun: values["dry-run"] === true },
+      {
+        to: commit,
+        work: values.work,
+        branch: values.branch ?? MIRROR_BRANCH,
+        dryRun: values["dry-run"] === true,
+      },
       say,
     );
     writeJson(result);
     if ("verify" in result && result.verify !== undefined) reportVerify(result.verify);
     if ("failed" in result) return 1;
     if ("upToDate" in result) say(`${result.branch} already mirrors ${result.target}`);
-    else say(`${result.dryRun ? "would commit" : "committed"} ${result.commit} on ${result.branch}\n${result.message}`);
+    else
+      say(
+        `${result.dryRun ? "would commit" : "committed"} ${result.commit} on ${result.branch}\n${result.message}`,
+      );
     process.stdout.write(`${result.commit}\n`);
     return 0;
   }

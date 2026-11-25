@@ -164,6 +164,7 @@ const scan = (
     counts[check.id] = { hits: 0, allowed: 0 };
   }
   const unexplained: Array<Hit> = [];
+  const hosts = new Map<string, number>();
   const skipped = (path: string) => {
     const from = origin.get(path);
     return (
@@ -196,7 +197,13 @@ const scan = (
           counter.hits++;
           counter.allowed++;
         } else {
-          record(where === "text" ? check.id : `${check.id} ${where}`, path, masked, match.index, end);
+          record(
+            where === "text" ? check.id : `${check.id} ${where}`,
+            path,
+            masked,
+            match.index,
+            end,
+          );
         }
       }
     }
@@ -238,11 +245,12 @@ const scan = (
       }
     }
     for (const { host, index } of brandedHosts(text)) {
+      tally(hosts, host);
       if (upstreamHosts.has(host) || REVIEWED_HOST_NAMES.has(host)) continue;
       unexplained.push({ check: "host", path: entry.path, context: around(text, index) });
     }
   }
-  return { counts, unexplained, unmapped };
+  return { counts, unexplained, unmapped, hosts };
 };
 
 // Rule matches on an upstream snapshot: glued tokens (O1), identifiers (O2), positional series
@@ -280,7 +288,11 @@ const probe = (commit: string) => {
         sibling.test(text) &&
         !O3_REVIEWED.some((pattern) => pattern.test(around(text, index, end)))
       ) {
-        unexplained.push({ check: `O3 series ${rule.id}`, path, context: around(text, index, end) });
+        unexplained.push({
+          check: `O3 series ${rule.id}`,
+          path,
+          context: around(text, index, end),
+        });
       }
       if (INSTANCE_OR_TELECOM.test(text.slice(end, end + 12))) {
         unexplained.push({
@@ -338,7 +350,8 @@ const negatives = () => {
   if (!opaqueFlagged) fail("O4 self-test", OPAQUE_SAMPLE);
   for (const [id, sample] of CHECK_SAMPLES) {
     const check = TEXT_CHECKS.find((candidate) => candidate.id === id);
-    if (check === undefined || sample.match(check.pattern) === null) fail(`${id} self-test`, sample);
+    if (check === undefined || sample.match(check.pattern) === null)
+      fail(`${id} self-test`, sample);
   }
   if (brandedHosts(HOST_SAMPLE).length === 0) fail("host self-test", HOST_SAMPLE);
   const message = mirrorMessageBody(MESSAGE_SAMPLE);
@@ -346,7 +359,11 @@ const negatives = () => {
   return failures;
 };
 
-export const verify = (treeish: string, upstreamish: string, options: { mainline?: boolean } = {}) => {
+export const verify = (
+  treeish: string,
+  upstreamish: string,
+  options: { mainline?: boolean } = {},
+) => {
   const commit = resolve(`${upstreamish}^{commit}`);
   const target = probe(commit);
   const reviewed = commit === resolve(REVIEWED_UPSTREAM) ? target : probe(REVIEWED_UPSTREAM);
@@ -385,6 +402,7 @@ export const verify = (treeish: string, upstreamish: string, options: { mainline
       )
       .join(", ")}`,
     `missing upstream paths: ${missing.length}, unmapped output paths: ${found.unmapped.length}`,
+    `hosts with a desk or upware label outside reserved TLDs: ${[...found.hosts.keys()].sort().join(", ") || "none"}`,
     `O1: ${target.glued.size} glued tokens, ${newTokens.glued.length} new since ${REVIEWED_UPSTREAM.slice(0, 10)}; O2: ${target.identifiers.size} identifiers, ${newTokens.identifiers.length} new`,
     `self-tests: ${LOOKALIKES.length} look-alikes, ${REGRESSIONS.length} regressions, ${CHECK_SAMPLES.length} check samples, failures: ${failures.length}`,
     `unexplained: ${unexplained.length}${
@@ -397,6 +415,7 @@ export const verify = (treeish: string, upstreamish: string, options: { mainline
     summary,
     checks: found.counts,
     unmapped: found.unmapped,
+    hosts: Object.fromEntries([...found.hosts].sort()),
     newTokens,
     probes: {
       glued: Object.fromEntries([...target.glued].sort()),

@@ -607,14 +607,15 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     anchored: true,
     appliesToPaths: false,
     purpose:
-      "KEEP a positional fixture id: review comments \"t1\", \"t2\", \"t3\" in one test are a series, not the brand",
+      'KEEP a positional fixture id: review comments "t1", "t2", "t3" in one test are a series, not the brand',
   },
   {
     order: 80,
     id: "fork-notice-agents",
     kind: "fork",
     pattern: /^# T3 Code\n/g,
-    replacement: "# T3 Code\n\n> **Fork notice.** Desk is a fork of \uF8F0 Code. This file is upstream's agent guide with names rewritten by the fork transform, so statements about users, maintainers, official channels and the release process describe upstream. Read [FORK.md](FORK.md) first. Naming, neutralized endpoints and other fork-wide rewrites belong in scripts/fork-transform/rules.ts, not in hand edits.\n",
+    replacement:
+      "# T3 Code\n\n> **Fork notice.** Desk is a fork of \uF8F0 Code. This file is upstream's agent guide with names rewritten by the fork transform, so statements about users, maintainers, official channels and the release process describe upstream. Read [FORK.md](FORK.md) first. Naming, neutralized endpoints and other fork-wide rewrites belong in scripts/fork-transform/rules.ts, not in hand edits.\n",
     scope: ["AGENTS.md"],
     anchored: true,
     appliesToPaths: false,
@@ -625,8 +626,10 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     order: 81,
     id: "fork-analytics-default-doc",
     kind: "fork",
-    pattern: /- Dev-runner servers and servers on CI runners disable telemetry \(and relay tracing\) by default so\n  they do not inflate install counts\. /g,
-    replacement: "- Product analytics is off by default on every server. Dev-runner servers and servers on CI\n  runners also disable relay tracing by default; elsewhere it exports nothing without a relay\n  URL, a dataset and a token, and none is built in. ",
+    pattern:
+      /- Dev-runner servers and servers on CI runners disable telemetry \(and relay tracing\) by default so\n  they do not inflate install counts\. /g,
+    replacement:
+      "- Product analytics is off by default on every server. Dev-runner servers and servers on CI\n  runners also disable relay tracing by default; elsewhere it exports nothing without a relay\n  URL, a dataset and a token, and none is built in. ",
     scope: ["docs/internals/08_product-analytics.md"],
     anchored: true,
     appliesToPaths: false,
@@ -638,7 +641,7 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     id: "fork-knip-tool-entry",
     kind: "fork",
     pattern: /^(\s+)"setup-worktree\.ts",$/gm,
-    replacement: "$1\"fork-transform/cli.ts\",\n$1\"setup-worktree.ts\",",
+    replacement: '$1"fork-transform/cli.ts",\n$1"setup-worktree.ts",',
     scope: ["knip.jsonc"],
     anchored: true,
     appliesToPaths: false,
@@ -829,7 +832,8 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     scope: "*",
     anchored: false,
     appliesToPaths: false,
-    purpose: "BINDING: showcase hostnames *.t3.sh and the apex t3.sh in a URL or address, in any case",
+    purpose:
+      "BINDING: showcase hostnames *.t3.sh and the apex t3.sh in a URL or address, in any case",
   },
   {
     order: 115,
@@ -851,8 +855,7 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     scope: "*",
     anchored: false,
     appliesToPaths: false,
-    purpose:
-      "BINDING: the marketing pages' X account is upstream's; the handle becomes empty",
+    purpose: "BINDING: the marketing pages' X account is upstream's; the handle becomes empty",
   },
   {
     order: 117,
@@ -933,8 +936,7 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     scope: "*",
     anchored: false,
     appliesToPaths: false,
-    purpose:
-      "BINDING: links to the renamed AUR packages would name packages the fork does not own",
+    purpose: "BINDING: links to the renamed AUR packages would name packages the fork does not own",
   },
   {
     order: 130,
@@ -1079,7 +1081,8 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     order: 145,
     id: "pi-alias-test-modern",
     kind: "collision",
-    pattern: /\n  it\("keeps orchestration direct and optional bridge tools discoverable on modern Pi", async \(\) => \{\n[\s\S]*?\n  \}\);\n/g,
+    pattern:
+      /\n  it\("keeps orchestration direct and optional bridge tools discoverable on modern Pi", async \(\) => \{\n[\s\S]*?\n  \}\);\n/g,
     replacement: "",
     scope: ["packages/provider-pi/src/server/mcpExtensionSource.test.ts"],
     anchored: true,
@@ -1091,7 +1094,8 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     order: 146,
     id: "pi-alias-test-canonical",
     kind: "collision",
-    pattern: /\n  it\("keeps Pi's canonical MCP tool names callable by the model without declaring them twice", async \(\) => \{\n[\s\S]*?\n  \}\);\n/g,
+    pattern:
+      /\n  it\("keeps Pi's canonical MCP tool names callable by the model without declaring them twice", async \(\) => \{\n[\s\S]*?\n  \}\);\n/g,
     replacement: "",
     scope: ["packages/provider-pi/src/server/mcpExtensionSource.test.ts"],
     anchored: true,
@@ -1103,19 +1107,20 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     order: 147,
     id: "pi-alias-test-schema",
     kind: "collision",
-    pattern: /\n  it\("records each T3 schema once on Pi, which keeps hidden alias declarations in the transcript", async \(\) => \{\n[\s\S]*?\n  \}\);\n/g,
+    pattern:
+      /\n  it\("records each T3 schema once on Pi, which keeps hidden alias declarations in the transcript", async \(\) => \{\n[\s\S]*?\n  \}\);\n/g,
     replacement: "",
     scope: ["packages/provider-pi/src/server/mcpExtensionSource.test.ts"],
     anchored: true,
     appliesToPaths: false,
-    purpose:
-      "COLLISION: removes a test of the hidden alias declarations, which no longer exist",
+    purpose: "COLLISION: removes a test of the hidden alias declarations, which no longer exist",
   },
   {
     order: 148,
     id: "pi-alias-test-exposure",
     kind: "collision",
-    pattern: /\n      assert\.deepEqual\(\n        bridge\.tools\n          \.filter\(\(tool\) => tool\.name\.startsWith\("mcp__t3_code__"\)\)\n          \.map\(\(tool\) => tool\.exposure\),\n        mode === "legacy Pi" \? \[\] : \["model-only", "model-only", "model-only", "model-only"\],\n      \);/g,
+    pattern:
+      /\n      assert\.deepEqual\(\n        bridge\.tools\n          \.filter\(\(tool\) => tool\.name\.startsWith\("mcp__t3_code__"\)\)\n          \.map\(\(tool\) => tool\.exposure\),\n        mode === "legacy Pi" \? \[\] : \["model-only", "model-only", "model-only", "model-only"\],\n      \);/g,
     replacement: "",
     scope: ["packages/provider-pi/src/server/mcpExtensionSource.test.ts"],
     anchored: true,
@@ -1155,7 +1160,8 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     order: 160,
     id: "npm-exec",
     kind: "binding",
-    pattern: /(?<=(?:^|[^A-Za-z0-9_-])(?:npx(?: -y| --yes)?|pnpm dlx|bunx|yarn dlx|npm view(?: --\S+)*) )t3(?![A-Za-z0-9_-])/gm,
+    pattern:
+      /(?<=(?:^|[^A-Za-z0-9_-])(?:npx(?: -y| --yes)?|pnpm dlx|bunx|yarn dlx|npm view(?: --\S+)*) )t3(?![A-Za-z0-9_-])/gm,
     replacement: "@upware/desk",
     scope: "*",
     anchored: false,
@@ -1167,13 +1173,13 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     order: 161,
     id: "npm-install",
     kind: "binding",
-    pattern: /(?<=npm (?:install|i|add) (?:-g|--global)(?: --prefix [^\n"`]*?)? )t3(?![A-Za-z0-9_-])/g,
+    pattern:
+      /(?<=npm (?:install|i|add) (?:-g|--global)(?: --prefix [^\n"`]*?)? )t3(?![A-Za-z0-9_-])/g,
     replacement: "@upware/desk",
     scope: "*",
     anchored: false,
     appliesToPaths: false,
-    purpose:
-      "NPM: global installs name @upware/desk",
+    purpose: "NPM: global installs name @upware/desk",
   },
   {
     order: 162,
@@ -1184,8 +1190,7 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     scope: "*",
     anchored: false,
     appliesToPaths: false,
-    purpose:
-      "NPM: registry lookups use the escaped scoped name",
+    purpose: "NPM: registry lookups use the escaped scoped name",
   },
   {
     order: 163,
@@ -1196,8 +1201,7 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     scope: "*",
     anchored: false,
     appliesToPaths: false,
-    purpose:
-      "NPM: package page links",
+    purpose: "NPM: package page links",
   },
   {
     order: 164,
@@ -1217,7 +1221,12 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     kind: "binding",
     pattern: /(?<=(?:name: |"name":|name === |name !== )")t3(?=")/g,
     replacement: "@upware/desk",
-    scope: ["apps/server/src/cli/invocation.ts", "apps/server/src/cli/invocation.test.ts", "apps/server/src/cli/install.test.ts", "apps/server/src/environment/ServerEnvironment.test.ts"],
+    scope: [
+      "apps/server/src/cli/invocation.ts",
+      "apps/server/src/cli/invocation.test.ts",
+      "apps/server/src/cli/install.test.ts",
+      "apps/server/src/environment/ServerEnvironment.test.ts",
+    ],
     anchored: true,
     appliesToPaths: false,
     purpose:
@@ -1232,20 +1241,18 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     scope: ["apps/server/src/cloud/npmRelease.ts", "apps/server/src/cloud/npmRelease.test.ts"],
     anchored: true,
     appliesToPaths: false,
-    purpose:
-      "NPM: npm view looks the release up by package name",
+    purpose: "NPM: npm view looks the release up by package name",
   },
   {
     order: 167,
     id: "npm-suggested-spec",
     kind: "binding",
     pattern: /(?<=channel === undefined \? )"t3" : `t3@/g,
-    replacement: "\"@upware/desk\" : `@upware/desk@",
+    replacement: '"@upware/desk" : `@upware/desk@',
     scope: ["apps/server/src/cli/invocation.ts"],
     anchored: true,
     appliesToPaths: false,
-    purpose:
-      "NPM: the package spec the CLI prints for npx, pnpm dlx and bunx",
+    purpose: "NPM: the package spec the CLI prints for npx, pnpm dlx and bunx",
   },
   {
     order: 168,
@@ -1256,14 +1263,14 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     scope: ["apps/web/src/versionSkew.ts"],
     anchored: true,
     appliesToPaths: false,
-    purpose:
-      "NPM: the manual update command the web app shows for npx, pnpm dlx and bunx",
+    purpose: "NPM: the manual update command the web app shows for npx, pnpm dlx and bunx",
   },
   {
     order: 169,
     id: "npm-launcher-manifest",
     kind: "binding",
-    pattern: /(?<=name: )NPM_LAUNCHER_PACKAGE_NAME(?=,\n)|(?<=assert\.equal\(manifest\.name, )"t3"(?=\))/g,
+    pattern:
+      /(?<=name: )NPM_LAUNCHER_PACKAGE_NAME(?=,\n)|(?<=assert\.equal\(manifest\.name, )"t3"(?=\))/g,
     replacement: '"@upware/desk"',
     scope: ["scripts/build-npm-launcher.ts", "scripts/build-npm-launcher.test.ts"],
     anchored: true,
@@ -1275,9 +1282,15 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     order: 170,
     id: "npm-package-mentions",
     kind: "binding",
-    pattern: /(?<=holds |expected |Make sure package )t3(?=@\$| has a trusted publisher)|(?<=Configure `)t3(?=` on npm)|(?<=publishes only the `)t3(?=` launcher tarball)|(?<=whatever \\?`)t3(?=\\?` npm resolves)/g,
+    pattern:
+      /(?<=holds |expected |Make sure package )t3(?=@\$| has a trusted publisher)|(?<=Configure `)t3(?=` on npm)|(?<=publishes only the `)t3(?=` launcher tarball)|(?<=whatever \\?`)t3(?=\\?` npm resolves)/g,
     replacement: "@upware/desk",
-    scope: [".github/workflows/release.yml", "docs/operations/03_release.md", ".github/triage/PLAYBOOK.md", "apps/server/src/triage/triagePrompt.ts"],
+    scope: [
+      ".github/workflows/release.yml",
+      "docs/operations/03_release.md",
+      ".github/triage/PLAYBOOK.md",
+      "apps/server/src/triage/triagePrompt.ts",
+    ],
     anchored: true,
     appliesToPaths: false,
     purpose:
@@ -1337,11 +1350,13 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     kind: "rename",
     pattern: /<(strong|b)>T3<\/\1> Code(?![a-z])/g,
     replacement: "<$1>Desk</$1>",
-    scope: ["apps/server/src/provider/CodexAuthCallbackPage.ts", ".agents/skills/launch-video/template/story.html"],
+    scope: [
+      "apps/server/src/provider/CodexAuthCallbackPage.ts",
+      ".agents/skills/launch-video/template/story.html",
+    ],
     anchored: true,
     appliesToPaths: false,
-    purpose:
-      "brand split by markup: the bold T3 becomes the bold Desk and Code goes away",
+    purpose: "brand split by markup: the bold T3 becomes the bold Desk and Code goes away",
   },
   {
     order: 210,
@@ -1639,8 +1654,7 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     scope: ["apps/mobile/src/lib/assistantCitationSelection.ts"],
     anchored: true,
     appliesToPaths: false,
-    purpose:
-      "the private math marker glued to a unicode escape, which no boundary rule sees",
+    purpose: "the private math marker glued to a unicode escape, which no boundary rule sees",
   },
   {
     order: 261,
@@ -1861,7 +1875,8 @@ export const IDENTITIES: ReadonlyArray<ResidueCheck> = [
   },
   {
     id: "Z9",
-    pattern: /jn4EGJjrvv|accounts\/pingdotgg|github\.com\/pingdotgg(?![\/\w-])|@t3dotgg|@t3dotcodes/gi,
+    pattern:
+      /jn4EGJjrvv|accounts\/pingdotgg|github\.com\/pingdotgg(?![/\w-])|@t3dotgg|@t3dotcodes/gi,
     finds: "an upstream community or platform account",
   },
   {
@@ -1920,7 +1935,11 @@ export const RESIDUE_ALLOWLIST: ReadonlyArray<Allowance> = [
     scope: ["AGENTS.md"],
     reason: "output of host-live-db-agents",
   },
-  { text: "Desk is a fork of T3 Code", scope: ["AGENTS.md"], reason: "output of fork-notice-agents" },
+  {
+    text: "Desk is a fork of T3 Code",
+    scope: ["AGENTS.md"],
+    reason: "output of fork-notice-agents",
+  },
   {
     text: /(?<!\\)\\t3(?=m|[0-9])/g,
     scope: [
