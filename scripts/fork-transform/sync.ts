@@ -1,5 +1,5 @@
 import { commitDates, commitTree, mirrorMessageBody, regenerate } from "./phase-b.ts";
-import { git, resolve, transform } from "./transform.ts";
+import { git, resolve } from "./transform.ts";
 import { verify } from "./verify.ts";
 
 export const UPSTREAM_URL = "https://github.com/pingdotgg/t3code.git";
@@ -58,6 +58,7 @@ export const sync = (
     readonly branch: string;
     readonly dryRun: boolean;
   },
+  phaseA: (commit: string) => { readonly tree: string },
   log: (line: string) => void,
 ) => {
   const target = upstreamTarget(options.to);
@@ -68,14 +69,22 @@ export const sync = (
     throw new Error(`${ref} does not end in a mirror commit with an ${TRAILER} trailer`);
   }
   if (previous === target) return { target, branch: ref, commit: tip, upToDate: true };
-  if (previous !== undefined) git(["merge-base", "--is-ancestor", previous, target]);
+  if (previous !== undefined) {
+    try {
+      git(["merge-base", "--is-ancestor", previous, target]);
+    } catch (error) {
+      throw new Error(`${target} does not descend from ${previous}, which ${ref} mirrors`, {
+        cause: error,
+      });
+    }
+  }
 
-  const phaseA = transform(target);
-  log(`phase A tree ${phaseA.tree}`);
-  const phaseB = regenerate(target, phaseA.tree, options.work, log);
+  const a = phaseA(target);
+  log(`phase A tree ${a.tree}`);
+  const phaseB = regenerate(target, a.tree, options.work, log);
   const report = verify(phaseB.tree, target);
   if (report.unexplained.length > 0) {
-    return { target, branch: ref, phaseA, phaseB, verify: report, failed: true };
+    return { target, branch: ref, phaseA: a, phaseB, verify: report, failed: true };
   }
 
   const subjects = git([
@@ -100,7 +109,7 @@ export const sync = (
     commit,
     dryRun: options.dryRun,
     message,
-    phaseA,
+    phaseA: a,
     phaseB,
     verify: report,
   };

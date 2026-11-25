@@ -15,7 +15,7 @@ import {
   resolve,
 } from "./transform.ts";
 
-export const SYNC_IDENTITY = { name: "Desk Upstream Sync", email: "sync@desk.invalid" };
+const SYNC_IDENTITY = { name: "Desk Upstream Sync", email: "sync@desk.invalid" };
 
 interface Work {
   readonly dir: string;
@@ -28,6 +28,17 @@ const LOCKFILE = "pnpm-lock.yaml";
 const I18N_APPS = ["apps/web", "apps/mobile", "apps/desktop"];
 const BUDGET_TEST = "src/provider/AgentContextBudget.test.ts";
 const BUDGET_FILE = "src/provider/agentContextBudget.json";
+// The directories scripts/mobile-native-static-check.ts does not lint.
+const KOTLIN_SKIPPED_DIRS = new Set([
+  ".expo",
+  ".git",
+  "build",
+  "DerivedData",
+  "nitrogen",
+  "node_modules",
+  "Pods",
+  "Vendor",
+]);
 
 const tail = (text: string) => text.trim().split("\n").slice(-12).join("\n");
 
@@ -589,8 +600,27 @@ const REGENERATORS: ReadonlyArray<Regenerator> = [
   },
   {
     name: "formatter",
-    run: (work) => script(work, ".", "fmt"),
-    check: (work) => script(work, ".", "fmt:check"),
+    run: (work) => {
+      script(work, ".", "fmt");
+      // vp fmt leaves Kotlin alone; longer names push mobile lines past ktlint's limit.
+      const mobile = renamePath("apps/mobile");
+      const kotlin = readTree(capture(work))
+        .map(({ path }) => path)
+        .filter((path) => path.startsWith(`${mobile}/`) && /\.kts?$/.test(path))
+        .map((path) => NodePath.posix.relative(mobile, path))
+        .filter((path) => {
+          const dirs = path.split("/").slice(0, -1);
+          return (
+            !dirs.some((dir) => KOTLIN_SKIPPED_DIRS.has(dir)) &&
+            !["android", "ios"].includes(dirs[0] ?? "")
+          );
+        });
+      if (kotlin.length > 0) run(work, "ktlint", ["--format", ...kotlin], { cwd: mobile });
+    },
+    check: (work) => {
+      script(work, ".", "fmt:check");
+      script(work, ".", "lint:mobile");
+    },
   },
 ];
 

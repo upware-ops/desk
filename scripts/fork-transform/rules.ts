@@ -1157,6 +1157,18 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
       "LENGTH: the per-thread MCP server name keeps a 64-character limit; the prefix shrinks from 8 to 5 characters, so the suffix bound in the test grows from 56 to 59",
   },
   {
+    order: 152,
+    id: "install-dir-fixture-space",
+    kind: "handEdit",
+    pattern: /(?<=\/opt\/)T3 Code(?=\/)/g,
+    replacement: "Desk App",
+    scope: ["apps/desktop/src/**/*.test.ts"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "SHAPE: the desktop tests install the app under a directory with a space, which the launcher must quote; Desk alone has no space",
+  },
+  {
     order: 160,
     id: "npm-exec",
     kind: "binding",
@@ -1283,18 +1295,19 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     id: "npm-package-mentions",
     kind: "binding",
     pattern:
-      /(?<=holds |expected |Make sure package )t3(?=@\$| has a trusted publisher)|(?<=Configure `)t3(?=` on npm)|(?<=publishes only the `)t3(?=` launcher tarball)|(?<=whatever \\?`)t3(?=\\?` npm resolves)/g,
+      /(?<=holds |expected |Make sure package )t3(?=@\$| has a trusted publisher)|(?<=Configure `)t3(?=` on npm)|(?<=publishes only the `)t3(?=` launcher tarball)|(?<=whatever \\?`)t3(?=\\?` npm resolves)|(?<=The `)t3(?=` npm package)/g,
     replacement: "@upware/desk",
     scope: [
       ".github/workflows/release.yml",
       "docs/operations/03_release.md",
       ".github/triage/PLAYBOOK.md",
       "apps/server/src/triage/triagePrompt.ts",
+      "knip.jsonc",
     ],
     anchored: true,
     appliesToPaths: false,
     purpose:
-      "NPM: release messages, the publishing runbook and the triage playbook (with its byte-identical copy) name the npm package",
+      "NPM: release messages, the publishing runbook, the knip note on the launcher files and the triage playbook (with its byte-identical copy) name the npm package",
   },
   {
     order: 200,

@@ -147,17 +147,14 @@ const main = (argv: ReadonlyArray<string>) => {
     return report.unexplained.length > 0 ? 1 : 0;
   }
   if (command === "sync" && target === undefined && values.work !== undefined) {
-    const commit = values.to === undefined ? undefined : values.to;
-    if (commit !== undefined) {
-      reportDrift(resolve(`${commit}^{commit}`));
-    }
     const result = sync(
       {
-        to: commit,
+        to: values.to,
         work: values.work,
         branch: values.branch ?? MIRROR_BRANCH,
         dryRun: values["dry-run"] === true,
       },
+      phaseA,
       say,
     );
     writeJson(result);
