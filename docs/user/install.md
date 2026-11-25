@@ -56,13 +56,21 @@ on another machine; see [remote access](./remote-access.md).
 Desk needs at least one coding agent installed and signed in on the machine
 that runs the server, even when you connect from a phone or another computer.
 Then open **Settings → Providers**, select the environment, and enable the
-provider. Each guide covers installing and signing in:
-[Codex](./providers-codex.md), [Claude](./providers-claude.md),
-[Cursor](./cursor.md), [OpenCode](./providers-opencode.md),
-[Antigravity](./providers-antigravity.md), [Kiro](./providers-kiro.md),
-[Pi](./providers-pi.md), [Muse Code](./providers-muse.md), [fx](./providers-fx.md),
-and [ACP Registry agents](./providers-acp.md). For Grok Build, install its CLI
-and run `grok login`.
+provider.
+
+| Provider                                  | Sign in on the server's machine                                     |
+| ----------------------------------------- | ------------------------------------------------------------------- |
+| [Codex](./providers-codex.md)             | Connect with ChatGPT in its provider settings, or run `codex login` |
+| [Claude](./providers-claude.md)           | Install Claude Code, then run `claude auth login`                   |
+| [Cursor](./cursor.md)                     | Sign in from its provider settings                                  |
+| Grok Build                                | Install the Grok Build CLI, then run `grok login`                   |
+| [Kiro](./providers-kiro.md)               | Install the Kiro CLI, then run `kiro-cli login`                     |
+| [OpenCode](./providers-opencode.md)       | Install OpenCode, then run `opencode auth login`                    |
+| [Antigravity](./providers-antigravity.md) | Install its runtime and sign in from its provider settings          |
+| [Pi](./providers-pi.md)                   | Install Pi, then run `pi` and `/login`                              |
+| [Muse Code](./providers-muse.md)          | Install Muse Code, then run `muse login`                            |
+| [fx](./providers-fx.md)                   | Install fx, then run `fx login`                                     |
+| [ACP Registry agents](./providers-acp.md) | **Settings → Providers → Add provider → Show more**                 |
 
 Provider CLIs must be on the server's `PATH`. If Desk cannot find one, set its
 **Binary path** in the provider settings. Add another provider instance for a
