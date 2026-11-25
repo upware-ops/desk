@@ -629,6 +629,19 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
       "KEEP the feedback scrubber fixtures as upstream wrote them: t3 is the two-letter username the scrubber leaves alone (it skips values under three characters), and desk would be redacted",
   },
   {
+    order: 72,
+    id: "mask-legacy-worktree-refs",
+    kind: "protect",
+    pattern:
+      /(?<=\||"|legacy )t3(?=code(?:\(\?:\[-\/\]\$\{TEMP_WORKTREE_HEX_TOKEN\}|[-/][0-9a-f]{8}| temporary worktree refs))/g,
+    replacement: "\uF8F1",
+    scope: ["packages/shared/src/git.ts", "packages/shared/src/git.test.ts"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "KEEP the legacy t3code/<id> temporary worktree refs older T3 Code versions created: renamed, they collapse onto the current desk/ prefix and desk/<uuid> turns temporary",
+  },
+  {
     order: 80,
     id: "fork-notice-agents",
     kind: "fork",
@@ -1173,6 +1186,32 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     anchored: true,
     appliesToPaths: false,
     purpose: "COLLISION: AUR launcher, icon and desktop-entry names follow the GUI executable name",
+  },
+  {
+    order: 137,
+    id: "mcp-tool-name-before-prefix",
+    kind: "collision",
+    pattern: /^( {2}const prefixed = )/gm,
+    replacement: "  if (Object.hasOwn(T3_MCP_TOOLS, label)) return label;\n$1",
+    scope: ["packages/shared/src/t3McpToolPresentation.ts"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "COLLISION: the server prefix t3[-_ ]?code becomes desk and then also matches the tool names t3_* -> desk_*, so a bare desk_queue would lose its first word; a known tool name is taken as it is",
+  },
+  {
+    order: 138,
+    id: "mcp-acp-title-known-tool",
+    kind: "collision",
+    pattern:
+      /const match =\n(\s+)T3_MCP_TITLE_CALL\.exec\(name\) \?\?\n\s+T3_MCP_TITLE_SUFFIX_CALL\.exec\(name\) \?\?\n\s+T3_MCP_BARE_TITLE_CALL\.exec\(name\);\n\s+const candidateTool = match\?\.groups\?\.tool;/g,
+    replacement:
+      "const candidateTool = [T3_MCP_TITLE_CALL, T3_MCP_TITLE_SUFFIX_CALL, T3_MCP_BARE_TITLE_CALL]\n$1.map((pattern) => pattern.exec(name)?.groups?.tool)\n$1.find((tool) => tool !== undefined && T3_MCP_TOOL_NAMES.has(tool));",
+    scope: ["packages/provider-acp/src/server/runtimeModel.ts"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "COLLISION: as mcp-tool-name-before-prefix for ACP titles: the renamed server-prefix pattern also matches bare desk_* titles (glm, Kimi, Antigravity) and hid the bare-name pattern, so the first pattern naming a known tool wins",
   },
   {
     order: 140,
