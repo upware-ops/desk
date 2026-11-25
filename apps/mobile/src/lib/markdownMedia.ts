@@ -1,19 +1,16 @@
 import {
   classifyMarkdownImageSource,
   markdownImageSourceFragment,
-} from "@t3tools/client-runtime/markdown-images";
-import {
-  audioMimeTypeFromExtension,
-  mediaMimeTypeFromExtension,
-} from "@t3tools/shared/mediaPreview";
-import { splitFilePathPosition } from "@t3tools/shared/fileLinks";
-import { parseMarkdownFileLink } from "@t3tools/shared/markdownLinks";
+} from "@desk/client-runtime/markdown-images";
+import { audioMimeTypeFromExtension, mediaMimeTypeFromExtension } from "@desk/shared/mediaPreview";
+import { splitFilePathPosition } from "@desk/shared/fileLinks";
+import { parseMarkdownFileLink } from "@desk/shared/markdownLinks";
 import {
   mediaFileReference,
   mediaUrlReference,
   mediaReferenceFileName,
-} from "@t3tools/client-runtime/media-reference";
-import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
+} from "@desk/client-runtime/media-reference";
+import type { EnvironmentId, ThreadId } from "@desk/contracts";
 import { normalizeNativeMarkdownUrl, resolveMarkdownLinkPresentation } from "./markdownLinks";
 import { resolveMobileMarkdownMediaSource } from "./markdownMediaSource";
 

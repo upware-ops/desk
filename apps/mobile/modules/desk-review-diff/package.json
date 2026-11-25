@@ -1,0 +1,17 @@
+{
+  "name": "@desk/mobile-review-diff-native",
+  "version": "0.0.0",
+  "private": true,
+  "expo-module": {
+    "ios": {
+      "modules": [
+        "DeskReviewDiffModule"
+      ]
+    },
+    "android": {
+      "modules": [
+        "expo.modules.deskreviewdiff.DeskReviewDiffModule"
+      ]
+    }
+  }
+}

@@ -1,5 +1,5 @@
-import { scopeThreadRef } from "@t3tools/client-runtime/environment";
-import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
+import { scopeThreadRef } from "@desk/client-runtime/environment";
+import type { EnvironmentId, ThreadId } from "@desk/contracts";
 import { Navigate } from "@tanstack/react-router";
 import { useGT } from "gt-react";
 

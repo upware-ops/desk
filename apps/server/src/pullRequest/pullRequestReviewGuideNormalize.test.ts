@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
-import type { PullRequestReviewGuideStop } from "@t3tools/contracts";
-import type { ReviewGuideGenerationResult } from "@t3tools/provider-core/server/textGeneration";
+import type { PullRequestReviewGuideStop } from "@desk/contracts";
+import type { ReviewGuideGenerationResult } from "@desk/provider-core/server/textGeneration";
 
 import { normalizeReviewGuide, parseReviewGuideChange } from "./pullRequestReviewGuideNormalize.ts";
 

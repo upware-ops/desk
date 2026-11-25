@@ -6,16 +6,16 @@ import {
   ThreadId,
   type OrchestrationMessageContext,
   type ServerProviderSkill,
-} from "@t3tools/contracts";
-import { collectComposerInlineTokens } from "@t3tools/shared/composerInlineTokens";
-import { markdownMathRanges } from "@t3tools/shared/markdownMath";
-import { serializeAssistantCitation } from "@t3tools/shared/assistantCitations";
+} from "@desk/contracts";
+import { collectComposerInlineTokens } from "@desk/shared/composerInlineTokens";
+import { markdownMathRanges } from "@desk/shared/markdownMath";
+import { serializeAssistantCitation } from "@desk/shared/assistantCitations";
 import {
   ATTACHMENT_ONLY_BOOTSTRAP_PROMPT,
   collectComposerContextReferences,
   formatComposerContextReference,
   projectComposerContextForProvider,
-} from "@t3tools/shared/composerContextReferences";
+} from "@desk/shared/composerContextReferences";
 import { describe, expect, it } from "vite-plus/test";
 import {
   assistantCitationDraftWithinLimit,

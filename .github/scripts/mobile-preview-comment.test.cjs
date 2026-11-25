@@ -4,7 +4,7 @@ const test = require("node:test");
 const { main, mergeState, readState, render } = require("./mobile-preview-comment.cjs");
 
 const fingerprint = "c31608b37a8a2dca35ccee39cfd2ec7305042629";
-const run = "https://github.com/pingdotgg/t3code/actions/runs/1";
+const run = "https://github.com/upware-ops/desk/actions/runs/1";
 
 test("the comment round-trips its state", () => {
   const state = {
@@ -93,7 +93,7 @@ test("publishing consolidates platform comments and preserves unrelated comments
       {
         id: 4,
         user: { login: "github-actions[bot]" },
-        body: "<!-- continuous-deploy-fingerprint-projectId:d763fcb8-d37c-41ea-a773-b54a0ab4a454 -->\nOld Expo preview",
+        body: "<!-- continuous-deploy-fingerprint-projectId:00000000-0000-4000-8000-000000000000 -->\nOld Expo preview",
       },
     ],
     [
@@ -107,7 +107,7 @@ test("publishing consolidates platform comments and preserves unrelated comments
   ]);
   await main({
     env: {
-      GITHUB_REPOSITORY: "pingdotgg/t3code",
+      GITHUB_REPOSITORY: "upware-ops/desk",
       PR: "1",
       GH_TOKEN: "test",
       ANDROID_FINGERPRINT: fingerprint,
@@ -131,14 +131,14 @@ test("publishing consolidates platform comments and preserves unrelated comments
   assert.equal(comments.get(3).user.login, "contributor");
   await main({
     env: {
-      GITHUB_REPOSITORY: "pingdotgg/t3code",
+      GITHUB_REPOSITORY: "upware-ops/desk",
       PR: "1",
       GH_TOKEN: "test",
       ANDROID_FINGERPRINT: fingerprint,
       PR_HEAD_SHA: "old-head",
     },
     request: async (path) => {
-      assert.equal(path, "/repos/pingdotgg/t3code/pulls/1");
+      assert.equal(path, "/repos/upware-ops/desk/pulls/1");
       return { head: { sha: "new-head" } };
     },
   });

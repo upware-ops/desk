@@ -4,10 +4,10 @@ import { expect } from "e2e";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 
-import { T3_HOME } from "../e2e.config.ts";
-import { runPromise, test, WEB } from "./t3.ts";
+import { DESK_HOME } from "../e2e.config.ts";
+import { runPromise, test, WEB } from "./desk.ts";
 
-const EDITOR_ARGS = `${T3_HOME}/editor-args.txt`;
+const EDITOR_ARGS = `${DESK_HOME}/editor-args.txt`;
 
 /** The file's lines, or none while it does not exist. */
 const readLines = (file: string) =>
@@ -22,13 +22,13 @@ const readLines = (file: string) =>
 test(
   "Ctrl+click on a GNU ls --hyperlink filename, whose file URI names this machine, opens that file",
   WEB,
-  async ({ t3, app, browser, screen }) => {
+  async ({ desk, app, browser, screen }) => {
     await runPromise(
       Effect.flatMap(FileSystem.FileSystem, (fs) => fs.remove(EDITOR_ARGS, { force: true })),
     );
-    const project = await t3.project("demo", { "one.txt": "hello\n" });
-    const thread = await t3.thread({ project, title: "List", messages: ["List it"] });
-    await t3.open(thread);
+    const project = await desk.project("demo", { "one.txt": "hello\n" });
+    const thread = await desk.thread({ project, title: "List", messages: ["List it"] });
+    await desk.open(thread);
 
     await screen.getByRole("button", "Toggle terminal drawer").tap();
     const input = screen.getByRole("textbox", "Terminal input");

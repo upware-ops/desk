@@ -1,4 +1,4 @@
-import { EnvironmentId } from "@t3tools/contracts";
+import { EnvironmentId } from "@desk/contracts";
 import { T, useGT } from "gt-react";
 import { LayersIcon } from "lucide-react";
 

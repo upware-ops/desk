@@ -1,7 +1,7 @@
 import { ANDROID_PLAY_STORE_URL, GITHUB_REPOSITORY_URL, IOS_APP_STORE_URL } from "./site";
 
-export const SITE_ORIGIN = "https://t3.codes";
-export const SITE_NAME = "T3 Code";
+export const SITE_ORIGIN = "https://desk.invalid";
+export const SITE_NAME = "Desk";
 export const SITE_TAGLINE = "The open-source control plane for coding agents";
 
 // The canonical set of official properties. Search engines and AI answer engines read `sameAs`
@@ -10,7 +10,7 @@ export const OFFICIAL_PROFILES = [
   GITHUB_REPOSITORY_URL,
   IOS_APP_STORE_URL,
   ANDROID_PLAY_STORE_URL,
-  "https://discord.gg/jn4EGJjrvv",
+  "https://discord.desk.invalid",
 ] as const;
 
 export type JsonLd = Record<string, unknown>;
@@ -24,10 +24,10 @@ export const absoluteUrl = (pathname: string): string => new URL(pathname, SITE_
 export const organizationJsonLd = (): JsonLd => ({
   "@type": "Organization",
   "@id": ORGANIZATION_ID,
-  name: "T3 Tools Inc",
+  name: "UpWare",
   url: SITE_ORIGIN,
   logo: absoluteUrl("/apple-touch-icon.png"),
-  sameAs: ["https://github.com/pingdotgg"],
+  sameAs: ["https://github.com/upware-ops"],
 });
 
 export const websiteJsonLd = (): JsonLd => ({

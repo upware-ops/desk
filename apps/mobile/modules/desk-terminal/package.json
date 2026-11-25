@@ -1,0 +1,17 @@
+{
+  "name": "@desk/mobile-terminal-native",
+  "version": "0.0.0",
+  "private": true,
+  "expo-module": {
+    "ios": {
+      "modules": [
+        "DeskTerminalModule"
+      ]
+    },
+    "android": {
+      "modules": [
+        "expo.modules.deskterminal.DeskTerminalModule"
+      ]
+    }
+  }
+}

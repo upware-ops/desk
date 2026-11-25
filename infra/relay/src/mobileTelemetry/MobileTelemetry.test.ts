@@ -1,7 +1,7 @@
 import * as NodeHttpPlatform from "@effect/platform-node/NodeHttpPlatform";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { describe, expect, it } from "@effect/vitest";
-import { RelayApi } from "@t3tools/contracts/relay";
+import { RelayApi } from "@desk/contracts/relay";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
@@ -24,7 +24,7 @@ import { RELAY_HTTP_ROUTER_CONFIG } from "../http/Api.ts";
 import * as RelayHttpApi from "../http/Api.ts";
 import * as MobileTelemetry from "./MobileTelemetry.ts";
 
-const PROJECT_ID = "d763fcb8-d37c-41ea-a773-b54a0ab4a454";
+const PROJECT_ID = "00000000-0000-4000-8000-000000000000";
 const UPDATE_ID = "0198e8a4-1111-7000-8000-000000000001";
 const BUILD_ID = "0198e8a4-2222-7000-8000-000000000002";
 const encodeJson = Schema.encodeSync(Schema.fromJsonString(Schema.Unknown));
@@ -274,7 +274,7 @@ describe("MobileTelemetry", () => {
       const harness = makeHarness({ objects: { [`ios/build/${BUILD_ID}.map`]: "{}" } });
       const iosStack =
         "Error: x\n    at render (address at /private/var/containers/Bundle/Application/" +
-        "0C1D/T3Code.app/main.jsbundle:1:12)";
+        "0C1D/Desk.app/main.jsbundle:1:12)";
       const record = (stack: string) => ({
         scopeLogs: [{ logRecords: [{ attributes: [str("exception.stacktrace", stack)] }] }],
       });
