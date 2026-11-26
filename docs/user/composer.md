@@ -1,5 +1,7 @@
 # Messages and context
 
+> **Fork notice.** Desk is a fork with no releases, hosted relay, hosted web app or store apps, so steps that depend on them describe upstream's product. To run Desk, see the [install guide](https://github.com/upware-ops/desk/blob/main/docs/user/install.md).
+
 Use the composer to send prompts, attach files, reference threads or pull requests, invoke skills, and steer or queue follow-ups.
 
 ## Limits and large pastes

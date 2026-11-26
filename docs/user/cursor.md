@@ -1,5 +1,7 @@
 # Cursor
 
+> **Fork notice.** Desk is a fork with no releases, hosted relay, hosted web app or store apps, so steps that depend on them describe upstream's product. To run Desk, see the [install guide](https://github.com/upware-ops/desk/blob/main/docs/user/install.md).
+
 Run Cursor's local agent in Desk using your paid Cursor account or `CURSOR_API_KEY`.
 
 ## Prerequisites and sign-in

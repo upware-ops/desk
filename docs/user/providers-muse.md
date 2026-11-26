@@ -1,5 +1,7 @@
 # Muse Code
 
+> **Fork notice.** Desk is a fork with no releases, hosted relay, hosted web app or store apps, so steps that depend on them describe upstream's product. To run Desk, see the [install guide](https://github.com/upware-ops/desk/blob/main/docs/user/install.md).
+
 Run [Muse Code](https://dev.meta.ai/docs/muse-code) on your Desk server. Muse Code is disabled by default.
 
 ## Set up Muse Code

@@ -1,5 +1,7 @@
 # OpenCode
 
+> **Fork notice.** Desk is a fork with no releases, hosted relay, hosted web app or store apps, so steps that depend on them describe upstream's product. To run Desk, see the [install guide](https://github.com/upware-ops/desk/blob/main/docs/user/install.md).
+
 Run OpenCode **1.14.19+** or **OpenCode 2.0.18+** in Desk. Install and authenticate OpenCode on the server machine, then enable it in **Settings → Providers** (see [provider setup](./install.md#providers)).
 
 ## OpenCode 1.x vs. 2.x

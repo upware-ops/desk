@@ -1,5 +1,7 @@
 # Secrets
 
+> **Fork notice.** Desk is a fork with no releases, hosted relay, hosted web app or store apps, so steps that depend on them describe upstream's product. To run Desk, see the [install guide](https://github.com/upware-ops/desk/blob/main/docs/user/install.md).
+
 Keep credentials in 1Password instead of storing raw values in Desk, and let agents request one-off secrets in a private card instead of chat history.
 
 > Note: **Settings → Secrets** is in preview and may not appear in every build. In-thread secret request cards from agents work everywhere.
