@@ -19,7 +19,8 @@ explain why those changes are needed for the same fix. Split independent fixes. 
 
 <!-- We accept bug fixes, not features. Link the issue that shows the bug. For a
 small fix of an obvious bug, say why it needs no issue. If a maintainer asked for
-this PR, link the request. -->
+this PR, link the request. Name upstream items in plain text, as in
+"upstream PR 42672", never as #N, owner/repo#N or a URL. -->
 
 ## Verification
 

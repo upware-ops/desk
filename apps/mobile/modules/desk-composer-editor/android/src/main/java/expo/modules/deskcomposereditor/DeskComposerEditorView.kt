@@ -906,7 +906,8 @@ internal class SelectionAwareEditText(
   private fun pasteContextOrImages(): Boolean {
     val payload = DeskComposerClipboard.read(context)
     return when {
-      payload["html"]?.contains("data-desk-context-fragment=") == true -> pasteContext(payload)
+      !payload["fragment"].isNullOrEmpty() ||
+        payload["html"]?.contains("data-desk-context-fragment=") == true -> pasteContext(payload)
       pasteImagesOrInterceptedText() -> true
       isSingleItemClip() && DeskComposerClipboard.hasThreadLink(payload["text"].orEmpty()) ->
         pasteContext(payload)
