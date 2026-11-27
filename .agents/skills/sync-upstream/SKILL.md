@@ -91,7 +91,7 @@ The output lists what changed since the reviewed snapshot (`REVIEWED_UPSTREAM` i
 - **`New identifiers`** (`verify.newTokens`): these are upstream spellings. Find each with `git grep -n <token> <target>`, then read the same lines in the mirror with `git show <mirror>:<path>`, using the path as T renamed it. Check that the rename is right.
 - **`hosts with a desk or upware label`** (`verify.hosts`): for information only. Verify already failed every such host that is neither in upstream's text nor in `REVIEWED_HOSTS`.
 
-If an item needs a rule change, stop and ask. The mirror commit is not published yet, so it can be made again under the new rules: commit the rule change in `../desk-sync`, drop the mirror commit with `git branch -f <mirror> <mirror>~1`, and run step 3 again. Step 5's branch then carries the rule change.
+If an item needs a rule change, stop and ask. The mirror commit is not published yet, so it can be made again under the new rules: commit the rule change in `../desk-sync`, drop the mirror commit with `git branch -f <mirror> <mirror>~1`, and run step 3 again. Step 5's branch then carries the rule change. Drop a commit only when step 3 printed `committed`: a failed run committed nothing, and the drop would then discard a published commit.
 
 ## 5. Merge
 
