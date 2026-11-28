@@ -572,6 +572,18 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
       "HOST: the history import leaves everything under the host T3 Code's home alone (its worktrees, scratch folders and projects), as upstream keeps its own home out",
   },
   {
+    order: 55.2,
+    id: "host-provider-update-lock",
+    kind: "host",
+    pattern: /(?<=NodeOS\.tmpdir\(\), ")t3(?=code-provider-updates"\))/g,
+    replacement: "\uF8F1",
+    scope: ["apps/server/src/provider/providerMaintenanceCommandCoordinator.ts"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "HOST: Desk and the host T3 Code update the same provider installs, so both take the machine lock in the directory upstream names",
+  },
+  {
     order: 56,
     id: "telemetry-off-by-default",
     kind: "binding",
@@ -2150,6 +2162,11 @@ export const RESIDUE_ALLOWLIST: ReadonlyArray<Allowance> = [
     text: 'normalized.includes("/.t3/")',
     scope: ["apps/server/src/project/AgentSessionScanner.ts"],
     reason: "output of host-home-import",
+  },
+  {
+    text: '"t3code-provider-updates"',
+    scope: ["apps/server/src/provider/providerMaintenanceCommandCoordinator.ts"],
+    reason: "kept by host-provider-update-lock",
   },
   { text: /^\.t3$/gm, scope: [".gitignore"], reason: "output of host-gitignore" },
   {
