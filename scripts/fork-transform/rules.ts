@@ -584,6 +584,19 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
       "HOST: Desk and the host T3 Code update the same provider installs, so both take the machine lock in the directory upstream names",
   },
   {
+    order: 55.3,
+    id: "host-terminal-env",
+    kind: "host",
+    pattern: /normalizedKey\.startsWith\("T3CODE_"\)/g,
+    replacement:
+      'normalizedKey.startsWith("DESK_") || normalizedKey.startsWith("\uF8F0CODE_")',
+    scope: ["apps/server/src/terminal/Manager.ts"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "HOST: terminals Desk opens drop the host T3 Code's T3CODE_* variables as well as Desk's DESK_*, as upstream drops its own",
+  },
+  {
     order: 56,
     id: "telemetry-off-by-default",
     kind: "binding",
@@ -2180,6 +2193,11 @@ export const RESIDUE_ALLOWLIST: ReadonlyArray<Allowance> = [
     text: '"t3code-provider-updates"',
     scope: ["apps/server/src/provider/providerMaintenanceCommandCoordinator.ts"],
     reason: "kept by host-provider-update-lock",
+  },
+  {
+    text: 'normalizedKey.startsWith("T3CODE_")',
+    scope: ["apps/server/src/terminal/Manager.ts"],
+    reason: "output of host-terminal-env",
   },
   { text: /^\.t3$/gm, scope: [".gitignore"], reason: "output of host-gitignore" },
   {
