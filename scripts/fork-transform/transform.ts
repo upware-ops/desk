@@ -400,12 +400,11 @@ export const rewriteSnapshot = (commit: string) => {
   });
   const unanchored = CONTENT_RULES.filter((rule) => rule.anchored).flatMap((rule) => {
     const paths = hits.get(rule.id);
-    if (paths === undefined) return [rule.id];
     const missing =
-      rule.scope === "*"
+      paths === undefined || rule.scope === "*"
         ? []
         : rule.scope.filter((glob) => isLiteralPath(glob) && !paths.has(glob));
-    return missing.length > 0 ? [`${rule.id} (${missing.join(", ")})`] : [];
+    return paths === undefined || missing.length > 0 ? [{ rule, missing }] : [];
   });
 
   return {
@@ -426,27 +425,38 @@ export const rewriteSnapshot = (commit: string) => {
 };
 
 // Rules whose match or file count differs from the reviewed snapshot: upstream moved under them.
+// Lost matches come first: a rule that still matches somewhere can have lost the one that counts.
 export const ruleDrift = (now: ReadonlyArray<RuleStat>, reviewed: ReadonlyArray<RuleStat>) => {
   const before = new Map(reviewed.map((rule) => [rule.id, rule]));
-  return now.flatMap((rule) => {
-    const old = before.get(rule.id);
-    if (old !== undefined && old.matches === rule.matches && old.files === rule.files) return [];
-    return [
-      {
-        id: rule.id,
-        anchored: rule.anchored,
-        reviewed: old === undefined ? null : { matches: old.matches, files: old.files },
-        now: { matches: rule.matches, files: rule.files },
-      },
-    ];
-  });
+  return now
+    .flatMap((rule) => {
+      const old = before.get(rule.id);
+      if (old !== undefined && old.matches === rule.matches && old.files === rule.files) return [];
+      return [
+        {
+          id: rule.id,
+          anchored: rule.anchored,
+          dropped: old !== undefined && rule.matches < old.matches,
+          reviewed: old === undefined ? null : { matches: old.matches, files: old.files },
+          now: { matches: rule.matches, files: rule.files },
+        },
+      ];
+    })
+    .sort((left, right) => Number(right.dropped) - Number(left.dropped));
 };
 
 export const transform = (commitish: string) => {
   const commit = resolve(`${commitish}^{commit}`);
   const snapshot = rewriteSnapshot(commit);
   if (snapshot.unanchored.length > 0) {
-    throw new Error(`anchored rules matched nothing: ${snapshot.unanchored.join(", ")}`);
+    const range = `${REVIEWED_UPSTREAM.slice(0, 10)} ${commit.slice(0, 10)}`;
+    const failures = snapshot.unanchored.map(({ rule, missing }) => {
+      const scope =
+        rule.scope === "*" ? "" : ` -- ${rule.scope.map((glob) => `'${glob}'`).join(" ")}`;
+      const where = missing.length > 0 ? ` (${missing.join(", ")})` : "";
+      return `  ${rule.id}${where}: ${rule.purpose}\n    git diff ${range}${scope}`;
+    });
+    throw new Error(`anchored rules matched nothing:\n${failures.join("\n")}`);
   }
 
   const tree = writeTree(snapshot.output, snapshot.contents);

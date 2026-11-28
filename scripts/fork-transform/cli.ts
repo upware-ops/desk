@@ -45,8 +45,11 @@ const reportRuleDrift = (commit: string, rules: ReadonlyArray<RuleStat>) => {
     for (const change of changes) {
       const before =
         change.reviewed === null ? "new" : `${change.reviewed.matches}/${change.reviewed.files}`;
+      const tags = [change.anchored ? "anchored" : "", change.dropped ? "lost matches" : ""]
+        .filter(Boolean)
+        .join(", ");
       say(
-        `  ${change.id}${change.anchored ? " (anchored)" : ""}: ${before} -> ${change.now.matches}/${change.now.files}`,
+        `  ${change.id}${tags ? ` (${tags})` : ""}: ${before} -> ${change.now.matches}/${change.now.files}`,
       );
     }
   }
