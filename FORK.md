@@ -80,7 +80,7 @@ This fork is developed from inside T3 Code, on the same machine and under the sa
 
 ## Owner to-dos that block distribution
 
-- **npm:** own the `@upware` scope before publishing `@upware/desk`. `apps/server/package.json` is a public package named `desk`, a name a stranger owns, so a manual `npm publish` from that directory would target their package.
+- **npm:** own the `@upware` scope before publishing `@upware/desk`.
 - **Evals:** [evals](evals/README.md) have not run since the rename, although it changed model-facing text: tool names, instructions and the agent context budget.
 - **Signing and store identities:** the fork has none. [The release runbook](docs/operations/03_release.md#one-time-credentials-setup) names the signing secrets, and the mobile ids are listed above.
 - **CI:** `ci.yml` needs Blacksmith runners, which the fork lacks. The release, mobile and relay workflows check that the repository is upstream's, and verify's `G1` check fails a guard that names the fork, so enabling them is a deliberate rule change. Actions are enabled, so the unguarded housekeeping workflows still run on GitHub-hosted runners. Until CI exists, the gate in the sync skill is the only check.
