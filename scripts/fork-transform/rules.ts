@@ -516,13 +516,30 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     id: "host-feature-names",
     kind: "host",
     pattern:
-      /T3(?='s built-in Browser panel|'s interaction tools| boots the device| device tools)/g,
+      /T3(?='s built-in Browser panel|'s interaction tools| boots the device| device tools|'s Browser panel|'s Device panel)/g,
     replacement: "\uF8F0",
-    scope: [".agents/skills/test-t3-app/SKILL.md", ".agents/skills/test-t3-mobile/SKILL.md"],
+    scope: [
+      ".agents/skills/test-t3-app/SKILL.md",
+      ".agents/skills/test-t3-mobile/SKILL.md",
+      ".agents/skills/test-t3-app/agents/openai.yaml",
+      ".agents/skills/test-t3-mobile/agents/openai.yaml",
+    ],
     anchored: true,
     appliesToPaths: false,
     purpose:
       "HOST: the Browser panel, Device panel and device tools belong to the host app (T3 Code) until Desk hosts its own development",
+  },
+  {
+    order: 52.1,
+    id: "host-skill-descriptions",
+    kind: "host",
+    pattern: /(?<=through )its(?= built-in Browser panel| Device panel)/g,
+    replacement: "\uF8F0's",
+    scope: [".agents/skills/test-t3-app/SKILL.md", ".agents/skills/test-t3-mobile/SKILL.md"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "HOST: renamed, the skill descriptions called the host's panels Desk's own; they name the host as the bodies do",
   },
   {
     order: 53,
@@ -2440,9 +2457,9 @@ export const RESIDUE_ALLOWLIST: ReadonlyArray<Allowance> = [
     reason: "output of host-project-root-env: the name the host sets",
   },
   {
-    text: /T3(?:'s built-in Browser panel|'s interaction tools| boots the device| device tools)/g,
-    scope: HOST_SKILLS,
-    reason: "kept by host-feature-names: features of the host app",
+    text: /T3(?:'s built-in Browser panel|'s interaction tools| boots the device| device tools|'s Browser panel|'s Device panel)/g,
+    scope: [...HOST_SKILLS, ".agents/skills/test-t3-*/agents/openai.yaml"],
+    reason: "kept by host-feature-names and host-skill-descriptions: features of the host app",
   },
   {
     text: "or the host's `~/.t3/userdata`",
