@@ -605,8 +605,7 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     id: "host-terminal-env",
     kind: "host",
     pattern: /normalizedKey\.startsWith\("T3CODE_"\)/g,
-    replacement:
-      'normalizedKey.startsWith("DESK_") || normalizedKey.startsWith("\uF8F0CODE_")',
+    replacement: 'normalizedKey.startsWith("DESK_") || normalizedKey.startsWith("\uF8F0CODE_")',
     scope: ["apps/server/src/terminal/Manager.ts"],
     anchored: true,
     appliesToPaths: false,
@@ -740,7 +739,8 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     order: 80.2,
     id: "fork-notice-docs",
     kind: "fork",
-    pattern: /^(---\n[\s\S]*?\n---\n\n)?(# [^\n]*\n)|(?<=\nexport const TRIAGE_PLAYBOOK = `# [^\n]*\n)/g,
+    pattern:
+      /^(---\n[\s\S]*?\n---\n\n)?(# [^\n]*\n)|(?<=\nexport const TRIAGE_PLAYBOOK = `# [^\n]*\n)/g,
     replacement:
       "$1$2\n> **Fork notice.** Desk is a fork with no releases, hosted relay, hosted web app or store apps, so steps that depend on them describe upstream's product. To run Desk, see the [install guide](https://github.com/upware-ops/desk/blob/main/docs/user/install.md).\n",
     scope: [
@@ -1102,7 +1102,8 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     order: 98.3,
     id: "fork-marketing-copyright",
     kind: "fork",
-    pattern: /(?<=\{new Date\(\)\.getFullYear\(\)\} )T3 Tools Inc\.?(?= · \{t\.mitLicensed\}|<\/p>)/g,
+    pattern:
+      /(?<=\{new Date\(\)\.getFullYear\(\)\} )T3 Tools Inc\.?(?= · \{t\.mitLicensed\}|<\/p>)/g,
     replacement: "UpWare and \uF8F0 Tools Inc.",
     scope: ["apps/marketing/src/layouts/Layout.astro", "apps/marketing/src/pages/95.astro"],
     anchored: true,
