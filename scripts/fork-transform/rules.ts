@@ -949,6 +949,31 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
       "BINDING: remove the upstream Apple team id from app config, AASA file and tests; the id becomes empty",
   },
   {
+    order: 105.1,
+    id: "neutral-app-store-link",
+    kind: "binding",
+    pattern: /https:\/\/apps\.apple\.com\/[a-z]{2}\/app\/[a-z0-9-]+\/id6787819824/g,
+    replacement: "https://desk.invalid/mobile/ios",
+    scope: "*",
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "BINDING: the App Store listing is upstream's and the fork has no mobile app; store links and QR codes go to a reserved name",
+  },
+  {
+    order: 105.2,
+    id: "neutral-play-store-link",
+    kind: "binding",
+    pattern:
+      /https:\/\/play\.google\.com\/store\/apps\/details\?id=com\.t3tools\.t3code(?![\w-]|\.\w)/g,
+    replacement: "https://desk.invalid/mobile/android",
+    scope: "*",
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "BINDING: renamed, the Google Play link would name com.upware.desk, a listing the fork has not published; store links and QR codes go to a reserved name",
+  },
+  {
     order: 106,
     id: "neutral-app-store-id",
     kind: "binding",
