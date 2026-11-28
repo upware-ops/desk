@@ -892,6 +892,18 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
       "FORK: the forge mirror is upstream's own; the heading stays because AGENTS.md links its anchor",
   },
   {
+    order: 96,
+    id: "fork-aur-maintainer",
+    kind: "fork",
+    pattern: /^# Maintainer: [^\n]*\n\n/g,
+    replacement: "",
+    scope: ["packaging/aur/t3code-bin/PKGBUILD", "packaging/aur/t3code-nightly-bin/PKGBUILD"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "FORK: upstream's AUR maintainer does not maintain Desk's packages, and the fork publishes none",
+  },
+  {
     order: 99,
     id: "neutral-eas-project-fixtures",
     kind: "binding",
