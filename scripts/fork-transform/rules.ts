@@ -706,6 +706,20 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
       "FORK: the agent guide says right under its title that it is upstream's, rewritten by this transform",
   },
   {
+    order: 80.1,
+    id: "fork-agents-trademark",
+    kind: "fork",
+    pattern:
+      /\(our MIT license covers source code only, not T3 Code's trademarks or branding; see \[TRADEMARK\.md\]\(TRADEMARK\.md\)\)/g,
+    replacement:
+      "(the MIT license covers source code only, not the upstream project's trademarks or branding; see [TRADEMARK.md](TRADEMARK.md))",
+    scope: ["AGENTS.md"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "FORK: renamed, the sentence claimed Desk trademarks and the MIT license as the fork's own; the fork's TRADEMARK.md claims no marks",
+  },
+  {
     order: 81,
     id: "fork-analytics-default-doc",
     kind: "fork",
