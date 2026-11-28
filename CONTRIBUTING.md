@@ -6,6 +6,10 @@ Desk is a fork, and most of its code comes from upstream; [FORK.md](FORK.md) exp
 
 A pull request that is not a bug fix needs a maintainer's request first; link it. For a bug fix, link the issue that shows the bug, or say why a small fix for an obvious bug needs none.
 
+## Opening a pull request
+
+GitHub treats this repository as a fork of upstream and offers upstream as the base of a new pull request. Check that the base repository is `upware-ops/desk` before you create one, give `gh` `--repo upware-ops/desk`, and never use "Contribute". Name upstream items in plain text, such as "upstream PR 42672", never as `#N`, `owner/repo#N` or a URL, in commits, pull requests and comments. [FORK.md](FORK.md#branches-and-invariants) explains why.
+
 ## Vouched features
 
 Desk has no vouched contributors. [.github/VOUCHED.td](.github/VOUCHED.td) lists only the repository owner, because the repository's automation needs at least one entry.
