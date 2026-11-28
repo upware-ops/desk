@@ -489,7 +489,7 @@ const negatives = () => {
   });
   if (!opaqueFlagged) fail("O4 self-test", OPAQUE_SAMPLE);
   for (const [id, sample] of CHECK_SAMPLES) {
-    const check = TEXT_CHECKS.find((candidate) => candidate.id === id);
+    const check = [...TEXT_CHECKS, ...IDENTITIES].find((candidate) => candidate.id === id);
     if (check === undefined || sample.match(check.pattern) === null)
       fail(`${id} self-test`, sample);
   }

@@ -89,7 +89,7 @@ A thrown failure writes no `../sync-report.json`.
 
 The output lists what changed since the reviewed snapshot (`REVIEWED_UPSTREAM` in `scripts/fork-transform/rules.ts`), and `../sync-report.json` holds the same data. Handle each part as FORK.md, Recovery describes:
 
-- **`Changed since the reviewed snapshot`** (`phaseA.drift.changes`): a `forkOwned` line needs a port to the fork's own file, committed on the sync branch after step 5. `passthrough` and `binary` lines need a look.
+- **`Changed since the reviewed snapshot`** (`phaseA.drift.changes`): a `forkOwned` line needs a port to the fork's own file, committed on the sync branch after step 5. `passthrough`, `artwork` (an SVG or Android drawable upstream added or changed) and `binary` lines need a look.
 - **`Rule matches/files changed`** (`phaseA.ruleDrift`): counts move as upstream grows. Rules that lost matches come first, tagged `lost matches`; each deserves a look at the upstream change, an anchored one most of all.
 - **`New identifiers`** (`verify.newTokens`): these are upstream spellings. Find each with `git grep -n <token> <target>`, then read the same lines in the mirror with `git show <mirror>:<path>`, using the path as T renamed it. Check that the rename is right.
 - **`hosts with a desk or upware label`** (`verify.hosts`): for information only. Verify already failed every such host that is neither in upstream's text nor in `REVIEWED_HOSTS`.

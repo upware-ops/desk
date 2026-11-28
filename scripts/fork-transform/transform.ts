@@ -218,9 +218,12 @@ export const writeTree = (
   }
 };
 
-export type DriftKind = "passthrough" | "forkOwned" | "binary";
+export type DriftKind = "passthrough" | "forkOwned" | "artwork" | "binary";
 
-// Protected and binary paths that differ from the reviewed snapshot, for a human to look at.
+// Text formats that carry brand artwork, which no rule recognises.
+const ARTWORK = ["*.svg", "**/*.svg", "**/res/drawable*/*.xml"];
+
+// Protected, artwork and binary paths that differ from the reviewed snapshot, for a human to look at.
 export const driftSince = (commit: string) => {
   try {
     const fields = git([
@@ -242,6 +245,8 @@ export const driftSince = (commit: string) => {
       if (matchesAny(path, [REFERENCES])) continue;
       if (matchesAny(path, FORK_OWNED)) changes.push({ status, path, kind: "forkOwned" });
       else if (matchesAny(path, PASSTHROUGH)) changes.push({ status, path, kind: "passthrough" });
+      else if (status !== "D" && matchesAny(path, ARTWORK))
+        changes.push({ status, path, kind: "artwork" });
       else unclassified.push({ status, path, sha: status === "D" ? oldSha : newSha });
     }
     const blobs = readBlobs(

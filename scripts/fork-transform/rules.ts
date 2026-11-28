@@ -2057,13 +2057,14 @@ export const TEXT_CHECKS: ReadonlyArray<ResidueCheck> = [
   },
 ];
 
-// Inputs each text check must report: its self-test.
+// Inputs each text or identity check must report: its self-test.
 export const CHECK_SAMPLES: ReadonlyArray<readonly [id: string, sample: string]> = [
   ["G1", "if: github.repository == 'upware-ops/desk'"],
   ["P1", "owner: pingdotgg for upware-ops/desk"],
   ["P2", "<strong>Desk</strong> Code"],
   ["N1", "npm install --global --prefix '/opt/maria'\\''s node' desk@0.0.45"],
   ["N4", "brew install --cask desk"],
+  ["Z10", '<path d="M33.4509 93V47.56H15.5309V37H64.3309V47.56" />'],
 ];
 
 // Scanned without masks in every blob outside .repos: passthrough, binary and gzip content too.
@@ -2090,6 +2091,11 @@ export const IDENTITIES: ReadonlyArray<ResidueCheck> = [
     id: "H2",
     pattern: /Upware|upware\\?\.invalid|deskrelay\\?\.invalid/g,
     finds: "a provisional identity the owner replaced (UpWare, hosts under desk.invalid)",
+  },
+  {
+    id: "Z10",
+    pattern: /33\.4509[ ,]?93V47\.56|86\.7253[ ,]?93\.96C/g,
+    finds: "the path data of upstream's T3 glyph, in any SVG, drawable or component",
   },
 ];
 
