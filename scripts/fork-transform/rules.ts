@@ -655,16 +655,29 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
   },
   {
     order: 72,
-    id: "mask-legacy-worktree-refs",
-    kind: "protect",
+    id: "host-legacy-worktree-branches",
+    kind: "host",
     pattern:
-      /(?<=\||"|legacy )t3(?=code(?:\(\?:\[-\/\]\$\{TEMP_WORKTREE_HEX_TOKEN\}|[-/][0-9a-f]{8}| temporary worktree refs))/g,
-    replacement: "\uF8F1",
-    scope: ["packages/shared/src/git.ts", "packages/shared/src/git.test.ts"],
+      /\nconst TEMP_WORKTREE_UUID_V4_TOKEN =\n[^\n]*\n(const TEMP_WORKTREE_BRANCH_PATTERN = new RegExp\(\n[^\n]*?)\|t3code\(\?:\[-\/\]\$\{TEMP_WORKTREE_HEX_TOKEN\}\|\\\\\/\$\{TEMP_WORKTREE_UUID_V4_TOKEN\}\)(?=\)\$`,\n\);)/g,
+    replacement: "\n$1",
+    scope: ["packages/shared/src/git.ts"],
     anchored: true,
     appliesToPaths: false,
     purpose:
-      "KEEP the legacy t3code/<id> temporary worktree refs older T3 Code versions created: renamed, they collapse onto the current desk/ prefix and desk/<uuid> turns temporary",
+      "HOST: t3code/<id> and t3code-<hex> are temporary branches of older host T3 Code versions; Desk has none of its own, so it does not treat them as temporary and never renames them",
+  },
+  {
+    order: 73,
+    id: "host-legacy-worktree-branch-tests",
+    kind: "host",
+    pattern:
+      /\n {2}it\("matches legacy t3code temporary worktree refs", \(\) => \{\n[\s\S]*?\n {2}\}\);\n\n {2}it\("rejects UUID-shaped refs that are not RFC 4122 v4", \(\) => \{\n[\s\S]*?\n {2}\}\);\n/g,
+    replacement: "",
+    scope: ["packages/shared/src/git.test.ts"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "HOST: removes the two tests of the legacy t3code branches that host-legacy-worktree-branches no longer treats as temporary",
   },
   {
     order: 80,
