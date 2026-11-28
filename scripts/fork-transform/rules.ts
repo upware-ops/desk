@@ -559,6 +559,19 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     purpose: "HOST: keep excluding a leftover .t3 directory from test discovery",
   },
   {
+    order: 55.1,
+    id: "host-home-import",
+    kind: "host",
+    pattern: /normalized\.includes\("\/\.t3\/worktrees\/"\)/g,
+    replacement:
+      'normalized.includes("/.desk/worktrees/") ||\n    normalized.includes("/.\uF8F1/")',
+    scope: ["apps/server/src/project/AgentSessionScanner.ts"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "HOST: the history import leaves everything under the host T3 Code's home alone (its worktrees, scratch folders and projects), as upstream keeps its own home out",
+  },
+  {
     order: 56,
     id: "telemetry-off-by-default",
     kind: "binding",
@@ -2133,6 +2146,11 @@ const HOST_SKILLS = [
 // Residue the host rules write on purpose, and TAB escapes followed by data. Scopes are upstream paths.
 export const RESIDUE_ALLOWLIST: ReadonlyArray<Allowance> = [
   { text: '"**/.t3/**"', scope: ["vite.config.ts"], reason: "output of host-test-exclude" },
+  {
+    text: 'normalized.includes("/.t3/")',
+    scope: ["apps/server/src/project/AgentSessionScanner.ts"],
+    reason: "output of host-home-import",
+  },
   { text: /^\.t3$/gm, scope: [".gitignore"], reason: "output of host-gitignore" },
   {
     text: "process.env.T3CODE_PROJECT_ROOT",
