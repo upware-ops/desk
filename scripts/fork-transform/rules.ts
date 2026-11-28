@@ -930,6 +930,43 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
       "FORK: the README Desk writes into each new named project lands in the user's repository, so it links to the fork's repository instead of a reserved name. Runs before host-t3.codes",
   },
   {
+    order: 98.1,
+    id: "fork-upstream-licence-notice",
+    kind: "fork",
+    pattern: /^( {2}"customNotices": \[\n)/gm,
+    replacement:
+      '$1    {\n      "bundles": ["desktop", "mobile", "web"],\n      "license": "MIT",\n      "name": "\uF8F0 Code",\n      "noticeFile": "LICENSE"\n    },\n',
+    scope: ["third-party-licenses.config.json"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "FORK: every client's open-source licences page carries upstream's MIT notice (LICENSE, Copyright T3 Tools Inc.), which the packaged apps otherwise do not ship",
+  },
+  {
+    order: 98.2,
+    id: "fork-desktop-copyright",
+    kind: "fork",
+    pattern: /^( {4}productName: resolveDesktopProductName\(version\),\n)/gm,
+    replacement: '$1    copyright: "Copyright © 2026 UpWare and \uF8F0 Tools Inc.",\n',
+    scope: ["scripts/build-desktop-artifact.ts"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "FORK: electron-builder derives the apps' copyright line from the author, which publisher-display makes UpWare; upstream's MIT copyright holder is named too",
+  },
+  {
+    order: 98.3,
+    id: "fork-marketing-copyright",
+    kind: "fork",
+    pattern: /(?<=\{new Date\(\)\.getFullYear\(\)\} )T3 Tools Inc\.?(?= · \{t\.mitLicensed\}|<\/p>)/g,
+    replacement: "UpWare and \uF8F0 Tools Inc.",
+    scope: ["apps/marketing/src/layouts/Layout.astro", "apps/marketing/src/pages/95.astro"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "FORK: the site's copyright lines name upstream's MIT copyright holder beside UpWare. Runs before publisher-display-inc",
+  },
+  {
     order: 99,
     id: "neutral-eas-project-fixtures",
     kind: "binding",
@@ -2339,6 +2376,20 @@ export const RESIDUE_ALLOWLIST: ReadonlyArray<Allowance> = [
     text: "Desk is a fork of T3 Code",
     scope: ["AGENTS.md"],
     reason: "output of fork-notice-agents",
+  },
+  {
+    text: '"name": "T3 Code"',
+    scope: ["third-party-licenses.config.json"],
+    reason: "output of fork-upstream-licence-notice",
+  },
+  {
+    text: "UpWare and T3 Tools Inc.",
+    scope: [
+      "scripts/build-desktop-artifact.ts",
+      "apps/marketing/src/layouts/Layout.astro",
+      "apps/marketing/src/pages/95.astro",
+    ],
+    reason: "output of fork-desktop-copyright and fork-marketing-copyright",
   },
   {
     text: /(?<!\\)\\t3(?=m|[0-9])/g,
