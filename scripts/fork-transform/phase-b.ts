@@ -653,6 +653,19 @@ export const regenerate = (
     git(["rev-parse", "--git-common-dir"], { cwd: work.dir }).toString().trim(),
   );
   if (ours !== theirs) throw new Error(`${work.dir} is not a worktree of this repository`);
+  const top = (cwd?: string) => git(["rev-parse", "--show-toplevel"], { cwd }).toString().trim();
+  if (top(work.dir) === top()) {
+    throw new Error(`${work.dir} is the tool's own checkout: give phase B a worktree of its own`);
+  }
+  const status = git(["status", "--porcelain"], { cwd: work.dir }).toString();
+  const [author, subject] = git(["log", "-1", "--format=%ae%n%s"], { cwd: work.dir })
+    .toString()
+    .split("\n");
+  const leftover =
+    author === SYNC_IDENTITY.email && /^fork-transform phase [AB]$/.test(subject ?? "");
+  if (status !== "" && !leftover) {
+    throw new Error(`${work.dir} has uncommitted changes:\n${tail(status)}`);
+  }
   const engines = JSON.parse(git(["show", `${upstream}:package.json`]).toString()).engines?.node;
   if (engines !== undefined && process.version !== `v${engines}`) {
     throw new Error(
