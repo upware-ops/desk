@@ -889,6 +889,18 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
       "FORK: the night sky and blueprint art are upstream's channel artwork; the two components keep their names and props and draw a flat gradient from the same --stage-* variables. Ends at DevBlueprintArt, so code after it is kept",
   },
   {
+    order: 84.2,
+    id: "fork-lockup-sidebar-label",
+    kind: "fork",
+    pattern: /(?<=<T3Wordmark )aria-label="T3"/g,
+    replacement: 'aria-hidden="true"',
+    scope: ["apps/web/src/components/sidebar/SidebarChrome.tsx"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "FORK: with Desk as both the mark's label and the word after it, the lockup reads Desk twice; the mark is decoration and the link keeps its own name",
+  },
+  {
     order: 85,
     id: "fork-lockup-standalone",
     kind: "fork",
