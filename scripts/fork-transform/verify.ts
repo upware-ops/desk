@@ -1,4 +1,5 @@
 // @effect-diagnostics nodeBuiltinImport:off - runs on a fresh checkout before `vp i`, so only Node built-ins exist.
+import * as NodePath from "node:path";
 import * as NodeZlib from "node:zlib";
 
 import {
@@ -35,6 +36,7 @@ import {
   REFERENCES,
   applyRules,
   decodeText,
+  git,
   isBinary,
   matchesAny,
   readBlobs,
@@ -60,6 +62,8 @@ const INSTANCE_OR_TELECOM = /^(?:\.(?:nano|micro|small|medium|large|\d*xlarge)\b
 const HOST =
   /(?<=[A-Za-z][A-Za-z0-9+.-]*:\/\/|[A-Za-z0-9._%+-]@)(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,24}(?![A-Za-z0-9_-])/g;
 const REVIEWED_HOST_NAMES = new Set(REVIEWED_HOSTS.map(([host]) => host));
+// Fork-owned and fork-only text keeps upstream's names on purpose; these checks still apply.
+const FORK_TEXT_CHECKS = TEXT_CHECKS.filter(({ id }) => id === "N1" || id === "N4");
 
 const around = (text: string, index: number, end = index) =>
   text.slice(Math.max(0, index - 30), end + 30);
@@ -153,6 +157,11 @@ const allowedSpans = (masked: string, upstreamPath: string) =>
     },
   );
 
+const isForkFile = (origin: ReadonlyMap<string, string>, path: string) => {
+  const from = origin.get(path);
+  return from === undefined || matchesAny(from, FORK_OWNED);
+};
+
 const scan = (
   output: ReadonlyArray<TreeEntry>,
   origin: ReadonlyMap<string, string>,
@@ -165,14 +174,8 @@ const scan = (
   }
   const unexplained: Array<Hit> = [];
   const hosts = new Map<string, number>();
-  const skipped = (path: string) => {
-    const from = origin.get(path);
-    return (
-      matchesAny(path, [REFERENCES]) ||
-      (mainline &&
-        (matchesAny(path, [TOOL_DIR]) || from === undefined || matchesAny(from, FORK_OWNED)))
-    );
-  };
+  const skipped = (path: string) =>
+    matchesAny(path, [REFERENCES]) || (mainline && matchesAny(path, [TOOL_DIR]));
   const targets = output.filter((entry) => entry.mode !== "160000" && !skipped(entry.path));
   const unmapped = targets.filter(({ path }) => !origin.has(path)).map(({ path }) => path);
   const blobs = readBlobs(targets.map(({ sha }) => sha));
@@ -208,6 +211,13 @@ const scan = (
       }
     }
   };
+  const hostsIn = (text: string, path: string) => {
+    for (const { host, index } of brandedHosts(text)) {
+      tally(hosts, host);
+      if (upstreamHosts.has(host) || REVIEWED_HOST_NAMES.has(host)) continue;
+      unexplained.push({ check: "host", path, context: around(text, index) });
+    }
+  };
 
   for (const entry of targets) {
     const bytes = blobs.get(entry.sha) ?? Buffer.alloc(0);
@@ -218,6 +228,17 @@ const scan = (
       for (const match of text.matchAll(check.pattern)) {
         record(check.id, entry.path, text, match.index, match.index + match[0].length);
       }
+    }
+    if (mainline && isForkFile(origin, entry.path)) {
+      if (entry.mode === "120000" || isBinary(bytes)) continue;
+      const text = bytes.toString("utf8");
+      for (const check of FORK_TEXT_CHECKS) {
+        for (const match of text.matchAll(check.pattern)) {
+          record(check.id, entry.path, text, match.index, match.index + match[0].length);
+        }
+      }
+      hostsIn(text, entry.path);
+      continue;
     }
     if (!matchesAny(upstreamPath, UNRENAMED)) {
       residueIn(applyRules(entry.path, upstreamPath, PATH_PROTECT).text, entry.path, "path", []);
@@ -244,13 +265,132 @@ const scan = (
         record(check.id, entry.path, masked, match.index, match.index + match[0].length);
       }
     }
-    for (const { host, index } of brandedHosts(text)) {
-      tally(hosts, host);
-      if (upstreamHosts.has(host) || REVIEWED_HOST_NAMES.has(host)) continue;
-      unexplained.push({ check: "host", path: entry.path, context: around(text, index) });
-    }
+    hostsIn(text, entry.path);
   }
   return { counts, unexplained, unmapped, hosts };
+};
+
+const mirrorEdits = (mirror: string, treeish: string) => {
+  const fields = git([
+    "diff-tree",
+    "-r",
+    "-z",
+    "--no-renames",
+    "--name-status",
+    "--diff-filter=DMT",
+    `${mirror}^{tree}`,
+    `${treeish}^{tree}`,
+  ])
+    .toString("utf8")
+    .split("\0")
+    .filter(Boolean);
+  const hits: Array<Hit> = [];
+  for (let index = 0; index + 1 < fields.length; index += 2) {
+    const dropped = fields[index] === "D";
+    hits.push({
+      check: dropped ? "dropped" : "edited",
+      path: fields[index + 1] ?? "",
+      context: `${dropped ? "dropped" : "changed"} since mirror ${mirror.slice(0, 10)}`,
+    });
+  }
+  return hits;
+};
+
+const MARKDOWN_LINKS = [
+  /!?\[(?:[^\][]|\[[^\]]*\])*\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g,
+  /^ {0,3}\[[^\]]+\]:\s*<?(\S+?)>?(?:\s+"[^"]*")?\s*$/gm,
+  /<(?:a|img|source|link)\b[^>]*?\b(?:href|src)="([^"]+)"/gi,
+];
+
+const outsideCode = (text: string) => {
+  let code = false;
+  return text.split("\n").map((line) => {
+    if (/^\s*(?:```|~~~)/.test(line)) {
+      code = !code;
+      return "";
+    }
+    return code ? "" : line;
+  });
+};
+
+// GitHub's heading anchors: markup and punctuation dropped, spaces as hyphens, repeats numbered.
+const anchorsOf = (text: string) => {
+  const anchors = new Set<string>();
+  const seen = new Map<string, number>();
+  for (const line of outsideCode(text)) {
+    const heading = /^#{1,6}\s+(.*?)\s*#*\s*$/.exec(line);
+    if (heading !== null) {
+      const slug = (heading[1] ?? "")
+        .replace(/<[^>]+>/g, "")
+        .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+        .replaceAll("`", "")
+        .toLowerCase()
+        .replace(/[^\p{L}\p{M}\p{N}_\- ]/gu, "")
+        .replaceAll(" ", "-");
+      const repeat = seen.get(slug) ?? 0;
+      seen.set(slug, repeat + 1);
+      anchors.add(repeat === 0 ? slug : `${slug}-${repeat}`);
+    }
+    for (const match of line.matchAll(/<a\s[^>]*?\bname="([^"]+)"|\bid="([^"]+)"/g)) {
+      anchors.add(match[1] ?? match[2] ?? "");
+    }
+  }
+  return anchors;
+};
+
+// Relative Markdown links in fork files must resolve, and so must anchors that upstream text
+// links to in them: the fork's own copy of a page can lack a heading upstream's has.
+const brokenLinks = (output: ReadonlyArray<TreeEntry>, forkFile: (path: string) => boolean) => {
+  const files = new Set(output.map(({ path }) => path));
+  const dirs = new Set(
+    output.flatMap(({ path }) =>
+      path
+        .split("/")
+        .slice(0, -1)
+        .map((_, index, parts) => parts.slice(0, index + 1).join("/")),
+    ),
+  );
+  const markdown = output.filter(
+    ({ path }) => path.endsWith(".md") && !matchesAny(path, [REFERENCES, TOOL_DIR]),
+  );
+  const blobs = readBlobs(markdown.map(({ sha }) => sha));
+  const texts = new Map(
+    markdown.map(({ path, sha }) => [path, (blobs.get(sha) ?? Buffer.alloc(0)).toString("utf8")]),
+  );
+  const anchors = new Map<string, Set<string>>();
+  const hits: Array<Hit> = [];
+  for (const [file, text] of texts) {
+    const body = outsideCode(text).join("\n");
+    for (const pattern of MARKDOWN_LINKS) {
+      for (const match of body.matchAll(pattern)) {
+        const url = match[1] ?? "";
+        if (/^(?:[A-Za-z][A-Za-z0-9+.-]*:|\/\/)/.test(url)) continue;
+        const [link = "", fragment = ""] = url.split("#", 2);
+        const relative = link.split("?")[0] ?? "";
+        const target = (
+          relative === ""
+            ? file
+            : relative.startsWith("/")
+              ? relative.slice(1)
+              : NodePath.posix.join(NodePath.posix.dirname(file), relative)
+        ).replace(/\/$/, "");
+        const line = body.slice(0, match.index).split("\n").length;
+        if (!forkFile(file)) {
+          if (fragment === "" || !files.has(target) || !forkFile(target)) continue;
+        } else if (!files.has(target) && !dirs.has(target) && target !== ".") {
+          hits.push({ check: "link", path: file, context: `line ${line}: ${url} has no target` });
+          continue;
+        }
+        if (fragment === "" || !target.endsWith(".md") || !texts.has(target)) continue;
+        if (!anchors.has(target)) anchors.set(target, anchorsOf(texts.get(target) ?? ""));
+        const known = anchors.get(target) ?? new Set<string>();
+        if (!known.has(fragment) && !known.has(fragment.toLowerCase())) {
+          hits.push({ check: "link", path: file, context: `line ${line}: ${url} has no anchor` });
+        }
+      }
+    }
+  }
+  return hits;
 };
 
 // Rule matches on an upstream snapshot: glued tokens (O1), identifiers (O2), positional series
@@ -362,7 +502,8 @@ const negatives = () => {
 export const verify = (
   treeish: string,
   upstreamish: string,
-  options: { mainline?: boolean } = {},
+  // The mirror commit a main line last merged; set, verify checks that main line.
+  options: { mirror?: string } = {},
 ) => {
   const commit = resolve(`${upstreamish}^{commit}`);
   const target = probe(commit);
@@ -383,9 +524,25 @@ export const verify = (
     .filter((path) => !present.has(path))
     .map((path) => ({ check: "missing", path, context: `no entry for ${origin.get(path)}` }));
 
-  const found = scan(output, origin, target.hosts, options.mainline === true);
+  const mainline = options.mirror !== undefined;
+  const edits = options.mirror === undefined ? [] : mirrorEdits(options.mirror, treeish);
+  const found = scan(output, origin, target.hosts, mainline);
+  const links = mainline ? brokenLinks(output, (path) => isForkFile(origin, path)) : [];
+  const forkOwnedMissing = mainline
+    ? target.upstream
+        .filter(({ path }) => matchesAny(path, FORK_OWNED))
+        .map(({ path }) => renamePath(path))
+        .filter((path) => !present.has(path))
+    : [];
   const failures = negatives();
-  const unexplained = [...missing, ...found.unexplained, ...target.unexplained, ...failures];
+  const unexplained = [
+    ...missing,
+    ...edits,
+    ...found.unexplained,
+    ...links,
+    ...target.unexplained,
+    ...failures,
+  ];
   const byCheck = new Map<string, number>();
   for (const hit of unexplained) tally(byCheck, hit.check.split(" ")[0] ?? hit.check);
   const newTokens = {
@@ -402,6 +559,11 @@ export const verify = (
       )
       .join(", ")}`,
     `missing upstream paths: ${missing.length}, unmapped output paths: ${found.unmapped.length}`,
+    ...(options.mirror === undefined
+      ? []
+      : [
+          `main line since mirror ${options.mirror.slice(0, 10)}: ${edits.length} upstream-derived paths changed or dropped, ${links.length} broken links, ${forkOwnedMissing.length} fork-owned upstream paths absent`,
+        ]),
     `hosts with a desk or upware label outside reserved TLDs: ${[...found.hosts.keys()].sort().join(", ") || "none"}`,
     `O1: ${target.glued.size} glued tokens, ${newTokens.glued.length} new since ${REVIEWED_UPSTREAM.slice(0, 10)}; O2: ${target.identifiers.size} identifiers, ${newTokens.identifiers.length} new`,
     `self-tests: ${LOOKALIKES.length} look-alikes, ${REGRESSIONS.length} regressions, ${CHECK_SAMPLES.length} check samples, failures: ${failures.length}`,
@@ -415,6 +577,7 @@ export const verify = (
     summary,
     checks: found.counts,
     unmapped: found.unmapped,
+    forkOwnedMissing,
     hosts: Object.fromEntries([...found.hosts].sort()),
     newTokens,
     probes: {

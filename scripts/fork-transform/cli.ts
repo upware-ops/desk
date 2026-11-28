@@ -6,7 +6,7 @@ import * as NodeUtil from "node:util";
 
 import { regenerate } from "./phase-b.ts";
 import { REVIEWED_UPSTREAM } from "./rules.ts";
-import { MIRROR_BRANCH, sync } from "./sync.ts";
+import { MIRROR_BRANCH, mergedMirror, sync } from "./sync.ts";
 import {
   driftSince,
   resolve,
@@ -61,6 +61,12 @@ const reportVerify = (report: ReturnType<typeof verify>) => {
     );
     for (const token of [...report.newTokens.glued, ...report.newTokens.identifiers])
       say(`  ${token}`);
+  }
+  if (report.forkOwnedMissing.length > 0) {
+    say(
+      "Fork-owned upstream paths this tree lacks (give each a fork file, or leave it out on purpose):",
+    );
+    for (const path of report.forkOwnedMissing) say(`  ${path}`);
   }
   for (const hit of report.unexplained)
     say(`  ${hit.check} ${hit.path}: ${JSON.stringify(hit.context)}`);
@@ -142,7 +148,11 @@ const main = (argv: ReadonlyArray<string>) => {
     return 0;
   }
   if (command === "verify" && target !== undefined && values.upstream !== undefined) {
-    const report = verify(target, values.upstream, { mainline: values.mainline === true });
+    const report = verify(
+      target,
+      values.upstream,
+      values.mainline === true ? { mirror: mergedMirror(target, values.upstream) } : {},
+    );
     writeJson(report);
     reportVerify(report);
     return report.unexplained.length > 0 ? 1 : 0;

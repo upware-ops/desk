@@ -15,7 +15,7 @@ import {
   resolve,
 } from "./transform.ts";
 
-const SYNC_IDENTITY = { name: "Desk Upstream Sync", email: "sync@desk.invalid" };
+export const SYNC_IDENTITY = { name: "Desk Upstream Sync", email: "sync@desk.invalid" };
 
 interface Work {
   readonly dir: string;

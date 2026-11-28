@@ -1,4 +1,4 @@
-import { commitDates, commitTree, regenerate } from "./phase-b.ts";
+import { SYNC_IDENTITY, commitDates, commitTree, regenerate } from "./phase-b.ts";
 import { git, resolve } from "./transform.ts";
 import { verify } from "./verify.ts";
 
@@ -50,6 +50,28 @@ export const mirroredUpstream = (mirrorCommit: string) =>
   git(["log", "-1", `--format=%(trailers:key=${TRAILER},valueonly)`, mirrorCommit])
     .toString()
     .trim();
+
+// The newest mirror commit in a main line's history, which must mirror the given upstream commit.
+export const mergedMirror = (main: string, upstream: string) => {
+  const mirror = git([
+    "rev-list",
+    "-1",
+    "--topo-order",
+    `--author=<${SYNC_IDENTITY.email}>`,
+    `--grep=^${TRAILER}: `,
+    `${main}^{commit}`,
+  ])
+    .toString()
+    .trim();
+  if (mirror === "") throw new Error(`${main} has no mirror commit in its history`);
+  const mirrored = mirroredUpstream(mirror);
+  if (mirrored !== resolve(`${upstream}^{commit}`)) {
+    throw new Error(
+      `${main} last merged mirror ${mirror}, which mirrors ${mirrored}, not ${upstream}`,
+    );
+  }
+  return mirror;
+};
 
 // One mirror commit holding T(upstream), on the mirror branch and nowhere else.
 export const sync = (

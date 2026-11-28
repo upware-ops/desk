@@ -122,7 +122,7 @@ Once you have handled every item from step 4, set `REVIEWED_UPSTREAM` in `script
 vp env exec --node <node> --package-manager <pm> node scripts/fork-transform/cli.ts verify HEAD --upstream <target> --mainline
 ```
 
-It must exit 0 with `unexplained: 0`. `--mainline` skips the tool, the fork-owned paths and the fork-only files. If it reports hits, stop and ask.
+It must exit 0 with `unexplained: 0`. `--mainline` takes the mirror commit `HEAD` last merged and fails on every upstream-derived path that `HEAD` changed (`edited`) or dropped (`dropped`) since it. It runs the identity, npm-name, package-channel and host checks over the fork-owned and fork-only files too, leaving out only the tool, and checks their relative links and anchors, and the anchors upstream pages link to in them (`link`). It also lists the fork-owned upstream paths `HEAD` has no file for. Today these are upstream's avatars under `apps/marketing/public/pfps/`, which the fork leaves out on purpose; any other path there needs a fork file, so stop and ask. If it reports hits, stop and ask.
 
 ## 8. Gate
 
