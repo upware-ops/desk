@@ -32,6 +32,8 @@ Icon Composer's command-line exporter has no `macOS pre-Tahoe` preset; its plain
 
 ## The mark outside this directory
 
-The mark's path data is also inlined in `apps/web/src/components/DeskWordmark.tsx`, `apps/mobile/src/components/DeskWordmark.tsx`, `apps/mobile/assets/widget/DeskMark.svg`, `apps/mobile/modules/desk-agent-notifications/android/src/main/res/drawable/agent_activity_mark.xml` and the DMG backgrounds in `apps/desktop/resources/dmg`. A new mark must fill the same box of the 128-point canvas, x 15.5309 to 109.925 and y 37 to 93.96: the Android export and the inline view boxes assume it.
+The mark's path data is also inlined in `apps/web/src/components/DeskWordmark.tsx`, `apps/mobile/src/components/DeskWordmark.tsx`, `apps/mobile/assets/widget/DeskMark.svg`, `apps/mobile/modules/desk-agent-notifications/android/src/main/res/drawable/agent_activity_mark.xml`, the DMG backgrounds in `apps/desktop/resources/dmg` and `prod/logo.svg`, which no script writes. A new mark must fill the same box of the 128-point canvas, x 15.5309 to 109.925 and y 37 to 93.96: the Android export and the inline view boxes assume it.
+
+The transform writes three more copies: `DESK_GLYPH_PATH` in `scripts/fork-transform/rules.ts` becomes the marketing navigation mark (`apps/marketing/src/layouts/Layout.astro`) and the showcase project's favicon (`scripts/mobile-showcase-environment.ts`), and the rules `fork-banner-sh-top`, `fork-banner-sh-legs` and `fork-banner-ps1` draw the mark in block characters in the installer banners (`scripts/install.sh`, `scripts/install.ps1`). Change these in `rules.ts`; the files follow when the tree is regenerated from upstream.
 
 The marketing images (`apps/marketing/src/assets/social-card.webp` and `app-desktop.webp`, the box art in `apps/marketing/public/95/desk-concepts`) and `.github/readme/hero.webp` are placeholders drawn once; replace them with images of the same size.
