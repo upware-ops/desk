@@ -918,6 +918,18 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
       "FORK: the neutral-env rules empty the values, so copying the file enables nothing until the builder fills them in",
   },
   {
+    order: 98,
+    id: "fork-project-readme-link",
+    kind: "fork",
+    pattern: /(?<="Created in \[T3 Code\]\()https:\/\/t3\.codes(?=\)\.",)/g,
+    replacement: "https://github.com/upware-ops/desk",
+    scope: ["apps/server/src/project/ManagedProjectFolders.ts"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "FORK: the README Desk writes into each new named project lands in the user's repository, so it links to the fork's repository instead of a reserved name. Runs before host-t3.codes",
+  },
+  {
     order: 99,
     id: "neutral-eas-project-fixtures",
     kind: "binding",
@@ -985,6 +997,19 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     appliesToPaths: false,
     purpose:
       "BINDING: detach from the upstream Expo project (OTA update URL, EAS build target, preview comment); the id becomes empty",
+  },
+  {
+    order: 104.1,
+    id: "neutral-eas-updates-off",
+    kind: "binding",
+    pattern:
+      /(?<=^ {2}updates: \{\n {4}enabled: )repoEnv\.T3CODE_MOBILE_UPDATES_ENABLED !== "0"(?=,\n {4}url: "https:\/\/u\.expo\.dev\/",)/gm,
+    replacement: "false",
+    scope: ["apps/mobile/app.config.ts"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "BINDING: with no Expo project id the update URL names no project, so over-the-air updates are off; matches only the URL neutral-eas-project emptied, so remove it when the fork configures its own project",
   },
   {
     order: 105,
