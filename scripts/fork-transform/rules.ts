@@ -2277,14 +2277,16 @@ export const TEXT_CHECKS: ReadonlyArray<ResidueCheck> = [
   {
     id: "N1",
     pattern:
-      /(?:^|[^A-Za-z0-9_-])(?:npx(?: -y| --yes)?|pnpm dlx|bunx|yarn dlx) desk(?![A-Za-z0-9_-])|npm (?:install|i|add|exec)(?: -g| --global)?(?: --prefix [^\n"`]*?)? desk(?![A-Za-z0-9_-])|bun (?:add|install|i) (?:-g|--global) desk(?![A-Za-z0-9_-])|yarn global add desk(?![A-Za-z0-9_-])|registry\.npmjs\.org\/desk(?![A-Za-z0-9_.-])|npmjs\.com\/package\/desk(?![A-Za-z0-9_.-])|npm view(?: --\S+)* desk@/gm,
-    finds: "the npm name desk, which belongs to someone else, looked up, installed or run",
+      /(?:^|[^A-Za-z0-9_-])(?:npx(?: -y| --yes)?|pnpm dlx|bunx|yarn dlx) desk(?![A-Za-z0-9_-])|npm (?:install|i|add|exec|uninstall|un|remove|rm)(?: -g| --global)?(?: --prefix [^\n"`]*?)? desk(?![A-Za-z0-9_-])|npm dist-tag (?:add|rm|ls) desk(?![A-Za-z0-9_-])|bun (?:add|install|i) (?:-g|--global) desk(?![A-Za-z0-9_-])|yarn global add desk(?![A-Za-z0-9_-])|registry\.npmjs\.org\/desk(?![A-Za-z0-9_.-])|npmjs\.com\/package\/desk(?![A-Za-z0-9_.-])|npm view(?: --\S+)* desk@/gm,
+    finds:
+      "the npm name desk, which belongs to someone else, looked up, installed, removed, tagged or run",
   },
   {
     id: "N4",
     pattern:
-      /brew install(?: --cask)? desk(?![A-Za-z0-9_-])|winget install(?: --id)? UpWare\.Desk|scoop install desk(?![A-Za-z0-9_-])|aur\.archlinux\.org\/packages\/desk|(?:yay|paru) -S desk|nixpkgs[#.]desk(?![A-Za-z0-9_-])|pkgs\/by-name\/de\/desk/g,
-    finds: "a package-manager channel named after the product, which the fork does not own",
+      /brew install(?: --cask)? desk(?![A-Za-z0-9_-])|winget install(?: --id)? UpWare\.Desk|scoop install desk(?![A-Za-z0-9_-])|aur\.archlinux\.org\/packages\/desk|(?:yay|paru) -S desk|nixpkgs[#.]desk(?![A-Za-z0-9_-])|pkgs\/by-name\/de\/desk|apps\.apple\.com\/|play\.google\.com\/store\//g,
+    finds:
+      "a package-manager channel named after the product, or an app store listing, which the fork does not own",
   },
 ];
 
@@ -2294,7 +2296,9 @@ export const CHECK_SAMPLES: ReadonlyArray<readonly [id: string, sample: string]>
   ["P1", "owner: pingdotgg for upware-ops/desk"],
   ["P2", "<strong>Desk</strong> Code"],
   ["N1", "npm install --global --prefix '/opt/maria'\\''s node' desk@0.0.45"],
+  ["N1", "npm dist-tag add desk@<last-good> nightly"],
   ["N4", "brew install --cask desk"],
+  ["N4", "https://play.google.com/store/apps/details?id=com.upware.desk"],
   ["Z10", '<path d="M33.4509 93V47.56H15.5309V37H64.3309V47.56" />'],
 ];
 
