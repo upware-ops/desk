@@ -19,7 +19,7 @@ import { verify } from "./verify.ts";
 
 const USAGE = `usage: cli.ts transform <commit-ish> (--work <dir> | --phase-a) [--json <path>]
        cli.ts verify <tree-ish> --upstream <commit-ish> [--mainline] [--json <path>]
-       cli.ts sync --work <dir> [--to <commit>] [--branch <name>] [--dry-run] [--json <path>]
+       cli.ts sync --work <dir> [--to <commit>] [--branch <name>] [--init] [--dry-run] [--json <path>]
 `;
 
 const say = (line: string) => process.stderr.write(`${line}\n`);
@@ -92,6 +92,7 @@ const main = (argv: ReadonlyArray<string>) => {
         branch: { type: "string" },
         "phase-a": { type: "boolean" },
         mainline: { type: "boolean" },
+        init: { type: "boolean" },
         "dry-run": { type: "boolean" },
       },
     });
@@ -152,6 +153,7 @@ const main = (argv: ReadonlyArray<string>) => {
         to: values.to,
         work: values.work,
         branch: values.branch ?? MIRROR_BRANCH,
+        init: values.init === true,
         dryRun: values["dry-run"] === true,
       },
       phaseA,

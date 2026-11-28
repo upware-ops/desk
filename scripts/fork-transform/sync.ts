@@ -57,6 +57,7 @@ export const sync = (
     readonly to: string | undefined;
     readonly work: string;
     readonly branch: string;
+    readonly init: boolean;
     readonly dryRun: boolean;
   },
   phaseA: (commit: string) => { readonly tree: string },
@@ -65,10 +66,18 @@ export const sync = (
   if (!options.dryRun && git(["status", "--porcelain", "--", TOOL]).length > 0) {
     throw new Error(`${TOOL} has uncommitted changes: commit them first, or pass --dry-run`);
   }
-  const tool = resolve(`HEAD:${TOOL}`);
-  const target = upstreamTarget(options.to);
   const ref = `refs/heads/${options.branch}`;
   const tip = tryResolve(ref);
+  if (tip === undefined && !options.init) {
+    throw new Error(
+      `${ref} does not exist here: fetch it first with git fetch origin ${options.branch}:${options.branch}, or pass --init to start a new mirror`,
+    );
+  }
+  if (tip !== undefined && options.init) {
+    throw new Error(`--init starts a new mirror, but ${ref} exists`);
+  }
+  const tool = resolve(`HEAD:${TOOL}`);
+  const target = upstreamTarget(options.to);
   const previous = tip === undefined ? undefined : mirroredUpstream(tip);
   if (tip !== undefined && !/^[0-9a-f]{40}$/.test(previous ?? "")) {
     throw new Error(`${ref} does not end in a mirror commit with an ${TRAILER} trailer`);
