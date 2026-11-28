@@ -1964,6 +1964,12 @@ export const FORK_OWNED: ReadonlyArray<string> = [
   "docs/user/faq.md",
   "docs/user/install.md",
   "docs/user/telemetry.md",
+  ".github/CODEOWNERS",
+  "CODEOWNERS",
+  "docs/CODEOWNERS",
+  ".github/FUNDING.yml",
+  ".github/dependabot.yml",
+  "renovate.json",
 ];
 
 // Kept at their upstream path: vendored references and the host's project file.
