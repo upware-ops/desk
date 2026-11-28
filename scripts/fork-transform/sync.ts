@@ -73,7 +73,6 @@ export const sync = (
   if (tip !== undefined && !/^[0-9a-f]{40}$/.test(previous ?? "")) {
     throw new Error(`${ref} does not end in a mirror commit with an ${TRAILER} trailer`);
   }
-  if (previous === target) return { target, branch: ref, commit: tip, upToDate: true };
   if (previous !== undefined) {
     try {
       git(["merge-base", "--is-ancestor", previous, target]);
@@ -91,10 +90,18 @@ export const sync = (
   if (report.unexplained.length > 0) {
     return { target, branch: ref, phaseA: a, phaseB, verify: report, failed: true };
   }
+  const sameUpstream = tip !== undefined && previous === target;
+  if (sameUpstream && phaseB.tree === resolve(`${tip}^{tree}`)) {
+    return { target, branch: ref, commit: tip, upToDate: true, phaseA: a, phaseB, verify: report };
+  }
 
   // No upstream subjects: GitHub links their issue numbers, URLs and mentions back to upstream.
-  const paragraphs = [`Mirror upstream ${target.slice(0, 10)} through the Desk transform`];
-  if (previous !== undefined) {
+  const paragraphs = [
+    sameUpstream
+      ? `Re-mirror upstream ${target.slice(0, 10)} with changed rules`
+      : `Mirror upstream ${target.slice(0, 10)} through the Desk transform`,
+  ];
+  if (previous !== undefined && !sameUpstream) {
     const count = git(["rev-list", "--count", `${previous}..${target}`])
       .toString()
       .trim();
