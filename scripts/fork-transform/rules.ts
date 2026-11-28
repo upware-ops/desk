@@ -868,6 +868,18 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     purpose: "FORK: the fork has no store listings (docs/user/install.md#mobile-app says the same)",
   },
   {
+    order: 94,
+    id: "fork-release-runbook-repo",
+    kind: "fork",
+    pattern: /`gh release delete-asset update-feed nightly\.json`/g,
+    replacement: "`gh release delete-asset update-feed nightly.json -R upware-ops/desk`",
+    scope: ["docs/operations/03_release.md"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "FORK: in a clone of the fork gh may resolve to upstream, so the runbook's gh commands name the repository, as its other gh commands do",
+  },
+  {
     order: 99,
     id: "neutral-eas-project-fixtures",
     kind: "binding",
@@ -1443,25 +1455,25 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     id: "npm-exec",
     kind: "binding",
     pattern:
-      /(?<=(?:^|[^A-Za-z0-9_-])(?:npx(?: -y| --yes)?|pnpm dlx|bunx|yarn dlx|npm view(?: --\S+)*) )t3(?![A-Za-z0-9_-])/gm,
+      /(?<=(?:^|[^A-Za-z0-9_-])(?:npx(?: -y| --yes)?|pnpm dlx|bunx|yarn dlx|npm view(?: --\S+)*|npm dist-tag (?:add|rm)) )t3(?![A-Za-z0-9_-])/gm,
     replacement: "@upware/desk",
     scope: "*",
     anchored: false,
     appliesToPaths: false,
     purpose:
-      "NPM: the package npx runs and npm view reads is @upware/desk (the npm name desk belongs to someone else); the command it installs stays desk",
+      "NPM: the package npx runs, npm view reads and npm dist-tag moves is @upware/desk (the npm name desk belongs to someone else); the command it installs stays desk",
   },
   {
     order: 161,
     id: "npm-install",
     kind: "binding",
     pattern:
-      /(?<=npm (?:install|i|add) (?:-g|--global)(?: --prefix [^\n"`]*?)? )t3(?![A-Za-z0-9_-])/g,
+      /(?<=npm (?:install|i|add|uninstall|un|remove|rm|update|up) (?:-g|--global)(?: --prefix [^\n"`]*?)? )t3(?![A-Za-z0-9_-])/g,
     replacement: "@upware/desk",
     scope: "*",
     anchored: false,
     appliesToPaths: false,
-    purpose: "NPM: global installs name @upware/desk",
+    purpose: "NPM: global installs, removals and updates name @upware/desk",
   },
   {
     order: 162,
@@ -1565,7 +1577,7 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     id: "npm-package-mentions",
     kind: "binding",
     pattern:
-      /(?<=holds |expected |Make sure package )t3(?=@\$| has a trusted publisher)|(?<=Configure `)t3(?=` on npm)|(?<=publishes only the `)t3(?=` launcher tarball)|(?<=whatever \\?`)t3(?=\\?` npm resolves)|(?<=The `)t3(?=` npm package)/g,
+      /(?<=holds |expected |Make sure package )t3(?=@\$| has a trusted publisher)|(?<=Configure `)t3(?=` on npm)|(?<=publishes only the `)t3(?=` launcher tarball)|(?<=whatever \\?`)t3(?=\\?` npm resolves)|(?<=The `|\(`)t3(?=` npm (?:package|launcher))|(?<=trusted publisher for `)t3(?=`)|(?<=the \\?`)t3(?=\\?` package on npm)|(?<=Build the )t3(?= npm launcher package)/g,
     replacement: "@upware/desk",
     scope: [
       ".github/workflows/release.yml",
@@ -1573,11 +1585,26 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
       ".github/triage/PLAYBOOK.md",
       "apps/server/src/triage/triagePrompt.ts",
       "knip.jsonc",
+      "vite.config.ts",
+      "scripts/build-npm-launcher.ts",
+      "apps/marketing/src/pages/llms.txt.ts",
     ],
     anchored: true,
     appliesToPaths: false,
     purpose:
-      "NPM: release messages, the publishing runbook, the knip note on the launcher files and the triage playbook (with its byte-identical copy) name the npm package",
+      "NPM: release messages, the publishing runbook, the knip and Vite notes on the launcher, its build command, llms.txt and the triage playbook (with its byte-identical copy) name the npm package",
+  },
+  {
+    order: 171,
+    id: "npm-server-manifest-private",
+    kind: "binding",
+    pattern: /^( {2}"version": "[^"\n]*",\n)(?! {2}"private": )/gm,
+    replacement: '$1  "private": true,\n',
+    scope: ["apps/server/package.json"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "NPM: the server workspace is named desk, the npm name someone else owns, and is never published (the launcher tarball is @upware/desk), so it is private like every other workspace",
   },
   {
     order: 200,
