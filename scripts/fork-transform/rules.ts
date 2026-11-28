@@ -2,7 +2,7 @@
 // never edited by hand: a needed change becomes a rule here and the tree is regenerated.
 // Masks replace a kept T3/t3 with U+F8F0/U+F8F1 until the restore rules run.
 
-export type RuleKind =
+type RuleKind =
   | "protect"
   | "host"
   | "binding"
@@ -2119,7 +2119,7 @@ export const REVIEWED_HOSTS: ReadonlyArray<readonly [host: string, reason: strin
 ];
 export const HOST_SAMPLE = "see https://desk.tools/install";
 
-export interface Allowance {
+interface Allowance {
   readonly text: string | RegExp;
   readonly scope: ReadonlyArray<string>;
   readonly reason: string;

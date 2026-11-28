@@ -45,7 +45,7 @@ const upstreamTarget = (to: string | undefined) => {
   return head;
 };
 
-export const mirroredUpstream = (mirrorCommit: string) =>
+const mirroredUpstream = (mirrorCommit: string) =>
   git(["log", "-1", `--format=%(trailers:key=${TRAILER},valueonly)`, mirrorCommit])
     .toString()
     .trim();

@@ -399,7 +399,6 @@ const brokenLinks = (output: ReadonlyArray<TreeEntry>, forkFile: (path: string) 
 const probe = (commit: string) => {
   const upstream = readTree(commit);
   const glued = new Map<string, number>();
-  const neighbours = new Map<string, number>();
   const identifiers = new Map<string, number>();
   const hosts = new Set<string>();
   const unexplained: Array<Hit> = [];
@@ -415,9 +414,8 @@ const probe = (commit: string) => {
     const gluedBefore = ALPHANUMERIC.test(before) && ALPHANUMERIC.test(match[0].charAt(0));
     const gluedAfter =
       ALPHANUMERIC.test(after) && ALPHANUMERIC.test(match[0].charAt(match[0].length - 1));
-    if (o1.has(rule.id)) {
-      tally(neighbours, `${rule.id} ${gluedBefore ? before : "_"}|${gluedAfter ? after : "_"}`);
-      if (gluedBefore || gluedAfter) tally(glued, tokenAround(text, index, end, /[A-Za-z0-9_]/));
+    if (o1.has(rule.id) && (gluedBefore || gluedAfter)) {
+      tally(glued, tokenAround(text, index, end, /[A-Za-z0-9_]/));
     }
     if (o2.has(rule.id)) tally(identifiers, tokenAround(text, index, end, /[A-Za-z0-9_$]/));
     if (o3.has(rule.id)) {
@@ -466,7 +464,7 @@ const probe = (commit: string) => {
     for (const match of text.matchAll(HOST)) hosts.add(match[0].toLowerCase());
     applyRules(text, entry.path, CONTENT_RULES, hook);
   }
-  return { upstream, glued, neighbours, identifiers, hosts, unexplained };
+  return { upstream, glued, identifiers, hosts, unexplained };
 };
 
 // Self-tests: each check must fire on its sample and stay quiet on the look-alikes.
@@ -594,7 +592,6 @@ export const verify = (
     newTokens,
     probes: {
       glued: Object.fromEntries([...target.glued].sort()),
-      neighbours: Object.fromEntries([...target.neighbours].sort()),
       identifiers: Object.fromEntries([...target.identifiers].sort()),
     },
     unexplained,

@@ -23,7 +23,7 @@ export interface TreeEntry {
   readonly path: string;
 }
 
-export interface GitOptions {
+interface GitOptions {
   readonly input?: string | Buffer;
   readonly indexFile?: string;
   readonly cwd?: string;
@@ -127,7 +127,7 @@ const globPattern = (glob: string) => {
 export const matchesAny = (path: string, patterns: "*" | ReadonlyArray<string>) =>
   patterns === "*" || patterns.some((glob) => globPattern(glob).test(path));
 
-export const isLiteralPath = (glob: string) => !/[*?{[]/.test(glob);
+const isLiteralPath = (glob: string) => !/[*?{[]/.test(glob);
 
 const PATH_RULES = CONTENT_RULES.filter((rule) => rule.appliesToPaths);
 
@@ -202,10 +202,7 @@ const withoutSchemaLine = (text: string) => {
   return kept;
 };
 
-export const writeTree = (
-  entries: ReadonlyArray<TreeEntry>,
-  contents: ReadonlyMap<string, Buffer>,
-) => {
+const writeTree = (entries: ReadonlyArray<TreeEntry>, contents: ReadonlyMap<string, Buffer>) => {
   const scratch = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "fork-transform-"));
   try {
     const files = [...contents].map(([path, content], index) => {
@@ -230,7 +227,7 @@ export const writeTree = (
   }
 };
 
-export type DriftKind = "passthrough" | "forkOwned" | "artwork" | "binary";
+type DriftKind = "passthrough" | "forkOwned" | "artwork" | "binary";
 
 // Text formats that carry brand artwork, which no rule recognises.
 const ARTWORK = ["*.svg", "**/*.svg", "**/res/drawable*/*.xml"];
@@ -279,7 +276,6 @@ export const driftSince = (commit: string) => {
 };
 
 export interface RuleStat {
-  readonly order: number;
   readonly id: string;
   readonly kind: string;
   readonly anchored: boolean;
@@ -407,10 +403,9 @@ export const rewriteSnapshot = (commit: string) => {
     }
   }
 
-  const rules: Array<RuleStat> = CONTENT_RULES.map(({ order, id, kind, anchored }) => {
+  const rules: Array<RuleStat> = CONTENT_RULES.map(({ id, kind, anchored }) => {
     const paths = hits.get(id) ?? new Map<string, number>();
     return {
-      order,
       id,
       kind,
       anchored,
