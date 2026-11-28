@@ -904,6 +904,20 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
       "FORK: upstream's AUR maintainer does not maintain Desk's packages, and the fork publishes none",
   },
   {
+    order: 97,
+    id: "fork-env-example-header",
+    kind: "fork",
+    pattern:
+      /^# `cp \.env\.example \.env` enables T3 Connect against the production deployment\.\n# These are the same public identifiers baked into official release builds, not\n# secrets\. Remove or comment them out to build with cloud features disabled\.\n/gm,
+    replacement:
+      "# The Clerk keys and relay URL below are empty, so cloud features stay off until\n# you supply your own. They are public identifiers, not secrets.\n",
+    scope: [".env.example"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "FORK: the neutral-env rules empty the values, so copying the file enables nothing until the builder fills them in",
+  },
+  {
     order: 99,
     id: "neutral-eas-project-fixtures",
     kind: "binding",
