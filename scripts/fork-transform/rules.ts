@@ -880,6 +880,18 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
       "FORK: in a clone of the fork gh may resolve to upstream, so the runbook's gh commands name the repository, as its other gh commands do",
   },
   {
+    order: 95,
+    id: "fork-no-forge-mirror",
+    kind: "fork",
+    pattern: /(?<=^## Forge mirror \(optional\)\n\n)[\s\S]*?(?=\n\n## )/gm,
+    replacement: "Desk has no forge mirror.",
+    scope: ["docs/operations/00_development.md"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "FORK: the forge mirror is upstream's own; the heading stays because AGENTS.md links its anchor",
+  },
+  {
     order: 99,
     id: "neutral-eas-project-fixtures",
     kind: "binding",
