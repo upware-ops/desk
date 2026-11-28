@@ -54,13 +54,13 @@ The output is `<node> <pm>`, for example `26.13.1 pnpm@12.14.0`. Run every Node 
 
 ```sh
 vp env exec --node <node> --package-manager <pm> sh -c 'node --version && pnpm --version'
-git --version && cargo --version && ktlint --version && detekt --version
+git --version && cargo --version && ktlint --version && detekt --version && swiftlint --version
 for lock in $(git ls-files '*Cargo.lock' ':!:.repos/*'); do cargo fetch --locked --manifest-path "${lock%.lock}.toml" || echo "FAILED $lock"; done
 ```
 
 - `node` and `pnpm` must print the pins, which `vp env exec` downloads if needed. Phase B also checks that Node equals the synced commit's `engines.node`.
 - cargo must be 1.85 or later, because the crates use edition 2024. Phase B runs `cargo update --offline`, so the loop caches every crate the Rust lockfiles name. It must print no `FAILED` line.
-- ktlint and detekt need a Java runtime. `brew bundle install --file apps/mobile/Brewfile` installs both, and the optional SwiftLint. Phase B's formatter runs ktlint over the renamed Kotlin files, so ktlint's version shapes the mirror. This skill was tested with ktlint 1.8.0, detekt 1.23.8, cargo 1.98.1 and Git 2.55.
+- ktlint and detekt need a Java runtime. `brew bundle install --file apps/mobile/Brewfile` installs both, and SwiftLint. Phase B refuses to start without any of them, and records the version of each tool it runs in `Toolchain` trailers of the mirror commit. Phase B's formatter runs ktlint over the renamed Kotlin files, so ktlint's version shapes the mirror. This skill was tested with ktlint 1.8.0, detekt 1.23.8, SwiftLint 0.65.1, cargo 1.98.1 and Git 2.55.
 - Phase B needs network access: pnpm fetches packages missing from its store, and the licence notices fetch SPDX texts they lack.
 
 ## 3. Sync
@@ -74,6 +74,7 @@ It reads upstream's `main`, fetches it by URL without adding a remote, runs T an
 | Output                                                       | Meaning and action                                                                                                                                                                                                                                                     |
 | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `already mirrors <commit>`                                   | Nothing new upstream. Stop.                                                                                                                                                                                                                                            |
+| `scripts/fork-transform has uncommitted changes`             | Each mirror commit records the tool's committed tree in a `Transform-Tool` trailer. Commit the change in `../desk-sync`, then run step 3 again.                                                                                                                        |
 | `phase B needs Node <version> ...`                           | Upstream changed its Node pin. Run step 3 again with `--node <version>`.                                                                                                                                                                                               |
 | `anchored rules matched nothing: <rule ids>`                 | Upstream changed the text those rules rewrite, and nothing was committed. The run does not print which upstream commit it fetched. Stop and ask, and name the rules. A human changes the rule (FORK.md, Recovery) or chooses an earlier upstream commit for `--to`.    |
 | `phase B <regenerator> failed: ...`                          | For `cargo-locks` with an offline resolution error, upstream added crates: run step 2's `cargo fetch` loop in `../desk-phaseb`, then step 3 again. For `checkout` with untracked files, clear them as in step 1. For anything else, stop and ask, and quote the error. |

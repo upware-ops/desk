@@ -76,6 +76,24 @@ const run = (
   return result.stdout;
 };
 
+const TOOLCHAIN = ["node", "pnpm", "vp", "cargo", "ktlint", "detekt", "swiftlint"];
+
+const toolchain = (work: Work) => {
+  const versions: Record<string, string> = {};
+  for (const tool of TOOLCHAIN) {
+    const output = run(work, tool, ["--version"]);
+    const version = /\d+(?:\.\d+)+/.exec(output)?.[0];
+    if (version === undefined)
+      throw new Error(`phase B preflight: ${tool} --version printed no version:\n${output}`);
+    versions[tool] = version;
+  }
+  if (`v${versions.node}` !== process.version)
+    throw new Error(
+      `phase B preflight: node on PATH is ${versions.node}, this is ${process.version}`,
+    );
+  return versions;
+};
+
 const readJson = (work: Work, path: string) =>
   JSON.parse(NodeFS.readFileSync(NodePath.join(work.dir, path), "utf8"));
 const writeJson = (work: Work, path: string, value: unknown) =>
@@ -641,6 +659,12 @@ export const regenerate = (
       `phase B needs Node ${engines} (the repository's engines.node); this is ${process.version}`,
     );
   }
+  const versions = toolchain(work);
+  log(
+    `phase B toolchain: ${Object.entries(versions)
+      .map(([tool, version]) => `${tool} ${version}`)
+      .join(", ")}`,
+  );
 
   const dates = commitDates(upstream);
   step("checkout", () => {
@@ -680,5 +704,5 @@ export const regenerate = (
   if (final !== tree)
     throw new Error(`phase B checks changed the tree: ${changedPaths(tree, final).join(", ")}`);
   checkout(work, commitTree(final, upstream, "fork-transform phase B\n", dates));
-  return { tree: final, regenerators: results, checks };
+  return { tree: final, toolchain: versions, regenerators: results, checks };
 };

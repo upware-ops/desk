@@ -6,6 +6,7 @@ export const UPSTREAM_URL = "https://github.com/pingdotgg/t3code.git";
 export const MIRROR_BRANCH = "upstream-renamed";
 const TRAILER = "Upstream-Commit";
 const NO_COMMIT = "0".repeat(40);
+const TOOL = "scripts/fork-transform";
 
 const tryResolve = (revision: string) => {
   try {
@@ -61,6 +62,10 @@ export const sync = (
   phaseA: (commit: string) => { readonly tree: string },
   log: (line: string) => void,
 ) => {
+  if (!options.dryRun && git(["status", "--porcelain", "--", TOOL]).length > 0) {
+    throw new Error(`${TOOL} has uncommitted changes: commit them first, or pass --dry-run`);
+  }
+  const tool = resolve(`HEAD:${TOOL}`);
   const target = upstreamTarget(options.to);
   const ref = `refs/heads/${options.branch}`;
   const tip = tryResolve(ref);
@@ -95,7 +100,13 @@ export const sync = (
       .trim();
     paragraphs.push(`Upstream commits since ${previous.slice(0, 10)}: ${count}`);
   }
-  paragraphs.push(`${TRAILER}: ${target}`);
+  paragraphs.push(
+    [
+      `${TRAILER}: ${target}`,
+      `Transform-Tool: ${tool}`,
+      ...Object.entries(phaseB.toolchain).map(([name, version]) => `Toolchain: ${name} ${version}`),
+    ].join("\n"),
+  );
   const message = `${paragraphs.join("\n\n")}\n`;
   const commit = commitTree(phaseB.tree, tip ?? target, message, commitDates(target));
   if (!options.dryRun) git(["update-ref", ref, commit, tip ?? NO_COMMIT]);
