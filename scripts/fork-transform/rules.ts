@@ -1534,13 +1534,25 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     id: "pi-alias-test-modern",
     kind: "collision",
     pattern:
-      /\n  it\("keeps orchestration direct and optional bridge tools discoverable on modern Pi", async \(\) => \{\n[\s\S]*?\n  \}\);\n/g,
+      /\n {4}const aliases = \[\n(?: {6}"mcp__t3_code__[a-z_]+",\n){4} {4}\];|(?<=\.\.\.publicDirect,\n) {6}"mcp__t3_code__preview_snapshot",\n|\n {4}assert\.deepEqual\(\n {6}bridge\.tools\n {8}\.filter\(\(tool\) => tool\.name\.startsWith\("mcp__t3_code__"\)\)\n {8}\.map\(\(tool\) => \[tool\.name, tool\.exposure\]\),\n {6}aliases\.map\(\(name\) => \[name, "model-only"\]\),\n {4}\);/g,
     replacement: "",
     scope: ["packages/provider-pi/src/server/mcpExtensionSource.test.ts"],
     anchored: true,
     appliesToPaths: false,
     purpose:
-      "COLLISION: removes a test whose expectations count the Pi alias tools that pi-alias-registration no longer registers",
+      "COLLISION: the modern-Pi exposure test keeps its direct and deferred split, active set, declarations and native-server checks and loses its expectations on the alias tools pi-alias-registration no longer registers",
+  },
+  {
+    order: 145.1,
+    id: "pi-alias-test-modern-count",
+    kind: "collision",
+    pattern: /(?<=assert\.equal\(bridge\.tools\.length, )8(?=\);)/g,
+    replacement: "4",
+    scope: ["packages/provider-pi/src/server/mcpExtensionSource.test.ts"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "COLLISION: without the four alias tools the modern-Pi bridge registers its four public tools only",
   },
   {
     order: 146,
