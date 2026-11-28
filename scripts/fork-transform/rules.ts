@@ -2027,10 +2027,10 @@ export const RESIDUE: ReadonlyArray<ResidueCheck> = [
 export const TEXT_CHECKS: ReadonlyArray<ResidueCheck> = [
   {
     id: "G1",
-    scope: [".github/**"],
+    scope: [".github/workflows/**", ".github/actions/**"],
     pattern:
-      /github\.repository\s*[!=]=\s*'upware-ops\/desk'|'upware-ops\/desk'\s*[!=]=\s*github\.repository/g,
-    finds: "a repository guard compared with the fork, which holds in the fork",
+      /^(?=.*(?:github\.repository|github\.event\.repository|GITHUB_REPOSITORY))(?=.*upware-ops).*$/gm,
+    finds: "a repository context and the fork on one line: a guard that holds in the fork",
   },
   {
     id: "P1",
@@ -2046,7 +2046,7 @@ export const TEXT_CHECKS: ReadonlyArray<ResidueCheck> = [
   {
     id: "N1",
     pattern:
-      /(?:^|[^A-Za-z0-9_-])(?:npx(?: -y| --yes)?|pnpm dlx|bunx|yarn dlx) desk(?![A-Za-z0-9_-])|npm (?:install|i|add) (?:-g|--global)(?: --prefix [^\n"`]*?)? desk(?![A-Za-z0-9_-])|registry\.npmjs\.org\/desk(?![A-Za-z0-9_.-])|npmjs\.com\/package\/desk(?![A-Za-z0-9_.-])|npm view(?: --\S+)* desk@/gm,
+      /(?:^|[^A-Za-z0-9_-])(?:npx(?: -y| --yes)?|pnpm dlx|bunx|yarn dlx) desk(?![A-Za-z0-9_-])|npm (?:install|i|add|exec)(?: -g| --global)?(?: --prefix [^\n"`]*?)? desk(?![A-Za-z0-9_-])|bun (?:add|install|i) (?:-g|--global) desk(?![A-Za-z0-9_-])|yarn global add desk(?![A-Za-z0-9_-])|registry\.npmjs\.org\/desk(?![A-Za-z0-9_.-])|npmjs\.com\/package\/desk(?![A-Za-z0-9_.-])|npm view(?: --\S+)* desk@/gm,
     finds: "the npm name desk, which belongs to someone else, looked up, installed or run",
   },
   {

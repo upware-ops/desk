@@ -60,7 +60,7 @@ const BASE64_RUN = /^[A-Za-z0-9+/=_-]+$/;
 const WORD = /[a-z]{4}|[A-Z][a-z]{3}/;
 const INSTANCE_OR_TELECOM = /^(?:\.(?:nano|micro|small|medium|large|\d*xlarge)\b| lines?\b)/;
 const HOST =
-  /(?<=[A-Za-z][A-Za-z0-9+.-]*:\/\/|[A-Za-z0-9._%+-]@)(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,24}(?![A-Za-z0-9_-])/g;
+  /(?<=[A-Za-z][A-Za-z0-9+.-]*:\/\/|[A-Za-z0-9._%+-]@|\b(?:curl|wget)(?:\s+-\S+)*\s+)(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,24}(?![A-Za-z0-9_-])/g;
 const REVIEWED_HOST_NAMES = new Set(REVIEWED_HOSTS.map(([host]) => host));
 // Fork-owned and fork-only text keeps upstream's names on purpose; these checks still apply.
 const FORK_TEXT_CHECKS = TEXT_CHECKS.filter(({ id }) => id === "N1" || id === "N4");
@@ -535,8 +535,12 @@ export const verify = (
         .filter((path) => !present.has(path))
     : [];
   const failures = negatives();
+  const strays = mainline
+    ? []
+    : found.unmapped.map((path) => ({ check: "unmapped", path, context: "no upstream path" }));
   const unexplained = [
     ...missing,
+    ...strays,
     ...edits,
     ...found.unexplained,
     ...links,
