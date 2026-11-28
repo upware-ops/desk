@@ -640,6 +640,30 @@ const step = (name: string, effect: () => unknown) => {
   }
 };
 
+const alive = (pid: number) => {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    return error instanceof Error && "code" in error && error.code === "EPERM";
+  }
+};
+
+// Node runs no finally block on Ctrl-C, so a dead holder's lock is taken over.
+const lockWork = (lock: string, dir: string) => {
+  try {
+    NodeFS.writeFileSync(lock, `${process.pid}\n`, { flag: "wx" });
+  } catch (error) {
+    const holder = Number(NodeFS.readFileSync(lock, "utf8"));
+    if (alive(holder)) {
+      throw new Error(`phase B is already running in ${dir} as PID ${holder} (${lock})`, {
+        cause: error,
+      });
+    }
+    NodeFS.writeFileSync(lock, `${process.pid}\n`);
+  }
+};
+
 // Phase B: the regenerators that need the toolchain, run in a worktree of this repository.
 export const regenerate = (
   upstream: string,
@@ -656,65 +680,74 @@ export const regenerate = (
   if (git(["rev-parse", "--show-toplevel"], { cwd: work.dir }).toString().trim() === toolTop) {
     throw new Error(`${work.dir} is the tool's own checkout: give phase B a worktree of its own`);
   }
-  const status = git(["status", "--porcelain"], { cwd: work.dir }).toString();
-  const [author, subject] = git(["log", "-1", "--format=%ae%n%s"], { cwd: work.dir })
-    .toString()
-    .split("\n");
-  const leftover =
-    author === SYNC_IDENTITY.email && /^fork-transform phase [AB]$/.test(subject ?? "");
-  if (status !== "" && !leftover) {
-    throw new Error(`${work.dir} has uncommitted changes:\n${tail(status)}`);
-  }
-  const engines = JSON.parse(git(["show", `${upstream}:package.json`]).toString()).engines?.node;
-  if (engines !== undefined && process.version !== `v${engines}`) {
-    throw new Error(
-      `phase B needs Node ${engines} (the repository's engines.node); this is ${process.version}`,
-    );
-  }
-  const versions = toolchain(work);
-  log(
-    `phase B toolchain: ${Object.entries(versions)
-      .map(([tool, version]) => `${tool} ${version}`)
-      .join(", ")}`,
+  const lock = NodePath.join(
+    git(["rev-parse", "--path-format=absolute", "--git-dir"], { cwd: work.dir }).toString().trim(),
+    "fork-transform.lock",
   );
-
-  const dates = commitDates(upstream);
-  step("checkout", () => {
-    checkout(work, commitTree(phaseA, upstream, "fork-transform phase A\n", dates));
-    const stray = git(["ls-files", "--others", "--exclude-standard", "-z"], { cwd: work.dir })
+  lockWork(lock, work.dir);
+  try {
+    const status = git(["status", "--porcelain"], { cwd: work.dir }).toString();
+    const [author, subject] = git(["log", "-1", "--format=%ae%n%s"], { cwd: work.dir })
       .toString()
-      .split("\0")
-      .filter(Boolean);
-    if (stray.length > 0)
-      throw new Error(`${work.dir} has untracked files: ${stray.slice(0, 20).join(", ")}`);
-    const roundTrip = capture(work);
-    if (roundTrip !== phaseA)
+      .split("\n");
+    const leftover =
+      author === SYNC_IDENTITY.email && /^fork-transform phase [AB]$/.test(subject ?? "");
+    if (status !== "" && !leftover) {
+      throw new Error(`${work.dir} has uncommitted changes:\n${tail(status)}`);
+    }
+    const engines = JSON.parse(git(["show", `${upstream}:package.json`]).toString()).engines?.node;
+    if (engines !== undefined && process.version !== `v${engines}`) {
       throw new Error(
-        `checking out ${phaseA} gives ${roundTrip}: ${changedPaths(phaseA, roundTrip).join(", ")}`,
+        `phase B needs Node ${engines} (the repository's engines.node); this is ${process.version}`,
       );
-  });
-
-  const results: Array<{ name: string; changed: Array<string>; result: unknown }> = [];
-  let tree = phaseA;
-  for (const regenerator of REGENERATORS) {
-    const started = process.hrtime.bigint();
-    const result = step(regenerator.name, () => regenerator.run(work, phaseA));
-    const next = capture(work);
-    const changed = changedPaths(tree, next);
-    tree = next;
-    results.push({ name: regenerator.name, changed, result });
+    }
+    const versions = toolchain(work);
     log(
-      `phase B ${regenerator.name}: ${changed.length} paths changed in ${(process.hrtime.bigint() - started) / 1_000_000_000n} s`,
+      `phase B toolchain: ${Object.entries(versions)
+        .map(([tool, version]) => `${tool} ${version}`)
+        .join(", ")}`,
     );
+
+    const dates = commitDates(upstream);
+    step("checkout", () => {
+      checkout(work, commitTree(phaseA, upstream, "fork-transform phase A\n", dates));
+      const stray = git(["ls-files", "--others", "--exclude-standard", "-z"], { cwd: work.dir })
+        .toString()
+        .split("\0")
+        .filter(Boolean);
+      if (stray.length > 0)
+        throw new Error(`${work.dir} has untracked files: ${stray.slice(0, 20).join(", ")}`);
+      const roundTrip = capture(work);
+      if (roundTrip !== phaseA)
+        throw new Error(
+          `checking out ${phaseA} gives ${roundTrip}: ${changedPaths(phaseA, roundTrip).join(", ")}`,
+        );
+    });
+
+    const results: Array<{ name: string; changed: Array<string>; result: unknown }> = [];
+    let tree = phaseA;
+    for (const regenerator of REGENERATORS) {
+      const started = process.hrtime.bigint();
+      const result = step(regenerator.name, () => regenerator.run(work, phaseA));
+      const next = capture(work);
+      const changed = changedPaths(tree, next);
+      tree = next;
+      results.push({ name: regenerator.name, changed, result });
+      log(
+        `phase B ${regenerator.name}: ${changed.length} paths changed in ${(process.hrtime.bigint() - started) / 1_000_000_000n} s`,
+      );
+    }
+    const checks: Record<string, unknown> = {};
+    for (const regenerator of REGENERATORS) {
+      checks[regenerator.name] = step(`${regenerator.name} check`, () => regenerator.check(work));
+      log(`phase B ${regenerator.name} check: ok`);
+    }
+    const final = capture(work);
+    if (final !== tree)
+      throw new Error(`phase B checks changed the tree: ${changedPaths(tree, final).join(", ")}`);
+    checkout(work, commitTree(final, upstream, "fork-transform phase B\n", dates));
+    return { tree: final, toolchain: versions, regenerators: results, checks };
+  } finally {
+    NodeFS.rmSync(lock, { force: true });
   }
-  const checks: Record<string, unknown> = {};
-  for (const regenerator of REGENERATORS) {
-    checks[regenerator.name] = step(`${regenerator.name} check`, () => regenerator.check(work));
-    log(`phase B ${regenerator.name} check: ok`);
-  }
-  const final = capture(work);
-  if (final !== tree)
-    throw new Error(`phase B checks changed the tree: ${changedPaths(tree, final).join(", ")}`);
-  checkout(work, commitTree(final, upstream, "fork-transform phase B\n", dates));
-  return { tree: final, toolchain: versions, regenerators: results, checks };
 };
