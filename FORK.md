@@ -78,7 +78,7 @@ Every upstream service binding is neutralized: hosts become names under `desk.in
 
 ## The host
 
-This fork is developed from inside T3 Code, on the same machine and under the same user. `~/.t3`, `t3.json` and T3 Code's Electron profile, refs and worktrees belong to that host. Desk uses `~/.desk` and `desk.json`. The transform keeps `t3.json` at its upstream path, minus its `$schema` line, so the host can still read it, and writes the renamed twin `desk.json`. Nothing Desk runs may read or write the host's data.
+This fork is developed from inside T3 Code, on the same machine and under the same user. `~/.t3`, `t3.json` and T3 Code's Electron profile, refs and worktrees belong to that host. Desk uses `~/.desk` and `desk.json`. The transform keeps `t3.json` at its upstream path, minus its `$schema` line, so the host can still read it, and writes the renamed twin `desk.json`. Nothing Desk runs may read or write the host's data, with one exception: both apps update the same provider installations, so Desk takes upstream's machine lock in `$TMPDIR/t3code-provider-updates` and the two never run one provider's updater at once. The `host` rules in `rules.ts` keep the rest apart: the history import skips everything under `~/.t3`, terminals drop `T3CODE_*` variables, and `t3code/<id>` branches are not Desk's temporary branches.
 
 ## Owner to-dos that block distribution
 
