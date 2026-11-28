@@ -99,22 +99,6 @@ const script = (
   });
 };
 
-export const MESSAGE_SAMPLE = ["fix(web): links (#123)", "see pingdotgg/t3code#45, #67 and GH-8"];
-
-// GitHub turns a hash or GH- prefix before a number, alone or after owner/repo, into a
-// cross-reference to an upstream issue or pull request; a mirror commit must not create one.
-export const mirrorMessageBody = (subjects: ReadonlyArray<string>) =>
-  subjects
-    .map(
-      (subject) =>
-        `- ${subject
-          .replace(/\(#(\d+)\)/g, "(upstream PR $1)")
-          .replace(/([\w.-]+\/[\w.-]+)#(\d+)/g, "$1 PR $2")
-          .replace(/#(\d+)/g, "upstream PR $1")
-          .replace(/\bGH-(\d+)\b/g, "upstream PR $1")}`,
-    )
-    .join("\n");
-
 export const commitTree = (
   tree: string,
   parent: string,

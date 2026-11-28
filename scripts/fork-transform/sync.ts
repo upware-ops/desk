@@ -1,4 +1,4 @@
-import { commitDates, commitTree, mirrorMessageBody, regenerate } from "./phase-b.ts";
+import { commitDates, commitTree, regenerate } from "./phase-b.ts";
 import { git, resolve } from "./transform.ts";
 import { verify } from "./verify.ts";
 
@@ -87,20 +87,16 @@ export const sync = (
     return { target, branch: ref, phaseA: a, phaseB, verify: report, failed: true };
   }
 
-  const subjects = git([
-    "log",
-    "--first-parent",
-    "--reverse",
-    "--format=%s",
-    ...(previous === undefined ? ["-1", target] : [`${previous}..${target}`]),
-  ])
-    .toString()
-    .trim()
-    .split("\n");
-  const message = `Mirror upstream ${target.slice(0, 10)} through the Desk transform\n\n${
-    previous === undefined ? "Upstream commit:" : `Upstream commits since ${previous.slice(0, 10)}:`
-  }\n${mirrorMessageBody(subjects)}\n\n${TRAILER}: ${target}\n`;
-  if (/#\d/.test(message)) throw new Error("the mirror message still links an upstream number");
+  // No upstream subjects: GitHub links their issue numbers, URLs and mentions back to upstream.
+  const paragraphs = [`Mirror upstream ${target.slice(0, 10)} through the Desk transform`];
+  if (previous !== undefined) {
+    const count = git(["rev-list", "--count", `${previous}..${target}`])
+      .toString()
+      .trim();
+    paragraphs.push(`Upstream commits since ${previous.slice(0, 10)}: ${count}`);
+  }
+  paragraphs.push(`${TRAILER}: ${target}`);
+  const message = `${paragraphs.join("\n\n")}\n`;
   const commit = commitTree(phaseB.tree, tip ?? target, message, commitDates(target));
   if (!options.dryRun) git(["update-ref", ref, commit, tip ?? NO_COMMIT]);
   return {

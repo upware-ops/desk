@@ -30,7 +30,7 @@ import {
   type ContentRule,
   type ResidueCheck,
 } from "./rules.ts";
-import { MESSAGE_SAMPLE, auditKeys, mirrorMessageBody } from "./phase-b.ts";
+import { auditKeys } from "./phase-b.ts";
 import {
   REFERENCES,
   applyRules,
@@ -354,8 +354,6 @@ const negatives = () => {
       fail(`${id} self-test`, sample);
   }
   if (brandedHosts(HOST_SAMPLE).length === 0) fail("host self-test", HOST_SAMPLE);
-  const message = mirrorMessageBody(MESSAGE_SAMPLE);
-  if (/#\d/.test(message)) fail("message self-test", message);
   const audit = auditKeys(new Set(["packages a@1.0.0"]), new Set(["packages a@1.0.1"]), /file:/);
   if (audit.unexplained.length !== 2) fail("lockfile audit self-test", JSON.stringify(audit));
   return failures;
