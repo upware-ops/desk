@@ -31,7 +31,7 @@ import {
   type ContentRule,
   type ResidueCheck,
 } from "./rules.ts";
-import { auditKeys } from "./phase-b.ts";
+import { auditLines } from "./phase-b.ts";
 import {
   REFERENCES,
   applyRules,
@@ -495,7 +495,7 @@ const negatives = () => {
       fail(`${id} self-test`, sample);
   }
   if (brandedHosts(HOST_SAMPLE).length === 0) fail("host self-test", HOST_SAMPLE);
-  const audit = auditKeys(new Set(["packages a@1.0.0"]), new Set(["packages a@1.0.1"]), /file:/);
+  const audit = auditLines("  a@1.0.0:\n", "  a@1.0.1:\n");
   if (audit.unexplained.length !== 2) fail("lockfile audit self-test", JSON.stringify(audit));
   return failures;
 };

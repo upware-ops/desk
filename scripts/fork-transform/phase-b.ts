@@ -178,53 +178,62 @@ const discover = (tree: string, file: string) =>
     .filter((path) => NodePath.posix.basename(path) === file && !matchesAny(path, [REFERENCES]))
     .map((path) => NodePath.posix.dirname(path));
 
-// Resolved package keys of the lockfile: every two-space entry under packages and snapshots.
-const lockKeys = (text: string) => {
-  const keys = new Set<string>();
-  let section = "";
-  for (const line of text.split("\n")) {
-    if (/^\S/.test(line)) section = line.replace(/:.*$/, "");
-    else if ((section === "packages" || section === "snapshots") && /^ {2}\S/.test(line)) {
-      keys.add(
-        `${section} ${line
-          .trim()
-          .replace(/:(?: \{\})?$/, "")
-          .replace(/^'(.*)'$/, "$1")}`,
-      );
-    }
+// Every upstream line that is gone must come back as the content rules rename it, and nothing
+// else may be added: a re-resolved package changes its version, integrity or edges.
+export const auditLines = (before: string, after: string) => {
+  const added = new Map<string, number>();
+  for (const line of after.split("\n")) added.set(line, (added.get(line) ?? 0) + 1);
+  const removed: Array<string> = [];
+  for (const line of before.split("\n")) {
+    const left = added.get(line) ?? 0;
+    if (left > 0) added.set(line, left - 1);
+    else removed.push(line);
   }
-  return keys;
+  let renamed = 0;
+  const unexplained: Array<string> = [];
+  for (const line of removed) {
+    const to = applyRules(line, "lockfile").text;
+    const left = added.get(to) ?? 0;
+    if (to !== line && left > 0) {
+      added.set(to, left - 1);
+      renamed++;
+    } else unexplained.push(`removed ${line}`);
+  }
+  for (const [line, left] of added) {
+    for (let count = 0; count < left; count++) unexplained.push(`added ${line}`);
+  }
+  return { renamed, unexplained };
 };
 
-const cargoKeys = (text: string) =>
-  new Set(
-    text
-      .split("[[package]]")
-      .slice(1)
-      .map((block) => {
-        const field = (name: string) => new RegExp(`^${name} = "([^"]*)"`, "m").exec(block)?.[1];
-        return `${field("name")}@${field("version")}${field("source") === undefined ? " (workspace)" : ""}`;
-      }),
-  );
+// The checksum of the renamed .pnpmfile.cjs changes with it; it is reported, not audited.
+const PNPMFILE_CHECKSUM = /^pnpmfileChecksum: (.*)$/m;
 
-// Everything that changed must be a renamed workspace or file entry: removed keys, renamed by the
-// content rules, are exactly the added ones.
-export const auditKeys = (
-  before: ReadonlySet<string>,
-  after: ReadonlySet<string>,
-  local: RegExp,
-) => {
-  const removed = [...before].filter((key) => !after.has(key));
-  const added = new Set([...after].filter((key) => !before.has(key)));
-  const renamed: Array<string> = [];
-  const unexplained: Array<string> = [];
-  for (const key of removed) {
-    const to = applyRules(key, "lockfile").text;
-    if (local.test(key) && added.delete(to)) renamed.push(`${key} -> ${to}`);
-    else unexplained.push(`removed ${key}`);
-  }
-  for (const key of added) unexplained.push(`added ${key}`);
-  return { unchanged: before.size - removed.length, renamed, unexplained };
+const auditPnpmLock = (work: Work) => {
+  const before = upstreamText(work, LOCKFILE);
+  const after = NodeFS.readFileSync(NodePath.join(work.dir, LOCKFILE), "utf8");
+  const audit = auditLines(
+    before.replace(PNPMFILE_CHECKSUM, ""),
+    after.replace(PNPMFILE_CHECKSUM, ""),
+  );
+  if (audit.unexplained.length > 0)
+    throw new Error(`lockfile lines changed: ${audit.unexplained.slice(0, 20).join("; ")}`);
+  return {
+    ...audit,
+    pnpmfileChecksum: {
+      before: PNPMFILE_CHECKSUM.exec(before)?.[1] ?? null,
+      after: PNPMFILE_CHECKSUM.exec(after)?.[1] ?? null,
+    },
+  };
+};
+
+const auditCargoLock = (work: Work, dir: string) => {
+  const audit = auditLines(
+    upstreamText(work, `${dir}/Cargo.lock`),
+    NodeFS.readFileSync(NodePath.join(work.dir, renamePath(dir), "Cargo.lock"), "utf8"),
+  );
+  if (audit.unexplained.length > 0)
+    throw new Error(`${dir}/Cargo.lock changed: ${audit.unexplained.slice(0, 20).join("; ")}`);
+  return { dir: renamePath(dir), ...audit };
 };
 
 // gt's key: the first 16 hex digits of sha256 over key-sorted JSON (generaltranslation hashSource).
@@ -483,22 +492,19 @@ const idempotent = (work: Work, regenerate: () => unknown) => {
 const REGENERATORS: ReadonlyArray<Regenerator> = [
   {
     name: "pnpm-lockfile",
-    run: (work) => run(work, "vp", ["install", "--prefer-offline"]),
+    run: (work) => {
+      run(work, "vp", ["install", "--prefer-offline"]);
+      return auditPnpmLock(work);
+    },
     check: (work) => {
       run(work, "vp", ["install", "--frozen-lockfile", "--prefer-offline"]);
-      const before = upstreamText(work, LOCKFILE);
-      const after = NodeFS.readFileSync(NodePath.join(work.dir, LOCKFILE), "utf8");
-      const audit = auditKeys(lockKeys(before), lockKeys(after), /@t3tools\/|file:|link:/);
-      if (audit.unexplained.length > 0)
-        throw new Error(`lockfile resolutions changed: ${audit.unexplained.join("; ")}`);
-      const checksum = (text: string) => /^pnpmfileChecksum: (.*)$/m.exec(text)?.[1] ?? null;
-      return { ...audit, pnpmfileChecksum: { before: checksum(before), after: checksum(after) } };
+      return auditPnpmLock(work);
     },
   },
   {
     name: "cargo-locks",
-    run: (work) => {
-      for (const dir of discover(resolve(`${work.upstream}^{tree}`), "Cargo.lock")) {
+    run: (work) =>
+      discover(resolve(`${work.upstream}^{tree}`), "Cargo.lock").map((dir) => {
         run(work, "cargo", [
           "update",
           "--workspace",
@@ -506,29 +512,19 @@ const REGENERATORS: ReadonlyArray<Regenerator> = [
           "--manifest-path",
           `${renamePath(dir)}/Cargo.toml`,
         ]);
-      }
-    },
+        return auditCargoLock(work, dir);
+      }),
     check: (work) =>
       discover(resolve(`${work.upstream}^{tree}`), "Cargo.lock").map((dir) => {
-        const manifest = `${renamePath(dir)}/Cargo.toml`;
         run(work, "cargo", [
           "update",
           "--workspace",
           "--locked",
           "--offline",
           "--manifest-path",
-          manifest,
+          `${renamePath(dir)}/Cargo.toml`,
         ]);
-        const audit = auditKeys(
-          cargoKeys(upstreamText(work, `${dir}/Cargo.lock`)),
-          cargoKeys(
-            NodeFS.readFileSync(NodePath.join(work.dir, renamePath(dir), "Cargo.lock"), "utf8"),
-          ),
-          /\(workspace\)$/,
-        );
-        if (audit.unexplained.length > 0)
-          throw new Error(`${dir}/Cargo.lock changed: ${audit.unexplained.join("; ")}`);
-        return { dir: renamePath(dir), ...audit };
+        return auditCargoLock(work, dir);
       }),
   },
   {
