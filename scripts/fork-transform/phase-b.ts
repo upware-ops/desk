@@ -71,7 +71,7 @@ const run = (
   });
   if (result.status !== 0) {
     throw new Error(
-      `${command} ${args.join(" ")} (in ${options.cwd ?? "."}) exited ${result.status ?? result.signal}:\n${tail(`${result.stdout}\n${result.stderr}`)}`,
+      `${command} ${args.join(" ")} (in ${options.cwd ?? "."}) exited ${result.error?.message ?? result.status ?? result.signal}:\n${tail(`${result.stdout ?? ""}\n${result.stderr ?? ""}`)}`,
     );
   }
   return result.stdout;
@@ -586,7 +586,7 @@ const REGENERATORS: ReadonlyArray<Regenerator> = [
   {
     name: "licence-notices",
     run: (work) => script(work, ".", "licenses:sync"),
-    check: (work) => run(work, "vp", ["test", "run", "scripts/lib/third-party-licenses.test.ts"]),
+    check: (work) => idempotent(work, () => script(work, ".", "licenses:sync")),
   },
   {
     name: "i18n-rekey",

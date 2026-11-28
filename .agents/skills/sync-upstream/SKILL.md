@@ -61,7 +61,7 @@ for lock in $(git ls-files '*Cargo.lock' ':!:.repos/*'); do cargo fetch --locked
 - `node` and `pnpm` must print the pins, which `vp env exec` downloads if needed. Phase B also checks that Node equals the synced commit's `engines.node`.
 - cargo must be 1.85 or later, because the crates use edition 2024. Phase B runs `cargo update --offline`, so the loop caches every crate the Rust lockfiles name. It must print no `FAILED` line.
 - ktlint and detekt need a Java runtime. `brew bundle install --file apps/mobile/Brewfile` installs both, and SwiftLint. Phase B refuses to start without any of them, and records the version of each tool it runs in `Toolchain` trailers of the mirror commit. Phase B's formatter runs ktlint over the renamed Kotlin files, so ktlint's version shapes the mirror. This skill was tested with ktlint 1.8.0, detekt 1.23.8, SwiftLint 0.65.1, cargo 1.98.1 and Git 2.55.
-- Phase B needs network access: pnpm fetches packages missing from its store, and the licence notices fetch SPDX texts they lack.
+- Phase B needs the npm registry: its install fetches package metadata even when the pnpm store already holds every package, and the licence notices fetch SPDX texts they lack. Cargo, by contrast, runs offline, so the `cargo fetch` loop above must have cached every crate first.
 
 ## 3. Sync
 
