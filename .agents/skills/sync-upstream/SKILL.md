@@ -87,7 +87,7 @@ A thrown failure writes no `../sync-report.json`.
 
 ## 4. Read the report
 
-The output lists what changed since the reviewed snapshot (`REVIEWED_UPSTREAM` in `scripts/fork-transform/rules.ts`), and `../sync-report.json` holds the same data. Handle each part as FORK.md, Recovery describes:
+The output lists what changed since the reviewed snapshot (`REVIEWED_UPSTREAM` in `scripts/fork-transform/rules.ts`), and `../sync-report.json` holds the same data. If it says `Drift unknown`, `Rule drift unknown` or `New identifiers unknown`, this clone lacks that snapshot: run the `git fetch` command it prints, then step 3 again. Sync keeps the last upstream commit it mirrored under `refs/fork-transform/upstream`, so later runs in this clone keep the objects. Handle each part as FORK.md, Recovery describes:
 
 - **`Changed since the reviewed snapshot`** (`phaseA.drift.changes`): a `forkOwned` line needs a port to the fork's own file, committed on the sync branch after step 5. `passthrough`, `artwork` (an SVG or Android drawable upstream added or changed) and `binary` lines need a look.
 - **`Rule matches/files changed`** (`phaseA.ruleDrift`): counts move as upstream grows. Rules that lost matches come first, tagged `lost matches`; each deserves a look at the upstream change, an anchored one most of all.

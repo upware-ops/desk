@@ -43,6 +43,7 @@ import {
   readTree,
   renamePath,
   resolve,
+  reviewedSnapshot,
   type MatchHook,
   type TreeEntry,
 } from "./transform.ts";
@@ -507,7 +508,9 @@ export const verify = (
 ) => {
   const commit = resolve(`${upstreamish}^{commit}`);
   const target = probe(commit);
-  const reviewed = commit === resolve(REVIEWED_UPSTREAM) ? target : probe(REVIEWED_UPSTREAM);
+  const snapshot = reviewedSnapshot();
+  const reviewed =
+    snapshot === undefined ? undefined : snapshot === commit ? target : probe(snapshot);
   const output = readTree(resolve(`${treeish}^{tree}`));
   const origin = new Map<string, string>();
   for (const { path } of target.upstream) origin.set(renamePath(path), path);
@@ -549,12 +552,15 @@ export const verify = (
   ];
   const byCheck = new Map<string, number>();
   for (const hit of unexplained) tally(byCheck, hit.check.split(" ")[0] ?? hit.check);
-  const newTokens = {
-    glued: [...target.glued.keys()].filter((token) => !reviewed.glued.has(token)).sort(),
-    identifiers: [...target.identifiers.keys()]
-      .filter((token) => !reviewed.identifiers.has(token))
-      .sort(),
-  };
+  const newTokens =
+    reviewed === undefined
+      ? null
+      : {
+          glued: [...target.glued.keys()].filter((token) => !reviewed.glued.has(token)).sort(),
+          identifiers: [...target.identifiers.keys()]
+            .filter((token) => !reviewed.identifiers.has(token))
+            .sort(),
+        };
 
   const summary = [
     `checks: ${Object.entries(found.counts)
@@ -569,7 +575,9 @@ export const verify = (
           `main line since mirror ${options.mirror.slice(0, 10)}: ${edits.length} upstream-derived paths changed or dropped, ${links.length} broken links, ${forkOwnedMissing.length} fork-owned upstream paths absent`,
         ]),
     `hosts with a desk or upware label outside reserved TLDs: ${[...found.hosts.keys()].sort().join(", ") || "none"}`,
-    `O1: ${target.glued.size} glued tokens, ${newTokens.glued.length} new since ${REVIEWED_UPSTREAM.slice(0, 10)}; O2: ${target.identifiers.size} identifiers, ${newTokens.identifiers.length} new`,
+    newTokens === null
+      ? `O1: ${target.glued.size} glued tokens; O2: ${target.identifiers.size} identifiers; new ones unknown`
+      : `O1: ${target.glued.size} glued tokens, ${newTokens.glued.length} new since ${REVIEWED_UPSTREAM.slice(0, 10)}; O2: ${target.identifiers.size} identifiers, ${newTokens.identifiers.length} new`,
     `self-tests: ${LOOKALIKES.length} look-alikes, ${REGRESSIONS.length} regressions, ${CHECK_SAMPLES.length} check samples, failures: ${failures.length}`,
     `unexplained: ${unexplained.length}${
       byCheck.size

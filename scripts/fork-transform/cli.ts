@@ -8,8 +8,10 @@ import { regenerate } from "./phase-b.ts";
 import { REVIEWED_UPSTREAM } from "./rules.ts";
 import { MIRROR_BRANCH, mergedMirror, sync } from "./sync.ts";
 import {
+  REVIEWED_MISSING,
   driftSince,
   resolve,
+  reviewedSnapshot,
   rewriteSnapshot,
   ruleDrift,
   transform,
@@ -35,11 +37,13 @@ const reportDrift = (commit: string) => {
 };
 
 const reportRuleDrift = (commit: string, rules: ReadonlyArray<RuleStat>) => {
-  if (commit === resolve(`${REVIEWED_UPSTREAM}^{commit}`)) return [];
-  const changes = ruleDrift(
-    rules,
-    rewriteSnapshot(resolve(`${REVIEWED_UPSTREAM}^{commit}`)).stats.rules,
-  );
+  const reviewed = reviewedSnapshot();
+  if (reviewed === undefined) {
+    say(`Rule drift unknown: ${REVIEWED_MISSING}`);
+    return { error: REVIEWED_MISSING };
+  }
+  if (commit === reviewed) return [];
+  const changes = ruleDrift(rules, rewriteSnapshot(reviewed).stats.rules);
   if (changes.length > 0) {
     say(`Rule matches/files changed since ${REVIEWED_UPSTREAM.slice(0, 10)}:`);
     for (const change of changes) {
@@ -58,7 +62,8 @@ const reportRuleDrift = (commit: string, rules: ReadonlyArray<RuleStat>) => {
 
 const reportVerify = (report: ReturnType<typeof verify>) => {
   for (const line of report.summary) say(line);
-  if (report.newTokens.glued.length + report.newTokens.identifiers.length > 0) {
+  if (report.newTokens === null) say(`New identifiers unknown: ${REVIEWED_MISSING}`);
+  else if (report.newTokens.glued.length + report.newTokens.identifiers.length > 0) {
     say(
       `New identifiers since ${REVIEWED_UPSTREAM.slice(0, 10)} (review, then raise REVIEWED_UPSTREAM):`,
     );

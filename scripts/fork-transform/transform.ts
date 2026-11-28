@@ -62,6 +62,18 @@ export const git = (args: ReadonlyArray<string>, options: GitOptions = {}) => {
 export const resolve = (revision: string) =>
   git(["rev-parse", "--verify", revision]).toString().trim();
 
+export const UPSTREAM_URL = "https://github.com/pingdotgg/t3code.git";
+
+// No fork branch reaches upstream commits after the fork point, so a clone can lack this one.
+export const reviewedSnapshot = () => {
+  try {
+    return resolve(`${REVIEWED_UPSTREAM}^{commit}`);
+  } catch {
+    return undefined;
+  }
+};
+export const REVIEWED_MISSING = `REVIEWED_UPSTREAM ${REVIEWED_UPSTREAM.slice(0, 10)} is not in this repository; run git fetch ${UPSTREAM_URL} ${REVIEWED_UPSTREAM}`;
+
 export const readTree = (treeish: string): Array<TreeEntry> => {
   const listing = git(["ls-tree", "-r", "-z", "--full-tree", treeish]).toString("utf8");
   if (listing.includes("\uFFFD")) throw new Error(`${treeish} has a path that is not UTF-8`);
@@ -259,7 +271,10 @@ export const driftSince = (commit: string) => {
     changes.sort((left, right) => (left.path < right.path ? -1 : left.path > right.path ? 1 : 0));
     return { reviewed: REVIEWED_UPSTREAM, changes };
   } catch (error) {
-    return { reviewed: REVIEWED_UPSTREAM, error: String(error) };
+    return {
+      reviewed: REVIEWED_UPSTREAM,
+      error: reviewedSnapshot() === undefined ? REVIEWED_MISSING : String(error),
+    };
   }
 };
 

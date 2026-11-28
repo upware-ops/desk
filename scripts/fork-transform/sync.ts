@@ -1,8 +1,7 @@
 import { SYNC_IDENTITY, commitDates, commitTree, regenerate } from "./phase-b.ts";
-import { git, resolve } from "./transform.ts";
+import { UPSTREAM_URL, git, resolve } from "./transform.ts";
 import { verify } from "./verify.ts";
 
-export const UPSTREAM_URL = "https://github.com/pingdotgg/t3code.git";
 export const MIRROR_BRANCH = "upstream-renamed";
 const TRAILER = "Upstream-Commit";
 const NO_COMMIT = "0".repeat(40);
@@ -147,7 +146,11 @@ export const sync = (
   );
   const message = `${paragraphs.join("\n\n")}\n`;
   const commit = commitTree(phaseB.tree, tip ?? target, message, commitDates(target));
-  if (!options.dryRun) git(["update-ref", ref, commit, tip ?? NO_COMMIT]);
+  if (!options.dryRun) {
+    git(["update-ref", ref, commit, tip ?? NO_COMMIT]);
+    // Upstream commits are reachable from no branch; this ref keeps them from gc.
+    git(["update-ref", "refs/fork-transform/upstream", target]);
+  }
   return {
     target,
     branch: ref,
