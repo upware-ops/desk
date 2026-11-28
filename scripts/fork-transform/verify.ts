@@ -514,6 +514,12 @@ export const verify = (
   for (const { path } of target.upstream) origin.set(renamePath(path), path);
   origin.set(PROJECT_FILE_TWIN, HOST_PROJECT_FILE);
 
+  const mainline = options.mirror !== undefined;
+  const divergence = options.mirror === undefined ? [] : mirrorEdits(options.mirror, treeish);
+  const dropped = new Set(
+    divergence.filter(({ check }) => check === "dropped").map(({ path }) => path),
+  );
+
   const present = new Set(output.map(({ path }) => path));
   const expected = target.upstream
     .filter(({ path }) => !matchesAny(path, FORK_OWNED))
@@ -522,11 +528,9 @@ export const verify = (
     expected.push(PROJECT_FILE_TWIN);
   }
   const missing = expected
-    .filter((path) => !present.has(path))
+    .filter((path) => !present.has(path) && !dropped.has(path))
     .map((path) => ({ check: "missing", path, context: `no entry for ${origin.get(path)}` }));
 
-  const mainline = options.mirror !== undefined;
-  const edits = options.mirror === undefined ? [] : mirrorEdits(options.mirror, treeish);
   const found = scan(output, origin, target.hosts, mainline);
   const links = mainline ? brokenLinks(output, (path) => isForkFile(origin, path)) : [];
   const forkOwnedMissing = mainline
@@ -542,7 +546,6 @@ export const verify = (
   const unexplained = [
     ...missing,
     ...strays,
-    ...edits,
     ...found.unexplained,
     ...links,
     ...target.unexplained,
@@ -570,7 +573,7 @@ export const verify = (
     ...(options.mirror === undefined
       ? []
       : [
-          `main line since mirror ${options.mirror.slice(0, 10)}: ${edits.length} upstream-derived paths changed or dropped, ${links.length} broken links, ${forkOwnedMissing.length} fork-owned upstream paths absent`,
+          `main line since mirror ${options.mirror.slice(0, 10)}: ${divergence.length} upstream-derived paths changed or dropped, ${links.length} broken links, ${forkOwnedMissing.length} fork-owned upstream paths absent`,
         ]),
     `hosts with a desk or upware label outside reserved TLDs: ${[...found.hosts.keys()].sort().join(", ") || "none"}`,
     newTokens === null
@@ -587,6 +590,7 @@ export const verify = (
     summary,
     checks: found.counts,
     unmapped: found.unmapped,
+    divergence,
     forkOwnedMissing,
     hosts: Object.fromEntries([...found.hosts].sort()),
     newTokens,

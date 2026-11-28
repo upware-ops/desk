@@ -70,6 +70,10 @@ const reportVerify = (report: ReturnType<typeof verify>) => {
     for (const token of [...report.newTokens.glued, ...report.newTokens.identifiers])
       say(`  ${token}`);
   }
+  if (report.divergence.length > 0) {
+    say("Upstream-derived paths changed or dropped since the mirror (divergence, not a failure):");
+    for (const { check, path } of report.divergence) say(`  ${check} ${path}`);
+  }
   if (report.forkOwnedMissing.length > 0) {
     say(
       "Fork-owned upstream paths this tree lacks (give each a fork file, or leave it out on purpose):",
