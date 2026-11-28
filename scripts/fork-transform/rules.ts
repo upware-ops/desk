@@ -1650,6 +1650,30 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
       "SHAPE: the desktop tests install the app under a directory with a space, which the launcher must quote; Desk alone has no space",
   },
   {
+    order: 153,
+    id: "sv-genitive",
+    kind: "handEdit",
+    pattern: /T3:s(?= systemavtryck")/g,
+    replacement: "Desks",
+    scope: ["apps/web/src/i18n/translations/sv.json"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "GRAMMAR: Swedish puts a colon before the genitive s after abbreviations only; after Desk it is Desks, as in the catalogs' other entries",
+  },
+  {
+    order: 154,
+    id: "ko-subject-particle",
+    kind: "handEdit",
+    pattern: /(?<=`t3`)이(?= 없거나)/g,
+    replacement: "가",
+    scope: ["apps/desktop/src/i18n/translations/ko.json"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "GRAMMAR: 데스크 ends in a vowel, so the subject particle after `desk` is 가, not the 이 upstream wrote after `t3`",
+  },
+  {
     order: 160,
     id: "npm-exec",
     kind: "binding",
