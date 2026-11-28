@@ -50,7 +50,6 @@ const mirroredUpstream = (mirrorCommit: string) =>
     .toString()
     .trim();
 
-// The newest mirror commit in a main line's history, which must mirror the given upstream commit.
 export const mergedMirror = (main: string, upstream: string) => {
   const mirror = git([
     "rev-list",

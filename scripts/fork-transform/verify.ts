@@ -501,7 +501,7 @@ const negatives = () => {
 export const verify = (
   treeish: string,
   upstreamish: string,
-  // The mirror commit a main line last merged; set, verify checks that main line.
+  // Given the mirror commit a main line last merged, verify checks that main line.
   options: { mirror?: string } = {},
 ) => {
   const commit = resolve(`${upstreamish}^{commit}`);
