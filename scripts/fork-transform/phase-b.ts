@@ -648,11 +648,9 @@ export const regenerate = (
   log: (line: string) => void,
 ) => {
   const work: Work = { dir: NodePath.resolve(workDir), upstream };
-  const ours = NodePath.resolve(git(["rev-parse", "--git-common-dir"]).toString().trim());
-  const theirs = NodePath.resolve(
-    work.dir,
-    git(["rev-parse", "--git-common-dir"], { cwd: work.dir }).toString().trim(),
-  );
+  const commonDir = ["rev-parse", "--path-format=absolute", "--git-common-dir"];
+  const ours = git(commonDir).toString().trim();
+  const theirs = git(commonDir, { cwd: work.dir }).toString().trim();
   if (ours !== theirs) throw new Error(`${work.dir} is not a worktree of this repository`);
   const toolTop = git(["rev-parse", "--show-toplevel"]).toString().trim();
   if (git(["rev-parse", "--show-toplevel"], { cwd: work.dir }).toString().trim() === toolTop) {
