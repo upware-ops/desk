@@ -35,12 +35,18 @@ export const REFERENCES = ".repos/**";
 
 let repoRoot: string | undefined;
 
+// Git exports GIT_DIR, GIT_INDEX_FILE and others to hooks; inherited, they redirect every call.
+const gitFreeEnv = Object.fromEntries(
+  Object.entries(process.env).filter(([name]) => !name.startsWith("GIT_")),
+);
+
 export const git = (args: ReadonlyArray<string>, options: GitOptions = {}) => {
   repoRoot ??= NodeChildProcess.execFileSync("git", ["rev-parse", "--show-toplevel"], {
     cwd: import.meta.dirname,
     encoding: "utf8",
+    env: gitFreeEnv,
   }).trim();
-  const env = { ...process.env, ...options.env };
+  const env = { ...gitFreeEnv, ...options.env };
   if (options.indexFile !== undefined) env.GIT_INDEX_FILE = options.indexFile;
   const result = NodeChildProcess.spawnSync("git", ["-C", options.cwd ?? repoRoot, ...args], {
     input: options.input ?? "",

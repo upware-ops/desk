@@ -42,11 +42,12 @@ const KOTLIN_SKIPPED_DIRS = new Set([
 
 const tail = (text: string) => text.trim().split("\n").slice(-12).join("\n");
 
-// Host shells leak T3CODE_* and other session variables; CI=true would freeze the lockfile.
+// Host shells leak T3CODE_* and other session variables, git hooks export GIT_DIR and
+// GIT_INDEX_FILE, and CI=true would freeze the lockfile.
 const childEnv = (dirs: ReadonlyArray<string> = []) => {
   const env: Record<string, string> = {};
   for (const [name, value] of Object.entries(process.env)) {
-    if (value !== undefined && !/^(?:T3CODE_|DESK_|CI$|GITHUB_ACTIONS$)/.test(name)) {
+    if (value !== undefined && !/^(?:T3CODE_|DESK_|GIT_|CI$|GITHUB_ACTIONS$)/.test(name)) {
       env[name] = value;
     }
   }

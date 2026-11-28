@@ -18,7 +18,7 @@ Write these values into each command yourself. Do not keep them in shell variabl
 
 ## Trust
 
-Phase B (step 3) and the gate (step 8) run code from the upstream commit being synced: dependency install scripts, the generators, the formatter and tests. That code runs as your user, with your home directory and your environment. The tool removes only `T3CODE_*`, `DESK_*`, `CI` and `GITHUB_ACTIONS` from the environment, so tokens, the SSH agent, and stored credentials such as `gh`'s and npm's stay reachable.
+Phase B (step 3) and the gate (step 8) run code from the upstream commit being synced: dependency install scripts, the generators, the formatter and tests. That code runs as your user, with your home directory and your environment. The tool removes only `T3CODE_*`, `DESK_*`, `GIT_*`, `CI` and `GITHUB_ACTIONS` from the environment, so tokens, the SSH agent, and stored credentials such as `gh`'s and npm's stay reachable.
 
 Run a sync only where you would run an unreviewed upstream commit: an account or container that holds this clone and no credentials. The fork is public, so steps 1 to 8 work over HTTPS without credentials, and only step 9's pushes need them. If you are about to run a sync anywhere else, such as a developer's everyday session, say so and wait for a human to agree.
 
