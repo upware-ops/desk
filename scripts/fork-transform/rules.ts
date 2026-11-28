@@ -2359,6 +2359,7 @@ export const FORK_OWNED: ReadonlyArray<string> = [
   "assets/**",
   "apps/web/public/*.{png,ico}",
   "apps/marketing/public/*.{png,ico}",
+  "apps/marketing/public/nightly-sky.svg",
   "apps/marketing/src/assets/*.webp",
   "apps/marketing/public/95/t3-code-concepts/**",
   "apps/mobile/assets/android-*.png",
