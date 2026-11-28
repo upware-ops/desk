@@ -653,8 +653,8 @@ export const regenerate = (
     git(["rev-parse", "--git-common-dir"], { cwd: work.dir }).toString().trim(),
   );
   if (ours !== theirs) throw new Error(`${work.dir} is not a worktree of this repository`);
-  const top = (cwd?: string) => git(["rev-parse", "--show-toplevel"], { cwd }).toString().trim();
-  if (top(work.dir) === top()) {
+  const toolTop = git(["rev-parse", "--show-toplevel"]).toString().trim();
+  if (git(["rev-parse", "--show-toplevel"], { cwd: work.dir }).toString().trim() === toolTop) {
     throw new Error(`${work.dir} is the tool's own checkout: give phase B a worktree of its own`);
   }
   const status = git(["status", "--porcelain"], { cwd: work.dir }).toString();
