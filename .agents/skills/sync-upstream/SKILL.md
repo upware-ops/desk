@@ -122,7 +122,7 @@ Once you have handled every item from step 4, set `REVIEWED_UPSTREAM` in `script
 vp env exec --node <node> --package-manager <pm> node scripts/fork-transform/cli.ts verify HEAD --upstream <target> --mainline
 ```
 
-It must exit 0 with `unexplained: 0`. `--mainline` takes the mirror commit `HEAD` last merged and fails on every upstream-derived path that `HEAD` changed (`edited`) or dropped (`dropped`) since it. It runs the identity, npm-name, package-channel and host checks over the fork-owned and fork-only files too, leaving out only the tool, and checks their relative links and anchors, and the anchors upstream pages link to in them (`link`). It also lists the fork-owned upstream paths `HEAD` has no file for. Today these are upstream's avatars under `apps/marketing/public/pfps/`, which the fork leaves out on purpose; any other path there needs a fork file, so stop and ask. If it reports hits, stop and ask.
+It must exit 0 with `unexplained: 0`. `--mainline` takes the mirror commit `HEAD` last merged and lists every upstream-derived path that `HEAD` changed (`edited`) or dropped (`dropped`) since it as the fork's divergence from upstream, without failing on them. It runs the identity, npm-name, package-channel and host checks over the fork-owned and fork-only files too, leaving out only the tool, and checks their relative links and anchors, and the anchors upstream pages link to in them (`link`). It also lists the fork-owned upstream paths `HEAD` has no file for. Today these are upstream's avatars under `apps/marketing/public/pfps/`, which the fork leaves out on purpose; any other path there needs a fork file, so stop and ask. If it reports hits, stop and ask.
 
 ## 8. Gate
 
@@ -172,7 +172,7 @@ gh pr create --repo upware-ops/desk --base main --head sync/upstream-<target10> 
 gh pr merge <number> --repo upware-ops/desk --merge --match-head-commit <sync branch head>
 ```
 
-If git rejects the push, `origin` moved since step 1, for example because someone else pushed a mirror commit: stop and ask. The body file holds the report summary, the drift you handled, any failures the gate found already there, and the model and harness that did the work. `--head` keeps `gh` from pushing or forking. Upstream's `ci.yml` asks for runners the fork does not have, and its pull request workflows add labels and comments. `main` has no branch protection, so none of them blocks the merge.
+If git rejects the push, `origin` moved since step 1, for example because someone else pushed a mirror commit: stop and ask. The body file holds the report summary, the drift you handled, any failures the gate found already there, and the model and harness that did the work. `--head` keeps `gh` from pushing or forking. Actions are disabled for the repository, so no workflow runs on the pull request, and the ruleset on `main` and `<mirror>` blocks only deletion and non-fast-forward updates, so nothing blocks the merge.
 
 Without a pull request, if you may push to `main`:
 
