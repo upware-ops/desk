@@ -23,8 +23,8 @@ import {
   CommandList,
   CommandListHeading,
   CommandListVirtualized,
-  CommandShortcut,
 } from "./ui/command";
+import { Kbd } from "./ui/kbd-clean";
 import { getVirtualizedScrollFadeClassName } from "./ui/scroll-area";
 import { ProjectPinButton } from "./ProjectPinButton";
 import { SearchMatchHintLine, ThreadSearchMatchExcerpt } from "./ThreadSearchMatch";
@@ -334,7 +334,7 @@ function CommandPaletteResultRow(props: {
           {props.item.timestamp}
         </span>
       ) : null}
-      {shortcutLabel ? <CommandShortcut>{shortcutLabel}</CommandShortcut> : null}
+      {shortcutLabel ? <Kbd className="ms-auto">{shortcutLabel}</Kbd> : null}
       {props.item.kind === "submenu" ? (
         <ChevronRightIcon className="-me-0.5 ms-auto size-4 shrink-0 text-muted-foreground/70" />
       ) : null}
