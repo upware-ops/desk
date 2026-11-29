@@ -38,8 +38,9 @@ lists what each platform needs installed first.
 
 ### The `desk` command
 
-The desktop app includes the `desk` command-line tool. Choose **Install** next
-to **desk command** in **Settings → About**. On macOS and Linux it adds a
+The desktop app includes the `desk` command-line tool. A new install sets it up
+on first launch; after an update, or any time, choose **Install** next to
+**desk command** in **Settings → About**. On macOS and Linux it adds a
 `desk` link in `~/.local/bin` (or `~/bin`); on Windows it adds the app's command
 folder to your `PATH`. Open a new terminal afterwards. If the folder is not on
 your `PATH`, **Add to PATH** on the Welcome page or in **Settings → About** adds
