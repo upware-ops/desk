@@ -43,6 +43,18 @@
     {
       "bundles": ["desktop", "web"],
       "license": "MIT",
+      "name": "affectUI",
+      "sourceUrl": "https://github.com/flohoeller/affectui",
+      "generatedNotices": [
+        {
+          "licenseId": "MIT",
+          "copyrights": ["Copyright (c) 2026 Florian Höller (adfects)"]
+        }
+      ]
+    },
+    {
+      "bundles": ["desktop", "web"],
+      "license": "MIT",
       "name": "Ionic keyboard assist",
       "sourceUrl": "https://github.com/ionic-team/ionic-framework/blob/main/core/src/utils/keyboard/keyboard.ts",
       "generatedNotices": [
