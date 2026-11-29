@@ -112,6 +112,8 @@
       // named subcomponents even before they have callers; the file audit still
       // reports an entire component module when nothing imports it.
       "ignoreIssues": { "src/components/ui/*.tsx": ["exports", "nsExports", "duplicates"] },
+      // Vendored affectUI items, installed ahead of the screens that will use them.
+      "ignore": ["src/components/ui/*-clean.tsx", "src/components/ui/shimmer-loader.tsx"],
     },
     "apps/marketing": {
       // `astro check` runs from the typecheck task in vite.config.ts, which knip does not read.
