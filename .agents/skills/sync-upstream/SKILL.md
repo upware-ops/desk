@@ -40,7 +40,7 @@ Create the phase-B work directory once per clone, and reuse it on every later sy
 git worktree add --detach ../desk-phaseb <main>
 ```
 
-The tool checks out its own commits there. Before that it refuses the checkout the tool runs from, and a directory with uncommitted changes unless its `HEAD` is one of the tool's own commits, as after an aborted run. After the checkout it refuses untracked files. If it reports some, clear them with `git -C ../desk-phaseb clean -fd`; that directory holds nothing of yours. Run every later command in `../desk-sync`.
+The tool checks out its own commits there. Before that it refuses the checkout the tool runs from, a directory with a branch checked out, and a directory with uncommitted changes unless its `HEAD` is one of the tool's own commits, as after an aborted run. After the checkout it refuses untracked files. If it reports some, clear them with `git -C ../desk-phaseb clean -fd`; that directory holds nothing of yours. Run every later command in `../desk-sync`.
 
 ## 2. Preflight
 

@@ -645,6 +645,14 @@ const alive = (pid: number) => {
   }
 };
 
+const checkedOutBranch = (dir: string) => {
+  try {
+    return git(["symbolic-ref", "-q", "HEAD"], { cwd: dir }).toString().trim();
+  } catch {
+    return undefined;
+  }
+};
+
 // Node runs no finally block on Ctrl-C, so a dead holder's lock is taken over.
 const lockWork = (lock: string, dir: string) => {
   try {
@@ -675,6 +683,12 @@ export const regenerate = (
   const toolTop = git(["rev-parse", "--show-toplevel"]).toString().trim();
   if (git(["rev-parse", "--show-toplevel"], { cwd: work.dir }).toString().trim() === toolTop) {
     throw new Error(`${work.dir} is the tool's own checkout: give phase B a worktree of its own`);
+  }
+  const branch = checkedOutBranch(work.dir);
+  if (branch !== undefined) {
+    throw new Error(
+      `${work.dir} has ${branch} checked out: give phase B a detached worktree (git worktree add --detach)`,
+    );
   }
   const lock = NodePath.join(
     git(["rev-parse", "--path-format=absolute", "--git-dir"], { cwd: work.dir }).toString().trim(),
