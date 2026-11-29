@@ -36,7 +36,7 @@ import {
   togglePairingScopeSelection,
 } from "./ConnectionsSettings.logic";
 import { useNowSecond } from "../../hooks/useNowSecond";
-import { Input } from "../ui/input";
+import { TextField } from "../ui/text-field-clean";
 import { Checkbox } from "../ui/checkbox";
 import {
   Dialog,
@@ -721,18 +721,18 @@ export const AuthorizedClientsHeaderAction = memo(function AuthorizedClientsHead
             </DialogDescription>
           </DialogHeader>
           <DialogPanel>
-            <label className="block">
-              <span className="mb-1.5 block text-xs font-medium text-foreground">
-                <T>Client label (optional)</T>
-              </span>
-              <Input
-                value={pairingLabel}
-                onChange={(event) => setPairingLabel(event.target.value)}
-                placeholder={gt("e.g. Living room iPad")}
-                disabled={isCreatingPairingLink}
-                autoFocus
-              />
-            </label>
+            <TextField
+              value={pairingLabel}
+              onChange={(event) => setPairingLabel(event.target.value)}
+              placeholder={gt("e.g. Living room iPad")}
+              disabled={isCreatingPairingLink}
+              autoFocus
+              label={
+                <>
+                  <T>Client label (optional)</T>
+                </>
+              }
+            />
             <section className="space-y-3">
               <div className="flex items-center justify-between gap-3">
                 <div>

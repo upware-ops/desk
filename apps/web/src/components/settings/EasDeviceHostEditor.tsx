@@ -27,7 +27,7 @@ import {
   DialogPopup,
   DialogTitle,
 } from "../ui/dialog";
-import { Input } from "../ui/input";
+import { TextField } from "../ui/text-field-clean";
 import { Select } from "../ui/select-clean";
 import { Spinner } from "../ui/spinner";
 import { parseEasDeviceHostDraft } from "./easDeviceHostsSettings.logic";
@@ -150,20 +150,18 @@ export function EasDeviceHostEditor(props: {
     label: string,
     max: number,
   ) => (
-    <label className="block space-y-1.5">
-      <span>{label}</span>
-      <Input
-        type="number"
-        min={1}
-        max={max}
-        value={Number.isNaN(draft[field]) ? "" : draft[field]}
-        disabled={props.busy}
-        onChange={(event) => {
-          const value = event.target.valueAsNumber;
-          setDraft((current) => ({ ...current, [field]: value }));
-        }}
-      />
-    </label>
+    <TextField
+      type="number"
+      min={1}
+      max={max}
+      value={Number.isNaN(draft[field]) ? "" : draft[field]}
+      disabled={props.busy}
+      onChange={(event) => {
+        const value = event.target.valueAsNumber;
+        setDraft((current) => ({ ...current, [field]: value }));
+      }}
+      label={<>{label}</>}
+    />
   );
 
   return (
@@ -191,21 +189,21 @@ export function EasDeviceHostEditor(props: {
             </DialogDescription>
           </DialogHeader>
           <DialogPanel>
-            <label className="block space-y-1.5 text-sm">
-              <span>
-                <T>Name</T>
-              </span>
-              <Input
-                autoFocus
-                required
-                value={draft.label}
-                disabled={props.busy}
-                onChange={(event) => {
-                  const label = event.target.value;
-                  setDraft((current) => ({ ...current, label }));
-                }}
-              />
-            </label>
+            <TextField
+              autoFocus
+              required
+              value={draft.label}
+              disabled={props.busy}
+              onChange={(event) => {
+                const label = event.target.value;
+                setDraft((current) => ({ ...current, label }));
+              }}
+              label={
+                <>
+                  <T>Name</T>
+                </>
+              }
+            />
             <div className="space-y-1.5 text-sm">
               <label htmlFor={tokenId} className="block">
                 <T>Expo access token</T>

@@ -6,7 +6,7 @@ import { CheckIcon, ChevronDownIcon, MonitorIcon, XIcon } from "lucide-react";
 import { InlineButton } from "../ui/button";
 import { Button } from "../ui/button-clean";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "../ui/collapsible";
-import { Input } from "../ui/input";
+import { TextField } from "../ui/text-field-clean";
 import { Spinner } from "../ui/spinner";
 import {
   Dialog,
@@ -119,37 +119,37 @@ function DeviceHostEditorForm({
         </DialogDescription>
       </DialogHeader>
       <DialogPanel>
-        <label className="block space-y-1.5 text-sm">
-          <span>
-            <T>Name</T>
-          </span>
-          <Input
-            autoFocus
-            required
-            value={draft.label}
-            disabled={busy}
-            onChange={(event) => {
-              const label = event.target.value;
-              setDraft((current) => ({ ...current, label }));
-            }}
-            placeholder={EXAMPLE_HOST_NAME}
-          />
-        </label>
-        <label className="block space-y-1.5 text-sm">
-          <span>
-            <T>SSH target</T>
-          </span>
-          <Input
-            required
-            value={draft.target}
-            disabled={busy}
-            onChange={(event) => {
-              const target = event.target.value;
-              setDraft((current) => ({ ...current, target }));
-            }}
-            placeholder={gt("user@host or SSH alias")}
-          />
-        </label>
+        <TextField
+          autoFocus
+          required
+          value={draft.label}
+          disabled={busy}
+          onChange={(event) => {
+            const label = event.target.value;
+            setDraft((current) => ({ ...current, label }));
+          }}
+          placeholder={EXAMPLE_HOST_NAME}
+          label={
+            <>
+              <T>Name</T>
+            </>
+          }
+        />
+        <TextField
+          required
+          value={draft.target}
+          disabled={busy}
+          onChange={(event) => {
+            const target = event.target.value;
+            setDraft((current) => ({ ...current, target }));
+          }}
+          placeholder={gt("user@host or SSH alias")}
+          label={
+            <>
+              <T>SSH target</T>
+            </>
+          }
+        />
         <details
           open={host.port !== undefined || host.identityFile !== undefined || undefined}
           className="text-sm"
@@ -158,43 +158,43 @@ function DeviceHostEditorForm({
             <T>SSH options</T>
           </summary>
           <div className="mt-3 grid grid-cols-[minmax(0,1fr)_7rem] gap-3">
-            <label className="block space-y-1.5">
-              <span>
-                <T>Identity file</T>
-              </span>
-              <Input
-                value={draft.identityFile ?? ""}
-                disabled={busy}
-                onChange={(event) => {
-                  const identityFile = event.target.value;
-                  setDraft((current) => {
-                    const { identityFile: _, ...rest } = current;
-                    return identityFile ? { ...rest, identityFile } : rest;
-                  });
-                }}
-                placeholder={gt("SSH config default")}
-              />
-            </label>
-            <label className="block space-y-1.5">
-              <span>
-                <T>Port</T>
-              </span>
-              <Input
-                type="number"
-                min={1}
-                max={65535}
-                value={draft.port ?? ""}
-                disabled={busy}
-                onChange={(event) => {
-                  const port = event.target.value;
-                  setDraft((current) => {
-                    const { port: _, ...rest } = current;
-                    return port ? { ...rest, port: Number(port) } : rest;
-                  });
-                }}
-                placeholder={gt("Default", { $context: "uses the default SSH port" })}
-              />
-            </label>
+            <TextField
+              value={draft.identityFile ?? ""}
+              disabled={busy}
+              onChange={(event) => {
+                const identityFile = event.target.value;
+                setDraft((current) => {
+                  const { identityFile: _, ...rest } = current;
+                  return identityFile ? { ...rest, identityFile } : rest;
+                });
+              }}
+              placeholder={gt("SSH config default")}
+              label={
+                <>
+                  <T>Identity file</T>
+                </>
+              }
+            />
+            <TextField
+              type="number"
+              min={1}
+              max={65535}
+              value={draft.port ?? ""}
+              disabled={busy}
+              onChange={(event) => {
+                const port = event.target.value;
+                setDraft((current) => {
+                  const { port: _, ...rest } = current;
+                  return port ? { ...rest, port: Number(port) } : rest;
+                });
+              }}
+              placeholder={gt("Default", { $context: "uses the default SSH port" })}
+              label={
+                <>
+                  <T>Port</T>
+                </>
+              }
+            />
           </div>
           <p className="mt-2 text-xs text-muted-foreground">
             <T>Optional. Resolved separately on each environment.</T>

@@ -28,7 +28,7 @@ import {
   DialogPopup,
   DialogTitle,
 } from "../ui/dialog";
-import { Input } from "../ui/input";
+import { TextField } from "../ui/text-field-clean";
 import { Spinner } from "../ui/spinner";
 import { SecretSourceInput, useSecretSources } from "./SecretSourceInput";
 import {
@@ -113,20 +113,18 @@ export function SimlockDeviceHostEditor(props: {
     min: number,
     max: number,
   ) => (
-    <label className="block space-y-1.5">
-      <span>{label}</span>
-      <Input
-        type="number"
-        min={min}
-        max={max}
-        value={Number.isNaN(draft[field]) ? "" : draft[field]}
-        disabled={props.busy}
-        onChange={(event) => {
-          const value = event.target.valueAsNumber;
-          setDraft((current) => ({ ...current, [field]: value }));
-        }}
-      />
-    </label>
+    <TextField
+      type="number"
+      min={min}
+      max={max}
+      value={Number.isNaN(draft[field]) ? "" : draft[field]}
+      disabled={props.busy}
+      onChange={(event) => {
+        const value = event.target.valueAsNumber;
+        setDraft((current) => ({ ...current, [field]: value }));
+      }}
+      label={<>{label}</>}
+    />
   );
 
   return (
@@ -159,38 +157,38 @@ export function SimlockDeviceHostEditor(props: {
             </DialogDescription>
           </DialogHeader>
           <DialogPanel>
-            <label className="block space-y-1.5 text-sm">
-              <span>
-                <T>Name</T>
-              </span>
-              <Input
-                autoFocus
-                required
-                value={draft.label}
-                disabled={props.busy}
-                onChange={(event) => {
-                  const label = event.target.value;
-                  setDraft((current) => ({ ...current, label }));
-                }}
-              />
-            </label>
-            <label className="block space-y-1.5 text-sm">
-              <span>
-                <T>Gateway URL</T>
-              </span>
-              <Input
-                required
-                type="url"
-                placeholder="https://gateway.example.ts.net:4700"
-                value={gatewayUrl}
-                disabled={props.busy}
-                onChange={(event) => {
-                  const gatewayUrl = event.target.value;
-                  setUrlEdited(true);
-                  setDraft((current) => ({ ...current, gatewayUrl }));
-                }}
-              />
-            </label>
+            <TextField
+              autoFocus
+              required
+              value={draft.label}
+              disabled={props.busy}
+              onChange={(event) => {
+                const label = event.target.value;
+                setDraft((current) => ({ ...current, label }));
+              }}
+              label={
+                <>
+                  <T>Name</T>
+                </>
+              }
+            />
+            <TextField
+              required
+              type="url"
+              placeholder="https://gateway.example.ts.net:4700"
+              value={gatewayUrl}
+              disabled={props.busy}
+              onChange={(event) => {
+                const gatewayUrl = event.target.value;
+                setUrlEdited(true);
+                setDraft((current) => ({ ...current, gatewayUrl }));
+              }}
+              label={
+                <>
+                  <T>Gateway URL</T>
+                </>
+              }
+            />
             <div className="space-y-3">
               {props.environments.map((environment) => (
                 <SimlockTokenField
