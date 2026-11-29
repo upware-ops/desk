@@ -18,6 +18,7 @@ import {
   CheckIcon,
   ChevronDownIcon,
   Columns2Icon,
+  FileDiffIcon,
   FlaskConicalOffIcon,
   FolderTreeIcon,
   PilcrowIcon,
@@ -81,8 +82,15 @@ import { DiffFileTree } from "./diffs/DiffFileTree";
 import { FileExplorerPane } from "./files/FileExplorerPane";
 import { diffFileTreeEntries } from "./diffs/diffFileTree.logic";
 import { getDiffHeaderClickAction } from "./diffs/diffHeaderClick";
-import { Button, InlineButton } from "./ui/button";
-import { ToggleGroup, Toggle } from "./ui/toggle-group";
+import { Button as CleanButton } from "./ui/button-clean";
+import {
+  DropdownMenu as CleanDropdownMenu,
+  type DropdownMenuProps,
+} from "./ui/dropdown-menu-clean";
+import { EmptyState } from "./ui/empty-state-clean";
+import { IconButton } from "./ui/icon-button-clean";
+import { SegmentedControl } from "./ui/segmented-control-clean";
+import { Tooltip } from "./ui/tooltip-clean";
 import { Switch } from "./ui/switch";
 import {
   Combobox,
@@ -104,7 +112,6 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "./ui/menu";
-import { Tooltip, TooltipPopup, TooltipTrigger } from "./ui/tooltip";
 import { SharedTooltipTrigger } from "./ui/shared-tooltip";
 import { useEnvironmentQuery, useEnvironmentQueryRefresh } from "../state/query";
 import { useAtomCommand } from "../state/use-atom-command";
@@ -141,6 +148,20 @@ const DIFF_FILE_TREE_STORAGE_KEY = "desk.diffFileTreeOpen";
 
 const EMPTY_COLLAPSED_DIFF_FILE_KEYS: ReadonlySet<string> = new Set();
 
+const repositoryMenuTrigger =
+  (label: string, ariaLabel: string): DropdownMenuProps["trigger"] =>
+  ({ triggerProps }) => (
+    <CleanButton
+      size="sm"
+      variant="ghost"
+      iconRight={<ChevronDownIcon />}
+      aria-label={ariaLabel}
+      {...triggerProps}
+    >
+      {label}
+    </CleanButton>
+  );
+
 function DiffFileCollapseToggle({
   filePath,
   fileKey,
@@ -158,15 +179,16 @@ function DiffFileCollapseToggle({
   return (
     <SharedTooltipTrigger
       render={
-        <Button
-          size="icon-micro"
-          variant="ghost"
+        <IconButton
+          size="sm"
           className="-ms-0.5"
-          aria-label={
+          label={
             collapsed
               ? gt("Expand {path}", { path: filePath })
               : gt("Collapse {path}", { path: filePath })
           }
+          title=""
+          icon={collapsed ? <ChevronRightIcon /> : <ChevronDownIcon />}
           aria-expanded={!collapsed}
           ref={(node) => {
             if (!node || !load) return;
@@ -186,13 +208,7 @@ function DiffFileCollapseToggle({
         />
       }
       label={collapsed ? gt("Expand diff") : gt("Collapse diff")}
-    >
-      {collapsed ? (
-        <ChevronRightIcon className="size-4 text-muted-foreground/80" />
-      ) : (
-        <ChevronDownIcon className="size-4 text-muted-foreground/80" />
-      )}
-    </SharedTooltipTrigger>
+    />
   );
 }
 
@@ -982,7 +998,7 @@ export default function DiffPanel({
       <div className="@container/diff-refs flex min-w-0 flex-1 items-center gap-3 [-webkit-app-region:no-drag]">
         <DropdownMenu>
           <DropdownMenuTrigger
-            render={<Button size="xs" variant="secondary" />}
+            render={<CleanButton size="sm" variant="secondary" iconRight={<ChevronDownIcon />} />}
             className={cn(
               "max-w-full",
               headerCommitSha !== null && "min-w-0 shrink",
@@ -991,8 +1007,7 @@ export default function DiffPanel({
             aria-label={gt("Diff scope: {scope}", { scope: selectedScopeLabel })}
             data-workspace-focus-default
           >
-            <span className="truncate">{selectedScopeLabel}</span>
-            <ChevronDownIcon className="size-3.5 shrink-0 opacity-70" />
+            {selectedScopeLabel}
           </DropdownMenuTrigger>
           {headerCommitSha !== null ? (
             selectedCommitUrl ? (
@@ -1172,77 +1187,50 @@ export default function DiffPanel({
           </DropdownMenuContent>
         </DropdownMenu>
         {isGitSelection && gitRepositories.length > 0 && (
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              render={<Button size="xs" variant="ghost-muted" />}
-              className="min-w-14 max-w-48 shrink"
-              aria-label={gt("Repository: {name}", {
-                name: gitRepository?.name ?? threadFolderName,
-              })}
-            >
-              <span className="truncate">{gitRepository?.name ?? threadFolderName}</span>
-              <ChevronDownIcon className="size-3.5 shrink-0 opacity-70" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="max-h-80 max-w-72">
-              <DropdownMenuRadioGroup
-                value={gitRepository?.repositoryPath ?? THREAD_FOLDER}
-                onValueChange={selectGitRepository}
-              >
-                {threadFolderIsRepo ? (
-                  <DropdownMenuRadioItem value={THREAD_FOLDER} closeOnClick>
-                    <span className="min-w-0 truncate">{threadFolderName}</span>
-                  </DropdownMenuRadioItem>
-                ) : null}
-                {gitRepositories.map((repository) => (
-                  <DropdownMenuRadioItem
-                    key={repository.repositoryPath}
-                    value={repository.repositoryPath}
-                    closeOnClick
-                  >
-                    <span className="min-w-0 truncate">{repository.name}</span>
-                  </DropdownMenuRadioItem>
-                ))}
-              </DropdownMenuRadioGroup>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <CleanDropdownMenu
+            align="start"
+            className="min-w-14 max-w-48 shrink"
+            items={[
+              ...(threadFolderIsRepo ? [{ path: THREAD_FOLDER, name: threadFolderName }] : []),
+              ...gitRepositories.map((repository) => ({
+                path: repository.repositoryPath,
+                name: repository.name,
+              })),
+            ].map(({ path, name }) => ({
+              label: name,
+              checked: (gitRepository?.repositoryPath ?? THREAD_FOLDER) === path,
+              onSelect: () => selectGitRepository(path),
+            }))}
+            trigger={repositoryMenuTrigger(
+              gitRepository?.name ?? threadFolderName,
+              gt("Repository: {name}", { name: gitRepository?.name ?? threadFolderName }),
+            )}
+          />
         )}
         {repositorySections.length > 0 && (
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              render={<Button size="xs" variant="ghost-muted" />}
-              className="min-w-14 max-w-48 shrink"
-              aria-label={gt("Repository: {name}", {
-                name: selectedSection?.name ?? gt("All repositories"),
-              })}
-            >
-              <span className="truncate">{selectedSection?.name ?? gt("All repositories")}</span>
-              <ChevronDownIcon className="size-3.5 shrink-0 opacity-70" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="max-h-80 max-w-72">
-              <DropdownMenuRadioGroup
-                value={selectedSection?.key ?? ALL_REPOSITORIES}
-                onValueChange={selectRepository}
-              >
-                <DropdownMenuRadioItem value={ALL_REPOSITORIES} closeOnClick>
-                  <span>
-                    <T>All repositories</T>
-                  </span>
-                </DropdownMenuRadioItem>
-                {repositorySections.map((section) => (
-                  <DropdownMenuRadioItem key={section.key} value={section.key} closeOnClick>
-                    <span className="flex min-w-0 items-center gap-3">
-                      <span className="min-w-0 truncate">{section.name}</span>
-                      {section.relativePath !== "" && section.relativePath !== section.name ? (
-                        <span className="ml-auto min-w-0 truncate text-xs text-muted-foreground">
-                          {section.relativePath}
-                        </span>
-                      ) : null}
-                    </span>
-                  </DropdownMenuRadioItem>
-                ))}
-              </DropdownMenuRadioGroup>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <CleanDropdownMenu
+            align="start"
+            className="min-w-14 max-w-48 shrink"
+            items={[
+              {
+                label: gt("All repositories"),
+                checked: selectedSection === null,
+                onSelect: () => selectRepository(ALL_REPOSITORIES),
+              },
+              ...repositorySections.map((section) => ({
+                label: section.name,
+                ...(section.relativePath !== "" && section.relativePath !== section.name
+                  ? { description: section.relativePath }
+                  : {}),
+                checked: selectedSection?.key === section.key,
+                onSelect: () => selectRepository(section.key),
+              })),
+            ]}
+            trigger={repositoryMenuTrigger(
+              selectedSection?.name ?? gt("All repositories"),
+              gt("Repository: {name}", { name: selectedSection?.name ?? gt("All repositories") }),
+            )}
+          />
         )}
         {canSelectBranchBase && (
           <div
@@ -1252,20 +1240,13 @@ export default function DiffPanel({
               base: comparisonBaseRef,
             })}
           >
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  // Too narrow for both refs, keep the target readable and drop the head, which
-                  // is the thread's own branch.
-                  <span className="flex min-w-[min(3rem,calc(100%-2.75rem))] items-center gap-2 overflow-hidden @max-[20rem]/diff-refs:hidden" />
-                }
-              >
+            <Tooltip content={`${comparisonHeadRef} → ${comparisonBaseRef}`}>
+              {/* Too narrow for both refs, keep the target readable and drop the head, which is
+                  the thread's own branch. */}
+              <span className="flex min-w-[min(3rem,calc(100%-2.75rem))] items-center gap-2 overflow-hidden @max-[20rem]/diff-refs:hidden">
                 <span className="min-w-0 max-w-48 truncate">{comparisonHeadRef}</span>
                 <ArrowRightIcon className="size-3.5 shrink-0 opacity-70" />
-              </TooltipTrigger>
-              <TooltipPopup side="top">
-                {`${comparisonHeadRef} → ${comparisonBaseRef}`}
-              </TooltipPopup>
+              </span>
             </Tooltip>
             <SharedTooltipTrigger
               render={<span aria-hidden className="hidden @max-[20rem]/diff-refs:inline" />}
@@ -1286,14 +1267,13 @@ export default function DiffPanel({
               }}
             >
               <ComboboxTrigger
-                render={<Button variant="ghost-muted" size="xs" />}
+                render={<CleanButton size="sm" variant="ghost" iconRight={<ChevronDownIcon />} />}
                 className="min-w-9 max-w-48 shrink-0"
                 aria-label={gt("Change comparison target. Currently {base}", {
                   base: comparisonBaseRef,
                 })}
               >
-                <span className="min-w-0 truncate">{comparisonBaseRef}</span>
-                <ChevronDownIcon className="size-3.5 shrink-0 opacity-70" />
+                {comparisonBaseRef}
               </ComboboxTrigger>
               <ComboboxPopup
                 align="start"
@@ -1404,114 +1384,74 @@ export default function DiffPanel({
           </span>
         ) : null}
         {canRefreshGitDiff && (
-          <SharedTooltipTrigger
-            render={
-              <Button
-                type="button"
-                size="icon-sm"
-                variant="ghost"
-                aria-label={isRefreshingDiff ? gt("Refreshing diff") : gt("Refresh diff")}
-                onClick={refreshDiffFromUserAction}
-              />
-            }
-            label={isRefreshingDiff ? gt("Refreshing diff…") : gt("Refresh diff")}
-          >
-            <RefreshIcon size="sm" refreshing={isRefreshingDiff} />
-          </SharedTooltipTrigger>
+          <Tooltip content={isRefreshingDiff ? gt("Refreshing diff…") : gt("Refresh diff")}>
+            <IconButton
+              label={isRefreshingDiff ? gt("Refreshing diff") : gt("Refresh diff")}
+              title=""
+              icon={<RefreshIcon size="sm" refreshing={isRefreshingDiff} />}
+              onClick={refreshDiffFromUserAction}
+            />
+          </Tooltip>
         )}
         {diffFileKeys.length > 0 && (
-          <SharedTooltipTrigger
-            render={
-              <Button
-                type="button"
-                size="icon-sm"
-                variant="ghost"
-                aria-label={
-                  allDiffFilesCollapsed ? gt("Expand all files") : gt("Collapse all files")
-                }
-                onClick={toggleDiffFileCollapse}
-              />
-            }
-            label={allDiffFilesCollapsed ? gt("Expand all files") : gt("Collapse all files")}
+          <Tooltip
+            content={allDiffFilesCollapsed ? gt("Expand all files") : gt("Collapse all files")}
           >
-            {allDiffFilesCollapsed ? (
-              <ChevronsUpDownIcon className="size-3.5" />
-            ) : (
-              <ChevronsDownUpIcon className="size-3.5" />
-            )}
-          </SharedTooltipTrigger>
+            <IconButton
+              label={allDiffFilesCollapsed ? gt("Expand all files") : gt("Collapse all files")}
+              title=""
+              icon={allDiffFilesCollapsed ? <ChevronsUpDownIcon /> : <ChevronsDownUpIcon />}
+              onClick={toggleDiffFileCollapse}
+            />
+          </Tooltip>
         )}
         <span className={cn("contents", narrowHeaderHidden)}>
-          <ToggleGroup
+          <SegmentedControl
             aria-label={gt("Diff layout")}
             className="shrink-0"
-            variant="segmented"
-            value={[diffLayout]}
-            onValueChange={(value) => {
-              const next = value[0];
+            size="sm"
+            variant="tray"
+            value={diffLayout}
+            onChange={(next) => {
               if (next === "stacked" || next === "split") {
                 updateClientSettings({ diffLayout: next });
               }
             }}
-          >
-            <Toggle aria-label={gt("Stacked diff view")} value="stacked">
-              <Rows3Icon className="size-3.5" />
-            </Toggle>
-            <Toggle aria-label={gt("Split diff view")} value="split">
-              <Columns2Icon className="size-3.5" />
-            </Toggle>
-          </ToggleGroup>
+            options={[
+              { value: "stacked", icon: <Rows3Icon />, ariaLabel: gt("Stacked diff view") },
+              { value: "split", icon: <Columns2Icon />, ariaLabel: gt("Split diff view") },
+            ]}
+          />
         </span>
-        <SharedTooltipTrigger
-          render={
-            <Toggle
-              aria-label={
-                wordWrap ? gt("Disable diff line wrapping") : gt("Enable diff line wrapping")
-              }
-              variant="ghost"
-              size="sm"
-              pressed={wordWrap}
-              onPressedChange={(pressed) => {
-                setWordWrapOverride(Boolean(pressed));
-              }}
-            />
-          }
-          label={wordWrap ? gt("Disable line wrapping") : gt("Enable line wrapping")}
-        >
-          <TextWrapIcon className="size-3.5" />
-        </SharedTooltipTrigger>
-        <SharedTooltipTrigger
-          render={
-            <Toggle
-              aria-label={
-                diffIgnoreWhitespace ? gt("Show whitespace changes") : gt("Hide whitespace changes")
-              }
-              variant="ghost"
-              size="sm"
-              pressed={diffIgnoreWhitespace}
-              onPressedChange={(pressed) => {
-                useDiffPanelSessionStore.getState().setIgnoreWhitespace(Boolean(pressed));
-              }}
-            />
-          }
-          label={
+        <Tooltip content={wordWrap ? gt("Disable line wrapping") : gt("Enable line wrapping")}>
+          <IconButton
+            label={wordWrap ? gt("Disable diff line wrapping") : gt("Enable diff line wrapping")}
+            title=""
+            icon={<TextWrapIcon />}
+            pressed={wordWrap}
+            onClick={() => setWordWrapOverride(!wordWrap)}
+          />
+        </Tooltip>
+        <Tooltip
+          content={
             diffIgnoreWhitespace ? gt("Show whitespace changes") : gt("Hide whitespace changes")
           }
         >
-          <PilcrowIcon className="size-3.5" />
-        </SharedTooltipTrigger>
-        {testFileCount > 0 && (
-          <SharedTooltipTrigger
-            render={
-              <Toggle
-                aria-label={gt("Hide test files")}
-                variant="ghost"
-                size="sm"
-                pressed={hideTestFiles}
-                onPressedChange={(pressed) => setHideTestFiles(Boolean(pressed))}
-              />
-            }
+          <IconButton
             label={
+              diffIgnoreWhitespace ? gt("Show whitespace changes") : gt("Hide whitespace changes")
+            }
+            title=""
+            icon={<PilcrowIcon />}
+            pressed={diffIgnoreWhitespace}
+            onClick={() =>
+              useDiffPanelSessionStore.getState().setIgnoreWhitespace(!diffIgnoreWhitespace)
+            }
+          />
+        </Tooltip>
+        {testFileCount > 0 && (
+          <Tooltip
+            content={
               hideTestFiles
                 ? gt(
                     "{count, plural, one {Show {count} hidden test file} other {Show {count} hidden test files}}",
@@ -1520,24 +1460,25 @@ export default function DiffPanel({
                 : gt("Hide test files")
             }
           >
-            <FlaskConicalOffIcon className="size-3.5" />
-          </SharedTooltipTrigger>
+            <IconButton
+              label={gt("Hide test files")}
+              title=""
+              icon={<FlaskConicalOffIcon />}
+              pressed={hideTestFiles}
+              onClick={() => setHideTestFiles(!hideTestFiles)}
+            />
+          </Tooltip>
         )}
         {diffFileKeys.length > 0 && (
-          <SharedTooltipTrigger
-            render={
-              <Toggle
-                aria-label={fileTreeOpen ? gt("Hide file tree") : gt("Show file tree")}
-                variant="ghost"
-                size="sm"
-                pressed={fileTreeOpen}
-                onPressedChange={(pressed) => setFileTreeOpen(Boolean(pressed))}
-              />
-            }
-            label={fileTreeOpen ? gt("Hide file tree") : gt("Show file tree")}
-          >
-            <FolderTreeIcon className="size-3.5" />
-          </SharedTooltipTrigger>
+          <Tooltip content={fileTreeOpen ? gt("Hide file tree") : gt("Show file tree")}>
+            <IconButton
+              label={fileTreeOpen ? gt("Hide file tree") : gt("Show file tree")}
+              title=""
+              icon={<FolderTreeIcon />}
+              pressed={fileTreeOpen}
+              onClick={() => setFileTreeOpen(!fileTreeOpen)}
+            />
+          </Tooltip>
         )}
       </div>
     </>
@@ -1546,16 +1487,24 @@ export default function DiffPanel({
   return (
     <DiffPanelShell mode={mode} header={headerRow}>
       {!activeThread ? (
-        <div className="flex flex-1 items-center justify-center px-5 text-center text-xs text-muted-foreground/70">
-          <T>Select a thread to inspect turn diffs.</T>
+        <div className="flex flex-1 items-center justify-center">
+          <EmptyState
+            bare
+            icon={<FileDiffIcon />}
+            title={<T>Select a thread to inspect turn diffs.</T>}
+          />
         </div>
       ) : !isGitRepo && !hasRepositoryChanges && !toolCallSelection ? (
-        <div className="flex flex-1 items-center justify-center px-5 text-center text-xs text-muted-foreground/70">
-          <T>Turn diffs are unavailable because this project is not a git repository.</T>
+        <div className="flex flex-1 items-center justify-center">
+          <EmptyState
+            bare
+            icon={<FileDiffIcon />}
+            title={<T>Turn diffs are unavailable because this project is not a git repository.</T>}
+          />
         </div>
       ) : selectedRunId !== null && orderedTurnDiffSummaries.length === 0 ? (
-        <div className="flex flex-1 items-center justify-center px-5 text-center text-xs text-muted-foreground/70">
-          <T>No completed turns yet.</T>
+        <div className="flex flex-1 items-center justify-center">
+          <EmptyState bare icon={<FileDiffIcon />} title={<T>No completed turns yet.</T>} />
         </div>
       ) : isGitSelection && !canReadFiles ? (
         fileAccess.isPending ? (
@@ -1637,25 +1586,37 @@ export default function DiffPanel({
                   }
                 />
               ) : (
-                <div className="flex h-full items-center justify-center px-3 py-2 text-xs text-muted-foreground/70">
-                  <p>
-                    {hasNoNetChanges
-                      ? gt("No net changes in this selection.")
-                      : gt("No patch available for this selection.")}
-                  </p>
+                <div className="flex h-full items-center justify-center">
+                  <EmptyState
+                    bare
+                    icon={<FileDiffIcon />}
+                    title={
+                      hasNoNetChanges
+                        ? gt("No net changes in this selection.")
+                        : gt("No patch available for this selection.")
+                    }
+                  />
                 </div>
               )
             ) : shownFileEntries.length === 0 && testFileCount > 0 ? (
-              <div className="flex h-full flex-wrap items-center justify-center gap-2 px-3 py-2 text-xs text-muted-foreground/70">
-                <p>
-                  {gt(
+              <div className="flex h-full items-center justify-center">
+                <EmptyState
+                  bare
+                  icon={<FlaskConicalOffIcon />}
+                  title={gt(
                     "{count, plural, one {{count} test file hidden} other {{count} test files hidden}}",
                     { count: testFileCount },
                   )}
-                </p>
-                <InlineButton onClick={() => setHideTestFiles(false)}>
-                  {gt("Show test files")}
-                </InlineButton>
+                  action={
+                    <CleanButton
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => setHideTestFiles(false)}
+                    >
+                      {gt("Show test files")}
+                    </CleanButton>
+                  }
+                />
               </div>
             ) : lazySource || renderablePatch?.kind === "files" ? (
               <div className="flex min-h-0 flex-1 overflow-hidden">
