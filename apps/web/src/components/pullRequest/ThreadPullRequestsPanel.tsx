@@ -41,7 +41,9 @@ import { threadEnvironment } from "~/state/threads";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { RelativeTime } from "~/components/RelativeTime";
 import { ThreadDetailsIssueRows } from "../chat/ThreadDetailsIssueRows";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
+import { EmptyState } from "../ui/empty-state-clean";
+import { IconButton } from "../ui/icon-button-clean";
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../ui/menu";
 import { MiddleTruncate } from "../ui/middle-truncate";
 import { openLinkPullRequestDialog } from "./LinkPullRequestDialog";
@@ -342,14 +344,12 @@ function LinkRowImpl({
         >
           <MenuTrigger
             render={
-              <Button
-                variant="ghost"
-                size="icon-micro"
-                aria-label={gt("Actions for #{number}", { number: link.number })}
+              <IconButton
+                size="sm"
+                label={gt("Actions for #{number}", { number: link.number })}
                 className="relative"
-              >
-                <MoreHorizontalIcon className="size-3.5" />
-              </Button>
+                icon={<MoreHorizontalIcon />}
+              />
             }
           />
           <MenuPopup
@@ -514,21 +514,23 @@ function EnabledThreadPullRequestsPanel({ threadRef }: { threadRef: ScopedThread
 
   if (linkCount === 0 && issues.length === 0) {
     return (
-      <div className="flex h-full flex-col items-center justify-center gap-2 p-6 text-center">
-        <PullRequestGlyph.link aria-hidden className="size-6 text-muted-foreground/60" />
-        <p className="text-sm font-medium">
-          <T>No linked pull requests</T>
-        </p>
-        <p className="max-w-60 text-xs text-muted-foreground">
-          <T>
-            Pull requests the agent opens from this thread land here. Link one yourself from a URL
-            or a number.
-          </T>
-        </p>
-        <Button size="sm" variant="outline" onClick={openLinkDialog}>
-          <PlusIcon className="size-3.5" />
-          <T>Link pull request</T>
-        </Button>
+      <div className="flex h-full flex-col items-center justify-center">
+        <EmptyState
+          bare
+          icon={<PullRequestGlyph.link />}
+          title={<T>No linked pull requests</T>}
+          text={
+            <T>
+              Pull requests the agent opens from this thread land here. Link one yourself from a URL
+              or a number.
+            </T>
+          }
+          action={
+            <Button size="sm" variant="secondary" icon={<PlusIcon />} onClick={openLinkDialog}>
+              <T>Link pull request</T>
+            </Button>
+          }
+        />
       </div>
     );
   }
@@ -606,8 +608,7 @@ function EnabledThreadPullRequestsPanel({ threadRef }: { threadRef: ScopedThread
               </>
             ) : null}
           </span>
-          <Button size="xs" variant="ghost" onClick={openLinkDialog}>
-            <PlusIcon className="size-3.5" />
+          <Button size="sm" variant="ghost" icon={<PlusIcon />} onClick={openLinkDialog}>
             <T context="verb, button">Link pull request</T>
           </Button>
         </footer>

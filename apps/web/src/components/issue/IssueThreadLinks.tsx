@@ -30,7 +30,8 @@ import { useAtomCommand } from "~/state/use-atom-command";
 
 import { readableFailure } from "../pullRequest/pullRequestDetail.logic";
 import { ThreadLinkPicker } from "../ThreadLinkPicker";
-import { Button } from "../ui/button";
+import { Button as CleanButton } from "../ui/button-clean";
+import { IconButton } from "../ui/icon-button-clean";
 import { Dialog, DialogPopup, DialogTitle } from "../ui/dialog";
 import { toastManager } from "../ui/toast";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
@@ -131,9 +132,10 @@ export function IssueThreadLinks({
       {linkedThreads.length > 0 || (!relationsKnown && relations.error !== null) ? (
         <SharedTooltipTrigger
           render={
-            <Button
-              size="xs"
+            <CleanButton
+              size="sm"
               variant="ghost"
+              icon={<MessageSquareIcon />}
               aria-label={linkedThreadsLabel}
               onClick={() =>
                 openCommandPalette({
@@ -144,9 +146,8 @@ export function IssueThreadLinks({
                 })
               }
             >
-              <MessageSquareIcon aria-hidden className="size-3.5" />
-              <span aria-hidden>{linkedThreads.length || "?"}</span>
-            </Button>
+              {String(linkedThreads.length || "?")}
+            </CleanButton>
           }
           label={gt("{label}. Search in the command palette.", { label: linkedThreadsLabel })}
         />
@@ -154,11 +155,12 @@ export function IssueThreadLinks({
       {canOperate ? (
         <SharedTooltipTrigger
           render={
-            <Button
-              size="icon-xs"
-              variant="ghost"
-              aria-label={linkedHere ? gt("Unlink from thread") : gt("Link to thread")}
-              aria-pressed={thread === null ? undefined : linkedHere}
+            <IconButton
+              size="sm"
+              label={linkedHere ? gt("Unlink from thread") : gt("Link to thread")}
+              title=""
+              icon={linkedHere ? <Link2OffIcon /> : <Link2Icon />}
+              {...(thread === null ? {} : { pressed: linkedHere })}
               disabled={pending}
               onClick={() => {
                 if (thread === null) setPickerOpen(true);
@@ -175,13 +177,7 @@ export function IssueThreadLinks({
               <T>Link to this thread</T>
             )
           }
-        >
-          {linkedHere ? (
-            <Link2OffIcon aria-hidden className="size-3.5" />
-          ) : (
-            <Link2Icon aria-hidden className="size-3.5" />
-          )}
-        </SharedTooltipTrigger>
+        />
       ) : null}
       {pickerOpen ? (
         <Dialog open onOpenChange={setPickerOpen}>

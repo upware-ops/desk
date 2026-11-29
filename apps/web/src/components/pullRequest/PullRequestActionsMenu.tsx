@@ -36,7 +36,7 @@ import { shortcutLabelForCommand } from "~/keybindings";
 import { pullRequestEnvironment } from "~/state/pullRequests";
 import { primaryServerKeybindingsAtom } from "~/state/server";
 import { useAtomCommand } from "~/state/use-atom-command";
-import { Button } from "../ui/button";
+import { IconButton } from "../ui/icon-button-clean";
 import {
   Menu,
   MenuCheckboxItem,
@@ -217,8 +217,9 @@ export function PullRequestActionsMenu({
         render={
           <MenuTrigger
             render={
-              <Button
-                aria-label={
+              <IconButton
+                size="sm"
+                label={
                   refreshing
                     ? gt(
                         "Refreshing {term, select, mr {merge request} cr {change request} other {pull request}}",
@@ -229,17 +230,11 @@ export function PullRequestActionsMenu({
                         { term: changeRequestTermKind(terminology) },
                       )
                 }
-                size="icon-xs"
-                variant="ghost-muted"
+                title=""
+                icon={refreshing ? <RefreshIcon refreshing /> : <MoreHorizontalIcon />}
               />
             }
-          >
-            {refreshing ? (
-              <RefreshIcon refreshing size="md" />
-            ) : (
-              <MoreHorizontalIcon className="size-4" />
-            )}
-          </MenuTrigger>
+          />
         }
         label={
           refreshing
