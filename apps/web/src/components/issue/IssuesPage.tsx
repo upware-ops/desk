@@ -30,13 +30,13 @@ import {
   LayersIcon,
   PenLineIcon,
   Plug2Icon,
+  RefreshCwIcon,
   UserCheckIcon,
   UsersIcon,
 } from "lucide-react";
 import { msg, T, useGT, useMessages, Var } from "gt-react";
 import { Fragment, useEffect, useEffectEvent, useState, type ReactNode } from "react";
 
-import { RefreshIcon } from "~/components/ui/refresh-icon";
 import { IssueDetailPanel } from "~/components/issue/IssueDetailPanel";
 import { IssueRow, type IssueRowTarget } from "~/components/issue/IssueRow";
 import {
@@ -67,10 +67,10 @@ import { WorkspaceBreadcrumb, WorkspaceBreadcrumbItem } from "~/components/Works
 import { WorkspacePageContainer } from "~/components/WorkspacePageContainer";
 import { WorkspacePageHeader } from "~/components/WorkspacePageHeader";
 import { PanelLayoutControls } from "~/components/chat/PanelLayoutControls";
-import { Button } from "~/components/ui/button";
 import { Button as CleanButton } from "~/components/ui/button-clean";
 import { EmptyState } from "~/components/ui/empty-state-clean";
-import { Menu, MenuPopup, MenuRadioGroup, MenuRadioItem, MenuTrigger } from "~/components/ui/menu";
+import { DropdownMenu } from "~/components/ui/dropdown-menu-clean";
+import { cleanMenuTrigger } from "~/components/cleanMenuTrigger";
 import { SidebarInset } from "~/components/ui/sidebar";
 import { isCommandPaletteOpen } from "~/commandPaletteBus";
 import { isElectron } from "~/env";
@@ -549,9 +549,9 @@ export function IssuesPage() {
               <Var>{list.error}</Var> Showing the issues that loaded.
             </T>
           </span>
-          <Button size="xs" variant="outline" onClick={list.retry}>
+          <CleanButton size="sm" variant="secondary" onClick={list.retry}>
             <T>Retry</T>
-          </Button>
+          </CleanButton>
         </div>
       ) : null}
       {groups.map((group) => {
@@ -627,9 +627,8 @@ export function IssuesPage() {
                   {moreFailure === null ? null : (
                     <p className="px-3 text-xs text-destructive">{moreFailure}</p>
                   )}
-                  <Button
-                    size="sm"
-                    variant="ghost-muted"
+                  <CleanButton
+                    variant="ghost"
                     className="self-start"
                     disabled={loadingMore !== null}
                     onClick={() => void loadMore(environmentId, group.tracker.host)}
@@ -641,7 +640,7 @@ export function IssuesPage() {
                     ) : (
                       <T>Retry</T>
                     )}
-                  </Button>
+                  </CleanButton>
                 </Fragment>
               );
             })}
@@ -760,15 +759,14 @@ export function IssuesPage() {
                     onChange={(host) => updateSearch({ host: host || undefined })}
                   />
                 ) : null}
-                <Button
-                  size="icon"
-                  variant="outline"
+                <CleanButton
+                  size="lg"
+                  variant="secondary"
                   aria-label={gt("Refresh issues")}
+                  icon={<RefreshCwIcon />}
+                  loading={list.isPending}
                   onClick={list.refresh}
-                  disabled={list.isPending}
-                >
-                  <RefreshIcon size="md" refreshing={list.isPending} />
-                </Button>
+                />
               </div>
               {listBody}
             </WorkspacePageContainer>
@@ -903,27 +901,25 @@ function FilterMenu<Value extends string>({
   const current = options.find((option) => option.value === value) ?? options[0];
   if (!current) return null;
   return (
-    <Menu>
-      <MenuTrigger aria-label={`${label}: ${current.label}`} render={<Button variant="outline" />}>
-        <PullRequestFilterOptionIcon option={current} />
-        <span className="truncate">{current.label}</span>
-      </MenuTrigger>
-      <MenuPopup align="start">
-        <MenuRadioGroup value={value} onValueChange={(next) => onChange(next as Value)}>
-          {options.map((option) => (
-            <MenuRadioItem
-              key={option.value}
-              value={option.value}
-              disabled={option.unavailable !== undefined}
-            >
-              <span className="flex min-w-0 items-center gap-2">
-                <PullRequestFilterOptionIcon option={option} />
-                <span className="min-w-0 flex-1 truncate">{option.label}</span>
-              </span>
-            </MenuRadioItem>
-          ))}
-        </MenuRadioGroup>
-      </MenuPopup>
-    </Menu>
+    <DropdownMenu
+      align="start"
+      items={options.map((option) => ({
+        label: option.label,
+        icon: <PullRequestFilterOptionIcon option={option} />,
+        checked: option.value === value,
+        disabled: option.unavailable !== undefined,
+        ...(option.unavailable === undefined ? {} : { description: option.unavailable }),
+        onSelect: () => {
+          if (option.value !== value) onChange(option.value);
+        },
+      }))}
+      trigger={cleanMenuTrigger({
+        variant: "secondary",
+        size: "lg",
+        "aria-label": `${label}: ${current.label}`,
+        icon: <PullRequestFilterOptionIcon option={current} />,
+        children: current.label,
+      })}
+    />
   );
 }

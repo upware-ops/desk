@@ -82,11 +82,9 @@ import { DiffFileTree } from "./diffs/DiffFileTree";
 import { FileExplorerPane } from "./files/FileExplorerPane";
 import { diffFileTreeEntries } from "./diffs/diffFileTree.logic";
 import { getDiffHeaderClickAction } from "./diffs/diffHeaderClick";
+import { cleanMenuTrigger } from "./cleanMenuTrigger";
 import { Button as CleanButton } from "./ui/button-clean";
-import {
-  DropdownMenu as CleanDropdownMenu,
-  type DropdownMenuProps,
-} from "./ui/dropdown-menu-clean";
+import { DropdownMenu as CleanDropdownMenu } from "./ui/dropdown-menu-clean";
 import { EmptyState } from "./ui/empty-state-clean";
 import { IconButton } from "./ui/icon-button-clean";
 import { SegmentedControl } from "./ui/segmented-control-clean";
@@ -147,20 +145,6 @@ const NO_TURN_DIFF_SECTIONS: ReadonlyArray<TurnDiffSection> = [];
 const DIFF_FILE_TREE_STORAGE_KEY = "desk.diffFileTreeOpen";
 
 const EMPTY_COLLAPSED_DIFF_FILE_KEYS: ReadonlySet<string> = new Set();
-
-const repositoryMenuTrigger =
-  (label: string, ariaLabel: string): DropdownMenuProps["trigger"] =>
-  ({ triggerProps }) => (
-    <CleanButton
-      size="sm"
-      variant="ghost"
-      iconRight={<ChevronDownIcon />}
-      aria-label={ariaLabel}
-      {...triggerProps}
-    >
-      {label}
-    </CleanButton>
-  );
 
 function DiffFileCollapseToggle({
   filePath,
@@ -1201,10 +1185,15 @@ export default function DiffPanel({
               checked: (gitRepository?.repositoryPath ?? THREAD_FOLDER) === path,
               onSelect: () => selectGitRepository(path),
             }))}
-            trigger={repositoryMenuTrigger(
-              gitRepository?.name ?? threadFolderName,
-              gt("Repository: {name}", { name: gitRepository?.name ?? threadFolderName }),
-            )}
+            trigger={cleanMenuTrigger({
+              size: "sm",
+              variant: "ghost",
+              iconRight: <ChevronDownIcon />,
+              "aria-label": gt("Repository: {name}", {
+                name: gitRepository?.name ?? threadFolderName,
+              }),
+              children: gitRepository?.name ?? threadFolderName,
+            })}
           />
         )}
         {repositorySections.length > 0 && (
@@ -1215,7 +1204,9 @@ export default function DiffPanel({
               {
                 label: gt("All repositories"),
                 checked: selectedSection === null,
-                onSelect: () => selectRepository(ALL_REPOSITORIES),
+                onSelect: () => {
+                  if (selectedSection !== null) selectRepository(ALL_REPOSITORIES);
+                },
               },
               ...repositorySections.map((section) => ({
                 label: section.name,
@@ -1223,13 +1214,20 @@ export default function DiffPanel({
                   ? { description: section.relativePath }
                   : {}),
                 checked: selectedSection?.key === section.key,
-                onSelect: () => selectRepository(section.key),
+                onSelect: () => {
+                  if (selectedSection?.key !== section.key) selectRepository(section.key);
+                },
               })),
             ]}
-            trigger={repositoryMenuTrigger(
-              selectedSection?.name ?? gt("All repositories"),
-              gt("Repository: {name}", { name: selectedSection?.name ?? gt("All repositories") }),
-            )}
+            trigger={cleanMenuTrigger({
+              size: "sm",
+              variant: "ghost",
+              iconRight: <ChevronDownIcon />,
+              "aria-label": gt("Repository: {name}", {
+                name: selectedSection?.name ?? gt("All repositories"),
+              }),
+              children: selectedSection?.name ?? gt("All repositories"),
+            })}
           />
         )}
         {canSelectBranchBase && (

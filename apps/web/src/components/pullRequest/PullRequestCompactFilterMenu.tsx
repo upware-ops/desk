@@ -3,13 +3,12 @@ import { ChevronDownIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { cn } from "~/lib/utils";
-import { Button } from "../ui/button";
-import { Menu, MenuPopup, MenuRadioGroup, MenuRadioItem, MenuTrigger } from "../ui/menu";
+import { cleanMenuTrigger } from "../cleanMenuTrigger";
+import { DropdownMenu } from "../ui/dropdown-menu-clean";
 import {
   PullRequestFilterOptionIcon,
   type PullRequestFilterOption,
 } from "./PullRequestListFilters";
-import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
 export function PullRequestCompactFilterMenu<Value extends string>({
   label,
@@ -35,65 +34,31 @@ export function PullRequestCompactFilterMenu<Value extends string>({
   const gt = useGT();
   const current = options.find((option) => option.value === value) ?? options[0];
   if (!current) return null;
+  const currentLabel = gt("{label}: {value}", { label, value: current.label });
   return (
-    <Menu>
-      <MenuTrigger
-        aria-label={
-          triggerLabel || iconOnly ? gt("{label}: {value}", { label, value: current.label }) : label
-        }
-        title={iconOnly ? gt("{label}: {value}", { label, value: current.label }) : undefined}
-        render={
-          outlined ? (
-            <Button variant="outline" size={iconOnly ? "icon" : "default"} />
-          ) : (
-            <Button variant="ghost-muted" size="sm" />
-          )
-        }
-        className={cn("min-w-0", className)}
-      >
-        {iconOnly ? (
-          <current.Icon aria-hidden className="size-4" />
-        ) : triggerLabel ? (
-          <>
-            {triggerIcon}
-            <span>{triggerLabel}</span>
-          </>
-        ) : (
-          <>
-            <span className="truncate">{current.label}</span>
-            <ChevronDownIcon aria-hidden className="size-3 shrink-0 text-muted-foreground/70" />
-          </>
-        )}
-      </MenuTrigger>
-      <MenuPopup align="start" side="bottom">
-        <MenuRadioGroup value={value} onValueChange={(next) => onChange(next as Value)}>
-          {options.map((option) => {
-            const item = (
-              <MenuRadioItem
-                key={option.value}
-                value={option.value}
-                disabled={option.unavailable !== undefined}
-                className="data-disabled:pointer-events-auto"
-              >
-                <span className="flex min-w-0 items-center gap-2">
-                  <PullRequestFilterOptionIcon option={option} />
-                  {option.label}
-                </span>
-              </MenuRadioItem>
-            );
-            return option.unavailable === undefined ? (
-              item
-            ) : (
-              <SharedTooltipTrigger
-                key={option.value}
-                render={item}
-                label={option.unavailable}
-                side="right"
-              />
-            );
-          })}
-        </MenuRadioGroup>
-      </MenuPopup>
-    </Menu>
+    <DropdownMenu
+      align="start"
+      side="bottom"
+      className={cn("min-w-0", className)}
+      items={options.map((option) => ({
+        label: option.label,
+        icon: <PullRequestFilterOptionIcon option={option} />,
+        checked: option.value === value,
+        disabled: option.unavailable !== undefined,
+        ...(option.unavailable === undefined ? {} : { description: option.unavailable }),
+        onSelect: () => {
+          if (option.value !== value) onChange(option.value);
+        },
+      }))}
+      trigger={cleanMenuTrigger({
+        variant: outlined ? "secondary" : "ghost",
+        size: outlined ? "lg" : "md",
+        ...(iconOnly
+          ? { "aria-label": currentLabel, title: currentLabel, icon: <current.Icon /> }
+          : triggerLabel
+            ? { "aria-label": currentLabel, icon: triggerIcon, children: triggerLabel }
+            : { "aria-label": label, iconRight: <ChevronDownIcon />, children: current.label }),
+      })}
+    />
   );
 }
