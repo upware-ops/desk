@@ -75,3 +75,27 @@ that calls no hook. Lint misses some bailouts, notably `try` with `finally` and
 compiles every file and fails on any skip. Async handlers rarely need `try`: an
 atom command settles into a result, so cleanup can follow the `await`. `useStableCallback` still
 marks handlers that leave a large component, as described above.
+
+## affectUI
+
+The UI is moving to [affectUI](https://www.affectui.com)'s free components in its clean style,
+vendored in `components/ui` as `<slug>-clean.tsx` and `shimmer-loader.tsx`: one file each, with its
+own CSS. The [affectUI skill](../../.agents/skills/affectui/SKILL.md) says which item fits where.
+Read the item's `references/items/<slug>-clean.md` there before using it, and follow its "When not
+to use".
+
+- Never edit a vendored file. Reinstall it from `apps/web` with
+  `npx shadcn@latest add @affectui/<slug>-clean`, then reapply the patches listed in
+  [AFFECTUI-LICENSE.md](../../apps/web/src/components/ui/AFFECTUI-LICENSE.md).
+- Restyle only through the `--aui-*` tokens in `index.css`, which read Desk's theme variables, so
+  themes and appearance settings reach every item. Never restyle an item with classes, styles or
+  its own `--ui-*` variables; layout classes go on the parent.
+- Clean style only. Pro items are not available: never copy or rebuild one; use the closest free
+  item. Keep a Desk primitive only where no free item fits.
+- Use documented props only. Wire statuses, timers and steps to real state, with labels that say
+  what really happens.
+- One animated item per area (a message, a card, a panel, the composer). Keep colors quiet, keep
+  items the same size across states, keep decisions visible after they are made, and don't repeat
+  what an item already shows.
+- Blocks, illustrations and motion effects other than `shimmer-loader` belong on marketing pages,
+  not in the product.
