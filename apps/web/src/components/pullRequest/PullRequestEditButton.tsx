@@ -1,13 +1,13 @@
 import { PencilIcon } from "lucide-react";
-import type { ComponentProps } from "react";
 
 import { cn } from "../../lib/utils";
-import { Button } from "../ui/button";
+import { IconButton, type IconButtonProps } from "../ui/icon-button-clean";
 
 export function PullRequestEditButton({
   className,
+  "aria-label": label,
   ...props
-}: Omit<ComponentProps<typeof Button>, "children" | "render" | "size" | "variant"> & {
+}: Omit<IconButtonProps, "icon" | "label" | "size" | "variant"> & {
   "aria-label": string;
 }) {
   return (
@@ -17,9 +17,7 @@ export function PullRequestEditButton({
         className,
       )}
     >
-      <Button {...props} size="icon-xs" variant="ghost-muted">
-        <PencilIcon aria-hidden className="size-3" />
-      </Button>
+      <IconButton {...props} size="sm" label={label} icon={<PencilIcon />} />
     </span>
   );
 }
