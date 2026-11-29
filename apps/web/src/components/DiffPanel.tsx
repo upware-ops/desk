@@ -84,6 +84,7 @@ import { diffFileTreeEntries } from "./diffs/diffFileTree.logic";
 import { getDiffHeaderClickAction } from "./diffs/diffHeaderClick";
 import { cleanMenuTrigger } from "./cleanMenuTrigger";
 import { Button as CleanButton } from "./ui/button-clean";
+import { CodeBlock } from "./ui/code-block-clean";
 import { DropdownMenu as CleanDropdownMenu } from "./ui/dropdown-menu-clean";
 import { EmptyState } from "./ui/empty-state-clean";
 import { IconButton } from "./ui/icon-button-clean";
@@ -1554,19 +1555,16 @@ export default function DiffPanel({
                 <p className="text-muted-foreground">
                   <T>The provider recorded file content without a diff.</T>
                 </p>
-                {toolCallPreview.content.map(({ label, text }) => (
-                  <div key={label} className="space-y-1">
-                    <p className="text-muted-foreground">{label}</p>
-                    <pre
-                      className={cn(
-                        "overflow-auto font-mono text-2xs",
-                        wordWrap && "whitespace-pre-wrap wrap-break-word",
-                      )}
-                    >
-                      {text === "" ? gt("Empty content.") : text}
-                    </pre>
-                  </div>
-                ))}
+                {toolCallPreview.content.map(({ label, text }) =>
+                  text === "" ? (
+                    <div key={label} className="space-y-1">
+                      <p className="text-muted-foreground">{label}</p>
+                      <p className="font-mono text-2xs">{gt("Empty content.")}</p>
+                    </div>
+                  ) : (
+                    <CodeBlock key={label} code={text} filename={label} wrap={wordWrap} />
+                  ),
+                )}
               </div>
             ) : !renderablePatch && !lazySource ? (
               isLoadingSelectedPatch ? (

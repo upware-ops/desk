@@ -25,9 +25,10 @@ import { usePullRequestFilterOptions } from "~/state/pullRequests";
 import { useDebouncedValue } from "~/state/queries";
 
 import { Popover, PopoverPopup } from "../ui/popover";
+import { Avatar } from "../ui/avatar-clean";
 import { TextArea, type TextAreaProps } from "../ui/text-area-clean";
 import { PULL_REQUEST_STATE_PRESENTATION } from "./pullRequestIcons";
-import { PullRequestActorAvatar, resolvePullRequestState } from "./pullRequestPresentation";
+import { resolvePullRequestState } from "./pullRequestPresentation";
 
 /** The repository whose users `@` completes and whose issues and change requests `#` does. */
 export interface PullRequestCompletionScope {
@@ -125,7 +126,13 @@ function CompletionRow({ completion }: { completion: PullRequestCompletion }) {
     const { actor } = completion;
     return (
       <>
-        <PullRequestActorAvatar actor={actor} className="size-5" />
+        <Avatar
+          aria-hidden
+          size={20}
+          name={actor.name ?? actor.login}
+          seed={actor.login}
+          {...(actor.avatarUrl === null ? {} : { src: actor.avatarUrl })}
+        />
         <span className="truncate font-medium">{actor.login}</span>
         {actor.name && actor.name !== actor.login ? (
           <span className="min-w-0 truncate text-muted-foreground">{actor.name}</span>
