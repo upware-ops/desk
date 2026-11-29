@@ -4,7 +4,7 @@ import { useMessages } from "gt-react";
 import { useDeferredValue, type RefCallback } from "react";
 
 import { cn } from "~/lib/utils";
-import { Separator } from "../ui/separator";
+import { Separator } from "../ui/separator-clean";
 import {
   pullRequestEntryKey,
   scorePullRequestMatch,
