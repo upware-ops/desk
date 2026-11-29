@@ -105,6 +105,8 @@ The output lists what changed since the reviewed snapshot (`REVIEWED_UPSTREAM` i
 - **`New identifiers`** (`verify.newTokens`): these are upstream spellings. Find each with `git grep -n <token> <target>`, then read the same lines in the mirror with `git show <mirror>:<path>`, using the path as T renamed it. Check that the rename is right.
 - **`hosts with a desk or upware label`** (`verify.hosts`): for information only. Verify already failed every such host that is neither in upstream's text nor in `REVIEWED_HOSTS`.
 
+Verify recognises only the upstream hosts, keys and accounts that `IDENTITIES` in `rules.ts` lists, so also scan the lines that `git diff <REVIEWED_UPSTREAM> <target>` adds for URLs, hostnames, API keys and tokens, account, project or team ids, DSNs, bucket names, OAuth client ids, update feeds and telemetry endpoints. An upstream-run one needs a binding rule. A third-party public API that the user's own account uses, such as a model provider, npm or GitHub's API in general, is fine. Record each find and its decision in the pull request body (step 9).
+
 If an item needs a rule change, stop and ask. The mirror commit is not published yet, so it can be made again under the new rules: commit the rule change in `../desk-sync`, drop the mirror commit with `git branch -f <mirror> <mirror>~1`, and run step 3 again with `--to <target>`. Step 5's branch then carries the rule change. Drop a commit only when step 3 printed `committed`: a failed run committed nothing, and the drop would then discard a published commit.
 
 ## 5. Merge
@@ -185,7 +187,7 @@ gh pr create --repo upware-ops/desk --base main --head sync/upstream-<target10> 
 gh pr merge <number> --repo upware-ops/desk --merge --match-head-commit <sync branch head>
 ```
 
-If git rejects the push, `origin` moved since step 1, for example because someone else pushed a mirror commit: stop and ask. The body file holds the report summary, the drift you handled, any failures the gate found already there, and the model and harness that did the work. `--head` keeps `gh` from pushing or forking. Actions are disabled for the repository, so no workflow runs on the pull request, and the ruleset on `main` and `<mirror>` blocks only deletion and non-fast-forward updates, so nothing blocks the merge.
+If git rejects the push, `origin` moved since step 1, for example because someone else pushed a mirror commit: stop and ask. The body file holds the report summary, the drift you handled, the service bindings step 4 found and what you decided, any failures the gate found already there, and the model and harness that did the work. `--head` keeps `gh` from pushing or forking. Actions are disabled for the repository, so no workflow runs on the pull request, and the ruleset on `main` and `<mirror>` blocks only deletion and non-fast-forward updates, so nothing blocks the merge.
 
 Without a pull request, if you may push to `main`:
 
