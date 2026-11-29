@@ -33,7 +33,7 @@ import { cn } from "~/lib/utils";
 import { pullRequestEnvironment } from "~/state/pullRequests";
 import { RelativeTime } from "~/components/RelativeTime";
 
-import { Button } from "../ui/button";
+import { IconButton } from "../ui/icon-button-clean";
 import { PullRequestEditButton } from "./PullRequestEditButton";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "../ui/collapsible";
 import { toastManager } from "../ui/toast";
@@ -200,11 +200,12 @@ function AddToChatButton({
   return onAddToChat === undefined ? null : (
     <SharedTooltipTrigger
       render={
-        <Button
-          size="icon-xs"
-          variant="ghost-muted"
+        <IconButton
+          size="sm"
           className="-mt-1 shrink-0"
-          aria-label={gt("Add to chat")}
+          label={gt("Add to chat")}
+          title=""
+          icon={<MessageSquarePlusIcon />}
           onClick={() => onAddToChat(comment)}
         />
       }
@@ -213,9 +214,7 @@ function AddToChatButton({
           <T>Add to chat</T>
         </>
       }
-    >
-      <MessageSquarePlusIcon className="size-3" />
-    </SharedTooltipTrigger>
+    />
   );
 }
 
@@ -227,15 +226,13 @@ type OpenOnHost = (
 function OpenOnHostButton({ url, onOpen }: { url: string | null; onOpen: OpenOnHost }) {
   const gt = useGT();
   return url === null ? null : (
-    <Button
-      size="icon-xs"
-      variant="ghost-muted"
+    <IconButton
+      size="sm"
       className="-mr-1 shrink-0"
-      aria-label={gt("Open activity on host")}
+      label={gt("Open activity on host")}
+      icon={<ExternalLinkIcon />}
       onClick={(event) => onOpen(url, event)}
-    >
-      <ExternalLinkIcon className="size-3" />
-    </Button>
+    />
   );
 }
 
