@@ -656,7 +656,7 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     kind: "fork",
     pattern: /^# T3 Code\n/g,
     replacement:
-      "# T3 Code\n\n> **Fork notice.** Desk is a fork of \uF8F0 Code. This file is upstream's agent guide with names rewritten by the fork transform, so statements about users, maintainers, official channels and the release process describe upstream. Read [FORK.md](FORK.md) first. Naming, neutralized endpoints and other fork-wide rewrites belong in scripts/fork-transform/rules.ts, not in hand edits.\n",
+      "# T3 Code\n\n> **Fork notice.** Desk is a fork of \uF8F0 Code. This file is upstream's agent guide with names rewritten by the fork transform, so statements about users, maintainers, official channels and the release process describe upstream. Read [FORK.md](FORK.md) first. Naming, neutralized endpoints and other fork-wide rewrites belong in scripts/fork-transform/rules.ts, not in hand edits. Pull requests target `upware-ops/desk`: give every `gh` call `--repo upware-ops/desk`, and name upstream items in plain text, never as `#N` or a URL.\n",
     scope: ["AGENTS.md"],
     anchored: true,
     appliesToPaths: false,
@@ -675,6 +675,18 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     appliesToPaths: false,
     purpose:
       "FORK: renamed, the sentence claimed Desk trademarks and the MIT license as the fork's own; the fork's TRADEMARK.md claims no marks",
+  },
+  {
+    id: "fork-pr-template-upstream-items",
+    kind: "fork",
+    pattern: /(?<=^this PR, link the request\.)(?= -->$)/gm,
+    replacement:
+      ' Name upstream items in plain text, as in\n"upstream PR 42672", never as #N, owner/repo#N or a URL.',
+    scope: [".github/pull_request_template.md"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "FORK: the Scope comment asks for upstream items in plain text, because GitHub turns #N, owner/repo#N and URLs in a pull request into backlinks on upstream (FORK.md)",
   },
   {
     id: "fork-notice-docs",
