@@ -249,6 +249,7 @@ export const ProposedPlanCard = memo(function ProposedPlanCard({
           }
         }}
         width="36rem"
+        closeLabel={gt("Close")}
         title={<T>Save plan to workspace</T>}
         description={
           workspaceRoot !== undefined ? (
