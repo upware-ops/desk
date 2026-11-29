@@ -59,10 +59,10 @@ import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
 import { DropdownMenu, type DropdownMenuItem } from "../ui/dropdown-menu-clean";
 import { IconButton } from "../ui/icon-button-clean";
 import { ScrollArea } from "../ui/scroll-area";
-import { SegmentedControl } from "../ui/segmented-control-clean";
 import { Select } from "../ui/select-clean";
 import { AppRouteModal, AppRouteModalClose } from "../AppRouteModal";
 import { Loading, Skeleton } from "../ui/skeleton-clean";
+import { ToggleGroup } from "../ui/toggle-group-clean";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
 import {
   WorkspaceBreadcrumb,
@@ -408,25 +408,31 @@ export function UsagePage() {
         {/* Limits are always current, so they have no period. The period sits before the metric
             tabs so dropping it never moves them. */}
         {showingLimits ? null : (
-          <SegmentedControl
-            aria-label={gt("Usage period")}
+          <ToggleGroup
+            type="single"
+            variant="tray"
             size="sm"
+            aria-label={gt("Usage period")}
             value={String(windowDays)}
-            onChange={(value) => selectWindow(Number(value))}
-            options={WINDOW_OPTIONS.map((option) => ({
+            onChange={(value) => {
+              if (value) selectWindow(Number(value));
+            }}
+            items={WINDOW_OPTIONS.map((option) => ({
               value: String(option.days),
               label: m(option.label),
             }))}
           />
         )}
-        <SegmentedControl
-          aria-label={gt("Usage metric")}
+        <ToggleGroup
+          type="single"
+          variant="tray"
           size="sm"
+          aria-label={gt("Usage metric")}
           value={metric}
           onChange={(value) => {
             if (isUsageMetric(value)) selectMetric(value);
           }}
-          options={METRIC_OPTIONS.map((option) => ({
+          items={METRIC_OPTIONS.map((option) => ({
             value: option.value,
             label: m(option.label),
           }))}
@@ -848,12 +854,16 @@ function UsageOverview({
           <h2 className="text-sm font-medium text-foreground">
             <T>Breakdown</T>
           </h2>
-          <SegmentedControl
-            aria-label={gt("Usage breakdown")}
+          <ToggleGroup
+            type="single"
+            variant="tray"
             size="sm"
+            aria-label={gt("Usage breakdown")}
             value={breakdown}
-            onChange={setBreakdown}
-            options={[
+            onChange={(value) => {
+              if (value) setBreakdown(value);
+            }}
+            items={[
               { value: "model", label: gt("Model") },
               { value: "time", label: shownHourly ? gt("Hour") : gt("Day") },
             ]}
