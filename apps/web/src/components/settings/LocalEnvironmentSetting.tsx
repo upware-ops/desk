@@ -15,7 +15,7 @@ import {
 } from "../ui/alert-dialog";
 import { Button } from "../ui/button";
 import { Spinner } from "../ui/spinner";
-import { Switch } from "../ui/switch";
+import { Switch } from "../ui/switch-clean";
 import { SettingsRow } from "./settingsLayout";
 import { useSearchableSetting } from "./settingsSearch";
 
@@ -58,7 +58,7 @@ export function LocalEnvironmentSetting() {
           <Switch
             checked={enabled}
             disabled={isUpdating}
-            onCheckedChange={() => setConfirmOpen(true)}
+            onChange={() => setConfirmOpen(true)}
             aria-label={gt("Local environment")}
           />
         }

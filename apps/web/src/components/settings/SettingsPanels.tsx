@@ -88,7 +88,7 @@ import { Button } from "../ui/button";
 import { DraftInput } from "../ui/draft-input";
 import { Input } from "../ui/input";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
-import { Switch } from "../ui/switch";
+import { Switch } from "../ui/switch-clean";
 import { ScopedSwitch } from "./ScopedSwitch";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
@@ -868,7 +868,9 @@ export function GeneralSettingsPanel() {
           control={
             <Switch
               checked={settings.inAppNotificationsEnabled}
-              onCheckedChange={(checked) => updateSettings({ inAppNotificationsEnabled: checked })}
+              onChange={({ target: { checked } }) =>
+                updateSettings({ inAppNotificationsEnabled: checked })
+              }
               aria-label={gt("In-app notifications")}
             />
           }
@@ -895,7 +897,7 @@ export function GeneralSettingsPanel() {
           control={
             <Switch
               checked={isProjectGroupingEnabled(settings.sidebarProjectGroupingMode)}
-              onCheckedChange={(checked) => {
+              onChange={({ target: { checked } }) => {
                 if (!checked && settings.sidebarProjectGroupingMode !== "separate") {
                   lastEnabledProjectGroupingMode.current = settings.sidebarProjectGroupingMode;
                   rememberEnabledProjectGroupingMode(settings.sidebarProjectGroupingMode);
@@ -975,7 +977,7 @@ export function GeneralSettingsPanel() {
           control={
             <Switch
               checked={settings.sidebarWorkingShelfEnabled}
-              onCheckedChange={(checked) =>
+              onChange={({ target: { checked } }) =>
                 updateSettings({ sidebarWorkingShelfEnabled: Boolean(checked) })
               }
               aria-label={gt("Working section")}
@@ -1003,7 +1005,7 @@ export function GeneralSettingsPanel() {
           control={
             <Switch
               checked={settings.confirmThreadUnpin}
-              onCheckedChange={(checked) =>
+              onChange={({ target: { checked } }) =>
                 updateSettings({ confirmThreadUnpin: Boolean(checked) })
               }
               aria-label={gt("Confirm thread unpinning")}
@@ -1030,7 +1032,7 @@ export function GeneralSettingsPanel() {
           control={
             <Switch
               checked={settings.confirmThreadArchive}
-              onCheckedChange={(checked) =>
+              onChange={({ target: { checked } }) =>
                 updateSettings({ confirmThreadArchive: Boolean(checked) })
               }
               aria-label={gt("Confirm thread archiving")}
@@ -1055,7 +1057,7 @@ export function GeneralSettingsPanel() {
           control={
             <Switch
               checked={settings.confirmThreadDelete}
-              onCheckedChange={(checked) =>
+              onChange={({ target: { checked } }) =>
                 updateSettings({ confirmThreadDelete: Boolean(checked) })
               }
               aria-label={gt("Confirm thread deletion")}
@@ -1080,7 +1082,7 @@ export function GeneralSettingsPanel() {
           control={
             <Switch
               checked={settings.confirmTerminalClose}
-              onCheckedChange={(checked) =>
+              onChange={({ target: { checked } }) =>
                 updateSettings({ confirmTerminalClose: Boolean(checked) })
               }
               aria-label={gt("Confirm terminal closing")}
@@ -1264,7 +1266,7 @@ export function ChatSettingsPanel() {
           control={
             <Switch
               checked={settings.composerRichTextEnabled}
-              onCheckedChange={(checked) =>
+              onChange={({ target: { checked } }) =>
                 updateSettings({ composerRichTextEnabled: Boolean(checked) })
               }
               aria-label={gt("Rich text composer")}
@@ -1338,7 +1340,7 @@ export function ChatSettingsPanel() {
             control={
               <Switch
                 checked={settings.showSkillsInSlashMenu}
-                onCheckedChange={(checked) =>
+                onChange={({ target: { checked } }) =>
                   updateSettings({ showSkillsInSlashMenu: Boolean(checked) })
                 }
                 aria-label={gt("Show skills in slash menu")}
@@ -1625,7 +1627,9 @@ function ScreenReaderWindowTitleRow() {
       control={
         <Switch
           checked={settings.screenReaderWindowTitle}
-          onCheckedChange={(checked) => updateSettings({ screenReaderWindowTitle: checked })}
+          onChange={({ target: { checked } }) =>
+            updateSettings({ screenReaderWindowTitle: checked })
+          }
           aria-label={gt("Screen reader window title")}
         />
       }
@@ -1758,7 +1762,7 @@ export function DiffsSettingsPanel() {
           control={
             <Switch
               checked={settings.diffIgnoreWhitespace}
-              onCheckedChange={(checked) =>
+              onChange={({ target: { checked } }) =>
                 updateSettings({ diffIgnoreWhitespace: Boolean(checked) })
               }
               aria-label={gt("Hide whitespace changes by default")}
@@ -1835,7 +1839,7 @@ export function DiffsSettingsPanel() {
           control={
             <Switch
               checked={settings.proactivePanelsEnabled}
-              onCheckedChange={(checked) =>
+              onChange={({ target: { checked } }) =>
                 updateSettings({ proactivePanelsEnabled: Boolean(checked) })
               }
               aria-label={gt("Open pull requests and changes panels proactively")}

@@ -26,7 +26,7 @@ import { m, type MessageResolver } from "../../i18n/messages";
 
 import { Input } from "../ui/input";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
-import { Switch } from "../ui/switch";
+import { Switch } from "../ui/switch-clean";
 import {
   NumberField,
   NumberFieldDecrement,
@@ -255,7 +255,7 @@ function RetentionControl({
         checked={on}
         // Keeps focus in the age field, so switching off never commits an edited age first.
         onMouseDown={(event) => event.preventDefault()}
-        onCheckedChange={(enabled) => {
+        onChange={({ target: { checked: enabled } }) => {
           if (enabled) {
             setDraft(8);
             setEnabling("draft");
@@ -722,7 +722,9 @@ export function WorktreeCleanupSection() {
                 <Switch
                   aria-label={gt("Delete worktrees with deleted threads")}
                   checked={settings.worktreeOnDelete}
-                  onCheckedChange={(worktreeOnDelete) => updateWorktree({ worktreeOnDelete })}
+                  onChange={({ target: { checked: worktreeOnDelete } }) =>
+                    updateWorktree({ worktreeOnDelete })
+                  }
                 />
               }
             />
@@ -738,7 +740,9 @@ export function WorktreeCleanupSection() {
                 <Switch
                   aria-label={gt("Delete merged worktrees")}
                   checked={settings.worktreeOnMerge}
-                  onCheckedChange={(worktreeOnMerge) => updateWorktree({ worktreeOnMerge })}
+                  onChange={({ target: { checked: worktreeOnMerge } }) =>
+                    updateWorktree({ worktreeOnMerge })
+                  }
                 />
               }
             />
@@ -807,7 +811,9 @@ export function WorktreeCleanupSection() {
                   <Switch
                     aria-label={gt("Delete unchanged worktrees")}
                     checked={settings.worktreeUnchanged}
-                    onCheckedChange={(worktreeUnchanged) => updateWorktree({ worktreeUnchanged })}
+                    onChange={({ target: { checked: worktreeUnchanged } }) =>
+                      updateWorktree({ worktreeUnchanged })
+                    }
                   />
                 }
               />

@@ -30,7 +30,7 @@ import {
   EmptyTitle,
 } from "../ui/empty";
 import { Skeleton } from "../ui/skeleton";
-import { Switch } from "../ui/switch";
+import { Switch } from "../ui/switch-clean";
 import { msg, T, useGT, useMessages, Var } from "gt-react";
 import { m, type MessageResolver } from "../../i18n/messages";
 
@@ -344,7 +344,7 @@ function DiscoveryItemRow({
                   <Switch
                     checked={offered.checked}
                     disabled={offered.disabled}
-                    onCheckedChange={offered.onChange}
+                    onChange={(event) => offered.onChange(event.target.checked)}
                     aria-label={gt("Offer {label} when adding or publishing a project", {
                       label: item.label,
                     })}

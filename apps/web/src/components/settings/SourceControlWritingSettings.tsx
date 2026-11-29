@@ -33,7 +33,8 @@ import { EMPTY_SERVER_PROVIDERS } from "../../state/server";
 import { ProviderModelPicker } from "../chat/ProviderModelPicker";
 import { TraitsPicker } from "../chat/TraitsPicker";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
-import { Switch } from "../ui/switch";
+import { Switch } from "../ui/switch-clean";
+import { MixedSwitch } from "./ScopedSwitch";
 import { Textarea } from "../ui/textarea";
 import { toastManager } from "../ui/toast";
 import { Button } from "../ui/button";
@@ -333,7 +334,7 @@ export function SourceControlWritingSettingsSection() {
           "Add a Guide tab to pull requests. An agent explains the changes and points out decisions that need review.",
         )}
         control={
-          <Switch
+          <MixedSwitch
             mixed={mixedReviewGuidesEnabled}
             checked={mixedReviewGuidesEnabled ? false : settings.reviewGuidesEnabled}
             onCheckedChange={(checked) => updateSettings({ reviewGuidesEnabled: Boolean(checked) })}
@@ -413,7 +414,7 @@ export function SourceControlWritingSettingsSection() {
                       }
                     />
                   ) : null}
-                  <Switch
+                  <MixedSwitch
                     mixed={mixedReviewGuideModel}
                     checked={mixedReviewGuideModel ? false : usesReviewGuideModel}
                     disabled={!usesReviewGuideModel && !canEnableReviewGuideModel}
@@ -523,7 +524,7 @@ export function SourceControlWritingSettingsSection() {
             ) : null
           }
           control={
-            <Switch
+            <MixedSwitch
               mixed={templatesMixed}
               checked={templatesMixed ? false : style.followChangeRequestTemplates}
               onCheckedChange={(checked) =>
@@ -625,7 +626,7 @@ export function SourceControlWritingSettingsSection() {
                 <Switch
                   checked={usesDedicatedModel}
                   disabled={!usesDedicatedModel && !canEnableDedicatedModel}
-                  onCheckedChange={(checked) => {
+                  onChange={({ target: { checked } }) => {
                     if (checked) {
                       const reason = writerModelDisabledReason(
                         defaultModelSelection.instanceId,

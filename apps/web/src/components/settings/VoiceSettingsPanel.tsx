@@ -127,7 +127,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../ui/select";
-import { Switch } from "../ui/switch";
+import { Switch } from "../ui/switch-clean";
 import { Textarea } from "../ui/textarea";
 import { toastManager } from "../ui/toast";
 import { MicrophoneOrderList } from "./MicrophoneOrderList";
@@ -662,7 +662,7 @@ function CleanupModelRow() {
             <Switch
               checked={dedicated}
               disabled={!dedicated && !hasProvider}
-              onCheckedChange={(checked) =>
+              onChange={({ target: { checked } }) =>
                 updateSettings({
                   speechPostProcessingModelSelection: checked
                     ? createModelSelection(
@@ -830,7 +830,9 @@ function AdvancedSpeechSettings({
             aria-label={gt("Streaming transcription")}
             disabled={!supported.supportsStreaming}
             checked={settings.speechStreaming}
-            onCheckedChange={(checked) => void updateClientSettings({ speechStreaming: checked })}
+            onChange={({ target: { checked } }) =>
+              void updateClientSettings({ speechStreaming: checked })
+            }
           />
         }
       />
@@ -1748,7 +1750,7 @@ export function VoiceSettingsPanel() {
               <Switch
                 aria-label={gt("Translate to English")}
                 checked={settings.speechTranslateToEnglish}
-                onCheckedChange={(checked) =>
+                onChange={({ target: { checked } }) =>
                   void updateClientSettings({ speechTranslateToEnglish: checked })
                 }
               />
@@ -1770,7 +1772,7 @@ export function VoiceSettingsPanel() {
               aria-label={gt("Silence filtering")}
               disabled={destination.device || destination.cloudProvider === "openai"}
               checked={settings.speechSilenceFiltering}
-              onCheckedChange={(checked) =>
+              onChange={({ target: { checked } }) =>
                 void updateClientSettings({ speechSilenceFiltering: checked })
               }
             />
@@ -1789,7 +1791,7 @@ export function VoiceSettingsPanel() {
               aria-label={gt("Remove filler words")}
               disabled={destination.device}
               checked={settings.speechRemoveFillerWords}
-              onCheckedChange={(checked) =>
+              onChange={({ target: { checked } }) =>
                 void updateClientSettings({ speechRemoveFillerWords: checked })
               }
             />
@@ -1837,7 +1839,7 @@ export function VoiceSettingsPanel() {
             <Switch
               aria-label={gt("Clean up transcripts")}
               checked={cleanupEnabled}
-              onCheckedChange={chooseTranscriptCleanup}
+              onChange={(event) => chooseTranscriptCleanup(event.target.checked)}
             />
           }
         />

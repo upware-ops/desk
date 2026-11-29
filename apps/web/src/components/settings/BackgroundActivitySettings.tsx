@@ -24,7 +24,7 @@ import {
   DialogTitle,
 } from "../ui/dialog";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
-import { Switch } from "../ui/switch";
+import { Switch } from "../ui/switch-clean";
 import {
   backgroundActivityOverrideSettings,
   backgroundActivitySharedPolicySettings,
@@ -332,7 +332,7 @@ function BackgroundActivityAdvancedDialog({
                   <span className="text-sm font-medium">{m(label)}</span>
                   <Switch
                     checked={resolvedBackgroundActivity[key]}
-                    onCheckedChange={(checked) =>
+                    onChange={({ target: { checked } }) =>
                       updateSettings(
                         backgroundActivityOverrideSettings(
                           settings.backgroundActivity,

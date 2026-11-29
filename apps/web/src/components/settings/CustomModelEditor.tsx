@@ -8,7 +8,7 @@ import { cn } from "../../lib/utils";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
-import { Switch } from "../ui/switch";
+import { Switch } from "../ui/switch-clean";
 import {
   DESCRIPTOR_PRESETS_BY_KIND,
   type CustomModelDraft,
@@ -175,7 +175,7 @@ export function CustomModelEditor({
         <Switch
           size="sm"
           checked={choice.isDefault}
-          onCheckedChange={(checked) =>
+          onChange={({ target: { checked } }) =>
             updateChoice(descriptor.key, choice.key, { isDefault: checked })
           }
           aria-label={gt("Default choice")}

@@ -98,7 +98,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../ui/select";
-import { Switch } from "../ui/switch";
+import { Switch } from "../ui/switch-clean";
 import {
   getClientSettings,
   persistClientSettingsUpdate,
@@ -620,7 +620,7 @@ function BrowserRecordingInputSettings({ disabled }: { readonly disabled: boolea
             disabled={disabled}
             checked={showKeys}
             aria-label={gt("Show key presses in recordings")}
-            onCheckedChange={(checked) =>
+            onChange={({ target: { checked } }) =>
               updateSettings({ browserRecordingShowKeyPresses: Boolean(checked) })
             }
           />
@@ -635,7 +635,7 @@ function BrowserRecordingInputSettings({ disabled }: { readonly disabled: boolea
             disabled={disabled}
             checked={showMouse}
             aria-label={gt("Show mouse presses in recordings")}
-            onCheckedChange={(checked) =>
+            onChange={({ target: { checked } }) =>
               updateSettings({ browserRecordingShowMousePresses: Boolean(checked) })
             }
           />
@@ -863,7 +863,7 @@ export function PullRequestLinksOpenInAppSetting() {
       control={
         <Switch
           checked={openInApp}
-          onCheckedChange={(checked) =>
+          onChange={({ target: { checked } }) =>
             updateSettings({ pullRequestLinksOpenInApp: Boolean(checked) })
           }
           aria-label={gt("Open pull requests in Desk")}
@@ -1177,7 +1177,7 @@ function BrowserAutoShowFloatingPreviewSetting({ disabled }: { readonly disabled
         <Switch
           disabled={disabled}
           checked={autoShow}
-          onCheckedChange={(checked) =>
+          onChange={({ target: { checked } }) =>
             updateSettings({ browserAutoShowFloatingPreview: Boolean(checked) })
           }
           aria-label={gt("Auto-show floating preview")}

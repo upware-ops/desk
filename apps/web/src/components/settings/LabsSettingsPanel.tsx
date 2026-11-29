@@ -14,7 +14,7 @@ import { useDeskConnectAuthPrompt } from "../clerk/useDeskConnectAuthPrompt";
 import { Button } from "../ui/button";
 import { NumberField, NumberFieldGroup, NumberFieldInput } from "../ui/number-field";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
-import { Switch } from "../ui/switch";
+import { Switch } from "../ui/switch-clean";
 import { commitNumberFieldOnEnter } from "./commitNumberFieldOnEnter";
 import { ScopedSwitch } from "./ScopedSwitch";
 import {
@@ -68,7 +68,9 @@ function BoringSidebarRow() {
       control={
         <Switch
           checked={settings.boringSidebarEnabled}
-          onCheckedChange={(checked) => updateSettings({ boringSidebarEnabled: Boolean(checked) })}
+          onChange={({ target: { checked } }) =>
+            updateSettings({ boringSidebarEnabled: Boolean(checked) })
+          }
           aria-label={gt("Boring sidebar (group by project)")}
         />
       }
@@ -98,7 +100,7 @@ function BoringSidebarMultilineRow() {
       control={
         <Switch
           checked={settings.boringSidebarMultilineRows}
-          onCheckedChange={(checked) =>
+          onChange={({ target: { checked } }) =>
             updateSettings({ boringSidebarMultilineRows: Boolean(checked) })
           }
           aria-label={gt("Two-line folder rows")}

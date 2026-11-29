@@ -25,7 +25,7 @@ import { useEnvironmentIdentificationMode } from "../../hooks/useSettings";
 import { useTheme } from "../../hooks/useTheme";
 import { useScopedSettings, useUpdateScopedSettings } from "./useScopedSettings";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
-import { Switch } from "../ui/switch";
+import { Switch } from "../ui/switch-clean";
 import { ThemeLibrary } from "./ThemeSettings";
 import {
   SettingResetButton,
@@ -403,7 +403,7 @@ export function AppearanceSettingsPanel() {
           control={
             <Switch
               checked={settings.mathRenderingEnabled}
-              onCheckedChange={(checked) =>
+              onChange={({ target: { checked } }) =>
                 updateSettings({ mathRenderingEnabled: Boolean(checked) })
               }
               aria-label={gt("Render math")}
@@ -534,7 +534,7 @@ export function AppearanceSettingsPanel() {
             control={
               <Switch
                 checked={settings.persistComposerContextStrip}
-                onCheckedChange={(checked) =>
+                onChange={({ target: { checked } }) =>
                   updateSettings({ persistComposerContextStrip: Boolean(checked) })
                 }
                 aria-label={gt("Keep composer context visible in active threads")}

@@ -16,7 +16,7 @@ import { sortModelsForProviderInstance } from "../../modelOrdering";
 import { MAX_CUSTOM_MODEL_LENGTH } from "../../modelSelection";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
-import { Switch } from "../ui/switch";
+import { Switch } from "../ui/switch-clean";
 import { CustomModelEditor } from "./CustomModelEditor";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
@@ -701,7 +701,7 @@ const ProviderModelRow = memo(function ProviderModelRow({
           size="sm"
           checked={!isHidden}
           disabled={!canWritePreferences || model.isCustom}
-          onCheckedChange={(checked) => onSetHidden(model.slug, !checked)}
+          onChange={({ target: { checked } }) => onSetHidden(model.slug, !checked)}
           aria-label={gt("Show {name} in the model picker", { name: model.name })}
         />
       </SharedTooltipTrigger>

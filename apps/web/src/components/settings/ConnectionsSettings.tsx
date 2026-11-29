@@ -81,7 +81,7 @@ import {
 import { Spinner } from "../ui/spinner";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
 import { Menu, MenuPopup, MenuTrigger } from "../ui/menu";
-import { Switch } from "../ui/switch";
+import { Switch } from "../ui/switch-clean";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
@@ -868,7 +868,7 @@ function ConnectionsSettingsContent({
     <Switch
       checked={desktopServerExposureState?.mode === "network-accessible"}
       disabled={!desktopServerExposureState || isUpdatingDesktopServerExposure}
-      onCheckedChange={(checked) => {
+      onChange={({ target: { checked } }) => {
         setPendingDesktopServerExposureMode(checked ? "network-accessible" : "local-only");
       }}
       aria-label={gt("Enable network access")}
@@ -1132,7 +1132,7 @@ function ConnectionsSettingsContent({
               <Switch
                 checked={desktopWslState.wslOnly}
                 disabled={isUpdatingWslBackend}
-                onCheckedChange={(checked) => handleToggleWslOnly(checked)}
+                onChange={({ target: { checked } }) => handleToggleWslOnly(checked)}
                 aria-label={gt("Run WSL only")}
               />
             }
@@ -1157,7 +1157,7 @@ function ConnectionsSettingsContent({
           <Switch
             checked={tailscaleHttpsEndpoint.status === "available"}
             disabled={isUpdatingTailscaleServe}
-            onCheckedChange={(checked) => {
+            onChange={({ target: { checked } }) => {
               if (checked) {
                 handleStartTailscaleServeSetup(tailscaleHttpsEndpoint);
                 return;
@@ -1424,7 +1424,7 @@ function ConnectionsSettingsContent({
                     checked={allowsPreviewTunnel(accessServerConfig)}
                     disabled={!canWriteAccess}
                     aria-label={gt("Allow the preview tunnel")}
-                    onCheckedChange={(enabled) =>
+                    onChange={({ target: { checked: enabled } }) =>
                       void updateAccessSettings({ enablePreviewTunnel: enabled })
                     }
                   />

@@ -8,7 +8,7 @@ import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { Button } from "../ui/button";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
-import { Switch } from "../ui/switch";
+import { Switch } from "../ui/switch-clean";
 import { groupHostAccounts, nextHostAccountChoices } from "./SourceControlAccountSettings.logic";
 import {
   readHostCredentialSettings,
@@ -147,7 +147,7 @@ export function SourceControlAccountSettings({
                 checked={enabled}
                 disabled={saving}
                 aria-label={gt("Use {label} on {host}", { label, host: group.host })}
-                onCheckedChange={(checked) => void save(group.host, { enabled: checked })}
+                onChange={({ target: { checked } }) => void save(group.host, { enabled: checked })}
               />
             </div>
             {group.selectable.length > 1 ? (

@@ -23,7 +23,7 @@ import { Input } from "../ui/input";
 import { SecretInput } from "./SecretInput";
 import { SecretSourceInput, useSecretSources } from "./SecretSourceInput";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
-import { Switch } from "../ui/switch";
+import { Switch } from "../ui/switch-clean";
 import { Textarea } from "../ui/textarea";
 import type { ProviderClientDefinition } from "@desk/provider-core/client";
 
@@ -748,7 +748,7 @@ function ProviderSettingsFieldRow({
       field.control === "switch" ? (
         <Switch
           checked={readProviderConfigBoolean(value, field.key, field.defaultBooleanValue)}
-          onCheckedChange={(checked) =>
+          onChange={({ target: { checked } }) =>
             onChange(nextProviderConfigWithFieldValue(value, field, Boolean(checked)))
           }
           aria-label={field.label}
@@ -841,7 +841,7 @@ function ProviderSettingsFieldRow({
           </div>
           <Switch
             checked={readProviderConfigBoolean(value, field.key, field.defaultBooleanValue)}
-            onCheckedChange={(checked) =>
+            onChange={({ target: { checked } }) =>
               onChange(nextProviderConfigWithFieldValue(value, field, Boolean(checked)))
             }
             aria-label={field.label}

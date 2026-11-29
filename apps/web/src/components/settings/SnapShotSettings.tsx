@@ -54,7 +54,7 @@ import { useSearchableSetting } from "./settingsSearch";
 import { Button } from "../ui/button";
 import { Menu, MenuItem, MenuPopup, MenuRadioGroup, MenuRadioItem, MenuTrigger } from "../ui/menu";
 import { SelectButton } from "../ui/select";
-import { Switch } from "../ui/switch";
+import { Switch } from "../ui/switch-clean";
 import { SnapShotSetupDialog } from "./SnapShotSetupDialog";
 import { useSnapShotShortcutRecorder } from "./useSnapShotShortcutRecorder";
 import {
@@ -396,7 +396,7 @@ export function SnapShotSettings() {
                   checked={settings.snapShotEnabled || Boolean(wizard)}
                   disabled={!captureAvailable || setupBusy}
                   aria-label={gt("Enable snapshots")}
-                  onCheckedChange={(checked) => {
+                  onChange={({ target: { checked } }) => {
                     if (!checked) void save({ snapShotEnabled: false });
                     else if (state?.windows) void save({ snapShotEnabled: true });
                     else void openSetup();
@@ -422,7 +422,7 @@ export function SnapShotSettings() {
                       Boolean(snapShotAccessibilityUnavailableMessage(state, messages))
                     }
                     aria-label={gt("Include app text in snapshots")}
-                    onCheckedChange={(checked) => void saveIncludeAccessibility(checked)}
+                    onChange={({ target: { checked } }) => void saveIncludeAccessibility(checked)}
                   />
                 }
               />
@@ -557,7 +557,7 @@ export function SnapShotSettings() {
                     checked={!feedbackUnavailable && settings.snapShotFlash}
                     disabled={!captureAvailable || Boolean(feedbackUnavailable)}
                     aria-label={gt("Flash captured window")}
-                    onCheckedChange={(checked) => void save({ snapShotFlash: checked })}
+                    onChange={({ target: { checked } }) => void save({ snapShotFlash: checked })}
                   />
                 }
               />
@@ -570,7 +570,9 @@ export function SnapShotSettings() {
                     checked={!feedbackUnavailable && settings.snapShotAnimations}
                     disabled={!captureAvailable || Boolean(feedbackUnavailable)}
                     aria-label={gt("Animate snapshots")}
-                    onCheckedChange={(checked) => void save({ snapShotAnimations: checked })}
+                    onChange={({ target: { checked } }) =>
+                      void save({ snapShotAnimations: checked })
+                    }
                   />
                 }
               />

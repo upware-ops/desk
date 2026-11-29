@@ -144,7 +144,7 @@ import {
 } from "../ui/dialog";
 import { Input } from "../ui/input";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
-import { Switch } from "../ui/switch";
+import { Switch } from "../ui/switch-clean";
 import { Textarea } from "../ui/textarea";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { useSearchableSetting } from "./settingsSearch";
@@ -908,7 +908,7 @@ function ScheduledTaskRow({
             checked={task.enabled}
             disabled={busy || !canOperate}
             aria-label={gt("Enable {title}", { title: task.title })}
-            onCheckedChange={() => void act("toggle")}
+            onChange={() => void act("toggle")}
           />
           <Menu>
             <MenuTrigger
@@ -2205,7 +2205,7 @@ function ScheduledTaskEditorForm({
                   <Switch
                     id="scheduled-task-signature"
                     checked={draft.signatureEnabled}
-                    onCheckedChange={(signatureEnabled) =>
+                    onChange={({ target: { checked: signatureEnabled } }) =>
                       setDraft((current) => ({ ...current, signatureEnabled }))
                     }
                   />
@@ -2384,7 +2384,9 @@ function ScheduledTaskEditorForm({
               id="scheduled-task-enabled"
               aria-describedby="scheduled-task-enabled-description"
               checked={draft.enabled}
-              onCheckedChange={(enabled) => setDraft((current) => ({ ...current, enabled }))}
+              onChange={({ target: { checked: enabled } }) =>
+                setDraft((current) => ({ ...current, enabled }))
+              }
             />
           </div>
         </fieldset>

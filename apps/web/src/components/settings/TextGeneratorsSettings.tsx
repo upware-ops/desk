@@ -57,7 +57,7 @@ import { Input } from "../ui/input";
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../ui/menu";
 import { Label } from "../ui/label";
 import { Spinner } from "../ui/spinner";
-import { Switch } from "../ui/switch";
+import { Switch } from "../ui/switch-clean";
 import { WizardFooter, WizardHeader, WizardPanel, WizardPopup, WizardSteps } from "../ui/wizard";
 import { SecretSourceInput, useSecretSources } from "./SecretSourceInput";
 import { useSearchableSetting } from "./settingsSearch";
@@ -168,7 +168,7 @@ export function TextGeneratorsSettings({
                     </Menu>
                     <Switch
                       checked={config.enabled}
-                      onCheckedChange={(enabled) =>
+                      onChange={({ target: { checked: enabled } }) =>
                         updateSettings({ textGenerators: { [id]: { ...config, enabled } } })
                       }
                       aria-label={gt("Enable {name}", { name })}

@@ -31,7 +31,7 @@ import { AdvancedSettings } from "./AdvancedSettings";
 import { CodeFontPreview, PromptFontPreview, TerminalFontPreview } from "./SettingsFontPreviews";
 import { discoverInstalledFonts, FontFamilyPicker, useFontEnumeration } from "./FontFamilyPicker";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
-import { Switch } from "../ui/switch";
+import { Switch } from "../ui/switch-clean";
 import {
   SettingResetButton,
   SettingsRow,
@@ -249,7 +249,9 @@ function FontSmoothingRow() {
       control={
         <Switch
           checked={settings.fontSmoothing}
-          onCheckedChange={(checked) => updateSettings({ fontSmoothing: Boolean(checked) })}
+          onChange={({ target: { checked } }) =>
+            updateSettings({ fontSmoothing: Boolean(checked) })
+          }
           aria-label={gt("Font smoothing")}
         />
       }
@@ -277,7 +279,7 @@ function WordWrapRow() {
       control={
         <Switch
           checked={settings.wordWrap}
-          onCheckedChange={(checked) => updateSettings({ wordWrap: Boolean(checked) })}
+          onChange={({ target: { checked } }) => updateSettings({ wordWrap: Boolean(checked) })}
           aria-label={gt("Wrap code, diffs, and file previews by default")}
         />
       }
@@ -314,7 +316,7 @@ function SeparateFontsRow({
       control={
         <Switch
           checked={checked}
-          onCheckedChange={(next) => onCheckedChange(Boolean(next))}
+          onChange={({ target: { checked: next } }) => onCheckedChange(Boolean(next))}
           aria-label={gt("Separate fonts")}
         />
       }

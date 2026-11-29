@@ -34,7 +34,7 @@ import { useViewportSize } from "../../hooks/useViewportSize";
 import { cn } from "../../lib/utils";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
-import { Switch } from "../ui/switch";
+import { Switch } from "../ui/switch-clean";
 import { Toggle, ToggleGroup } from "../ui/toggle-group";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
@@ -1020,7 +1020,7 @@ export function ThemeEditorPanel({
           <Switch
             aria-label={gt("Use advanced theme colors")}
             checked={isAdvanced}
-            onCheckedChange={(checked) => handleAdvancedChange(Boolean(checked))}
+            onChange={({ target: { checked } }) => handleAdvancedChange(Boolean(checked))}
           />
         </label>
       </div>

@@ -40,7 +40,7 @@ import {
 import { usePreparedConnection } from "~/state/session";
 import { EnvironmentRow, environmentTransportLabel } from "./EnvironmentRow";
 import { Menu, MenuItem, MenuPopup, MenuSeparator, MenuTrigger } from "../ui/menu";
-import { Switch } from "../ui/switch";
+import { Switch } from "../ui/switch-clean";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
@@ -427,7 +427,7 @@ export function SavedBackendListRow({
                 ? gt("Switch off {label}", { label: environment.label })
                 : gt("Switch on {label}", { label: environment.label })
             }
-            onCheckedChange={(checked) => onSetEnabled(environmentId, checked)}
+            onChange={({ target: { checked } }) => onSetEnabled(environmentId, checked)}
           />
         }
         label={blocked ? gt("Client not supported") : enabled ? gt("Switch off") : gt("Switch on")}
@@ -494,7 +494,7 @@ function CloudLinkSwitch({
       aria-label={ariaLabel ?? gt("Enable Desk Connect")}
       checked={checked}
       disabled={disabled}
-      {...(onCheckedChange ? { onCheckedChange } : {})}
+      onChange={(event) => onCheckedChange?.(event.target.checked)}
     />
   );
   return disabledReason ? (

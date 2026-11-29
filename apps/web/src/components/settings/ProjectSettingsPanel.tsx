@@ -39,7 +39,7 @@ import { Alert, AlertDescription } from "../ui/alert";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
-import { Switch } from "../ui/switch";
+import { Switch } from "../ui/switch-clean";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import {
   SettingResetButton,
@@ -651,7 +651,7 @@ function ProjectDetail({
                   <Switch
                     checked={group.pinned}
                     disabled={isOrganizing}
-                    onCheckedChange={(checked) =>
+                    onChange={({ target: { checked } }) =>
                       void organize(
                         { pinned: Boolean(checked) },
                         checked ? gt("Failed to pin project") : gt("Failed to unpin project"),
