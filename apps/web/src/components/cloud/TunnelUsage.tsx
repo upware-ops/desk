@@ -7,8 +7,9 @@ import type { ManagedTunnelUpgrade } from "../../cloud/managedRelayState";
 import { m, type MessageResolver } from "../../i18n/messages";
 import { cn } from "../../lib/utils";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "../ui/alert";
-import { Button } from "../ui/button";
-import { Skeleton } from "../ui/skeleton";
+import { Button as LinkButton } from "../ui/button";
+import { Button } from "../ui/button-clean";
+import { Skeleton } from "../ui/skeleton-clean";
 
 // Above this, one slot per tunnel is too thin to read, so the bar fills instead.
 const MAX_SEGMENTS = 10;
@@ -46,9 +47,9 @@ export function TunnelUsageMeterSkeleton() {
   return (
     <div aria-hidden className="flex max-w-sm flex-col gap-1.5">
       <div className="flex h-4 items-center">
-        <Skeleton shape="pill" className="h-3 w-32" />
+        <Skeleton width={128} height={12} radius={999} />
       </div>
-      <Skeleton shape="pill" className="h-1.5 w-full" />
+      <Skeleton height={6} radius={999} />
     </div>
   );
 }
@@ -117,18 +118,18 @@ export function TunnelLimitAlert({
   const gt = useGT();
   const action =
     upgrade === "link" && onLinkT3Chat ? (
-      <Button size="sm" onClick={onLinkT3Chat}>
+      <Button onClick={onLinkT3Chat}>
         <T>Link T3 Chat</T>
       </Button>
     ) : upgrade === "pro" || upgrade === "premier" ? (
-      <Button
+      <LinkButton
         size="sm"
         render={<a href={T3CHAT_SUBSCRIPTION_URL} target="_blank" rel="noopener noreferrer" />}
       >
         <T>Upgrade on T3 Chat</T>
-      </Button>
+      </LinkButton>
     ) : onManageTunnels ? (
-      <Button size="sm" variant="outline" onClick={onManageTunnels}>
+      <Button variant="secondary" onClick={onManageTunnels}>
         <T>Manage tunnels</T>
       </Button>
     ) : null;

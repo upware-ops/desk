@@ -42,10 +42,10 @@ import {
 } from "../clerk/DeskConnectAccountPages";
 import { CloudEnvironmentConnectRows } from "./CloudEnvironmentConnectList";
 import { TunnelLimitAlert } from "./TunnelUsage";
-import { Button } from "../ui/button";
-import { Checkbox } from "../ui/checkbox";
+import { Button } from "../ui/button-clean";
+import { Checkbox } from "../ui/checkbox-clean";
 import { Dialog } from "../ui/dialog";
-import { Switch } from "../ui/switch";
+import { Switch } from "../ui/switch-clean";
 import { toastManager } from "../ui/toast";
 import { WizardSteps, WizardPopup, WizardHeader, WizardPanel, WizardFooter } from "../ui/wizard";
 
@@ -299,13 +299,12 @@ function ConfiguredConnectOnboardingDialog() {
         </WizardPanel>
         <WizardFooter
           leading={
-            <label className="flex cursor-pointer items-center gap-2 self-start text-xs text-muted-foreground sm:self-center">
-              <Checkbox
-                checked={dontShowAgain}
-                onCheckedChange={(checked) => setDontShowAgain(checked === true)}
-              />
-              <T>Don&apos;t show this again</T>
-            </label>
+            <Checkbox
+              className="self-start sm:self-center"
+              label={<T>Don&apos;t show this again</T>}
+              checked={dontShowAgain}
+              onChange={(event) => setDontShowAgain(event.currentTarget.checked)}
+            />
           }
         >
           {step === "publish" ? (
@@ -315,6 +314,7 @@ function ConfiguredConnectOnboardingDialog() {
               </Button>
               <Button
                 disabled={isApplying || !canManageRelay || linkStateData === null}
+                loading={isApplying}
                 onClick={() => void applyPublishSelection()}
               >
                 {isApplying ? gt("Enabling…") : gt("Continue")}
@@ -444,7 +444,7 @@ function OnboardingToggleRow({
         aria-label={title}
         checked={checked}
         disabled={disabled}
-        onCheckedChange={onCheckedChange}
+        onChange={(event) => onCheckedChange(event.currentTarget.checked)}
       />
     </div>
   );

@@ -4,7 +4,7 @@ import { RefreshIcon } from "~/components/ui/refresh-icon";
 import type { ReactNode } from "react";
 
 import { cn } from "../../lib/utils";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 
 export function ClerkUserProfilePage({
   action,
@@ -51,13 +51,12 @@ export function ClerkUserProfileRefreshButton({
 }) {
   return (
     <Button
-      size="sm"
-      variant="outline"
+      variant="secondary"
       className={className}
+      icon={<RefreshIcon aria-hidden="true" refreshing={isPending} />}
       disabled={disabled || isPending}
       onClick={onClick}
     >
-      <RefreshIcon aria-hidden="true" size="sm" refreshing={isPending} />
       <T>Refresh</T>
     </Button>
   );

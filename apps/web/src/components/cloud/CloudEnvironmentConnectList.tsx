@@ -40,8 +40,8 @@ import { ConnectionStatusDot } from "../ConnectionStatusDot";
 import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
 import { ITEM_ROW_CLASSNAME, ITEM_ROW_INNER_CLASSNAME } from "../settings/itemRows";
 import { Checkbox } from "../ui/checkbox";
-import { Button } from "../ui/button";
-import { Skeleton } from "../ui/skeleton";
+import { Button } from "../ui/button-clean";
+import { Skeleton } from "../ui/skeleton-clean";
 import { toastManager } from "../ui/toast";
 import { Tooltip, TooltipTrigger, TooltipPopup } from "../ui/tooltip";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
@@ -69,10 +69,10 @@ function RemoteEnvironmentRowsSkeleton() {
     <div className={ITEM_ROW_CLASSNAME}>
       <div className={ITEM_ROW_INNER_CLASSNAME}>
         <div className="min-w-0 flex-1 space-y-2">
-          <Skeleton shape="pill" className="h-4 w-32" />
-          <Skeleton shape="pill" className="h-3 w-20" />
+          <Skeleton width={128} height={16} radius={999} />
+          <Skeleton width={80} height={12} radius={999} />
         </div>
-        <Skeleton className="h-7 w-16" />
+        <Skeleton width={64} height={28} />
       </div>
     </div>
   );
@@ -324,8 +324,7 @@ export function CloudEnvironmentConnectRows({
           </p>
           <p className="mt-1 text-xs text-muted-foreground">{discoveryProblem}</p>
           <Button
-            size="sm"
-            variant="outline"
+            variant="secondary"
             className="mt-3"
             onClick={() => void refreshRelayEnvironments()}
           >
@@ -512,18 +511,18 @@ export function CloudEnvironmentConnectRows({
               render={<span className="inline-flex" tabIndex={0} />}
               label={unsupportedDetail ?? gt("Client not supported")}
             >
-              <Button size="sm" disabled>
+              <Button disabled>
                 <T context="verb, adds an environment">Add</T>
               </Button>
             </SharedTooltipTrigger>
           ) : savedConnection ? (
-            <Button size="sm" variant="outline" disabled>
+            <Button variant="secondary" disabled>
               {savedConnection.buttonLabel}
             </Button>
           ) : (
             <Button
-              size="sm"
               disabled={connectingEnvironmentIds.size > 0}
+              loading={connectingEnvironmentIds.has(environment.environmentId)}
               onClick={() => void connectEnvironment(environment)}
             >
               {connectingEnvironmentIds.has(environment.environmentId)
