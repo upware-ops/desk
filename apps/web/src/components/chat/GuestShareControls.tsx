@@ -25,16 +25,9 @@ import { useAtomCommand } from "~/state/use-atom-command";
 import { cn } from "~/lib/utils";
 import { useOrchestrationCommand } from "~/state/use-orchestration-command";
 import { Button } from "../ui/button";
-import {
-  Dialog,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogPanel,
-  DialogPopup,
-  DialogTitle,
-} from "../ui/dialog";
-import { Input } from "../ui/input";
+import { Button as CleanButton } from "../ui/button-clean";
+import { Dialog } from "../ui/dialog-clean";
+import { TextField } from "../ui/text-field-clean";
 import { useAssetUrls } from "~/assets/assetUrls";
 import { type ChatFileAttachment, isImageAttachment } from "../../types";
 import { buildExpandedImagePreview, type ExpandedImagePreview } from "./ExpandedImagePreview";
@@ -115,72 +108,67 @@ function GuestShareDialog({
       onOpenChange={(open) => {
         if (!open && state.status !== "creating") onClose();
       }}
+      title={<T>Share with guest</T>}
+      description={
+        <T>
+          The guest sees the thread as you do, including command output and the agent&apos;s
+          reasoning. Each message they send waits for you.
+        </T>
+      }
+      closeLabel={gt("Close")}
+      footer={
+        state.status === "created" ? (
+          <CleanButton onClick={onClose}>
+            <T context="button that closes the dialog">Done</T>
+          </CleanButton>
+        ) : (
+          <>
+            <CleanButton
+              variant="secondary"
+              onClick={onClose}
+              disabled={state.status === "creating"}
+            >
+              <T>Cancel</T>
+            </CleanButton>
+            <CleanButton
+              onClick={() => void create()}
+              disabled={!canCreate || state.status === "creating"}
+            >
+              {state.status === "creating" ? gt("Creating...") : gt("Create link")}
+            </CleanButton>
+          </>
+        )
+      }
     >
-      <DialogPopup className="max-w-lg">
-        <DialogHeader>
-          <DialogTitle>
-            <T>Share with guest</T>
-          </DialogTitle>
-          <DialogDescription>
-            <T>
-              The guest sees the thread as you do, including command output and the agent&apos;s
-              reasoning. Each message they send waits for you.
-            </T>
-          </DialogDescription>
-        </DialogHeader>
-        <DialogPanel>
-          {state.status === "created" ? (
-            <div className="flex items-center gap-2">
-              <Input
-                readOnly
-                aria-label={gt("Guest link")}
-                value={state.url}
-                onFocus={(event) => event.currentTarget.select()}
-              />
-              <Button size="sm" variant="outline" onClick={() => copyToClipboard(state.url)}>
-                {isCopied ? <CheckIcon /> : <CopyIcon />}
-                {isCopied ? gt("Copied") : gt("Copy", { $context: "verb, copy the link" })}
-              </Button>
-            </div>
-          ) : (
-            <p className="text-muted-foreground text-sm">
-              {activeShare !== null
-                ? gt("A new link ends the current one.")
-                : gt("The link works once and expires in 24 hours.")}
-            </p>
-          )}
-          {state.status === "failed" ? (
-            <p role="alert" className="text-destructive text-xs">
-              {state.message}
-            </p>
-          ) : null}
-        </DialogPanel>
-        <DialogFooter>
-          {state.status === "created" ? (
-            <Button size="sm" onClick={onClose}>
-              <T context="button that closes the dialog">Done</T>
-            </Button>
-          ) : (
-            <>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={onClose}
-                disabled={state.status === "creating"}
-              >
-                <T>Cancel</T>
-              </Button>
-              <Button
-                size="sm"
-                onClick={() => void create()}
-                disabled={!canCreate || state.status === "creating"}
-              >
-                {state.status === "creating" ? gt("Creating...") : gt("Create link")}
-              </Button>
-            </>
-          )}
-        </DialogFooter>
-      </DialogPopup>
+      {state.status === "created" ? (
+        <div className="flex items-center gap-2">
+          <TextField
+            readOnly
+            aria-label={gt("Guest link")}
+            value={state.url}
+            onFocus={(event) => event.currentTarget.select()}
+            className="min-w-0 flex-1"
+          />
+          <CleanButton
+            variant="secondary"
+            icon={isCopied ? <CheckIcon /> : <CopyIcon />}
+            onClick={() => copyToClipboard(state.url)}
+          >
+            {isCopied ? gt("Copied") : gt("Copy", { $context: "verb, copy the link" })}
+          </CleanButton>
+        </div>
+      ) : (
+        <p className="text-muted-foreground text-sm">
+          {activeShare !== null
+            ? gt("A new link ends the current one.")
+            : gt("The link works once and expires in 24 hours.")}
+        </p>
+      )}
+      {state.status === "failed" ? (
+        <p role="alert" className="text-destructive text-xs">
+          {state.message}
+        </p>
+      ) : null}
     </Dialog>
   );
 }
