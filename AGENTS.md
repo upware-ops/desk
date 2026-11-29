@@ -1,6 +1,6 @@
 # Desk
 
-> **Fork notice.** Desk is a fork of T3 Code. This file is upstream's agent guide with names rewritten by the fork transform, so statements about users, maintainers, official channels and the release process describe upstream. Read [FORK.md](FORK.md) first. Naming, neutralized endpoints and other fork-wide rewrites belong in scripts/fork-transform/rules.ts, not in hand edits.
+> **Fork notice.** Desk is a fork of T3 Code. This file is upstream's agent guide with names rewritten by the fork transform, so statements about users, maintainers, official channels and the release process describe upstream. Read [FORK.md](FORK.md) first. Naming, neutralized endpoints and other fork-wide rewrites belong in scripts/fork-transform/rules.ts, not in hand edits. Pull requests target `upware-ops/desk`: give every `gh` call `--repo upware-ops/desk`, and name upstream items in plain text, never as `#N` or a URL.
 
 Desk is a minimal GUI for coding agents. A Node WebSocket server wraps provider CLIs and agents (Codex, Claude Code, Cursor, Grok, OpenCode, Antigravity, Kiro, Pi, Muse Code, fx) and serves web, desktop, and mobile clients.
 
