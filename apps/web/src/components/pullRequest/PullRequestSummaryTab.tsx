@@ -45,17 +45,11 @@ import { RelativeTime } from "~/components/RelativeTime";
 import { useClientSettings } from "~/hooks/useSettings";
 import { formatFullTimestamp } from "~/timestampFormat";
 
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
+import { DropdownMenu } from "../ui/dropdown-menu-clean";
+import { cleanMenuTrigger } from "../cleanMenuTrigger";
 import { PullRequestEditButton } from "./PullRequestEditButton";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "../ui/collapsible";
-import {
-  Menu,
-  MenuCheckboxItem,
-  MenuGroup,
-  MenuGroupLabel,
-  MenuPopup,
-  MenuTrigger,
-} from "../ui/menu";
 import { toastManager } from "../ui/toast";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import {
@@ -287,14 +281,14 @@ function chatSubject(
 
 function AddToChatButton({ onClick }: { onClick: () => void }) {
   return (
-    <Button size="xs" variant="ghost" className="shrink-0" onClick={onClick}>
-      {/* Wrapped like Fix's label so both sit on the header's baseline. */}
-      <span className="inline-flex items-baseline gap-1">
-        <MessageSquarePlusIcon className="size-3 self-center" />
-        <span>
-          <T>Add to chat</T>
-        </span>
-      </span>
+    <Button
+      size="sm"
+      variant="ghost"
+      className="shrink-0"
+      icon={<MessageSquarePlusIcon />}
+      onClick={onClick}
+    >
+      <T>Add to chat</T>
     </Button>
   );
 }
@@ -593,8 +587,7 @@ export const PullRequestSummaryTab = memo(function PullRequestSummaryTab({
   const showOldestCommentsButton =
     hiddenConversationCount > 0 ? (
       <Button
-        size="sm"
-        variant="outline"
+        variant="secondary"
         className="w-full"
         onClick={() => setShown({ url: detail.url, count: shownConversations + COMMENT_PAGE })}
       >
@@ -849,20 +842,17 @@ export const PullRequestSummaryTab = memo(function PullRequestSummaryTab({
           </div>
           {onFixFinding && finding ? (
             <Button
-              size="xs"
+              size="sm"
               variant="ghost"
               className="shrink-0"
+              icon={<HammerIcon />}
+              loading={pendingFinding === pullRequestFindingKey(finding)}
               disabled={pendingFinding !== null && pendingFinding !== undefined}
               onClick={() => onFixFinding(finding)}
             >
-              <span className="inline-flex items-baseline gap-1">
-                <HammerIcon className="size-3 self-center" />
-                <span>
-                  {pendingFinding === pullRequestFindingKey(finding)
-                    ? gt("Preparing...")
-                    : fixFindingLabel}
-                </span>
-              </span>
+              {pendingFinding === pullRequestFindingKey(finding)
+                ? gt("Preparing...")
+                : fixFindingLabel}
             </Button>
           ) : null}
           {resolveButtonFor(thread)}
@@ -1126,7 +1116,7 @@ export const PullRequestSummaryTab = memo(function PullRequestSummaryTab({
             <span>
               <T>Check details are out of date.</T>
             </span>
-            <Button size="xs" variant="ghost" onClick={onRefreshChecks}>
+            <Button size="sm" variant="ghost" onClick={onRefreshChecks}>
               <T context="verb, button">Refresh</T>
             </Button>
           </div>
@@ -1164,13 +1154,14 @@ export const PullRequestSummaryTab = memo(function PullRequestSummaryTab({
                     </button>
                     {onFixFinding && failing ? (
                       <Button
-                        size="xs"
+                        size="sm"
                         variant="ghost"
                         className="shrink-0"
+                        icon={<HammerIcon />}
+                        loading={pendingFinding === pullRequestFindingKey(finding)}
                         disabled={pendingFinding !== null && pendingFinding !== undefined}
                         onClick={() => onFixFinding(finding)}
                       >
-                        <HammerIcon className="size-3" />
                         {pendingFinding === pullRequestFindingKey(finding)
                           ? gt("Preparing...")
                           : fixCheckLabel}
@@ -1187,45 +1178,43 @@ export const PullRequestSummaryTab = memo(function PullRequestSummaryTab({
         title={gt("Comments ({count})", { count: detail.commentCount })}
         actions={
           <div className="flex shrink-0 items-center gap-1">
-            <Menu>
-              <MenuTrigger
-                render={<Button size="xs" variant="ghost-muted" />}
-                aria-label={gt("Filter comments")}
-              >
-                <ListFilterIcon aria-hidden className="size-3" />
-                {filteredOutCount > 0
-                  ? gt("{count, plural, one {{count} hidden} other {{count} hidden}}", {
-                      count: filteredOutCount,
-                    })
-                  : gt("Filter", { $context: "noun, filter menu" })}
-              </MenuTrigger>
-              <MenuPopup align="end">
-                <MenuGroup>
-                  <MenuGroupLabel>
-                    <T context="which comments to show">Show</T>
-                  </MenuGroupLabel>
-                  <MenuCheckboxItem
-                    checked={commentFilter.bots}
-                    closeOnClick={false}
-                    onCheckedChange={(bots) => setCommentFilter((value) => ({ ...value, bots }))}
-                  >
-                    <T>Bot comments</T>
-                  </MenuCheckboxItem>
-                  <MenuCheckboxItem
-                    checked={commentFilter.resolved}
-                    closeOnClick={false}
-                    onCheckedChange={(resolved) =>
-                      setCommentFilter((value) => ({ ...value, resolved }))
-                    }
-                  >
-                    <T>Resolved or dismissed</T>
-                  </MenuCheckboxItem>
-                </MenuGroup>
-              </MenuPopup>
-            </Menu>
+            <DropdownMenu
+              align="end"
+              title={gt("Show", { $context: "which comments to show" })}
+              items={[
+                {
+                  label: gt("Bot comments"),
+                  type: "checkbox",
+                  checked: commentFilter.bots,
+                  keepOpen: true,
+                  onSelect: () => setCommentFilter((value) => ({ ...value, bots: !value.bots })),
+                },
+                {
+                  label: gt("Resolved or dismissed"),
+                  type: "checkbox",
+                  checked: commentFilter.resolved,
+                  keepOpen: true,
+                  onSelect: () =>
+                    setCommentFilter((value) => ({ ...value, resolved: !value.resolved })),
+                },
+              ]}
+              trigger={cleanMenuTrigger({
+                size: "sm",
+                variant: "ghost",
+                icon: <ListFilterIcon />,
+                "aria-label": gt("Filter comments"),
+                children:
+                  filteredOutCount > 0
+                    ? gt("{count, plural, one {{count} hidden} other {{count} hidden}}", {
+                        count: filteredOutCount,
+                      })
+                    : gt("Filter", { $context: "noun, filter menu" }),
+              })}
+            />
             <Button
-              size="xs"
-              variant="ghost-muted"
+              size="sm"
+              variant="ghost"
+              icon={<ArrowDownUpIcon />}
               aria-label={
                 commentOrder === "newest"
                   ? gt("Show oldest comments first")
@@ -1237,7 +1226,6 @@ export const PullRequestSummaryTab = memo(function PullRequestSummaryTab({
                 rememberView({ order });
               }}
             >
-              <ArrowDownUpIcon aria-hidden className="size-3" />
               {commentOrder === "newest" ? gt("Newest first") : gt("Oldest first")}
             </Button>
           </div>
