@@ -2,7 +2,7 @@ import { copySnapshot as copySnapshotToClipboard } from "./copySnapshot";
 import { InlineAudioPreview } from "../files/InlineAudioPreview";
 import { filePreviewKind } from "@desk/shared/filePreview";
 import type { MarkdownExtensions } from "~/markdown/wordsHast";
-import { T, useGT, useMessages, Var } from "gt-react";
+import { T, useGT, useMessages } from "gt-react";
 import { findRevealRef } from "./markdownFindContext";
 import {
   type EnvironmentId,
@@ -42,7 +42,9 @@ import {
   PencilIcon,
   LinkIcon,
 } from "lucide-react";
-import { Button, InlineButton } from "../ui/button";
+import { InlineButton } from "../ui/button";
+import { Badge } from "../ui/badge-clean";
+import { Button as CleanButton } from "../ui/button-clean";
 import { IconButton } from "../ui/icon-button-clean";
 import { Tooltip } from "../ui/tooltip-clean";
 import { FreshSessionRow, ModelSwitchRow } from "./V2LifecycleRow";
@@ -150,14 +152,7 @@ function UserFileCard({
       {file.downloadable === false ? (
         <>
           <div className="flex min-w-0 flex-1 items-center gap-3">{identity}</div>
-          <Button
-            size="icon-xs"
-            variant="ghost-muted"
-            disabled
-            aria-label={gt("Sending attachment")}
-          >
-            <DownloadIcon />
-          </Button>
+          <IconButton size="sm" label={gt("Sending attachment")} disabled icon={<DownloadIcon />} />
         </>
       ) : (
         <>
@@ -169,25 +164,15 @@ function UserFileCard({
           >
             {identity}
           </button>
-          <SharedTooltipTrigger
-            render={
-              <Button
-                size="icon-xs"
-                variant="ghost-muted"
-                aria-label={gt("Download {label}", { label })}
-                onClick={() => ctx.onFileDownload(file)}
-              />
-            }
-            label={
-              <>
-                <T>
-                  Download <Var>{label}</Var>
-                </T>
-              </>
-            }
-          >
-            <DownloadIcon />
-          </SharedTooltipTrigger>
+          <Tooltip content={gt("Download {label}", { label })}>
+            <IconButton
+              size="sm"
+              label={gt("Download {label}", { label })}
+              title=""
+              onClick={() => ctx.onFileDownload(file)}
+              icon={<DownloadIcon />}
+            />
+          </Tooltip>
         </>
       )}
     </div>
@@ -451,9 +436,7 @@ function UserMessageProjectedStatus({ row }: { row: Extract<TimelineRow, { kind:
     return null;
   return (
     <div className="me-1 flex items-center gap-1.5">
-      <span className="rounded-full border border-destructive/25 bg-destructive/8 px-1.5 py-0.5 text-3xs font-medium text-destructive">
-        {status}
-      </span>
+      <Badge tone="danger">{status}</Badge>
     </div>
   );
 }
@@ -1044,25 +1027,15 @@ function UserTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "message" 
                           {fileIdentity}
                           <EyeIcon className="size-4 shrink-0" />
                         </button>
-                        <SharedTooltipTrigger
-                          render={
-                            <Button
-                              size="icon-xs"
-                              variant="ghost-muted"
-                              aria-label={gt("Download {label}", { label })}
-                              onClick={() => ctx.onFileDownload(file)}
-                            />
-                          }
-                          label={
-                            <>
-                              <T>
-                                Download <Var>{label}</Var>
-                              </T>
-                            </>
-                          }
-                        >
-                          <DownloadIcon />
-                        </SharedTooltipTrigger>
+                        <Tooltip content={gt("Download {label}", { label })}>
+                          <IconButton
+                            size="sm"
+                            label={gt("Download {label}", { label })}
+                            title=""
+                            onClick={() => ctx.onFileDownload(file)}
+                            icon={<DownloadIcon />}
+                          />
+                        </Tooltip>
                       </div>
                     );
                   }
@@ -1243,17 +1216,16 @@ const CollapsibleUserMessageBody = memo(function CollapsibleUserMessageBody(prop
       {showCollapseControl ? (
         <div className="mt-1.5 flex items-center justify-end gap-2" data-user-message-footer="true">
           {showCollapseControl ? (
-            <Button
-              type="button"
-              size="xs"
-              variant="ghost-muted"
+            <CleanButton
+              size="sm"
+              variant="ghost"
               aria-expanded={expanded}
               data-scroll-anchor-ignore
               onClick={() => setExpanded((value) => !value)}
               className="-ml-1"
             >
               {expanded ? <T>Show less</T> : <T>Show full message</T>}
-            </Button>
+            </CleanButton>
           ) : null}
         </div>
       ) : null}
