@@ -38,7 +38,6 @@ import { useRelativeTimeState } from "../../hooks/useRelativeTimeState";
 import { useEnvironmentQuery } from "../../state/query";
 import { serverEnvironment } from "../../state/server";
 import { useCopyToClipboard } from "../../hooks/useCopyToClipboard";
-import { Button as DeskButton } from "../ui/button";
 import { IconButton } from "../ui/icon-button-clean";
 import { ScrollArea } from "../ui/scroll-area";
 import { SegmentedControl } from "../ui/segmented-control-clean";
@@ -266,20 +265,20 @@ function ProcessNameCell({
       style={{ paddingLeft: `${Math.min(process.depth, 6) * 10}px` }}
     >
       {hasChildren ? (
-        <DeskButton
-          size="icon-micro"
-          variant="ghost-muted"
-          aria-label={isExpanded ? gt("Collapse {name}", { name }) : gt("Expand {name}", { name })}
+        <IconButton
+          size="sm"
+          label={isExpanded ? gt("Collapse {name}", { name }) : gt("Expand {name}", { name })}
+          icon={
+            isExpanded ? (
+              <ChevronDownIcon className="size-3.5" />
+            ) : (
+              <ChevronRightIcon className="size-3.5" />
+            )
+          }
           onClick={() => onToggle(process.pid)}
-        >
-          {isExpanded ? (
-            <ChevronDownIcon className="size-3.5" />
-          ) : (
-            <ChevronRightIcon className="size-3.5" />
-          )}
-        </DeskButton>
+        />
       ) : (
-        <span className="size-5 shrink-0" aria-hidden="true" />
+        <span className="size-6 shrink-0" aria-hidden="true" />
       )}
       <span className="size-1.5 shrink-0 rounded-full bg-success/80" />
       <SharedTooltipTrigger

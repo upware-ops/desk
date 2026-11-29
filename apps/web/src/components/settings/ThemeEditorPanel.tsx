@@ -1259,14 +1259,12 @@ export function ThemeEditorPanel({
             {isInspecting ? gt("Cancel and clear the selection") : gt("Pick a color from the app")}
           </TooltipPopup>
         </Tooltip>
-        <DeskButton
-          aria-label={isMinimized ? gt("Expand the theme editor") : gt("Minimize the theme editor")}
-          size="icon-xs"
-          variant="ghost"
+        <IconButton
+          size="sm"
+          label={isMinimized ? gt("Expand the theme editor") : gt("Minimize the theme editor")}
+          icon={isMinimized ? <ChevronUpIcon /> : <ChevronDownIcon />}
           onClick={() => setIsMinimized(!isMinimized)}
-        >
-          {isMinimized ? <ChevronUpIcon /> : <ChevronDownIcon />}
-        </DeskButton>
+        />
         <IconButton
           onClick={() => onOpenChange(false)}
           size="sm"
