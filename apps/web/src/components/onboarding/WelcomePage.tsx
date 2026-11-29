@@ -105,11 +105,12 @@ import { readCodexSetupMode } from "../settings/CodexSetupSection.logic";
 import { TerminalViewport } from "../ThreadTerminalDrawer";
 import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
 import { ACPRegistryIcon } from "../Icons";
-import { Button } from "../ui/button";
+import { Button as LinkButton } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { Checkbox } from "../ui/checkbox";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "../ui/collapsible";
 import { QRCodeSvg } from "../ui/qr-code";
-import { ScrollArea } from "../ui/scroll-area";
+import { ScrollArea } from "../ui/scroll-area-clean";
 import { SidebarInset } from "../ui/sidebar";
 import { toastManager } from "../ui/toast";
 import { WorkspacePageHeader } from "../WorkspacePageHeader";
@@ -309,7 +310,7 @@ export function WelcomePage({
               {agentReady ? (
                 <span />
               ) : (
-                <Button variant="ghost-muted" disabled={isImporting} onClick={start}>
+                <Button variant="ghost" size="lg" disabled={isImporting} onClick={start}>
                   <T>Start without an agent</T>
                 </Button>
               )}
@@ -319,7 +320,12 @@ export function WelcomePage({
                     <T>Set up one agent to start.</T>
                   </span>
                 )}
-                <Button disabled={!agentReady || isImporting} onClick={start}>
+                <Button
+                  size="lg"
+                  disabled={!agentReady || isImporting}
+                  loading={isImporting}
+                  onClick={start}
+                >
                   {isImporting
                     ? selected.length > 0
                       ? gt("Importing…")
@@ -573,7 +579,7 @@ function AgentsSection({
     const state = stateOf(provider);
     const name = agentName(provider);
     const settingsAction = (actionLabel: string) => (
-      <Button
+      <LinkButton
         size="xs"
         variant="outline"
         aria-label={gt("{action}: {agent}", { action: actionLabel, agent: name })}
@@ -585,13 +591,13 @@ function AgentsSection({
         }
       >
         {actionLabel}
-      </Button>
+      </LinkButton>
     );
     if (state === "disabled") {
       return (
         <Button
-          size="xs"
-          variant="outline"
+          size="sm"
+          variant="secondary"
           aria-label={gt("Turn on: {agent}", { agent: name })}
           disabled={!canManageProviders || serverConfig === null}
           onClick={() => void turnOn(provider)}
@@ -607,8 +613,8 @@ function AgentsSection({
       const open = codexSetupId === provider.instanceId;
       return (
         <Button
-          size="xs"
-          variant="outline"
+          size="sm"
+          variant="secondary"
           aria-label={gt("Set up: {agent}", { agent: name })}
           aria-expanded={open}
           onClick={() => setCodexSetupId(open ? null : provider.instanceId)}
@@ -713,8 +719,8 @@ function AgentsSection({
                 <T>More agents in the ACP Registry</T>
               </span>
               <Button
-                size="xs"
-                variant="outline"
+                size="sm"
+                variant="secondary"
                 disabled={!canManageProviders}
                 onClick={() => setAddingProvider(true)}
               >
@@ -831,7 +837,7 @@ function ProjectsSection({
     );
   }
   const retry = (
-    <Button variant="ghost" size="sm" onClick={scan.refresh}>
+    <Button variant="ghost" onClick={scan.refresh}>
       <T>Retry</T>
     </Button>
   );
@@ -900,9 +906,10 @@ function ProjectsSection({
         </label>
         {canWrite ? (
           <Button
-            variant="ghost-muted"
-            size="xs"
+            variant="ghost"
+            size="sm"
             aria-expanded={reviewing}
+            iconRight={<ChevronDownIcon className={cn(reviewing && "rotate-180")} />}
             onClick={() => setReviewing((open) => !open)}
           >
             {reviewing
@@ -910,7 +917,6 @@ function ProjectsSection({
               : gt("{count, plural, one {Review all {count}} other {Review all {count}}}", {
                   count: candidates.length,
                 })}
-            <ChevronDownIcon className={cn("size-3.5", reviewing && "rotate-180")} />
           </Button>
         ) : null}
       </div>
@@ -930,7 +936,7 @@ function ProjectsSection({
             <div className="flex items-center gap-1">
               <Button
                 variant="ghost"
-                size="xs"
+                size="sm"
                 disabled={selected.length === candidates.length}
                 onClick={() => setSelectedKeys(new Set(allKeys))}
               >
@@ -938,7 +944,7 @@ function ProjectsSection({
               </Button>
               <Button
                 variant="ghost"
-                size="xs"
+                size="sm"
                 disabled={selected.length === 0}
                 onClick={() => setSelectedKeys(new Set())}
               >
@@ -946,7 +952,7 @@ function ProjectsSection({
               </Button>
             </div>
           </div>
-          <ScrollArea scrollFade className="mt-1 h-auto max-h-80">
+          <ScrollArea className="mt-1" maxHeight={320} fade>
             <div className="space-y-0.5 pr-3">
               <ImportCandidateList
                 candidates={candidates}
@@ -991,9 +997,16 @@ function PhoneSection({ environmentId }: { readonly environmentId: EnvironmentId
           <span className="min-w-0 flex-1 text-sm font-medium text-foreground">
             <T>Use Desk on your phone</T>
           </span>
-          <CollapsibleTrigger render={<Button variant="ghost-muted" size="xs" />}>
+          <CollapsibleTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="sm"
+                iconRight={<ChevronDownIcon className={cn(open && "rotate-180")} />}
+              />
+            }
+          >
             {open ? gt("Hide") : gt("Set up")}
-            <ChevronDownIcon className={cn("size-3.5", open && "rotate-180")} />
           </CollapsibleTrigger>
         </div>
         <CollapsiblePanel>
@@ -1058,9 +1071,9 @@ function PhoneConnectLink({ environmentId }: { readonly environmentId: Environme
   // The server checks the tunnel on its own; until it has, the result is unknown.
   const reachability = shared ? link.reachability?.status : undefined;
   const settingsLink = (label: string) => (
-    <Button variant="outline" size="xs" render={<Link to="/settings/access" />}>
+    <LinkButton variant="outline" size="xs" render={<Link to="/settings/access" />}>
       {label}
-    </Button>
+    </LinkButton>
   );
   if (isSignedIn && link === null && linkState.isPending) {
     return (
@@ -1113,11 +1126,11 @@ function PhoneConnectLink({ environmentId }: { readonly environmentId: Environme
         <T>Sign in to Desk Connect here, then in the app with the same account.</T>
       </p>
       {loadFailed ? (
-        <Button variant="outline" size="xs" onClick={retryClerkLoad}>
+        <Button variant="secondary" size="sm" onClick={retryClerkLoad}>
           <T>Retry sign-in</T>
         </Button>
       ) : (
-        <Button variant="outline" size="xs" disabled={!isLoaded} onClick={openAuthPrompt}>
+        <Button variant="secondary" size="sm" disabled={!isLoaded} onClick={openAuthPrompt}>
           <T>Sign in to Desk Connect</T>
         </Button>
       )}
@@ -1205,13 +1218,13 @@ function TerminalAction({
   const label = signIn ? gt("Sign in") : gt("Install");
   return (
     <Button
-      size="xs"
-      variant="outline"
+      size="sm"
+      variant="secondary"
+      icon={<TerminalIcon />}
       aria-label={gt("{action}: {agent}", { action: label, agent: name })}
       disabled={disabled}
       onClick={onClick}
     >
-      <TerminalIcon className="size-3.5" />
       {label}
     </Button>
   );
@@ -1431,7 +1444,7 @@ function AgentInstallTerminal({
         <div className="flex items-center gap-1">
           {setupState === "openFailed" ? (
             <Button
-              size="xs"
+              size="sm"
               variant="ghost"
               disabled={!canOperateTerminal}
               onClick={() => {
@@ -1443,7 +1456,7 @@ function AgentInstallTerminal({
               <T>Retry</T>
             </Button>
           ) : null}
-          <Button size="xs" variant="ghost-muted" onClick={onClose}>
+          <Button size="sm" variant="ghost" onClick={onClose}>
             <T>Close</T>
           </Button>
         </div>
@@ -2019,7 +2032,7 @@ function CliPathSetup() {
         )}
       </p>
       {setup.added ? null : (
-        <Button size="xs" variant="outline" disabled={busy} onClick={() => run("addToPath")}>
+        <Button size="sm" variant="secondary" disabled={busy} onClick={() => run("addToPath")}>
           <T>Add to PATH</T>
         </Button>
       )}

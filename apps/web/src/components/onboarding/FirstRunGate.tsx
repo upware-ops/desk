@@ -25,7 +25,7 @@ import { environmentProjects } from "../../state/projects";
 import { primaryServerConfigAtom, primaryServerWelcomeAtom } from "../../state/server";
 import { environmentShell } from "../../state/shell";
 import { environmentThreadShells } from "../../state/threads";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 
 /** Pending blocks all rendering, including EventRouter welcome navigation. */
 
@@ -203,8 +203,8 @@ function FirstRunRecovery({
         </p>
         <Button
           className="mt-5"
-          size="sm"
-          variant="outline"
+          variant="secondary"
+          icon={<RefreshIcon refreshing={retrying} />}
           disabled={retrying}
           onClick={() => {
             if (settingsReadFailed) {
@@ -214,7 +214,6 @@ function FirstRunRecovery({
             }
           }}
         >
-          <RefreshIcon refreshing={retrying} />
           {settingsReadFailed ? gt("Retry") : gt("Reload")}
         </Button>
       </div>
