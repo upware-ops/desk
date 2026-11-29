@@ -11,15 +11,7 @@ import { msg, T, useGT, useMessages } from "gt-react";
 
 import { IconButton } from "~/components/ui/icon-button-clean";
 import { Input } from "~/components/ui/input";
-import {
-  Select,
-  SelectGroup,
-  SelectGroupLabel,
-  SelectItem,
-  SelectPopup,
-  SelectTrigger,
-  SelectValue,
-} from "~/components/ui/select";
+import { Select } from "~/components/ui/select-clean";
 import { cn } from "~/lib/utils";
 
 import { BROWSER_DEVICE_TOOLBAR_HEIGHT, resizeFreeformViewport } from "./browserViewportLayout";
@@ -28,13 +20,9 @@ import { ScreenRotationIcon } from "./ScreenRotationIcon";
 import { Tooltip } from "~/components/ui/tooltip-clean";
 
 const RESPONSIVE_VALUE = "responsive";
-const SELECT_ITEMS = [
-  {
-    value: RESPONSIVE_VALUE,
-    label: msg("Responsive", { $context: "browser viewport preset that follows the panel size" }),
-  },
-  ...PREVIEW_VIEWPORT_PRESETS.map((preset) => ({ value: preset.id, label: preset.label })),
-];
+const RESPONSIVE_LABEL = msg("Responsive", {
+  $context: "browser viewport preset that follows the panel size",
+});
 
 interface Props {
   readonly setting: Exclude<PreviewViewportSetting, { readonly _tag: "fill" }>;
@@ -182,15 +170,6 @@ export function BrowserDeviceToolbar({
       onBlur={(event) => {
         const nextTarget = event.relatedTarget;
         if (nextTarget instanceof Node && event.currentTarget.contains(nextTarget)) return;
-        const eventTarget = event.target;
-        if (
-          (nextTarget instanceof HTMLElement &&
-            nextTarget.closest('[data-slot="select-positioner"]')) ||
-          (eventTarget instanceof HTMLElement &&
-            eventTarget.closest('[data-slot="select-positioner"]'))
-        ) {
-          return;
-        }
         applyCustomSize();
       }}
     >
@@ -200,39 +179,21 @@ export function BrowserDeviceToolbar({
         </span>
       ) : null}
       <Select
-        modal={false}
+        size="sm"
+        className={cn("shrink-0", width >= 440 ? "w-36" : "w-24")}
+        aria-label={gt("Browser device preset")}
         value={selectedValue}
-        onValueChange={selectViewport}
-        items={SELECT_ITEMS.map((item) => ({ ...item, label: m(item.label) }))}
         disabled={pending}
-      >
-        <SelectTrigger
-          variant="ghost"
-          size="xs"
-          className={cn("shrink-0 justify-between", width >= 440 ? "w-36" : "w-24")}
-          aria-label={gt("Browser device preset")}
-        >
-          <SelectValue />
-        </SelectTrigger>
-        <SelectPopup align="start" alignItemWithTrigger={false}>
-          <SelectItem value={RESPONSIVE_VALUE}>{m(SELECT_ITEMS[0]!.label)}</SelectItem>
-          <SelectGroup>
-            <SelectGroupLabel>
-              <T context="group of standard device sizes">Standard</T>
-            </SelectGroupLabel>
-            {PREVIEW_VIEWPORT_PRESETS.map((preset) => (
-              <SelectItem key={preset.id} value={preset.id}>
-                <span className="flex w-full items-center justify-between gap-5">
-                  <span>{preset.label}</span>
-                  <span className="text-xs tabular-nums text-muted-foreground">
-                    {preset.detail}
-                  </span>
-                </span>
-              </SelectItem>
-            ))}
-          </SelectGroup>
-        </SelectPopup>
-      </Select>
+        onChange={selectViewport}
+        options={[
+          { value: RESPONSIVE_VALUE, label: m(RESPONSIVE_LABEL) },
+          ...PREVIEW_VIEWPORT_PRESETS.map((preset) => ({
+            value: preset.id,
+            label: preset.label,
+            description: preset.detail,
+          })),
+        ]}
+      />
 
       <form
         className="m-0 flex min-w-0 shrink-0 items-center gap-0.5 border-0 p-0"
