@@ -47,8 +47,9 @@ import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
 import { getDisplayModelName, getTriggerDisplayModelName } from "../chat/providerIconUtils";
 import type { TimelineRow } from "../chat/timelineRowContext";
 import { GuestHtmlRender } from "./GuestHtmlRender";
-import { Button } from "../ui/button";
-import { Input } from "../ui/input";
+import { Button } from "../ui/button-clean";
+import { IconButton } from "../ui/icon-button-clean";
+import { TextField } from "../ui/text-field-clean";
 import {
   applyGuestStreamEvent,
   formatGuestExpiry,
@@ -374,23 +375,21 @@ function NameForm({
       <h1 className="text-base font-medium">
         <T>Join a shared thread</T>
       </h1>
-      <label className="flex flex-col gap-1.5 text-sm" htmlFor="guest-name">
-        {gt("Your name")}
-        <Input
-          id="guest-name"
-          autoFocus
-          autoComplete="name"
-          maxLength={GUEST_NAME_MAX_LENGTH}
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-        />
-      </label>
+      <TextField
+        id="guest-name"
+        label={gt("Your name")}
+        autoFocus
+        autoComplete="name"
+        maxLength={GUEST_NAME_MAX_LENGTH}
+        value={name}
+        onChange={(event) => setName(event.target.value)}
+      />
       {error !== null ? (
         <p role="alert" className="text-sm text-destructive">
           {error}
         </p>
       ) : null}
-      <Button type="submit" disabled={submitting || name.trim() === ""}>
+      <Button type="submit" disabled={submitting || name.trim() === ""} loading={submitting}>
         <T context="verb, join a shared thread">Join</T>
       </Button>
       <p className="text-xs text-muted-foreground">
@@ -677,17 +676,15 @@ function GuestComposer({
                   </span>
                 </span>
               )}
-              <Button
-                size="icon-xs"
-                variant="ghost-muted"
-                aria-label={gt("Remove {name}", { name: staged.file.name })}
+              <IconButton
+                size="sm"
+                icon={<XIcon />}
+                label={gt("Remove {name}", { name: staged.file.name })}
                 onClick={() => {
                   setError(null);
                   setFiles((current) => current.filter((candidate) => candidate !== staged));
                 }}
-              >
-                <XIcon />
-              </Button>
+              />
             </li>
           ))}
         </ul>
