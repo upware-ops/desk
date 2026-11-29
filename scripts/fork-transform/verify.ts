@@ -65,7 +65,9 @@ const HOST =
   /(?<=[A-Za-z][A-Za-z0-9+.-]*:\/\/|[A-Za-z0-9._%+-]@|\b(?:curl|wget)(?:\s+-\S+)*\s+)(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,24}(?![A-Za-z0-9_-])/g;
 const REVIEWED_HOST_NAMES = new Set(REVIEWED_HOSTS.map(([host]) => host));
 // Fork-owned and fork-only text keeps upstream's names on purpose; these checks still apply.
-const FORK_TEXT_CHECKS = TEXT_CHECKS.filter(({ id }) => id === "N1" || id === "N4");
+const FORK_TEXT_CHECKS = [...RESIDUE, ...TEXT_CHECKS].filter(({ id }) =>
+  ["Z6", "P1", "N1", "N4"].includes(id),
+);
 
 const around = (text: string, index: number, end = index) =>
   text.slice(Math.max(0, index - 30), end + 30);
@@ -235,6 +237,7 @@ const scan = (
       if (entry.mode === "120000" || isBinary(bytes)) continue;
       const text = bytes.toString("utf8");
       for (const check of FORK_TEXT_CHECKS) {
+        if (!inScope(check, upstreamPath, text)) continue;
         for (const match of text.matchAll(check.pattern)) {
           record(check.id, entry.path, text, match.index, match.index + match[0].length);
         }
@@ -269,7 +272,7 @@ const scan = (
     }
     hostsIn(text, entry.path);
   }
-  return { counts, unexplained, unmapped, hosts };
+  return { counts, unexplained, unmapped, hosts, blobs };
 };
 
 const mirrorEdits = (mirror: string, treeish: string) => {
@@ -340,9 +343,16 @@ const anchorsOf = (text: string) => {
   return anchors;
 };
 
+const TEXT_LINKS = /(?:\/blob\/main\/|(?<![\w./-]))((?:[\w.-]+\/)*[\w.-]+\.md)#([\w-]+)/g;
+
 // Relative Markdown links in fork files must resolve, and so must anchors that upstream text
-// links to in them: the fork's own copy of a page can lack a heading upstream's has.
-const brokenLinks = (output: ReadonlyArray<TreeEntry>, forkFile: (path: string) => boolean) => {
+// links to in them: the fork's own copy of a page can lack a heading upstream's has. Outside
+// Markdown, a link is a blob URL on main or a path from the repository root.
+const brokenLinks = (
+  output: ReadonlyArray<TreeEntry>,
+  blobs: ReadonlyMap<string, Buffer>,
+  forkFile: (path: string) => boolean,
+) => {
   const files = new Set(output.map(({ path }) => path));
   const dirs = new Set(
     output.flatMap(({ path }) =>
@@ -352,15 +362,30 @@ const brokenLinks = (output: ReadonlyArray<TreeEntry>, forkFile: (path: string) 
         .map((_, index, parts) => parts.slice(0, index + 1).join("/")),
     ),
   );
-  const markdown = output.filter(
-    ({ path }) => path.endsWith(".md") && !matchesAny(path, [REFERENCES, TOOL_DIR]),
-  );
-  const blobs = readBlobs(markdown.map(({ sha }) => sha));
+  const scanned = output.filter(({ path }) => !matchesAny(path, [REFERENCES, TOOL_DIR]));
+  const bytesOf = (sha: string) => blobs.get(sha) ?? Buffer.alloc(0);
   const texts = new Map(
-    markdown.map(({ path, sha }) => [path, (blobs.get(sha) ?? Buffer.alloc(0)).toString("utf8")]),
+    scanned
+      .filter(({ path }) => path.endsWith(".md"))
+      .map(({ path, sha }) => [path, bytesOf(sha).toString("utf8")]),
   );
   const anchors = new Map<string, Set<string>>();
   const hits: Array<Hit> = [];
+  const checkAnchor = (
+    file: string,
+    line: number,
+    url: string,
+    target: string,
+    fragment: string,
+  ) => {
+    if (fragment === "" || !target.endsWith(".md") || !texts.has(target)) return;
+    if (!anchors.has(target)) anchors.set(target, anchorsOf(texts.get(target) ?? ""));
+    const known = anchors.get(target) ?? new Set<string>();
+    if (!known.has(fragment) && !known.has(fragment.toLowerCase())) {
+      hits.push({ check: "link", path: file, context: `line ${line}: ${url} has no anchor` });
+    }
+  };
+
   for (const [file, text] of texts) {
     const body = outsideCode(text).join("\n");
     for (const pattern of MARKDOWN_LINKS) {
@@ -383,13 +408,20 @@ const brokenLinks = (output: ReadonlyArray<TreeEntry>, forkFile: (path: string) 
           hits.push({ check: "link", path: file, context: `line ${line}: ${url} has no target` });
           continue;
         }
-        if (fragment === "" || !target.endsWith(".md") || !texts.has(target)) continue;
-        if (!anchors.has(target)) anchors.set(target, anchorsOf(texts.get(target) ?? ""));
-        const known = anchors.get(target) ?? new Set<string>();
-        if (!known.has(fragment) && !known.has(fragment.toLowerCase())) {
-          hits.push({ check: "link", path: file, context: `line ${line}: ${url} has no anchor` });
-        }
+        checkAnchor(file, line, url, target, fragment);
       }
+    }
+  }
+
+  for (const { path, sha } of scanned) {
+    const bytes = bytesOf(sha);
+    if (path.endsWith(".md") || !bytes.includes(".md#") || isBinary(bytes)) continue;
+    const text = bytes.toString("utf8");
+    for (const match of text.matchAll(TEXT_LINKS)) {
+      const target = NodePath.posix.normalize(match[1] ?? "");
+      if (!files.has(target) || !forkFile(target)) continue;
+      const line = text.slice(0, match.index).split("\n").length;
+      checkAnchor(path, line, match[0], target, match[2] ?? "");
     }
   }
   return hits;
@@ -533,7 +565,9 @@ export const verify = (
     .map((path) => ({ check: "missing", path, context: `no entry for ${origin.get(path)}` }));
 
   const found = scan(output, origin, target.hosts, mainline);
-  const links = mainline ? brokenLinks(output, (path) => isForkFile(origin, path)) : [];
+  const links = mainline
+    ? brokenLinks(output, found.blobs, (path) => isForkFile(origin, path))
+    : [];
   const forkOwnedAbsent = mainline
     ? target.upstream
         .map(({ path }) => path)
