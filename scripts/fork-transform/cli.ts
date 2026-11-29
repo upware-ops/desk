@@ -78,8 +78,12 @@ const reportVerify = (report: ReturnType<typeof verify>) => {
     say("Fork-owned upstream paths left out on purpose (FORK_OWNED_NOT_PROVIDED):");
     for (const path of report.forkOwnedNotProvided) say(`  ${path}`);
   }
-  for (const hit of report.unexplained)
-    say(`  ${hit.check} ${hit.path}: ${JSON.stringify(hit.context)}`);
+  const byCheck = Map.groupBy(report.unexplained, ({ check }) => check.split(" ")[0] ?? check);
+  for (const [id, hits] of byCheck) {
+    for (const hit of hits) say(`  ${hit.check} ${hit.path}: ${JSON.stringify(hit.context)}`);
+    const finds = report.finds[id];
+    if (finds !== undefined) say(`    ${id} finds ${finds}`);
+  }
 };
 
 // Phase A, with its drift reported even when an anchored rule fails it.

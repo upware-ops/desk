@@ -427,6 +427,18 @@ const brokenLinks = (
   return hits;
 };
 
+const PROBE_FINDS = [
+  {
+    id: "O3",
+    finds:
+      "a bare t3 or T3 that may not be the name: the file has a sibling such as t2 between the same characters, or an instance size (.large) or telecom line follows",
+  },
+  {
+    id: "O4",
+    finds: "a rename beside base64-like data, which may be part of an encoded value",
+  },
+];
+
 // Rule matches on an upstream snapshot: glued tokens (O1), identifiers (O2), positional series
 // and instance names (O3), renames beside base64-like data (O4), and every host it names.
 const probe = (commit: string) => {
@@ -598,6 +610,10 @@ export const verify = (
   ];
   const byCheck = new Map<string, number>();
   for (const hit of unexplained) tally(byCheck, hit.check.split(" ")[0] ?? hit.check);
+  const finds: Record<string, string> = {};
+  for (const check of [...RESIDUE, ...TEXT_CHECKS, ...IDENTITIES, ...PROBE_FINDS]) {
+    if (byCheck.has(check.id)) finds[check.id] = check.finds;
+  }
   const newTokens =
     reviewed === undefined
       ? null
@@ -644,5 +660,6 @@ export const verify = (
       identifiers: Object.fromEntries([...target.identifiers].sort()),
     },
     unexplained,
+    finds,
   };
 };
