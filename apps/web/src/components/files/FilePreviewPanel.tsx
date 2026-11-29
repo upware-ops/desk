@@ -3,7 +3,7 @@ import { DownloadIcon, CopyIcon, CheckIcon, Code2Icon, EyeIcon, Table2Icon } fro
 import { msg, T, useGT, useMessages, Var } from "gt-react";
 import { m, type MessageResolver } from "~/i18n/messages";
 import { namedClipboardTarget, useCopyToClipboard } from "~/hooks/useCopyToClipboard";
-import { Spinner } from "~/components/ui/spinner";
+import { Spinner } from "~/components/ui/spinner-clean";
 import {
   type AssetResource,
   AuthPreviewOperateScope,
@@ -236,9 +236,7 @@ function WorkspaceImagePreview(props: {
       </div>
     </MediaActions>
   ) : (
-    <div className="flex min-h-0 flex-1 items-center justify-center text-muted-foreground">
-      <Spinner size="lg" />
-    </div>
+    <FileSurfaceLoading />
   );
 }
 
@@ -340,11 +338,7 @@ export function WorkspaceBrowserPreview(props: {
     assetUrl._tag !== "Success" ||
     (pdf && assetUrl.fileRevision === undefined && assetUrl.waiting)
   ) {
-    return (
-      <div className="flex min-h-0 flex-1 items-center justify-center text-muted-foreground">
-        <Spinner size="lg" />
-      </div>
-    );
+    return <FileSurfaceLoading />;
   }
   const documentId = `${props.environmentId}:${resource._tag}:${props.threadRef.threadId}:${props.absolutePath}`;
   return (
@@ -1593,7 +1587,7 @@ export default function FilePreviewPanel({
     if (fileAccess.isPending) {
       return (
         <div className="flex min-h-0 flex-1 items-center justify-center gap-2 text-sm text-muted-foreground">
-          <Spinner className="size-4" />
+          <Spinner size={16} />
           <T>Checking file access...</T>
         </div>
       );
@@ -1871,9 +1865,7 @@ export default function FilePreviewPanel({
               </div>
             </div>
           ) : relativePath && file.data === null ? (
-            <div className="flex min-h-0 flex-1 items-center justify-center text-muted-foreground">
-              <Spinner size="lg" />
-            </div>
+            <FileSurfaceLoading />
           ) : relativePath && file.data ? (
             renderMermaid ? (
               <Suspense fallback={<FileSurfaceLoading />}>
