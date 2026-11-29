@@ -18,7 +18,7 @@ import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { InlineButton } from "../ui/button";
 import { Button } from "../ui/button-clean";
-import { Input } from "../ui/input";
+import { TextField } from "../ui/text-field-clean";
 import { Label } from "../ui/label";
 import { SecretSourceInput, useSecretSources } from "./SecretSourceInput";
 
@@ -124,19 +124,19 @@ export function SourceControlTokenSettings({
           ) : null}
         </p>
         <div className="grid gap-3 sm:grid-cols-[12rem_1fr]">
-          <div className="grid gap-1.5">
-            <Label htmlFor={`${definition.kind}-token-host-${environmentId}`}>
-              <T>Host</T>
-            </Label>
-            <Input
-              id={`${definition.kind}-token-host-${environmentId}`}
-              autoComplete="off"
-              size="sm"
-              placeholder={defaultHost}
-              value={host}
-              onChange={(event) => setHost(event.target.value)}
-            />
-          </div>
+          <TextField
+            id={`${definition.kind}-token-host-${environmentId}`}
+            autoComplete="off"
+            placeholder={defaultHost}
+            value={host}
+            onChange={(event) => setHost(event.target.value)}
+            label={
+              <>
+                <T>Host</T>
+              </>
+            }
+            size="sm"
+          />
           <div className="grid gap-1.5">
             <Label htmlFor={`${definition.kind}-token-${environmentId}`}>
               <T>Token</T>

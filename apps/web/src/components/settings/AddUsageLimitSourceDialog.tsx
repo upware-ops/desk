@@ -13,7 +13,7 @@ import {
   DialogPopup,
   DialogTitle,
 } from "../ui/dialog";
-import { Input } from "../ui/input";
+import { TextField } from "../ui/text-field-clean";
 import { sourceIdFromUrl } from "./AddUsageLimitSourceDialog.logic";
 import { SecretSourceInput, useSecretSources } from "./SecretSourceInput";
 import { Label } from "../ui/label";
@@ -115,18 +115,14 @@ export function AddUsageLimitSourceDialog({
               save();
             }}
           >
-            <div className="grid gap-1.5">
-              <Label htmlFor="usage-source-url">
-                {http ? <T>Endpoint URL</T> : <T>Hub URL</T>}
-              </Label>
-              <Input
-                id="usage-source-url"
-                placeholder="https://hub.example.ts.net:8318"
-                value={url}
-                onChange={(event) => setUrl(event.target.value)}
-                autoFocus
-              />
-            </div>
+            <TextField
+              id="usage-source-url"
+              placeholder="https://hub.example.ts.net:8318"
+              value={url}
+              onChange={(event) => setUrl(event.target.value)}
+              autoFocus
+              label={<>{http ? <T>Endpoint URL</T> : <T>Hub URL</T>}</>}
+            />
             <div className="grid gap-1.5">
               <Label htmlFor="usage-source-key">
                 {http ? <T>Bearer token (optional)</T> : <T>Management key</T>}
@@ -142,17 +138,17 @@ export function AddUsageLimitSourceDialog({
                 onValidityChange={setKeyValid}
               />
             </div>
-            <div className="grid gap-1.5">
-              <Label htmlFor="usage-source-label">
-                <T>Label (optional)</T>
-              </Label>
-              <Input
-                id="usage-source-label"
-                placeholder={gt("Defaults to the hub's host name")}
-                value={label}
-                onChange={(event) => setLabel(event.target.value)}
-              />
-            </div>
+            <TextField
+              id="usage-source-label"
+              placeholder={gt("Defaults to the hub's host name")}
+              value={label}
+              onChange={(event) => setLabel(event.target.value)}
+              label={
+                <>
+                  <T>Label (optional)</T>
+                </>
+              }
+            />
           </form>
         </DialogPanel>
         <DialogFooter variant="bare">

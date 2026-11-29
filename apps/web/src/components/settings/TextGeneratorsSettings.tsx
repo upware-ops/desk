@@ -53,7 +53,6 @@ import {
   DialogPopup,
   DialogTitle,
 } from "../ui/dialog";
-import { Input as DeskInput } from "../ui/input";
 import { TextField } from "../ui/text-field-clean";
 import { DropdownMenu } from "../ui/dropdown-menu-clean";
 import { IconButton } from "../ui/icon-button-clean";
@@ -421,22 +420,22 @@ function TextGeneratorWizard({
                   </div>
                 ) : null}
                 {showBaseUrl ? (
-                  <div className="grid gap-1.5">
-                    <Label htmlFor="text-generator-url">
-                      <T>Base URL</T>
-                    </Label>
-                    <DeskInput
-                      id="text-generator-url"
-                      placeholder="http://localhost:11434/v1"
-                      value={baseUrl}
-                      onChange={(event) => {
-                        setBaseUrl(event.target.value);
-                        setCheckError(null);
-                      }}
-                      spellCheck={false}
-                      autoFocus={existing === null && preset.id === "custom"}
-                    />
-                  </div>
+                  <TextField
+                    id="text-generator-url"
+                    placeholder="http://localhost:11434/v1"
+                    value={baseUrl}
+                    onChange={(event) => {
+                      setBaseUrl(event.target.value);
+                      setCheckError(null);
+                    }}
+                    spellCheck={false}
+                    autoFocus={existing === null && preset.id === "custom"}
+                    label={
+                      <>
+                        <T>Base URL</T>
+                      </>
+                    }
+                  />
                 ) : null}
                 <div className="grid gap-1.5">
                   <Label htmlFor="text-generator-key">
@@ -457,23 +456,23 @@ function TextGeneratorWizard({
                     onValidityChange={setKeyValid}
                   />
                 </div>
-                <div className="grid gap-1.5">
-                  <Label htmlFor="text-generator-label">
-                    <T>Name (optional)</T>
-                  </Label>
-                  <DeskInput
-                    id="text-generator-label"
-                    placeholder={
-                      existing !== null
-                        ? textGeneratorDisplayName(existing, messages)
-                        : preset.id === "custom"
-                          ? gt("e.g. My local model")
-                          : messages(preset.label)
-                    }
-                    value={label}
-                    onChange={(event) => setLabel(event.target.value)}
-                  />
-                </div>
+                <TextField
+                  id="text-generator-label"
+                  placeholder={
+                    existing !== null
+                      ? textGeneratorDisplayName(existing, messages)
+                      : preset.id === "custom"
+                        ? gt("e.g. My local model")
+                        : messages(preset.label)
+                  }
+                  value={label}
+                  onChange={(event) => setLabel(event.target.value)}
+                  label={
+                    <>
+                      <T>Name (optional)</T>
+                    </>
+                  }
+                />
                 {checkError ? (
                   <p role="alert" className="text-sm text-destructive">
                     {checkError}
