@@ -38,10 +38,10 @@ import { useComposerDraftStore, DraftId } from "../../composerDraftStore";
 import { getProviderModelCapabilities, keepsUnavailableModelOptions } from "../../providerModels";
 import { m, type MessageResolver } from "~/i18n/messages";
 import { cn } from "~/lib/utils";
-import { Badge } from "../ui/badge";
+import { Badge } from "~/components/ui/badge-clean";
 import { ComposerControl, ComposerControlIcon, type ComposerControlSize } from "./ComposerControl";
 import { useComposerMenuState } from "./useComposerMenuState";
-import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { Tooltip } from "~/components/ui/tooltip-clean";
 
 type ProviderOptions = ReadonlyArray<ProviderOptionSelection>;
 
@@ -110,7 +110,7 @@ type TraitsPersistence =
 
 function DefaultBadge() {
   return (
-    <Badge variant="outline" size="sm" className="min-w-0">
+    <Badge className="min-w-0">
       <T context="the default option in a list">Default</T>
     </Badge>
   );
@@ -540,42 +540,42 @@ export const TraitsPicker = memo(function TraitsPicker({
         setIsMenuOpen(open && !disabled);
       }}
     >
-      <SharedTooltipTrigger
-        render={
-          <MenuTrigger
-            render={
-              <ComposerControl
-                disabled={disabled}
-                aria-label={triggerLabel}
-                size={size}
-                className={cn(
-                  isCodexStyle
-                    ? "min-w-0 max-w-40 shrink justify-start overflow-hidden whitespace-nowrap sm:max-w-48"
-                    : "shrink-0 whitespace-nowrap",
-                  props.triggerClassName,
-                )}
-              />
-            }
-          />
-        }
-        label={triggerLabel}
-      >
-        {isCodexStyle ? (
-          <span
-            className={cn("flex min-w-0 w-full items-center", size === "xs" ? "gap-1" : "gap-1.5")}
-          >
-            <ComposerControlIcon icon={GaugeIcon} size={size} />
-            <span data-composer-control-label className="min-w-0 truncate">
-              {triggerLabel}
+      <Tooltip content={triggerLabel}>
+        <MenuTrigger
+          render={
+            <ComposerControl
+              disabled={disabled}
+              aria-label={triggerLabel}
+              size={size}
+              className={cn(
+                isCodexStyle
+                  ? "min-w-0 max-w-40 shrink justify-start overflow-hidden whitespace-nowrap sm:max-w-48"
+                  : "shrink-0 whitespace-nowrap",
+                props.triggerClassName,
+              )}
+            />
+          }
+        >
+          {isCodexStyle ? (
+            <span
+              className={cn(
+                "flex min-w-0 w-full items-center",
+                size === "xs" ? "gap-1" : "gap-1.5",
+              )}
+            >
+              <ComposerControlIcon icon={GaugeIcon} size={size} />
+              <span data-composer-control-label className="min-w-0 truncate">
+                {triggerLabel}
+              </span>
             </span>
-          </span>
-        ) : (
-          <>
-            <ComposerControlIcon icon={GaugeIcon} size={size} />
-            <span data-composer-control-label>{triggerLabel}</span>
-          </>
-        )}
-      </SharedTooltipTrigger>
+          ) : (
+            <>
+              <ComposerControlIcon icon={GaugeIcon} size={size} />
+              <span data-composer-control-label>{triggerLabel}</span>
+            </>
+          )}
+        </MenuTrigger>
+      </Tooltip>
       <MenuPopup align="start">
         <TraitsMenuContent {...props} />
       </MenuPopup>

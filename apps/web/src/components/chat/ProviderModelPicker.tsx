@@ -17,7 +17,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { Badge } from "../ui/badge";
+import { Badge } from "~/components/ui/badge-clean";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
 import { cn } from "~/lib/utils";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
@@ -444,7 +444,7 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
           )}
           {props.triggerSuffix}
           {selectedModel?.isUnavailable && !selectedEntries && props.triggerLabel === undefined ? (
-            <Badge variant="outline" size="sm">
+            <Badge>
               <T context="badge on a model that cannot be selected">Unavailable</T>
             </Badge>
           ) : null}
