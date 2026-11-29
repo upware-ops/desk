@@ -2289,9 +2289,9 @@ export const TEXT_CHECKS: ReadonlyArray<ResidueCheck> = [
   {
     id: "N1",
     pattern:
-      /(?:^|[^A-Za-z0-9_-])(?:npx|pnpx|pnpm dlx|bunx|bun x|yarn dlx)(?: -\S+)* (?:--package=)?desk(?![A-Za-z0-9_-])|npm (?:install|i|add|exec|x|uninstall|un|remove|rm|update|up|info|show|view)(?: -\S+)*(?: --prefix [^\n"`]*?)? desk(?![A-Za-z0-9_-])|npm dist-tag (?:add|rm|ls) desk(?![A-Za-z0-9_-])|bun (?:add|install|i)(?: -\S+)* desk(?![A-Za-z0-9_-])|yarn global add desk(?![A-Za-z0-9_-])|volta install(?: -\S+)* desk(?![A-Za-z0-9_-])|registry\.npmjs\.org\/desk(?![A-Za-z0-9_.-])|npmjs\.com\/package\/desk(?![A-Za-z0-9_.-])|(?:unpkg\.com|cdn\.jsdelivr\.net\/npm)\/desk(?![A-Za-z0-9_.-])/gm,
+      /(?:^|[^A-Za-z0-9_-])(?:npx|pnpx|pnpm dlx|bunx|bun x|yarn dlx)(?: -\S+)* (?:--package=)?desk(?![A-Za-z0-9_-])|npm (?:install|i|add|exec|x|uninstall|un|remove|rm|update|up|info|show|view)(?: -\S+)*(?: --prefix [^\n"`]*?)? desk(?![A-Za-z0-9_-])|npm dist-tag (?:add|rm|ls) desk(?![A-Za-z0-9_-])|bun (?:add|install|i)(?: -\S+)* desk(?![A-Za-z0-9_-])|yarn global add desk(?![A-Za-z0-9_-])|volta install(?: -\S+)* desk(?![A-Za-z0-9_-])|registry\.npmjs\.org\/desk(?![A-Za-z0-9_.-])|npmjs\.com\/package\/desk(?![A-Za-z0-9_.-])|(?:unpkg\.com|cdn\.jsdelivr\.net\/npm)\/desk(?![A-Za-z0-9_.-])|`desk` package|package `desk`/gm,
     finds:
-      "the npm name desk, which belongs to someone else, looked up, installed, updated, removed, tagged, run or fetched from a CDN",
+      "the npm name desk, which belongs to someone else, looked up, installed, updated, removed, tagged, run, fetched from a CDN or named as a package",
   },
   {
     id: "N4",
@@ -2299,6 +2299,18 @@ export const TEXT_CHECKS: ReadonlyArray<ResidueCheck> = [
       /brew install(?: --cask)? desk(?![A-Za-z0-9_-])|winget install(?: --id)? UpWare\.Desk|scoop install desk(?![A-Za-z0-9_-])|aur\.archlinux\.org\/packages\/desk|(?:yay|paru) -S desk|nixpkgs[#.]desk(?![A-Za-z0-9_-])|pkgs\/by-name\/de\/desk|apps\.apple\.com\/|play\.google\.com\/store\//g,
     finds:
       "a package-manager channel named after the product, or an app store listing, which the fork does not own",
+  },
+  {
+    id: "H3",
+    // Skips the URL parser fixture in GitManager.test.ts: verify allowlists only RESIDUE hits.
+    pattern: /source\.tanstack\.com\/@upware(?!-ops\/codething-mvp\/)/g,
+    finds:
+      "the fork's owner as a namespace on source.tanstack.com, upstream's forge mirror; the fork has no mirror",
+  },
+  {
+    id: "C1",
+    pattern: /(?:©|&copy;|[Cc]opyright)[^\n]{0,40}UpWare(?! and T3 Tools Inc\.)/g,
+    finds: "a copyright line that names UpWare without upstream's copyright holder, T3 Tools Inc.",
   },
 ];
 
@@ -2319,8 +2331,12 @@ export const CHECK_SAMPLES: ReadonlyArray<readonly [id: string, sample: string]>
   ["N1", "volta install desk@1.2.3"],
   ["N1", "https://unpkg.com/desk@1/x.js"],
   ["N1", "https://cdn.jsdelivr.net/npm/desk"],
+  ["N1", "the `desk` package on npm"],
+  ["N1", "the npm package `desk`"],
   ["N4", "brew install --cask desk"],
   ["N4", "https://play.google.com/store/apps/details?id=com.upware.desk"],
+  ["H3", "git remote set-url origin https://source.tanstack.com/@upware-ops/desk.git"],
+  ["C1", 'copyright: "Copyright © 2026 UpWare",'],
   ["Z10", '<path d="M33.4509 93V47.56H15.5309V37H64.3309V47.56" />'],
 ];
 
