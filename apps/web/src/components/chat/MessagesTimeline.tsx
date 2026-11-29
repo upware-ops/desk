@@ -67,6 +67,7 @@ import {
   ChevronDownIcon,
   ChevronRightIcon,
 } from "lucide-react";
+import { EmptyState } from "../ui/empty-state-clean";
 import { Loading, Skeleton } from "../ui/skeleton-clean";
 import { ExpandedImagePreview } from "./ExpandedImagePreview";
 import {
@@ -1467,9 +1468,12 @@ const ConversationTimeline = memo(function ConversationTimeline({
           className="flex h-full items-center justify-center ps-(--chat-lane-inset-start) pe-(--chat-lane-inset-end)"
           style={{ paddingBottom: emptyPlaceholderInset }}
         >
-          <p className="text-sm text-muted-foreground">
-            <T>Send a message to start the conversation.</T>
-          </p>
+          <EmptyState
+            bare
+            icon={<MessagesSquareIcon aria-hidden />}
+            title={<T>No messages yet</T>}
+            text={<T>Send a message to start the conversation.</T>}
+          />
         </div>
       </>
     );
