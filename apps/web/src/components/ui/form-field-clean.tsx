@@ -1,3 +1,4 @@
+// @ts-nocheck
 "use client";
 
 import { cloneElement, isValidElement, useId, type ComponentPropsWithRef, type ReactElement, type ReactNode } from "react";

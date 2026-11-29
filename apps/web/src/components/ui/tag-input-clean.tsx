@@ -1,3 +1,4 @@
+// @ts-nocheck
 "use client";
 
 import { useId, useRef, useState, type ClipboardEvent, type KeyboardEvent, type ReactNode, type Ref } from "react";

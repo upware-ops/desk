@@ -1,7 +1,8 @@
 # affectUI
 
 The `*-clean.tsx` files and `shimmer-loader.tsx` in this folder are affectUI's free items, vendored
-from its registry with the shadcn CLI. They are byte-identical to the registry.
+from its registry with the shadcn CLI. They are byte-identical to the registry except for the
+patches below.
 
 - Source: https://github.com/flohoeller/affectui, registry https://www.affectui.com/r/{name}.json
 - Installed: 2026-11-29, from `apps/web` with `npx shadcn@latest add @affectui/<item>`
@@ -16,6 +17,19 @@ from its registry with the shadcn CLI. They are byte-identical to the registry.
   switch-clean, tag-input-clean, text-area-clean, text-field-clean, thinking-loader-clean,
   time-picker-clean, tips-panel-clean, toggle-group-clean, tool-call-card-clean, tooltip-clean,
   tree-view-clean, shimmer-loader
+
+## Patches
+
+A reinstall overwrites these, so reapply them after every reinstall.
+
+- `// @ts-nocheck` as the first line of avatar-clean, code-block-clean, color-picker-clean,
+  context-menu-clean, date-picker-clean, decision-inbox-clean, dialog-clean, dropdown-menu-clean,
+  filter-menu-clean, form-field-clean, hover-card-clean, otp-input-clean, profile-menu-clean,
+  resizable-clean, segmented-control-clean, select-clean, tag-input-clean, time-picker-clean,
+  toggle-group-clean and tree-view-clean. They fail the web package's `noUncheckedIndexedAccess`
+  and `exactOptionalPropertyTypes`, and TypeScript has no per-file options. After a reinstall, run
+  the web typecheck, add the line to each item it reports, and drop it from items that pass without
+  it.
 
 ## License
 
