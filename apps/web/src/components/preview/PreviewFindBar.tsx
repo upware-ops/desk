@@ -110,6 +110,7 @@ export function PreviewFindBar({ tabId, focusRequestId, onClose }: PreviewFindBa
               {label}
             </span>
             <IconButton
+              title=""
               size="sm"
               icon={<ChevronUpIcon />}
               label={gt("Previous match")}
@@ -117,13 +118,20 @@ export function PreviewFindBar({ tabId, focusRequestId, onClose }: PreviewFindBa
               onClick={() => step(false)}
             />
             <IconButton
+              title=""
               size="sm"
               icon={<ChevronDownIcon />}
               label={gt("Next match")}
               disabled={navigationDisabled}
               onClick={() => step(true)}
             />
-            <IconButton size="sm" icon={<XIcon />} label={gt("Close find")} onClick={onClose} />
+            <IconButton
+              title=""
+              size="sm"
+              icon={<XIcon />}
+              label={gt("Close find")}
+              onClick={onClose}
+            />
           </span>
         }
       />

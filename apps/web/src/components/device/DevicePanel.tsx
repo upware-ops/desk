@@ -485,6 +485,7 @@ function DeviceNotice(props: { readonly onDismiss: () => void; readonly children
         {props.children}
       </div>
       <IconButton
+        title=""
         size="sm"
         icon={<X />}
         label={gt("Dismiss device error")}
@@ -566,6 +567,7 @@ function DeviceDiscoveryWarning(props: {
           </Popover>
         </span>
         <IconButton
+          title=""
           size="sm"
           icon={<X />}
           label={gt("Dismiss device warning for {host}", { host: props.label })}

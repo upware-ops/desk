@@ -43,6 +43,7 @@ export function PreviewRecentUrlCard({ threadRef, entry, onOpen, onRemove }: Pro
       </button>
       <span className="absolute right-3 flex opacity-0 focus-within:opacity-100 group-hover:opacity-100">
         <IconButton
+          title=""
           size="sm"
           icon={<X />}
           label={gt("Remove {url} from history", { url: label })}

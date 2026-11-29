@@ -677,6 +677,7 @@ function GuestComposer({
                 </span>
               )}
               <IconButton
+                title=""
                 size="sm"
                 icon={<XIcon />}
                 label={gt("Remove {name}", { name: staged.file.name })}

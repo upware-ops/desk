@@ -400,6 +400,7 @@ export function UsagePriceOverrides({
                       ))}
                       <TableHead>
                         <IconButton
+                          title=""
                           size="sm"
                           icon={<PlusIcon aria-hidden />}
                           label={gt("Add model price")}

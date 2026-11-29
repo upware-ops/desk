@@ -120,6 +120,7 @@ export default function WorkflowPane({
                 )}
               </button>
               <IconButton
+                title=""
                 size="sm"
                 icon={<XIcon />}
                 label={gt("Close tab")}
@@ -130,6 +131,7 @@ export default function WorkflowPane({
         </div>
         {openFull === null ? null : (
           <IconButton
+            title=""
             size="sm"
             icon={<Maximize2Icon />}
             label={
@@ -141,6 +143,7 @@ export default function WorkflowPane({
           />
         )}
         <IconButton
+          title=""
           size="sm"
           icon={<XIcon />}
           label={gt("Close the pane")}

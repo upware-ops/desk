@@ -271,6 +271,7 @@ export function BrowserDeviceToolbar({
         />
       </Tooltip>
       <IconButton
+        title=""
         size="sm"
         icon={<ScreenRotationIcon />}
         label={gt("Rotate viewport")}
@@ -279,6 +280,7 @@ export function BrowserDeviceToolbar({
       />
       <span className="sticky right-0 ml-auto flex bg-background/95">
         <IconButton
+          title=""
           size="sm"
           icon={<X />}
           label={gt("Close device toolbar")}

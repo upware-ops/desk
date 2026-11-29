@@ -368,6 +368,7 @@ export function UsagePage() {
         });
   const refreshButton = (
     <IconButton
+      title=""
       icon={<RefreshIcon refreshing={isRefreshing} />}
       label={showingLimits ? gt("Refresh limits") : gt("Refresh usage")}
       aria-busy={isRefreshing}

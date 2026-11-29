@@ -873,6 +873,7 @@ function CopyRow({ label, value }: { readonly label: string; readonly value: str
       <span className="shrink-0 text-xs text-muted-foreground">{label}</span>
       <span className="min-w-0 flex-1 truncate font-mono text-sm">{value}</span>
       <IconButton
+        title=""
         size="sm"
         icon={isCopied ? <CheckIcon /> : <CopyIcon />}
         label={gt("Copy {label}", { label })}

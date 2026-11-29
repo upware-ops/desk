@@ -95,6 +95,7 @@ export function DeviceControlsRail(props: {
                 <MenuTrigger
                   render={
                     <IconButton
+                      title=""
                       icon={<RotateCcw />}
                       label={gt("Rotate device")}
                       disabled={controls.disabled}
