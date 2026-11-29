@@ -21,10 +21,11 @@ import { formatContextWindowTokens } from "~/lib/contextWindow";
 import { cn, isMacPlatform } from "~/lib/utils";
 import { useShortcutModifierState } from "../../shortcutModifierState";
 import { StageBackdropButtonArt, useSidebarStageBackdropVariant } from "../SidebarStageBackdrop";
-import { Button } from "../ui/button";
-import { Spinner } from "../ui/spinner";
+import { Button } from "~/components/ui/button-clean";
+import { IconButton } from "~/components/ui/icon-button-clean";
+import { Spinner } from "~/components/ui/spinner-clean";
+import { Tooltip as HintTooltip } from "~/components/ui/tooltip-clean";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
-import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import {
   alternateComposerDispatchAction,
   resolveComposerDispatchMode,
@@ -99,9 +100,6 @@ const STOP_PENDING_MAX_MS = 10_000;
 // The action that takes Stop's place ignores clicks this long, so repeat Stop clicks can't resume.
 const STOP_LANDED_CLICK_GUARD_MS = 500;
 
-const messageActionPillClassName =
-  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-message-action font-medium text-base text-message-action-foreground shadow-xs shadow-message-action/24 outline-none hover:bg-message-action-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-64 disabled:shadow-none sm:text-sm";
-
 const preventPointerFocus: PointerEventHandler<HTMLElement> = (event) => {
   event.preventDefault();
 };
@@ -157,34 +155,33 @@ function StopGenerationButton({
   const gt = useGT();
   const isStopDisabled = stopPhase === "pending";
   return (
-    <SharedTooltipTrigger
-      render={
-        <button
-          type="button"
-          className={cn(
-            "flex shrink-0 cursor-pointer items-center justify-center rounded-full bg-destructive/90 text-white shadow-xs shadow-destructive/24 inset-shadow-control-highlight transition-colors duration-150 hover:bg-destructive active:inset-shadow-control-pressed active:shadow-none disabled:cursor-default disabled:opacity-64 disabled:hover:bg-destructive/90 [&_svg]:pointer-events-none",
-            insidePendingAction ? "size-8 sm:size-7" : "size-8 sm:h-8 sm:w-8",
-          )}
-          onPointerDown={preserveComposerFocusOnPointerDown ? preventPointerFocus : undefined}
-          disabled={!canOperateThread || isStopDisabled}
-          onClick={() => {
-            if (!canOperateThread || isStopDisabled) return;
-            onStopRequested();
-            onInterrupt();
-          }}
-          aria-label={stopPhase === "pending" ? gt("Stopping") : gt("Stop generation")}
-        />
-      }
-      label={
+    <HintTooltip
+      content={
         stopPhase === "pending"
           ? gt("Stopping…")
           : gt("Interrupt", { $context: "verb, stops the running agent" })
       }
     >
-      <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
-        <rect x="2" y="2" width="8" height="8" rx="1.5" />
-      </svg>
-    </SharedTooltipTrigger>
+      <button
+        type="button"
+        className={cn(
+          "flex shrink-0 cursor-pointer items-center justify-center rounded-full bg-destructive/90 text-white shadow-xs shadow-destructive/24 inset-shadow-control-highlight transition-colors duration-150 hover:bg-destructive active:inset-shadow-control-pressed active:shadow-none disabled:cursor-default disabled:opacity-64 disabled:hover:bg-destructive/90 [&_svg]:pointer-events-none",
+          insidePendingAction ? "size-8 sm:size-7" : "size-8 sm:h-8 sm:w-8",
+        )}
+        onPointerDown={preserveComposerFocusOnPointerDown ? preventPointerFocus : undefined}
+        disabled={!canOperateThread || isStopDisabled}
+        onClick={() => {
+          if (!canOperateThread || isStopDisabled) return;
+          onStopRequested();
+          onInterrupt();
+        }}
+        aria-label={stopPhase === "pending" ? gt("Stopping") : gt("Stop generation")}
+      >
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+          <rect x="2" y="2" width="8" height="8" rx="1.5" />
+        </svg>
+      </button>
+    </HintTooltip>
   );
 }
 
@@ -309,20 +306,17 @@ export const ComposerPrimaryActions = memo(function ComposerPrimaryActions({
       <div className={cn("flex items-center justify-end", compact ? "gap-1.5" : "gap-2")}>
         {pendingAction.questionIndex > 0 ? (
           compact ? (
-            <Button
-              size="icon-sm"
-              variant="outline"
+            <IconButton
+              variant="secondary"
+              icon={<ChevronLeftIcon />}
+              label={gt("Previous question")}
               {...pointerFocusProps}
               onClick={onPreviousPendingQuestion}
               disabled={pendingAction.isResponding}
-              aria-label={gt("Previous question")}
-            >
-              <ChevronLeftIcon className="size-3.5" />
-            </Button>
+            />
           ) : (
             <Button
-              size="sm"
-              variant="outline"
+              variant="secondary"
               {...pointerFocusProps}
               onClick={onPreviousPendingQuestion}
               disabled={pendingAction.isResponding}
@@ -332,9 +326,8 @@ export const ComposerPrimaryActions = memo(function ComposerPrimaryActions({
           )
         ) : null}
         {children}
-        <button
+        <Button
           type="submit"
-          className={cn(messageActionPillClassName, "h-8 sm:h-7", compact ? "px-3" : "px-4")}
           {...pointerFocusProps}
           onClick={(event) => {
             if (stopPhase === "landed") event.preventDefault();
@@ -359,7 +352,7 @@ export const ComposerPrimaryActions = memo(function ComposerPrimaryActions({
             },
             m,
           )}
-        </button>
+        </Button>
         {canInterrupt || stopPhase === "pending" || stopPhase === "timedOut"
           ? renderStopGenerationButton(true)
           : null}
@@ -469,7 +462,7 @@ export const ComposerPrimaryActions = memo(function ComposerPrimaryActions({
         </span>
       ) : null}
       {isBusyOrHeld ? (
-        <Spinner size="sm" aria-hidden="true" />
+        <Spinner />
       ) : showResume ? (
         <PlayIcon className="size-4 fill-current" aria-hidden="true" />
       ) : isEditingQueuedMessage ? (
@@ -509,41 +502,40 @@ export const ComposerPrimaryActions = memo(function ComposerPrimaryActions({
 
   return withStopButton(
     <div data-chat-composer-compact-send="true" className="flex items-center gap-2">
-      <SharedTooltipTrigger
-        render={
-          <button
-            type="button"
-            className="flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-(--control-radius) px-2 font-medium text-base text-foreground/80 tabular-nums outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-64 sm:text-sm aria-pressed:bg-accent/60 aria-pressed:text-foreground [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:text-muted-foreground"
-            {...pointerFocusProps}
-            aria-pressed={!keepFullHistory}
-            aria-label={gt("Compact {tokens} tokens of history before sending", {
-              tokens: compactTokens,
-            })}
-            disabled={!canOperateThread}
-            onClick={onToggleKeepFullHistory}
-          />
-        }
-        label={
+      <HintTooltip
+        content={
           <>
-            <div>
+            <span className="block">
               {keepFullHistory
                 ? gt("Next send keeps all {tokens} tokens.", { tokens: compactTokens })
                 : gt("Next send compacts {tokens} tokens first.", { tokens: compactTokens })}
-            </div>
-            <div>
+            </span>
+            <span className="block">
               {keepFullHistory ? gt("Click to compact first") : gt("Click to keep full history")}
-            </div>
+            </span>
           </>
         }
       >
-        <Minimize2Icon aria-hidden="true" />
-        <span className="@max-[480px]/composer-surface:hidden">
-          {keepFullHistory
-            ? gt("Keep", { $context: "keep full history instead of compacting" })
-            : gt("Compact", { $context: "verb, compact history before sending" })}
-        </span>
-        <span className="text-muted-foreground">{compactTokens}</span>
-      </SharedTooltipTrigger>
+        <button
+          type="button"
+          className="flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-(--control-radius) px-2 font-medium text-base text-foreground/80 tabular-nums outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-64 sm:text-sm aria-pressed:bg-accent/60 aria-pressed:text-foreground [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:text-muted-foreground"
+          {...pointerFocusProps}
+          aria-pressed={!keepFullHistory}
+          aria-label={gt("Compact {tokens} tokens of history before sending", {
+            tokens: compactTokens,
+          })}
+          disabled={!canOperateThread}
+          onClick={onToggleKeepFullHistory}
+        >
+          <Minimize2Icon aria-hidden="true" />
+          <span className="@max-[480px]/composer-surface:hidden">
+            {keepFullHistory
+              ? gt("Keep", { $context: "keep full history instead of compacting" })
+              : gt("Compact", { $context: "verb, compact history before sending" })}
+          </span>
+          <span className="text-muted-foreground">{compactTokens}</span>
+        </button>
+      </HintTooltip>
       {children}
       {submit}
     </div>,
