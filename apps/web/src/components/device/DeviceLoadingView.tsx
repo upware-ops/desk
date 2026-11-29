@@ -2,7 +2,7 @@ import { useGT } from "gt-react";
 import type { ReactNode } from "react";
 import { Smartphone } from "lucide-react";
 
-import { Spinner } from "~/components/ui/spinner";
+import { Spinner } from "~/components/ui/spinner-clean";
 
 export function DeviceLoadingView(props: {
   readonly name: string;
@@ -29,7 +29,7 @@ export function DeviceLoadingView(props: {
           ) : null}
         </div>
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          {!props.error ? <Spinner size="xs" /> : null}
+          {!props.error ? <Spinner size={12} /> : null}
           <span>{props.message}</span>
         </div>
         {props.children}

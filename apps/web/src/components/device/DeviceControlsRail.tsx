@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import { T, useGT, useMessages, msg } from "gt-react";
 import type { ReactNode } from "react";
-import { Button } from "~/components/ui/button";
+import { IconButton } from "~/components/ui/icon-button-clean";
 import {
   Menu,
   MenuItem,
@@ -31,7 +31,7 @@ import {
   MenuRadioItem,
   MenuRadioItemIndicator,
 } from "~/components/ui/menu";
-import { Tooltip, TooltipPopup, TooltipTrigger } from "~/components/ui/tooltip";
+import { Tooltip } from "~/components/ui/tooltip-clean";
 import type { DeviceStreamHandle, DeviceViewControls } from "./DeviceStreamView";
 import type { DeviceControls } from "./useDeviceControls";
 
@@ -94,16 +94,13 @@ export function DeviceControlsRail(props: {
               <Menu>
                 <MenuTrigger
                   render={
-                    <Button
-                      size="icon-sm"
-                      variant="ghost"
-                      aria-label={gt("Rotate device")}
+                    <IconButton
+                      icon={<RotateCcw />}
+                      label={gt("Rotate device")}
                       disabled={controls.disabled}
                     />
                   }
-                >
-                  <RotateCcw />
-                </MenuTrigger>
+                />
                 <MenuPopup side={popupSide}>
                   <MenuItem
                     onClick={() => void controls.act({ type: "setOrientation", value: "portrait" })}
@@ -149,17 +146,13 @@ export function DeviceControlsRail(props: {
             <Menu>
               <MenuTrigger
                 render={
-                  <Button
-                    size="icon-sm"
-                    variant="ghost"
-                    aria-label={gt("Device text size")}
-                    title={gt("Device text size")}
+                  <IconButton
+                    icon={<Type />}
+                    label={gt("Device text size")}
                     disabled={controls.disabled || !settings?.textSize}
                   />
                 }
-              >
-                <Type />
-              </MenuTrigger>
+              />
               <MenuPopup side={popupSide} className="min-w-40">
                 <MenuRadioGroup
                   value={settings?.textSize ?? ""}
@@ -213,17 +206,8 @@ export function DeviceControlsRail(props: {
         )}
         <Menu>
           <MenuTrigger
-            render={
-              <Button
-                size="icon-sm"
-                variant="ghost"
-                aria-label={gt("More device actions")}
-                title={gt("More device actions")}
-              />
-            }
-          >
-            <MoreHorizontal />
-          </MenuTrigger>
+            render={<IconButton icon={<MoreHorizontal />} label={gt("More device actions")} />}
+          />
           <MenuPopup side={popupSide} align="end">
             <MenuItem onClick={props.onFloat}>
               <PictureInPicture2 />
@@ -303,31 +287,24 @@ function RailButton(props: {
   children: ReactNode;
 }) {
   const button = (
-    <Button
-      size="icon-sm"
-      variant={props.pressed ? "secondary" : "ghost"}
-      aria-label={props.label}
-      aria-pressed={props.pressed}
+    <IconButton
+      icon={props.children}
+      label={props.label}
+      title=""
+      {...(props.pressed === undefined ? {} : { pressed: props.pressed })}
       disabled={props.disabled}
       onClick={props.onClick}
-    >
-      {props.children}
-    </Button>
+    />
   );
   return (
-    <Tooltip>
+    <Tooltip content={props.description ?? props.label} side={props.tooltipSide}>
       {props.disabled && props.description ? (
-        <TooltipTrigger
-          render={
-            <span className="inline-flex" tabIndex={0} role="group" aria-label={props.label} />
-          }
-        >
+        <span className="inline-flex" tabIndex={0} role="group" aria-label={props.label}>
           {button}
-        </TooltipTrigger>
+        </span>
       ) : (
-        <TooltipTrigger render={button} />
+        button
       )}
-      <TooltipPopup side={props.tooltipSide}>{props.description ?? props.label}</TooltipPopup>
     </Tooltip>
   );
 }

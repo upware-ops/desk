@@ -16,13 +16,14 @@ import {
   useRightPanelStore,
   type RightPanelSurface,
 } from "~/rightPanelStore";
-import { Button } from "~/components/ui/button";
+import { Button } from "~/components/ui/button-clean";
+import { IconButton } from "~/components/ui/icon-button-clean";
 import { DiscoveryList } from "~/components/ui/discovery-list";
 import { Dialog } from "~/components/ui/dialog";
-import { Popover, PopoverPopup, PopoverTrigger } from "~/components/ui/popover";
+import { Popover } from "~/components/ui/popover-clean";
 import { WizardPopup } from "~/components/ui/wizard";
-import { Spinner } from "~/components/ui/spinner";
-import { Tooltip, TooltipPopup, TooltipTrigger } from "~/components/ui/tooltip";
+import { Spinner } from "~/components/ui/spinner-clean";
+import { Tooltip } from "~/components/ui/tooltip-clean";
 import { cn } from "~/lib/utils";
 import { focusPanelTerminalAfterClose } from "~/lib/terminalFocus";
 import {
@@ -325,7 +326,7 @@ export function DevicePanel(props: {
               error={loadError !== null}
             >
               {loadError !== null ? (
-                <Button size="sm" variant="outline" onClick={refreshState}>
+                <Button variant="secondary" onClick={refreshState}>
                   <T>Retry</T>
                 </Button>
               ) : null}
@@ -383,31 +384,27 @@ export function DevicePanel(props: {
                                 </span>
                               </div>
                               {device.booted && !device.physical ? (
-                                <Tooltip>
-                                  <TooltipTrigger
-                                    render={
-                                      <Button
-                                        variant="outline"
-                                        size="icon-sm"
-                                        disabled={
-                                          isStopping(device) ||
-                                          pendingDeviceKey === deviceKey(device)
-                                        }
-                                        aria-label={gt("Stop {name}", { name: device.name })}
-                                        onClick={() => void stopDevices([device])}
-                                      />
+                                <Tooltip
+                                  content={gt("Stop", {
+                                    $context: "verb, powers off a running device",
+                                  })}
+                                >
+                                  <IconButton
+                                    variant="secondary"
+                                    icon={isStopping(device) ? <Spinner /> : <Square />}
+                                    label={gt("Stop {name}", { name: device.name })}
+                                    title=""
+                                    disabled={
+                                      isStopping(device) || pendingDeviceKey === deviceKey(device)
                                     }
-                                  >
-                                    {isStopping(device) ? <Spinner size="xs" /> : <Square />}
-                                  </TooltipTrigger>
-                                  <TooltipPopup>
-                                    {gt("Stop", { $context: "verb, powers off a running device" })}
-                                  </TooltipPopup>
+                                    onClick={() => void stopDevices([device])}
+                                  />
                                 </Tooltip>
                               ) : null}
                               <Button
-                                variant="outline"
-                                size="sm"
+                                variant="secondary"
+                                icon={device.booted ? <ArrowUpRight /> : <Play />}
+                                loading={pendingDeviceKey === deviceKey(device)}
                                 disabled={pendingDeviceKey !== null || isStopping(device)}
                                 aria-label={
                                   device.booted
@@ -416,13 +413,6 @@ export function DevicePanel(props: {
                                 }
                                 onClick={() => void selectDevice(deviceKey(device))}
                               >
-                                {pendingDeviceKey === deviceKey(device) ? (
-                                  <Spinner size="xs" />
-                                ) : device.booted ? (
-                                  <ArrowUpRight />
-                                ) : (
-                                  <Play />
-                                )}
                                 {device.booted
                                   ? gt("Open", { $context: "verb, opens a running device" })
                                   : gt("Start", { $context: "verb, boots a device" })}
@@ -453,16 +443,14 @@ export function DevicePanel(props: {
                     )}
                   >
                     <Button
-                      variant="outline"
-                      size="sm"
+                      variant="secondary"
                       onClick={() => void list({ environmentId, input: {} })}
                     >
                       <T>Refresh devices</T>
                     </Button>
                     {stoppable.length > 0 ? (
                       <Button
-                        variant="outline"
-                        size="sm"
+                        variant="secondary"
                         disabled={stoppable.every(isStopping)}
                         onClick={() =>
                           void stopDevices(stoppable.filter((device) => !isStopping(device)))
@@ -496,14 +484,12 @@ function DeviceNotice(props: { readonly onDismiss: () => void; readonly children
       >
         {props.children}
       </div>
-      <Button
-        size="icon-xs"
-        variant="ghost"
-        aria-label={gt("Dismiss device error")}
+      <IconButton
+        size="sm"
+        icon={<X />}
+        label={gt("Dismiss device error")}
         onClick={props.onDismiss}
-      >
-        <X />
-      </Button>
+      />
     </div>
   );
 }
@@ -550,7 +536,7 @@ function DeviceDiscoveryWarning(props: {
       <span className="ml-auto flex shrink-0 items-center gap-0.5">
         {platforms.length > 0 ? (
           <Button
-            size="micro"
+            size="sm"
             variant="ghost"
             disabled={retrying}
             aria-label={gt("Retry device discovery on {host}", { host: props.label })}
@@ -562,30 +548,32 @@ function DeviceDiscoveryWarning(props: {
             {retrying ? gt("Retrying…") : gt("Retry")}
           </Button>
         ) : null}
-        <Popover open={open} onOpenChange={setOpen}>
-          <PopoverTrigger
+        <span className="relative">
+          <Button
+            size="sm"
+            variant="ghost"
             aria-label={gt("Details for {host}", { host: props.label })}
-            render={<Button size="micro" variant="ghost" />}
+            aria-haspopup="dialog"
+            aria-expanded={open}
+            onClick={() => setOpen(!open)}
           >
             <T>Details</T>
-          </PopoverTrigger>
-          <PopoverPopup side="bottom" align="end" width="lg" padding="compact">
+          </Button>
+          <Popover open={open} onClose={() => setOpen(false)} side="bottom" align="end" width={384}>
             <p className="whitespace-pre-wrap break-words font-mono text-xs text-muted-foreground">
               {props.detail}
             </p>
-          </PopoverPopup>
-        </Popover>
-        <Button
-          size="icon-micro"
-          variant="ghost"
-          aria-label={gt("Dismiss device warning for {host}", { host: props.label })}
+          </Popover>
+        </span>
+        <IconButton
+          size="sm"
+          icon={<X />}
+          label={gt("Dismiss device warning for {host}", { host: props.label })}
           onClick={() => {
             setOpen(false);
             setDismissedCause(cause);
           }}
-        >
-          <X />
-        </Button>
+        />
       </span>
     </div>
   );

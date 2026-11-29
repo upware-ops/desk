@@ -1,7 +1,7 @@
 import type { DeviceServiceState, EnvironmentId } from "@desk/contracts";
 import { T, useGT } from "gt-react";
 import { useState } from "react";
-import { Button } from "~/components/ui/button";
+import { Button } from "~/components/ui/button-clean";
 import { deviceEnvironment } from "~/state/device";
 import { useAtomCommand } from "~/state/use-atom-command";
 
@@ -49,8 +49,8 @@ export function DeviceHostUpdates({
             </div>
             {failed && state.supportsHostRetry ? (
               <Button
-                size="compact"
-                variant="outline"
+                size="sm"
+                variant="secondary"
                 disabled={pending !== null}
                 onClick={() => {
                   setPending(host.id);
