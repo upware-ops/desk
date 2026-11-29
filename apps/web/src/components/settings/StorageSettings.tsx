@@ -25,7 +25,7 @@ import { msg, T, useGT, useMessages, Var } from "gt-react";
 import { m, type MessageResolver } from "../../i18n/messages";
 
 import { Input } from "../ui/input";
-import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
+import { Select } from "../ui/select-clean";
 import { Switch } from "../ui/switch-clean";
 import {
   NumberField,
@@ -674,37 +674,22 @@ export function WorktreeCleanupSection() {
             mixed={mixedModes}
             control={
               <Select
+                size="sm"
+                aria-label={gt("Automatic worktree cleanup")}
                 value={mixedModes ? null : mode}
-                onValueChange={(next) => {
+                placeholder={gt("Mixed")}
+                options={[
+                  { value: "inherit", label: gt("Inherit") },
+                  { value: "off", label: gt("Off") },
+                  { value: "custom", label: gt("Custom") },
+                ]}
+                onChange={(next) => {
                   if (next === "inherit") clearSettings(["worktreeCleanup"]);
                   else if (next === "off") updateSettings({ worktreeCleanup: { mode: "off" } });
                   else if (next === "custom")
                     updateSettings({ worktreeCleanup: { mode: "custom", rules: {} } });
                 }}
-              >
-                <SelectTrigger size="sm" aria-label={gt("Automatic worktree cleanup")}>
-                  <SelectValue>
-                    {mixedModes
-                      ? gt("Mixed")
-                      : mode === "inherit"
-                        ? gt("Inherit")
-                        : mode === "off"
-                          ? gt("Off")
-                          : gt("Custom")}
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectPopup align="end" alignItemWithTrigger={false}>
-                  <SelectItem value="inherit">
-                    <T>Inherit</T>
-                  </SelectItem>
-                  <SelectItem value="off">
-                    <T>Off</T>
-                  </SelectItem>
-                  <SelectItem value="custom">
-                    <T>Custom</T>
-                  </SelectItem>
-                </SelectPopup>
-              </Select>
+              />
             }
           />
         )}
@@ -837,8 +822,15 @@ export function WorktreeCleanupSection() {
                   serverScoped={!isProjectScope}
                   control={
                     <Select
+                      size="sm"
+                      aria-label={gt("Keep worktrees with local changes")}
                       value={ruleStatus("worktreeKeepWhen") ? null : settings.worktreeKeepWhen}
-                      onValueChange={(next) => {
+                      placeholder={gt("Mixed")}
+                      options={Object.entries(KEEP_WHEN_LABELS).map(([value, label]) => ({
+                        value,
+                        label: messages(label),
+                      }))}
+                      onChange={(next) => {
                         if (
                           next === "any-local-files" ||
                           next === "uncommitted-changes" ||
@@ -846,26 +838,7 @@ export function WorktreeCleanupSection() {
                         )
                           updateWorktree({ worktreeKeepWhen: next });
                       }}
-                    >
-                      <SelectTrigger size="sm" aria-label={gt("Keep worktrees with local changes")}>
-                        <SelectValue>
-                          {ruleStatus("worktreeKeepWhen")
-                            ? gt("Mixed")
-                            : messages(KEEP_WHEN_LABELS[settings.worktreeKeepWhen])}
-                        </SelectValue>
-                      </SelectTrigger>
-                      <SelectPopup align="end" alignItemWithTrigger={false}>
-                        <SelectItem value="any-local-files">
-                          <T>Any local files</T>
-                        </SelectItem>
-                        <SelectItem value="uncommitted-changes">
-                          <T>Uncommitted changes</T>
-                        </SelectItem>
-                        <SelectItem value="tracked-changes">
-                          <T>Edited tracked files</T>
-                        </SelectItem>
-                      </SelectPopup>
-                    </Select>
+                    />
                   }
                 />
               )}

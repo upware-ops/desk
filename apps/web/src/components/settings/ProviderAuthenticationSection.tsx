@@ -24,7 +24,7 @@ import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
-import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
+import { Select } from "../ui/select-clean";
 import { SettingsRow } from "./settingsLayout";
 import { RedactedSensitiveText } from "./RedactedSensitiveText";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
@@ -207,27 +207,20 @@ export function ProviderAuthenticationSection({
         <div className="flex min-w-0 flex-wrap items-center gap-1.5">
           {!active && (auth?.methods?.length ?? 0) > 1 ? (
             <Select
+              size="sm"
+              aria-label={gt("Sign-in method")}
+              className="w-44"
               value={auth?.methods?.some((method) => method.id === methodId) ? methodId : ""}
               disabled={disabled}
-              onValueChange={(value) => setMethodId(value ?? "")}
-            >
-              <SelectTrigger size="sm" aria-label={gt("Sign-in method")} className="w-44">
-                <SelectValue>
-                  {auth?.methods?.find((method) => method.id === methodId)?.name ??
-                    gt("Provider default")}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectPopup>
-                <SelectItem value="">
-                  <T>Provider default</T>
-                </SelectItem>
-                {auth?.methods?.map((method) => (
-                  <SelectItem key={method.id} value={method.id}>
-                    {method.name}
-                  </SelectItem>
-                ))}
-              </SelectPopup>
-            </Select>
+              options={[
+                { value: "", label: gt("Provider default") },
+                ...(auth?.methods ?? []).map((method) => ({
+                  value: method.id,
+                  label: method.name,
+                })),
+              ]}
+              onChange={setMethodId}
+            />
           ) : null}
           {url ? (
             <>

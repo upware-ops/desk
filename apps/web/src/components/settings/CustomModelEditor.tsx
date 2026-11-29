@@ -7,7 +7,7 @@ import type { CustomModelDefinition } from "@desk/shared/model";
 import { cn } from "../../lib/utils";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
-import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
+import { Select } from "../ui/select-clean";
 import { Switch } from "../ui/switch-clean";
 import {
   DESCRIPTOR_PRESETS_BY_KIND,
@@ -208,28 +208,20 @@ export function CustomModelEditor({
         </span>
         {presets.length > 0 ? (
           <Select
+            size="sm"
+            className="w-40"
+            aria-label={gt("Option id")}
             value={idSelectValue(descriptor)}
-            onValueChange={(value) => applyPresetId(descriptor, value)}
-          >
-            <SelectTrigger size="compact" className="w-40" aria-label={gt("Option id")}>
-              <SelectValue>
-                {idSelectValue(descriptor) === CUSTOM_ID_VALUE ? gt("Custom…") : descriptor.id}
-              </SelectValue>
-            </SelectTrigger>
-            <SelectPopup align="start" alignItemWithTrigger={false}>
-              {presets.map((preset) => (
-                <SelectItem key={preset.id} value={preset.id}>
-                  <span className="flex items-baseline gap-2">
-                    <code className="font-mono text-xs">{preset.id}</code>
-                    <span className="text-muted-foreground">{preset.label}</span>
-                  </span>
-                </SelectItem>
-              ))}
-              <SelectItem value={CUSTOM_ID_VALUE}>
-                <T>Custom…</T>
-              </SelectItem>
-            </SelectPopup>
-          </Select>
+            options={[
+              ...presets.map((preset) => ({
+                value: preset.id,
+                label: preset.id,
+                description: preset.label,
+              })),
+              { value: CUSTOM_ID_VALUE, label: gt("Custom…") },
+            ]}
+            onChange={(value) => applyPresetId(descriptor, value)}
+          />
         ) : null}
         {idSelectValue(descriptor) === CUSTOM_ID_VALUE ? (
           <Input
@@ -252,27 +244,18 @@ export function CustomModelEditor({
           aria-label={gt("Option label")}
         />
         <Select
+          size="sm"
+          className="w-24"
+          aria-label={gt("Option type")}
           value={descriptor.type}
-          onValueChange={(value) =>
+          options={[
+            { value: "select", label: gt("Choices") },
+            { value: "boolean", label: gt("Toggle", { $context: "noun, on/off option type" }) },
+          ]}
+          onChange={(value) =>
             updateDescriptor(descriptor.key, { type: value === "boolean" ? "boolean" : "select" })
           }
-        >
-          <SelectTrigger size="compact" className="w-24" aria-label={gt("Option type")}>
-            <SelectValue>
-              {descriptor.type === "boolean"
-                ? gt("Toggle", { $context: "noun, on/off option type" })
-                : gt("Choices")}
-            </SelectValue>
-          </SelectTrigger>
-          <SelectPopup align="end" alignItemWithTrigger={false}>
-            <SelectItem value="select">
-              <T>Choices</T>
-            </SelectItem>
-            <SelectItem value="boolean">
-              {gt("Toggle", { $context: "noun, on/off option type" })}
-            </SelectItem>
-          </SelectPopup>
-        </Select>
+        />
         <Button
           size="icon-micro"
           variant="ghost-muted"
@@ -338,24 +321,18 @@ export function CustomModelEditor({
             <T>Options shown in the composer</T>
           </span>
           {startFromCandidates.length > 0 ? (
-            <Select value={START_FROM_NONE} onValueChange={handleStartFrom}>
-              <SelectTrigger
-                size="compact"
-                className="w-44"
-                aria-label={gt("Copy options from a built-in model")}
-              >
-                <SelectValue>
-                  <T>Copy from…</T>
-                </SelectValue>
-              </SelectTrigger>
-              <SelectPopup align="end" alignItemWithTrigger={false}>
-                {startFromCandidates.map((model) => (
-                  <SelectItem key={model.slug} value={model.slug}>
-                    {model.name}
-                  </SelectItem>
-                ))}
-              </SelectPopup>
-            </Select>
+            <Select
+              size="sm"
+              className="w-44"
+              aria-label={gt("Copy options from a built-in model")}
+              value={null}
+              placeholder={gt("Copy from…")}
+              options={startFromCandidates.map((model) => ({
+                value: model.slug,
+                label: model.name,
+              }))}
+              onChange={handleStartFrom}
+            />
           ) : null}
         </div>
         {draft.descriptors.length === 0 ? (

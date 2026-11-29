@@ -119,7 +119,7 @@ import {
   MenuTrigger,
 } from "../ui/menu";
 import {
-  Select,
+  Select as GroupedSelect,
   SelectGroup,
   SelectGroupLabel,
   SelectItem,
@@ -127,6 +127,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../ui/select";
+import { Select } from "../ui/select-clean";
 import { Switch } from "../ui/switch-clean";
 import { Textarea } from "../ui/textarea";
 import { toastManager } from "../ui/toast";
@@ -842,9 +843,21 @@ function AdvancedSpeechSettings({
         description={gt("Auto uses the environment’s GPU when it has one.")}
         control={
           <Select
+            size="sm"
+            aria-label={gt("Transcription hardware")}
+            className="max-w-72"
             value={supported.acceleration}
+            placeholder={gt("Selected GPU")}
             disabled={controlsDisabled}
-            onValueChange={(value) => {
+            options={[
+              { value: "auto", label: gt("Auto") },
+              { value: "cpu", label: gt("CPU") },
+              ...supported.gpuDevices.map((device) => ({
+                value: `gpu:${device.id}`,
+                label: device.name,
+              })),
+            ]}
+            onChange={(value) => {
               if (value)
                 void run(gt("Could not change transcription hardware"), () =>
                   runEnvironmentSpeech(
@@ -852,32 +865,7 @@ function AdvancedSpeechSettings({
                   ),
                 );
             }}
-          >
-            <SelectTrigger size="sm" aria-label={gt("Transcription hardware")} className="max-w-72">
-              <SelectValue>
-                {supported.acceleration === "auto"
-                  ? gt("Auto")
-                  : supported.acceleration === "cpu"
-                    ? gt("CPU")
-                    : (supported.gpuDevices.find(
-                        (device) => `gpu:${device.id}` === supported.acceleration,
-                      )?.name ?? gt("Selected GPU"))}
-              </SelectValue>
-            </SelectTrigger>
-            <SelectPopup align="end" alignItemWithTrigger={false}>
-              <SelectItem value="auto">
-                <T>Auto</T>
-              </SelectItem>
-              <SelectItem value="cpu">
-                <T>CPU</T>
-              </SelectItem>
-              {supported.gpuDevices.map((device) => (
-                <SelectItem key={device.id} value={`gpu:${device.id}`}>
-                  {device.name}
-                </SelectItem>
-              ))}
-            </SelectPopup>
-          </Select>
+          />
         }
       />
       <SettingsRow
@@ -885,9 +873,16 @@ function AdvancedSpeechSettings({
         description={gt("Release the model’s memory on the environment after it sits idle.")}
         control={
           <Select
+            size="sm"
+            aria-label={gt("Unload model")}
+            className="max-w-72"
             value={supported.modelUnloadTimeout}
             disabled={controlsDisabled}
-            onValueChange={(value) => {
+            options={(Object.keys(UNLOAD_LABELS) as SpeechModelUnloadTimeout[]).map((timeout) => ({
+              value: timeout,
+              label: messages(UNLOAD_LABELS[timeout]),
+            }))}
+            onChange={(value) => {
               if (value)
                 void run(gt("Could not change when the model unloads"), () =>
                   runEnvironmentSpeech(
@@ -898,18 +893,7 @@ function AdvancedSpeechSettings({
                   ),
                 );
             }}
-          >
-            <SelectTrigger size="sm" aria-label={gt("Unload model")} className="max-w-72">
-              <SelectValue>{messages(UNLOAD_LABELS[supported.modelUnloadTimeout])}</SelectValue>
-            </SelectTrigger>
-            <SelectPopup align="end" alignItemWithTrigger={false}>
-              {(Object.keys(UNLOAD_LABELS) as SpeechModelUnloadTimeout[]).map((timeout) => (
-                <SelectItem key={timeout} value={timeout}>
-                  {messages(UNLOAD_LABELS[timeout])}
-                </SelectItem>
-              ))}
-            </SelectPopup>
-          </Select>
+          />
         }
       />
     </AdvancedSettings>
@@ -1497,30 +1481,19 @@ export function VoiceSettingsPanel() {
           description={`${messages(SHORTCUT_MODES[settings.voiceShortcutMode].hint)}.`}
           control={
             <Select
+              size="sm"
+              aria-label={gt("Dictation shortcut mode")}
               value={settings.voiceShortcutMode}
-              onValueChange={(value) => {
+              options={(Object.keys(SHORTCUT_MODES) as VoiceShortcutMode[]).map((mode) => ({
+                value: mode,
+                label: messages(SHORTCUT_MODES[mode].label),
+                description: messages(SHORTCUT_MODES[mode].hint),
+              }))}
+              onChange={(value) => {
                 if (value)
                   void updateClientSettings({ voiceShortcutMode: value as VoiceShortcutMode });
               }}
-            >
-              <SelectTrigger size="sm" aria-label={gt("Dictation shortcut mode")}>
-                <SelectValue>
-                  {messages(SHORTCUT_MODES[settings.voiceShortcutMode].label)}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectPopup align="end" alignItemWithTrigger={false}>
-                {(Object.keys(SHORTCUT_MODES) as VoiceShortcutMode[]).map((mode) => (
-                  <SelectItem key={mode} value={mode}>
-                    <span className="flex flex-col">
-                      {messages(SHORTCUT_MODES[mode].label)}
-                      <span className="text-xs text-muted-foreground">
-                        {messages(SHORTCUT_MODES[mode].hint)}
-                      </span>
-                    </span>
-                  </SelectItem>
-                ))}
-              </SelectPopup>
-            </Select>
+            />
           }
         />
       </SettingsSection>
@@ -1538,7 +1511,7 @@ export function VoiceSettingsPanel() {
           }
           control={
             <div className="flex w-full min-w-0 items-center gap-1.5 @min-[32rem]/settings-row:w-auto">
-              <Select
+              <GroupedSelect
                 value={destinationValue}
                 onValueChange={(value) => {
                   if (!value) return;
@@ -1660,7 +1633,7 @@ export function VoiceSettingsPanel() {
                     </SelectItem>
                   ) : null}
                 </SelectPopup>
-              </Select>
+              </GroupedSelect>
               {destination.cloudProvider &&
                 chosenEnvironment &&
                 (canManageKey || destination.cloudProvider === "openrouter") && (
@@ -1853,8 +1826,14 @@ export function VoiceSettingsPanel() {
             }
             control={
               <Select
+                size="sm"
+                aria-label={gt("Cleanup instructions")}
                 value={settings.speechPostProcessingPrompt.mode}
-                onValueChange={(value) => {
+                options={[
+                  { value: "default", label: gt("Built-in") },
+                  { value: "custom", label: gt("Custom") },
+                ]}
+                onChange={(value) => {
                   if (value === "default" || value === "custom")
                     void updateClientSettings({
                       speechPostProcessingPrompt: {
@@ -1867,23 +1846,7 @@ export function VoiceSettingsPanel() {
                       },
                     });
                 }}
-              >
-                <SelectTrigger size="sm" aria-label={gt("Cleanup instructions")}>
-                  <SelectValue>
-                    {settings.speechPostProcessingPrompt.mode === "custom"
-                      ? gt("Custom")
-                      : gt("Built-in")}
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectPopup align="end" alignItemWithTrigger={false}>
-                  <SelectItem value="default">
-                    <T>Built-in</T>
-                  </SelectItem>
-                  <SelectItem value="custom">
-                    <T>Custom</T>
-                  </SelectItem>
-                </SelectPopup>
-              </Select>
+              />
             }
           >
             {settings.speechPostProcessingPrompt.mode === "custom" ? (

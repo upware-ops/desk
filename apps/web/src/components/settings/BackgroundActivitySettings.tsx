@@ -23,7 +23,7 @@ import {
   DialogPopup,
   DialogTitle,
 } from "../ui/dialog";
-import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
+import { Select } from "../ui/select-clean";
 import { Switch } from "../ui/switch-clean";
 import {
   backgroundActivityOverrideSettings,
@@ -142,8 +142,22 @@ function BackgroundActivityAdvancedDialog({
                 </p>
               </div>
               <Select
+                size="sm"
+                className="w-full sm:w-40"
+                aria-label={gt("Shared background policy")}
                 value={activeProfile}
-                onValueChange={(value) => {
+                options={[
+                  { value: "balanced", label: m(BACKGROUND_ACTIVITY_PROFILE_LABELS.balanced) },
+                  {
+                    value: "performance",
+                    label: m(BACKGROUND_ACTIVITY_PROFILE_LABELS.performance),
+                  },
+                  {
+                    value: "battery-saver",
+                    label: m(BACKGROUND_ACTIVITY_PROFILE_LABELS["battery-saver"]),
+                  },
+                ]}
+                onChange={(value) => {
                   if (
                     value === "balanced" ||
                     value === "performance" ||
@@ -154,26 +168,7 @@ function BackgroundActivityAdvancedDialog({
                     });
                   }
                 }}
-              >
-                <SelectTrigger
-                  size="sm"
-                  className="w-full sm:w-40"
-                  aria-label={gt("Shared background policy")}
-                >
-                  <SelectValue>{m(BACKGROUND_ACTIVITY_PROFILE_LABELS[activeProfile])}</SelectValue>
-                </SelectTrigger>
-                <SelectPopup align="end" alignItemWithTrigger={false}>
-                  <SelectItem hideIndicator value="balanced">
-                    {m(BACKGROUND_ACTIVITY_PROFILE_LABELS.balanced)}
-                  </SelectItem>
-                  <SelectItem hideIndicator value="performance">
-                    {m(BACKGROUND_ACTIVITY_PROFILE_LABELS.performance)}
-                  </SelectItem>
-                  <SelectItem hideIndicator value="battery-saver">
-                    {m(BACKGROUND_ACTIVITY_PROFILE_LABELS["battery-saver"])}
-                  </SelectItem>
-                </SelectPopup>
-              </Select>
+              />
             </div>
 
             <div className="flex flex-col gap-3 border-b px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
@@ -419,8 +414,27 @@ export function BackgroundActivitySettingsRow() {
       control={
         <>
           <Select
+            size="sm"
+            className="w-full sm:w-40"
+            aria-label={gt("Background activity profile")}
             value={mixedBackgroundActivity ? null : backgroundActivityProfileOption}
-            onValueChange={(value) => {
+            placeholder={gt("Mixed", { $context: "values differ across targets" })}
+            options={[
+              { value: "balanced", label: m(BACKGROUND_ACTIVITY_PROFILE_LABELS.balanced) },
+              { value: "performance", label: m(BACKGROUND_ACTIVITY_PROFILE_LABELS.performance) },
+              {
+                value: "battery-saver",
+                label: m(BACKGROUND_ACTIVITY_PROFILE_LABELS["battery-saver"]),
+              },
+              {
+                value: "advanced",
+                label: isEnvironmentScope
+                  ? m(BACKGROUND_ACTIVITY_PROFILE_OPTION_LABELS.advanced)
+                  : gt("Advanced (one environment)"),
+                disabled: !isEnvironmentScope,
+              },
+            ]}
+            onChange={(value) => {
               if (value === "advanced") {
                 if (isEnvironmentScope) setBackgroundActivityDialogOpen(true);
                 return;
@@ -429,37 +443,7 @@ export function BackgroundActivitySettingsRow() {
                 updateSettings(backgroundActivityProfileSettings(value));
               }
             }}
-          >
-            <SelectTrigger
-              size="sm"
-              className="w-full sm:w-40"
-              aria-label={gt("Background activity profile")}
-            >
-              <SelectValue>
-                {(value: BackgroundActivityProfileOption | null) =>
-                  value === null
-                    ? gt("Mixed", { $context: "values differ across targets" })
-                    : m(BACKGROUND_ACTIVITY_PROFILE_OPTION_LABELS[value])
-                }
-              </SelectValue>
-            </SelectTrigger>
-            <SelectPopup align="end" alignItemWithTrigger={false}>
-              <SelectItem hideIndicator value="balanced">
-                {m(BACKGROUND_ACTIVITY_PROFILE_LABELS.balanced)}
-              </SelectItem>
-              <SelectItem hideIndicator value="performance">
-                {m(BACKGROUND_ACTIVITY_PROFILE_LABELS.performance)}
-              </SelectItem>
-              <SelectItem hideIndicator value="battery-saver">
-                {m(BACKGROUND_ACTIVITY_PROFILE_LABELS["battery-saver"])}
-              </SelectItem>
-              <SelectItem hideIndicator value="advanced" disabled={!isEnvironmentScope}>
-                {isEnvironmentScope
-                  ? m(BACKGROUND_ACTIVITY_PROFILE_OPTION_LABELS.advanced)
-                  : gt("Advanced (one environment)")}
-              </SelectItem>
-            </SelectPopup>
-          </Select>
+          />
           {backgroundActivityProfileOption === "advanced" && isEnvironmentScope ? (
             <SharedTooltipTrigger
               render={

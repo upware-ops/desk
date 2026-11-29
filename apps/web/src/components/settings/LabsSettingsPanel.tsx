@@ -13,7 +13,7 @@ import { hasCloudPublicConfig } from "~/cloud/publicConfig";
 import { useDeskConnectAuthPrompt } from "../clerk/useDeskConnectAuthPrompt";
 import { Button } from "../ui/button";
 import { NumberField, NumberFieldGroup, NumberFieldInput } from "../ui/number-field";
-import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
+import { Select } from "../ui/select-clean";
 import { Switch } from "../ui/switch-clean";
 import { commitNumberFieldOnEnter } from "./commitNumberFieldOnEnter";
 import { ScopedSwitch } from "./ScopedSwitch";
@@ -443,26 +443,20 @@ function AgentFeedbackRow() {
       }
       control={
         <Select
+          size="sm"
+          className="w-full sm:w-40"
+          aria-label={gt("Agent feedback")}
           value={mixed ? null : settings.agentFeedback.mode}
-          onValueChange={(mode) => {
-            if (mode !== null) updateSettings({ agentFeedback: { mode } });
+          placeholder={gt("Mixed")}
+          options={AGENT_FEEDBACK_MODES.map((mode) => ({
+            value: mode,
+            label: m(AGENT_FEEDBACK_MODE_LABELS[mode]),
+          }))}
+          onChange={(value) => {
+            const mode = AGENT_FEEDBACK_MODES.find((candidate) => candidate === value);
+            if (mode) updateSettings({ agentFeedback: { mode } });
           }}
-        >
-          <SelectTrigger size="sm" className="w-full sm:w-40" aria-label={gt("Agent feedback")}>
-            <SelectValue>
-              {(mode: AgentFeedbackMode | null) =>
-                mode === null ? gt("Mixed") : m(AGENT_FEEDBACK_MODE_LABELS[mode])
-              }
-            </SelectValue>
-          </SelectTrigger>
-          <SelectPopup align="end" alignItemWithTrigger={false}>
-            {AGENT_FEEDBACK_MODES.map((mode) => (
-              <SelectItem key={mode} hideIndicator value={mode}>
-                {m(AGENT_FEEDBACK_MODE_LABELS[mode])}
-              </SelectItem>
-            ))}
-          </SelectPopup>
-        </Select>
+        />
       }
     />
   );

@@ -22,7 +22,7 @@ import { DraftInput } from "../ui/draft-input";
 import { Input } from "../ui/input";
 import { SecretInput } from "./SecretInput";
 import { SecretSourceInput, useSecretSources } from "./SecretSourceInput";
-import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
+import { Select } from "../ui/select-clean";
 import { Switch } from "../ui/switch-clean";
 import { Textarea } from "../ui/textarea";
 import type { ProviderClientDefinition } from "@desk/provider-core/client";
@@ -617,40 +617,31 @@ function ProviderSettingsSelect({
   field,
   value,
   inputId,
-  size,
   className,
   onChange,
 }: {
   readonly field: ProviderSettingsFieldModel;
   readonly value: unknown;
   readonly inputId: string;
-  readonly size: "sm" | "xs";
-  readonly className?: string | undefined;
+  readonly className: string;
   readonly onChange: ProviderSettingsFormProps["onChange"];
 }) {
   const options = field.options ?? [];
   const fallback = options[0]?.value ?? "";
   const current = readSelectValue(value, field.key, options);
-  const label = options.find((option) => option.value === current)?.label ?? current;
   return (
     <Select
+      id={inputId}
+      size="sm"
+      className={className}
+      aria-label={field.label}
       value={current}
-      onValueChange={(next) => {
-        if (typeof next !== "string") return;
+      placeholder={current}
+      options={options.map((option) => ({ value: option.value, label: option.label }))}
+      onChange={(next) => {
         onChange(nextProviderConfigWithFieldValue(value, field, next === fallback ? "" : next));
       }}
-    >
-      <SelectTrigger id={inputId} size={size} className={className} aria-label={field.label}>
-        <SelectValue>{label}</SelectValue>
-      </SelectTrigger>
-      <SelectPopup align="start" alignItemWithTrigger={false}>
-        {options.map((option) => (
-          <SelectItem key={option.value} value={option.value}>
-            {option.label}
-          </SelectItem>
-        ))}
-      </SelectPopup>
-    </Select>
+    />
   );
 }
 
@@ -759,7 +750,6 @@ function ProviderSettingsFieldRow({
           field={field}
           value={value}
           inputId={inputId}
-          size="sm"
           className="w-full max-w-full @min-[32rem]/settings-row:w-56"
           onChange={onChange}
         />
@@ -860,7 +850,6 @@ function ProviderSettingsFieldRow({
             field={field}
             value={value}
             inputId={inputId}
-            size="sm"
             className={cn("w-full", variant === "card" && "mt-1.5")}
             onChange={onChange}
           />
