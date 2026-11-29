@@ -79,7 +79,7 @@ import { readLocalApi } from "~/localApi";
 import { useStableCallback } from "~/hooks/useStableCallback";
 import { Button } from "~/components/ui/button";
 import { AndroidIcon, AppleIcon } from "~/components/Icons";
-import { Kbd } from "~/components/ui/kbd";
+import { Kbd } from "~/components/ui/kbd-clean";
 import {
   Menu,
   MenuItem,
