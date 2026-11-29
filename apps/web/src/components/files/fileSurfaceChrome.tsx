@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
 
 import { T, useGT } from "gt-react";
-import { Spinner } from "~/components/ui/spinner";
-import { Button } from "~/components/ui/button";
-import { Toggle } from "~/components/ui/toggle";
+import { Button } from "~/components/ui/button-clean";
+import { IconButton } from "~/components/ui/icon-button-clean";
+import { Spinner } from "~/components/ui/spinner-clean";
+import { Tooltip } from "~/components/ui/tooltip-clean";
 import { DIFF_SURFACE_THEME_UNSAFE_CSS } from "~/lib/diffRendering";
 import { cn } from "~/lib/utils";
-import { SharedTooltipTrigger } from "~/components/ui/shared-tooltip";
 
 export const FILE_SURFACE_SUBHEADER_CLASS =
   "flex h-10 min-h-10 shrink-0 items-center gap-2 border-b border-border/60 bg-background px-3 in-data-[preview-panel-mode=inline]:mb-3 in-data-[preview-panel-mode=inline]:h-7 in-data-[preview-panel-mode=inline]:min-h-7 in-data-[preview-panel-mode=inline]:border-b-transparent";
@@ -66,38 +66,18 @@ export function FileSurfaceAction(props: {
   readonly onPress: () => void;
   readonly children: ReactNode;
 }) {
-  const pressed = props.pressed;
   return (
-    <SharedTooltipTrigger
-      render={
-        pressed === undefined ? (
-          <Button
-            type="button"
-            className="shrink-0"
-            disabled={props.disabled ?? false}
-            onClick={props.onPress}
-            aria-label={props.label}
-            variant="ghost"
-            size="icon-sm"
-          >
-            {props.children}
-          </Button>
-        ) : (
-          <Toggle
-            className="shrink-0"
-            pressed={pressed}
-            disabled={props.disabled ?? false}
-            onPressedChange={props.onPress}
-            aria-label={props.label}
-            variant="ghost"
-            size="sm"
-          >
-            {props.children}
-          </Toggle>
-        )
-      }
-      label={props.label}
-    />
+    <Tooltip content={props.label}>
+      <IconButton
+        className="shrink-0"
+        icon={props.children}
+        label={props.label}
+        title=""
+        {...(props.pressed === undefined ? {} : { pressed: props.pressed })}
+        disabled={props.disabled ?? false}
+        onClick={props.onPress}
+      />
+    </Tooltip>
   );
 }
 
@@ -123,7 +103,7 @@ export function FileSurfaceLoading(props: { readonly className?: string }) {
         props.className,
       )}
     >
-      <Spinner size="lg" />
+      <Spinner size={20} />
     </div>
   );
 }
@@ -139,13 +119,9 @@ export function FileSurfaceFailure(props: {
     >
       <p className="text-destructive">{props.message}</p>
       {props.onRetry ? (
-        <button
-          type="button"
-          onClick={props.onRetry}
-          className="rounded-md border border-input px-2.5 py-1 text-xs text-foreground hover:bg-accent focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-        >
+        <Button variant="secondary" size="sm" onClick={props.onRetry}>
           <T>Try again</T>
-        </button>
+        </Button>
       ) : null}
     </div>
   );
