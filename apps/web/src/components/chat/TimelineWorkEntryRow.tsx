@@ -47,6 +47,7 @@ import {
   RotateCcwIcon,
 } from "lucide-react";
 import { Button, InlineButton } from "../ui/button";
+import { Button as CleanButton } from "../ui/button-clean";
 import { useAssetUrls } from "../../assets/assetUrls";
 import { observeResize } from "../../lib/observeResize";
 import { useThreadShell } from "../../state/entities";
@@ -409,15 +410,14 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
         ) : null}
         {retryRunId !== null && onRetryWorkspacePreparation ? (
           <div className="ms-7 pb-1">
-            <Button
-              type="button"
-              size="xs"
-              variant="outline"
+            <CleanButton
+              size="sm"
+              variant="secondary"
+              icon={<RotateCcwIcon aria-hidden />}
               onClick={() => onRetryWorkspacePreparation(retryRunId)}
             >
-              <RotateCcwIcon aria-hidden />
               <T>Retry</T>
-            </Button>
+            </CleanButton>
           </div>
         ) : null}
       </WorkLogRow>
