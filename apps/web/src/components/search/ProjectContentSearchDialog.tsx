@@ -18,7 +18,7 @@ import { readEnvironmentScope } from "~/state/session";
 
 import { PierreEntryIcon } from "../chat/PierreEntryIcon";
 import { CommandPaletteContent } from "../CommandPaletteContent";
-import { ScrollArea } from "../ui/scroll-area";
+import { ScrollArea } from "../ui/scroll-area-clean";
 import { HighlightedSearchLine } from "./HighlightedSearchLine";
 
 interface ProjectContentSearchDialogProps {
@@ -274,7 +274,7 @@ function OpenContentSearchDialog(props: {
           />
         )
       ) : (
-        <ScrollArea className="min-h-0 flex-1" scrollFade>
+        <ScrollArea className="min-h-0 flex-1" fade>
           <div className="py-2">
             {groups.map((group) => {
               const path = splitPath(group.path);
