@@ -17,7 +17,7 @@ import { projectCloneProgressSummary } from "@desk/client-runtime/contract-label
 import { dismissProjectFileCopy, useProjectFileCopy } from "../../lib/addProjectToMachine";
 import { type ComposerBannerStackItem } from "./ComposerBannerStack";
 import { useAtomCommand } from "../../state/use-atom-command";
-import { Button } from "../ui/button";
+import { Button } from "~/components/ui/button-clean";
 /**
  * A project still being cloned or copied into place: the composer banner with its cancel,
  * retry, and remove actions, and the reason sending waits until it is done.
@@ -84,8 +84,8 @@ export function useProjectCloneBanner(activeProjectRef: ScopedProjectRef | null)
         description: projectCloneProgressSummary(activeProjectClone, messages),
         actions: (
           <Button
-            size="xs"
             variant="ghost"
+            size="sm"
             onClick={() =>
               void runProjectCloneActionStable(m(msg("Failed to cancel clone")), () =>
                 cancelProjectClone({ environmentId, input: { projectId } }),
@@ -109,15 +109,15 @@ export function useProjectCloneBanner(activeProjectRef: ScopedProjectRef | null)
       actions: (
         <>
           <Button
-            size="xs"
             variant="ghost"
+            size="sm"
             onClick={() => void removeClonedProject({ environmentId, projectId })}
           >
             <T>Remove project</T>
           </Button>
           <Button
-            size="xs"
             variant="ghost"
+            size="sm"
             onClick={() =>
               void runProjectCloneActionStable(m(msg("Failed to retry clone")), () =>
                 retryProjectClone({ environmentId, input: { projectId } }),
