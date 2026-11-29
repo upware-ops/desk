@@ -11,7 +11,7 @@ import { isElectron } from "../../env";
 import { StandalonePage, StandalonePageHeader } from "../ui/standalone-page";
 import { resolveClerkSignInProps } from "../clerk/authRedirect";
 import { retryClerkLoad, useClerkLoadFailed } from "../clerk/clerkLoadFailure";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 
 const invalidLinkMessage = {
   context: msg("Authorization request"),
@@ -89,13 +89,13 @@ export function ConnectCliAuthorizeSurface() {
       />
       {loadFailed ? (
         <div className="mt-6">
-          <Button type="button" onClick={retryClerkLoad}>
+          <Button onClick={retryClerkLoad}>
             <T>Retry sign-in</T>
           </Button>
         </div>
       ) : isLoaded && !isSignedIn ? (
         <div className="mt-6">
-          <Button type="button" onClick={openSignIn}>
+          <Button onClick={openSignIn}>
             <T>Sign in</T>
           </Button>
         </div>

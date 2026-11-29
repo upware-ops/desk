@@ -29,10 +29,10 @@ import {
 } from "./ConnectAgentSurface.logic";
 import { runtimeModeConfig } from "../chat/runtimeModeConfig";
 import { Alert, AlertDescription } from "../ui/alert";
-import { Button } from "../ui/button";
-import { Input } from "../ui/input";
+import { Button } from "../ui/button-clean";
 import { RadioGroup } from "../ui/radio-group";
-import { Spinner } from "../ui/spinner";
+import { Spinner } from "../ui/spinner-clean";
+import { TextField } from "../ui/text-field-clean";
 import { StandalonePage, StandalonePageHeader } from "../ui/standalone-page";
 
 export const accessConfig: Record<
@@ -234,7 +234,9 @@ export function McpConsent({
           title={gt("Checking the sign-in request")}
           description={gt("One moment while this environment verifies the agent's request.")}
         />
-        <Spinner className="mt-6" size="lg" tone="muted" />
+        <div className="mt-6 text-muted-foreground">
+          <Spinner size={20} label={gt("Loading")} />
+        </div>
       </StandalonePage>
     );
   }
@@ -333,29 +335,24 @@ export function McpConsent({
         }}
       >
         {acceptsCode ? (
-          <div className="space-y-2">
-            <label className="text-sm font-medium" htmlFor="connect-agent-pairing-code">
-              <T>Sign-in code</T>
-            </label>
-            <Input
-              id="connect-agent-pairing-code"
-              autoCapitalize="none"
-              autoComplete="one-time-code"
-              autoCorrect="off"
-              disabled={pending !== null}
-              nativeInput
-              onChange={(event) => setPairingCode(event.currentTarget.value)}
-              placeholder={gt("Paste a code")}
-              spellCheck={false}
-              value={pairingCode}
-            />
-            <p className="text-xs text-muted-foreground">
+          <TextField
+            id="connect-agent-pairing-code"
+            label={<T>Sign-in code</T>}
+            hint={
               <T>
                 Get one from Use Desk in another app (MCP), Settings → Sharing & access, or{" "}
                 <code>desk auth pairing create</code> on this machine.
               </T>
-            </p>
-          </div>
+            }
+            autoCapitalize="none"
+            autoComplete="one-time-code"
+            autoCorrect="off"
+            disabled={pending !== null}
+            onChange={(event) => setPairingCode(event.currentTarget.value)}
+            placeholder={gt("Paste a code")}
+            spellCheck={false}
+            value={pairingCode}
+          />
         ) : null}
 
         {codeAccess ? (
@@ -400,7 +397,7 @@ export function McpConsent({
         ) : null}
 
         <div className="flex flex-wrap gap-2">
-          <Button disabled={!canApprove} type="submit">
+          <Button disabled={!canApprove} loading={pending === "approve"} type="submit">
             {pending === "approve"
               ? gt("Approving…")
               : approveLevel === null
@@ -409,9 +406,9 @@ export function McpConsent({
           </Button>
           <Button
             disabled={pending !== null}
+            loading={pending === "deny"}
             onClick={() => void decide("deny", details)}
-            type="button"
-            variant="outline"
+            variant="secondary"
           >
             {pending === "deny" ? gt("Denying…") : gt("Deny")}
           </Button>
