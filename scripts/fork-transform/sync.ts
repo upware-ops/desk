@@ -98,6 +98,7 @@ export const sync = (
   }
   const tool = resolve(`HEAD:${TOOL}`);
   const target = upstreamTarget(options.to);
+  log(`upstream ${target}`);
   const previous = tip === undefined ? undefined : mirroredUpstream(tip);
   if (tip !== undefined && !/^[0-9a-f]{40}$/.test(previous ?? "")) {
     throw new Error(`${ref} does not end in a mirror commit with an ${TRAILER} trailer`);
