@@ -90,7 +90,7 @@ import { Button } from "../ui/button";
 import { DraftInput } from "../ui/draft-input";
 import { NumberField, NumberFieldGroup, NumberFieldInput } from "../ui/number-field";
 import {
-  Select,
+  Select as GroupedSelect,
   SelectGroup,
   SelectGroupLabel,
   SelectItem,
@@ -98,6 +98,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../ui/select";
+import { Select } from "../ui/select-clean";
 import { Switch } from "../ui/switch-clean";
 import {
   getClientSettings,
@@ -395,7 +396,7 @@ function BrowserViewportSetting({ disabled }: { readonly disabled: boolean }) {
       }
       control={
         <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
-          <Select
+          <GroupedSelect
             value={viewportSelectValue(viewport)}
             onValueChange={selectViewport}
             disabled={disabled}
@@ -430,7 +431,7 @@ function BrowserViewportSetting({ disabled }: { readonly disabled: boolean }) {
                 ))}
               </SelectGroup>
             </SelectPopup>
-          </Select>
+          </GroupedSelect>
 
           {sized ? (
             <div className="flex min-w-0 items-center gap-1">
@@ -524,28 +525,21 @@ function BrowserZoomSetting({ disabled }: { readonly disabled: boolean }) {
       }
       control={
         <Select
+          size="sm"
+          className="w-full sm:w-40"
+          aria-label={gt("Default browser zoom")}
           disabled={disabled}
           value={String(zoomFactor)}
-          onValueChange={(value) => {
+          placeholder={zoomLabel(zoomFactor)}
+          options={PREVIEW_ZOOM_LEVELS.map((level) => ({
+            value: String(level),
+            label: zoomLabel(level),
+          }))}
+          onChange={(value) => {
             const next = PREVIEW_ZOOM_LEVELS.find((level) => String(level) === value);
             if (next !== undefined) updateSettings({ browserDefaultZoomFactor: next });
           }}
-        >
-          <SelectTrigger
-            size="sm"
-            className="w-full sm:w-40"
-            aria-label={gt("Default browser zoom")}
-          >
-            <SelectValue>{zoomLabel(zoomFactor)}</SelectValue>
-          </SelectTrigger>
-          <SelectPopup align="end" alignItemWithTrigger={false}>
-            {PREVIEW_ZOOM_LEVELS.map((level) => (
-              <SelectItem hideIndicator key={level} value={String(level)}>
-                {zoomLabel(level)}
-              </SelectItem>
-            ))}
-          </SelectPopup>
-        </Select>
+        />
       }
     />
   );
@@ -573,29 +567,21 @@ function BrowserAppearanceSetting({ disabled }: { readonly disabled: boolean }) 
       }
       control={
         <Select
+          size="sm"
+          className="w-full sm:w-40"
+          aria-label={gt("Default browser appearance")}
           disabled={disabled}
           value={appearance}
-          onValueChange={(value) => {
+          options={Object.entries(APPEARANCE_LABELS).map(([value, label]) => ({
+            value,
+            label: m(label),
+          }))}
+          onChange={(value) => {
             if (value === "system" || value === "light" || value === "dark") {
               updateSettings({ browserDefaultAppearance: value });
             }
           }}
-        >
-          <SelectTrigger
-            size="sm"
-            className="w-full sm:w-40"
-            aria-label={gt("Default browser appearance")}
-          >
-            <SelectValue>{m(APPEARANCE_LABELS[appearance])}</SelectValue>
-          </SelectTrigger>
-          <SelectPopup align="end" alignItemWithTrigger={false}>
-            {Object.entries(APPEARANCE_LABELS).map(([value, label]) => (
-              <SelectItem hideIndicator key={value} value={value}>
-                {m(label)}
-              </SelectItem>
-            ))}
-          </SelectPopup>
-        </Select>
+        />
       }
     />
   );
@@ -668,30 +654,23 @@ function BrowserRecordingFrameRateSetting({ disabled }: { readonly disabled: boo
       }
       control={
         <Select
+          size="sm"
+          className="w-full sm:w-40"
+          aria-label={gt("Browser recording frame rate")}
           disabled={disabled}
           value={String(frameRate)}
-          onValueChange={(value) => {
+          placeholder={`${frameRate} fps`}
+          options={BROWSER_RECORDING_FRAME_RATES.map((rate) => ({
+            value: String(rate),
+            label: `${rate} fps`,
+          }))}
+          onChange={(value) => {
             const next = BROWSER_RECORDING_FRAME_RATES.find((rate) => String(rate) === value);
             if (next !== undefined) {
               updateSettings({ browserRecordingFrameRate: next });
             }
           }}
-        >
-          <SelectTrigger
-            size="sm"
-            className="w-full sm:w-40"
-            aria-label={gt("Browser recording frame rate")}
-          >
-            <SelectValue>{frameRate} fps</SelectValue>
-          </SelectTrigger>
-          <SelectPopup align="end" alignItemWithTrigger={false}>
-            {BROWSER_RECORDING_FRAME_RATES.map((rate) => (
-              <SelectItem hideIndicator key={rate} value={String(rate)}>
-                {rate} fps
-              </SelectItem>
-            ))}
-          </SelectPopup>
-        </Select>
+        />
       }
     />
   );
@@ -726,25 +705,20 @@ function BrowserLinkTargetSetting({ disabled }: { readonly disabled: boolean }) 
       }
       control={
         <Select
+          size="sm"
+          className="w-full sm:w-40"
+          aria-label={gt("Open links in")}
           disabled={disabled}
           value={linkTarget}
-          onValueChange={(value) => {
+          options={(Object.keys(LINK_TARGET_LABELS) as ReadonlyArray<BrowserLinkTarget>).map(
+            (target) => ({ value: target, label: m(LINK_TARGET_LABELS[target]) }),
+          )}
+          onChange={(value) => {
             if (value === "system" || value === "app") {
               updateSettings({ browserLinkTarget: value });
             }
           }}
-        >
-          <SelectTrigger size="sm" className="w-full sm:w-40" aria-label={gt("Open links in")}>
-            <SelectValue>{m(LINK_TARGET_LABELS[linkTarget])}</SelectValue>
-          </SelectTrigger>
-          <SelectPopup align="end" alignItemWithTrigger={false}>
-            {(Object.keys(LINK_TARGET_LABELS) as ReadonlyArray<BrowserLinkTarget>).map((target) => (
-              <SelectItem hideIndicator key={target} value={target}>
-                {m(LINK_TARGET_LABELS[target])}
-              </SelectItem>
-            ))}
-          </SelectPopup>
-        </Select>
+        />
       }
     />
   );
@@ -789,25 +763,21 @@ function BrowserSearchEngineSetting() {
         }
         control={
           <Select
+            size="sm"
+            className="w-full sm:w-40"
+            aria-label={gt("Search engine")}
             value={engine}
-            onValueChange={(value) => {
+            options={BrowserSearchEngine.literals.map((literal) => ({
+              value: literal,
+              label: m(SEARCH_ENGINE_LABELS[literal]),
+            }))}
+            onChange={(value) => {
               const next = BrowserSearchEngine.literals.find((literal) => literal === value);
               if (next !== undefined) {
                 updateSettings({ browserSearchEngine: next });
               }
             }}
-          >
-            <SelectTrigger size="sm" className="w-full sm:w-40" aria-label={gt("Search engine")}>
-              <SelectValue>{m(SEARCH_ENGINE_LABELS[engine])}</SelectValue>
-            </SelectTrigger>
-            <SelectPopup align="end" alignItemWithTrigger={false}>
-              {BrowserSearchEngine.literals.map((literal) => (
-                <SelectItem hideIndicator key={literal} value={literal}>
-                  {m(SEARCH_ENGINE_LABELS[literal])}
-                </SelectItem>
-              ))}
-            </SelectPopup>
-          </Select>
+          />
         }
       />
       {engine === "custom" ? (

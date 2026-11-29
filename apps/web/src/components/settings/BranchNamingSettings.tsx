@@ -3,7 +3,7 @@ import { useRef } from "react";
 import { BranchNamingMode, DEFAULT_SERVER_SETTINGS } from "@desk/contracts";
 
 import { Input } from "../ui/input";
-import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
+import { Select } from "../ui/select-clean";
 import { Textarea } from "../ui/textarea";
 import { SettingsRow, SettingResetButton } from "./settingsLayout";
 import { useSettingsScope } from "./SettingsScopeContext";
@@ -60,30 +60,20 @@ export function BranchNamingSettings() {
         }
         control={
           <Select
+            size="sm"
+            aria-label={gt("Worktree branch naming")}
             value={modeMixed ? null : settings.branchNamingMode}
-            onValueChange={(value) => {
+            placeholder={gt("Mixed", { $context: "values differ across targets" })}
+            options={BranchNamingMode.literals.map((mode) => ({
+              value: mode,
+              label: m(MODES[mode]),
+            }))}
+            onChange={(value) => {
               if (BranchNamingMode.literals.includes(value as BranchNamingMode)) {
                 updateSettings({ branchNamingMode: value as BranchNamingMode });
               }
             }}
-          >
-            <SelectTrigger size="sm" aria-label={gt("Worktree branch naming")}>
-              <SelectValue>
-                {(value: BranchNamingMode | null) =>
-                  value === null
-                    ? gt("Mixed", { $context: "values differ across targets" })
-                    : m(MODES[value])
-                }
-              </SelectValue>
-            </SelectTrigger>
-            <SelectPopup align="end" alignItemWithTrigger={false}>
-              {BranchNamingMode.literals.map((mode) => (
-                <SelectItem key={mode} value={mode}>
-                  {m(MODES[mode])}
-                </SelectItem>
-              ))}
-            </SelectPopup>
-          </Select>
+          />
         }
       />
       {!modeMixed && settings.branchNamingMode === "static" ? (

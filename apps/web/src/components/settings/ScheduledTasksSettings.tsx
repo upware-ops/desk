@@ -143,7 +143,7 @@ import {
   DialogTitle,
 } from "../ui/dialog";
 import { Input } from "../ui/input";
-import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
+import { Select } from "../ui/select-clean";
 import { Switch } from "../ui/switch-clean";
 import { Textarea } from "../ui/textarea";
 import { stackedThreadToast, toastManager } from "../ui/toast";
@@ -277,30 +277,19 @@ function WebhookFiltersField({
           </div>
           <div className="flex items-center gap-2">
             <Select
+              size="sm"
+              className="w-44 shrink-0"
+              aria-label={gt("Filter {number} test", { number: index + 1 })}
               value={filter.op}
-              onValueChange={(op) => {
+              options={WEBHOOK_FILTER_OPS.map((option) => ({
+                value: option.op,
+                label: messages(option.label),
+              }))}
+              onChange={(op) => {
                 const known = WEBHOOK_FILTER_OPS.find((option) => option.op === op);
                 if (known) update(index, { op: known.op });
               }}
-            >
-              <div className="grid w-44 shrink-0 grid-cols-1">
-                <SelectTrigger
-                  size="sm"
-                  aria-label={gt("Filter {number} test", { number: index + 1 })}
-                >
-                  <SelectValue>
-                    {messages(WEBHOOK_FILTER_OPS.find((option) => option.op === filter.op)?.label)}
-                  </SelectValue>
-                </SelectTrigger>
-              </div>
-              <SelectPopup>
-                {WEBHOOK_FILTER_OPS.map((option) => (
-                  <SelectItem key={option.op} value={option.op}>
-                    {messages(option.label)}
-                  </SelectItem>
-                ))}
-              </SelectPopup>
-            </Select>
+            />
             {filter.op === "exists" ? null : (
               <div className="grid min-w-0 flex-1 grid-cols-1">
                 <Input
@@ -1394,20 +1383,15 @@ function ScheduledTaskDestination({
     <Field label={gt("Destination")} htmlFor="scheduled-task-destination">
       {onThreadModeChange ? (
         <Select
+          size="sm"
+          id="scheduled-task-destination"
           value={threadMode}
-          onValueChange={(value) => onThreadModeChange(value as ScheduledTaskThreadMode)}
-        >
-          <SelectTrigger size="sm" id="scheduled-task-destination">
-            <SelectValue>{messages(THREAD_MODE_LABELS[threadMode])}</SelectValue>
-          </SelectTrigger>
-          <SelectPopup>
-            {(Object.keys(THREAD_MODE_LABELS) as ScheduledTaskThreadMode[]).map((mode) => (
-              <SelectItem key={mode} value={mode}>
-                {messages(THREAD_MODE_LABELS[mode])}
-              </SelectItem>
-            ))}
-          </SelectPopup>
-        </Select>
+          options={(Object.keys(THREAD_MODE_LABELS) as ScheduledTaskThreadMode[]).map((mode) => ({
+            value: mode,
+            label: messages(THREAD_MODE_LABELS[mode]),
+          }))}
+          onChange={(value) => onThreadModeChange(value as ScheduledTaskThreadMode)}
+        />
       ) : null}
       {!onThreadModeChange || threadMode !== "new_thread" ? (
         <Combobox
@@ -1752,9 +1736,25 @@ function ScheduledTaskEditorForm({
           ) : null}
           <Field label={gt("Runs on")} htmlFor="scheduled-task-environment">
             <Select
+              size="sm"
+              id="scheduled-task-environment"
               value={environmentId}
+              placeholder={gt("Unavailable environment")}
               disabled={task !== null || saving}
-              onValueChange={(id) => {
+              options={connectedEnvironments.map((entry) => {
+                const { secondary } = settingsScopeEnvironmentLabels(entry, connectedEnvironments);
+                return {
+                  value: entry.environmentId,
+                  label: entry.label,
+                  icon: (
+                    <EnvironmentMachineIcon
+                      kind={resolveEnvironmentMachineKind(entry.serverConfig)}
+                    />
+                  ),
+                  ...(secondary ? { description: secondary } : {}),
+                };
+              })}
+              onChange={(id) => {
                 const next = connectedEnvironments.find((entry) => entry.environmentId === id);
                 if (!next) return;
                 setEnvironmentId(next.environmentId);
@@ -1767,49 +1767,7 @@ function ScheduledTaskEditorForm({
                   existingWorktreePath: "",
                 }));
               }}
-            >
-              <SelectTrigger id="scheduled-task-environment" size="sm">
-                <SelectValue>
-                  <span className="flex items-center gap-2">
-                    <EnvironmentMachineIcon
-                      kind={resolveEnvironmentMachineKind(environment?.serverConfig ?? null)}
-                      className="size-4"
-                    />
-                    {environment?.label ?? gt("Unavailable environment")}
-                  </span>
-                </SelectValue>
-              </SelectTrigger>
-              <SelectPopup>
-                {connectedEnvironments.map((entry) => {
-                  const { secondary } = settingsScopeEnvironmentLabels(
-                    entry,
-                    connectedEnvironments,
-                  );
-                  return (
-                    <SelectItem
-                      key={entry.environmentId}
-                      value={entry.environmentId}
-                      label={entry.label}
-                    >
-                      <span className="flex min-w-0 items-center gap-2">
-                        <EnvironmentMachineIcon
-                          kind={resolveEnvironmentMachineKind(entry.serverConfig)}
-                          className="size-4"
-                        />
-                        <span className="min-w-0">
-                          <span className="block truncate">{entry.label}</span>
-                          {secondary ? (
-                            <span className="block max-w-72 truncate text-xs text-muted-foreground">
-                              {secondary}
-                            </span>
-                          ) : null}
-                        </span>
-                      </span>
-                    </SelectItem>
-                  );
-                })}
-              </SelectPopup>
-            </Select>
+            />
           </Field>
           {tasksQuery.error ? (
             <p className="text-sm text-destructive" role="status">
@@ -1859,58 +1817,40 @@ function ScheduledTaskEditorForm({
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label={gt("Project")} htmlFor="scheduled-task-project">
               <Select
+                size="sm"
+                id="scheduled-task-project"
                 value={selectedProjectId}
-                onValueChange={(projectId) =>
-                  setDraft((current) => changeDraftProject(current, projectId ?? ""))
+                placeholder={gt("Select a project")}
+                options={projects.map((project) => ({
+                  value: project.id,
+                  label: project.title,
+                  ...(allProjects.some(
+                    (other) =>
+                      other.title === project.title &&
+                      (other.environmentId !== project.environmentId || other.id !== project.id),
+                  )
+                    ? { description: project.workspaceRoot }
+                    : {}),
+                }))}
+                onChange={(projectId) =>
+                  setDraft((current) => changeDraftProject(current, projectId))
                 }
-              >
-                <SelectTrigger size="sm" id="scheduled-task-project">
-                  <SelectValue placeholder={gt("Select a project")}>
-                    {selectedProject?.title}
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectPopup>
-                  {projects.map((project) => (
-                    <SelectItem key={project.id} value={project.id} label={project.title}>
-                      <span className="block truncate">{project.title}</span>
-                      {allProjects.some(
-                        (other) =>
-                          other.title === project.title &&
-                          (other.environmentId !== project.environmentId ||
-                            other.id !== project.id),
-                      ) ? (
-                        <span className="block max-w-72 truncate text-xs text-muted-foreground">
-                          {project.workspaceRoot}
-                        </span>
-                      ) : null}
-                    </SelectItem>
-                  ))}
-                </SelectPopup>
-              </Select>
+              />
             </Field>
 
             <Field label={gt("Workspace")} htmlFor="scheduled-task-workspace">
               <Select
+                size="sm"
+                id="scheduled-task-workspace"
                 value={draft.workspaceMode}
-                onValueChange={(value) =>
+                options={(Object.keys(WORKSPACE_MODE_LABELS) as WorkspaceMode[]).map((mode) => ({
+                  value: mode,
+                  label: messages(WORKSPACE_MODE_LABELS[mode]),
+                }))}
+                onChange={(value) =>
                   setDraft((current) => ({ ...current, workspaceMode: value as WorkspaceMode }))
                 }
-              >
-                <SelectTrigger size="sm" id="scheduled-task-workspace">
-                  <SelectValue>{messages(WORKSPACE_MODE_LABELS[draft.workspaceMode])}</SelectValue>
-                </SelectTrigger>
-                <SelectPopup>
-                  <SelectItem value="worktree">
-                    <T>Create a new worktree</T>
-                  </SelectItem>
-                  <SelectItem value="root">
-                    <T>Use the project checkout</T>
-                  </SelectItem>
-                  <SelectItem value="existing_worktree">
-                    <T>Use a specific checkout</T>
-                  </SelectItem>
-                </SelectPopup>
-              </Select>
+              />
             </Field>
           </div>
 
@@ -2231,22 +2171,20 @@ function ScheduledTaskEditorForm({
                     </Field>
                     <Field label={gt("Encoding")} htmlFor="scheduled-task-signature-encoding">
                       <Select
+                        size="sm"
+                        id="scheduled-task-signature-encoding"
                         value={draft.signatureEncoding}
-                        onValueChange={(value) =>
+                        options={[
+                          { value: "hex", label: "hex" },
+                          { value: "base64", label: "base64" },
+                        ]}
+                        onChange={(value) =>
                           setDraft((current) => ({
                             ...current,
                             signatureEncoding: value === "base64" ? "base64" : "hex",
                           }))
                         }
-                      >
-                        <SelectTrigger size="sm" id="scheduled-task-signature-encoding">
-                          <SelectValue>{draft.signatureEncoding}</SelectValue>
-                        </SelectTrigger>
-                        <SelectPopup>
-                          <SelectItem value="hex">hex</SelectItem>
-                          <SelectItem value="base64">base64</SelectItem>
-                        </SelectPopup>
-                      </Select>
+                      />
                     </Field>
                     <Field label={gt("Secret")} htmlFor="scheduled-task-signature-secret">
                       <Input

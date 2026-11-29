@@ -38,7 +38,7 @@ import { ProjectFavicon } from "../ProjectFavicon";
 import { Alert, AlertDescription } from "../ui/alert";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
-import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
+import { Select } from "../ui/select-clean";
 import { Switch } from "../ui/switch-clean";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import {
@@ -93,8 +93,25 @@ function CheckoutGroupingSelect({ member }: { member: SidebarProjectGroupMember 
   );
   return (
     <Select
+      size="sm"
+      aria-label={gt("Grouping rule for {path} on {environment}", {
+        path: member.workspaceRoot,
+        environment: member.environmentLabel
+          ? `${member.environmentLabel} (${member.environmentId})`
+          : member.environmentId,
+      })}
       value={selection}
-      onValueChange={(value) => {
+      options={[
+        {
+          value: "inherit",
+          label: gt("Default ({mode})", { mode: m(PROJECT_GROUPING_MODE_LABELS[globalMode]) }),
+          description: gt("Use global default"),
+        },
+        { value: "repository", label: m(PROJECT_GROUPING_MODE_LABELS.repository) },
+        { value: "repository_path", label: m(PROJECT_GROUPING_MODE_LABELS.repository_path) },
+        { value: "separate", label: m(PROJECT_GROUPING_MODE_LABELS.separate) },
+      ]}
+      onChange={(value) => {
         if (!isGroupingSelection(value)) return;
         persistClientSettingsUpdate((current) => ({
           ...current,
@@ -117,37 +134,7 @@ function CheckoutGroupingSelect({ member }: { member: SidebarProjectGroupMember 
           );
         });
       }}
-    >
-      <SelectTrigger
-        size="sm"
-        aria-label={gt("Grouping rule for {path} on {environment}", {
-          path: member.workspaceRoot,
-          environment: member.environmentLabel
-            ? `${member.environmentLabel} (${member.environmentId})`
-            : member.environmentId,
-        })}
-      >
-        <SelectValue>
-          {selection === "inherit"
-            ? gt("Default ({mode})", { mode: m(PROJECT_GROUPING_MODE_LABELS[globalMode]) })
-            : m(PROJECT_GROUPING_MODE_LABELS[selection])}
-        </SelectValue>
-      </SelectTrigger>
-      <SelectPopup align="end" alignItemWithTrigger={false}>
-        <SelectItem hideIndicator value="inherit">
-          <T>Use global default</T>
-        </SelectItem>
-        <SelectItem hideIndicator value="repository">
-          {m(PROJECT_GROUPING_MODE_LABELS.repository)}
-        </SelectItem>
-        <SelectItem hideIndicator value="repository_path">
-          {m(PROJECT_GROUPING_MODE_LABELS.repository_path)}
-        </SelectItem>
-        <SelectItem hideIndicator value="separate">
-          {m(PROJECT_GROUPING_MODE_LABELS.separate)}
-        </SelectItem>
-      </SelectPopup>
-    </Select>
+    />
   );
 }
 

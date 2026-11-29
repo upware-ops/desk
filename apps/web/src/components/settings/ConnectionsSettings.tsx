@@ -79,7 +79,7 @@ import {
   AlertDialogTitle,
 } from "../ui/alert-dialog";
 import { Spinner } from "../ui/spinner";
-import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
+import { Select } from "../ui/select-clean";
 import { Menu, MenuPopup, MenuTrigger } from "../ui/menu";
 import { Switch } from "../ui/switch-clean";
 import { stackedThreadToast, toastManager } from "../ui/toast";
@@ -206,47 +206,26 @@ function AccessSettings() {
           <T>Showing access for</T>
         </span>
         <Select
+          size="sm"
+          className="w-auto max-w-72"
+          aria-label={gt("Environment")}
           value={accessEnvironmentId}
-          onValueChange={(next) => {
-            if (next !== null) setSelectedEnvironmentId(next);
+          options={candidates.map((environment) => ({
+            value: environment.environmentId,
+            label: settingsScopeEnvironmentLabel(environment, candidates),
+            icon: (
+              <EnvironmentMachineIcon
+                aria-hidden
+                kind={resolveEnvironmentMachineKind(environment.serverConfig)}
+              />
+            ),
+            ...(environment.connection.phase !== "connected" ? { description: gt("Offline") } : {}),
+          }))}
+          onChange={(next) => {
+            const environment = candidates.find((candidate) => candidate.environmentId === next);
+            if (environment) setSelectedEnvironmentId(environment.environmentId);
           }}
-        >
-          <SelectTrigger size="sm" className="w-auto max-w-72" aria-label={gt("Environment")}>
-            <SelectValue>
-              {(value: EnvironmentId) => {
-                const environment = candidates.find(
-                  (candidate) => candidate.environmentId === value,
-                );
-                return environment ? settingsScopeEnvironmentLabel(environment, candidates) : null;
-              }}
-            </SelectValue>
-          </SelectTrigger>
-          <SelectPopup alignItemWithTrigger={false}>
-            {candidates.map((environment) => (
-              <SelectItem
-                hideIndicator
-                key={environment.environmentId}
-                value={environment.environmentId}
-              >
-                <span className="flex min-w-0 items-center gap-2">
-                  <EnvironmentMachineIcon
-                    aria-hidden
-                    kind={resolveEnvironmentMachineKind(environment.serverConfig)}
-                    className="size-3.5 shrink-0"
-                  />
-                  <span className="min-w-0 truncate">
-                    {settingsScopeEnvironmentLabel(environment, candidates)}
-                  </span>
-                  {environment.connection.phase !== "connected" ? (
-                    <span className="shrink-0 text-xs text-muted-foreground">
-                      <T>Offline</T>
-                    </span>
-                  ) : null}
-                </span>
-              </SelectItem>
-            ))}
-          </SelectPopup>
-        </Select>
+        />
       </div>
     ) : null;
   // Keyed so pairing credentials and pending work never carry over to another environment.
@@ -1089,38 +1068,27 @@ function ConnectionsSettingsContent({
           }
           control={
             <Select
+              size="sm"
+              className="w-full sm:w-56"
+              aria-label={gt("WSL backend")}
+              disabled={isUpdatingWslBackend}
               value={selectValue}
-              onValueChange={(value) => {
-                if (typeof value !== "string") return;
-                handleSelectWslMode(value);
-              }}
-            >
-              <SelectTrigger
-                size="sm"
-                className="w-full sm:w-56"
-                aria-label={gt("WSL backend")}
-                disabled={isUpdatingWslBackend}
-              >
-                <SelectValue>{selectLabel}</SelectValue>
-              </SelectTrigger>
-              <SelectPopup align="end" alignItemWithTrigger={false}>
-                <SelectItem hideIndicator value={BACKEND_VALUE_WSL_OFF}>
-                  {gt("Off", { $context: "WSL backend is off" })}
-                </SelectItem>
-                {desktopWslState.distros.length === 0 ? (
-                  <SelectItem hideIndicator value={BACKEND_VALUE_DEFAULT_WSL}>
-                    <T>Default distro</T>
-                  </SelectItem>
-                ) : (
-                  desktopWslState.distros.map((distro) => (
-                    <SelectItem hideIndicator key={distro.name} value={distro.name}>
-                      {distro.name}
-                      {distro.isDefault ? ` ${gt("(default)")}` : ""}
-                    </SelectItem>
-                  ))
-                )}
-              </SelectPopup>
-            </Select>
+              placeholder={selectLabel}
+              options={[
+                {
+                  value: BACKEND_VALUE_WSL_OFF,
+                  label: gt("Off", { $context: "WSL backend is off" }),
+                },
+                ...(desktopWslState.distros.length === 0
+                  ? [{ value: BACKEND_VALUE_DEFAULT_WSL, label: gt("Default distro") }]
+                  : desktopWslState.distros.map((distro) => ({
+                      value: distro.name,
+                      label: distro.name,
+                      ...(distro.isDefault ? { description: gt("Default") } : {}),
+                    }))),
+              ]}
+              onChange={handleSelectWslMode}
+            />
           }
         />
         {desktopWslState.enabled ? (

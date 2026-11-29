@@ -32,7 +32,7 @@ import { useEnvironmentProviders } from "../../state/environments";
 import { EMPTY_SERVER_PROVIDERS } from "../../state/server";
 import { ProviderModelPicker } from "../chat/ProviderModelPicker";
 import { TraitsPicker } from "../chat/TraitsPicker";
-import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
+import { Select } from "../ui/select-clean";
 import { Switch } from "../ui/switch-clean";
 import { MixedSwitch } from "./ScopedSwitch";
 import { Textarea } from "../ui/textarea";
@@ -227,8 +227,16 @@ export function SourceControlWritingSettingsSection() {
         }
         control={
           <Select
+            size="sm"
+            className="w-full sm:w-56"
+            aria-label={gt("Commit and pull request writing")}
             value={modeMixed ? null : style.mode}
-            onValueChange={(value) => {
+            placeholder={gt("Mixed")}
+            options={(Object.keys(MODE_OPTIONS) as SourceControlWritingStyleMode[]).map((mode) => ({
+              value: mode,
+              label: messages(MODE_OPTIONS[mode].label),
+            }))}
+            onChange={(value) => {
               const customInstructions = customInstructionsRef.current?.value.trim();
               updateSettings({
                 sourceControlWritingStyle: {
@@ -237,26 +245,7 @@ export function SourceControlWritingSettingsSection() {
                 },
               });
             }}
-          >
-            <SelectTrigger
-              size="sm"
-              className="w-full sm:w-56"
-              aria-label={gt("Commit and pull request writing")}
-            >
-              <SelectValue>
-                {(value: SourceControlWritingStyleMode | null) =>
-                  value === null ? gt("Mixed") : messages(MODE_OPTIONS[value].label)
-                }
-              </SelectValue>
-            </SelectTrigger>
-            <SelectPopup align="end" alignItemWithTrigger={false}>
-              {(Object.keys(MODE_OPTIONS) as SourceControlWritingStyleMode[]).map((mode) => (
-                <SelectItem key={mode} hideIndicator value={mode}>
-                  {messages(MODE_OPTIONS[mode].label)}
-                </SelectItem>
-              ))}
-            </SelectPopup>
-          </Select>
+          />
         }
       >
         {writingStyleMixed ? (

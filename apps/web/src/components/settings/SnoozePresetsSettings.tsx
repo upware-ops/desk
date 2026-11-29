@@ -29,7 +29,7 @@ import {
   NumberFieldIncrement,
   NumberFieldInput,
 } from "../ui/number-field";
-import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
+import { Select } from "../ui/select-clean";
 import { SettingResetButton, SettingsRow } from "./settingsLayout";
 import { useSearchableSetting } from "./settingsSearch";
 import {
@@ -370,10 +370,14 @@ function SnoozePresetFields(props: {
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-2">
       <Select
+        size="sm"
+        className="w-32"
+        aria-label={gt("When")}
         value={when}
-        items={Object.fromEntries(WHEN_VALUES.map((value) => [value, whenLabel(value, m, locale)]))}
-        onValueChange={(value) => {
-          const next = value === null ? null : withWhen(preset, value, memory);
+        options={WHEN_VALUES.map((value) => ({ value, label: whenLabel(value, m, locale) }))}
+        onChange={(chosen) => {
+          const value = WHEN_VALUES.find((candidate) => candidate === chosen);
+          const next = value === undefined ? null : withWhen(preset, value, memory);
           if (!next) return;
           if (next.kind !== preset.kind) {
             setMemory(
@@ -384,18 +388,7 @@ function SnoozePresetFields(props: {
           }
           onChange(next);
         }}
-      >
-        <SelectTrigger size="sm" className="w-32" aria-label={gt("When")}>
-          <SelectValue />
-        </SelectTrigger>
-        <SelectPopup>
-          {WHEN_VALUES.map((value) => (
-            <SelectItem hideIndicator key={value} value={value}>
-              {whenLabel(value, m, locale)}
-            </SelectItem>
-          ))}
-        </SelectPopup>
-      </Select>
+      />
       {preset.kind === "after" ? (
         <DurationFields
           minutes={preset.minutes}
@@ -478,35 +471,21 @@ function DurationFields(props: { minutes: number; onChange: (minutes: number) =>
         </NumberFieldGroup>
       </NumberField>
       <Select
+        size="sm"
+        className="w-28"
+        aria-label={gt("Unit", { $context: "unit of time" })}
         value={unit}
-        items={Object.fromEntries(
-          (Object.keys(UNIT_LABELS) as DurationUnit[]).map((value) => [
-            value,
-            m(UNIT_LABELS[value], { count: amount }),
-          ]),
-        )}
-        onValueChange={(value) => {
+        options={(Object.keys(UNIT_LABELS) as DurationUnit[]).map((value) => ({
+          value,
+          label: m(UNIT_LABELS[value], { count: amount }),
+        }))}
+        onChange={(value) => {
           if (value === "minutes" || value === "hours" || value === "days") {
             setChosenUnit(value);
             props.onChange(Math.min(amount * UNIT_MINUTES[value], MAX_SNOOZE_PRESET_MINUTES));
           }
         }}
-      >
-        <SelectTrigger
-          size="sm"
-          className="w-28"
-          aria-label={gt("Unit", { $context: "unit of time" })}
-        >
-          <SelectValue />
-        </SelectTrigger>
-        <SelectPopup>
-          {(Object.keys(UNIT_LABELS) as DurationUnit[]).map((value) => (
-            <SelectItem hideIndicator key={value} value={value}>
-              {m(UNIT_LABELS[value], { count: amount })}
-            </SelectItem>
-          ))}
-        </SelectPopup>
-      </Select>
+      />
     </div>
   );
 }

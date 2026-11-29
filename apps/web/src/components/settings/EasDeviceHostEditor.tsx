@@ -27,7 +27,7 @@ import {
   DialogTitle,
 } from "../ui/dialog";
 import { Input } from "../ui/input";
-import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
+import { Select } from "../ui/select-clean";
 import { Spinner } from "../ui/spinner";
 import { parseEasDeviceHostDraft } from "./easDeviceHostsSettings.logic";
 import { SecretSourceInput, useSecretSources } from "./SecretSourceInput";
@@ -294,39 +294,24 @@ export function EasDeviceHostEditor(props: {
                 <T>Expo project</T>
               </span>
               <Select
+                size="sm"
+                aria-label={gt("Expo project")}
                 value={draft.appId ?? FROM_THREAD_PROJECT}
                 disabled={props.busy}
-                onValueChange={(value) => {
-                  if (typeof value !== "string") return;
+                options={[
+                  { value: FROM_THREAD_PROJECT, label: gt("From the thread's project") },
+                  ...(draft.appId && !apps.some((app) => app.id === draft.appId)
+                    ? [{ value: draft.appId, label: draft.appId }]
+                    : []),
+                  ...apps.map((app) => ({ value: app.id, label: app.fullName })),
+                ]}
+                onChange={(value) => {
                   setDraft((current) => {
                     const { appId: _, ...rest } = current;
                     return value === FROM_THREAD_PROJECT ? rest : { ...rest, appId: value };
                   });
                 }}
-              >
-                <SelectTrigger size="sm" aria-label={gt("Expo project")}>
-                  <SelectValue>
-                    {(value: string) =>
-                      value === FROM_THREAD_PROJECT
-                        ? gt("From the thread's project")
-                        : (apps.find((app) => app.id === value)?.fullName ?? value)
-                    }
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectPopup>
-                  <SelectItem value={FROM_THREAD_PROJECT}>
-                    <T>From the thread's project</T>
-                  </SelectItem>
-                  {draft.appId && !apps.some((app) => app.id === draft.appId) ? (
-                    <SelectItem value={draft.appId}>{draft.appId}</SelectItem>
-                  ) : null}
-                  {apps.map((app) => (
-                    <SelectItem key={app.id} value={app.id}>
-                      {app.fullName}
-                    </SelectItem>
-                  ))}
-                </SelectPopup>
-              </Select>
+              />
               <p className="text-xs text-muted-foreground">
                 <T>
                   Sessions bill the project's Expo account. "From the thread's project" reads
