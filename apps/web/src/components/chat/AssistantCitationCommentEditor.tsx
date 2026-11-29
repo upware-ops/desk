@@ -14,7 +14,7 @@ import { TextFieldSpeechControls, useTextFieldSpeech } from "~/speech/useTextFie
 import { textDirection } from "~/textDirection";
 
 import { ComposerContextActionsContext } from "../composerContextActions";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 
 /** Lets the popover finish a running dictation, instead of discarding it, when it is dismissed. */
 export type AssistantCitationCommentDictation = {
@@ -146,8 +146,8 @@ export function AssistantCitationCommentEditor({
         {/* Wrap as a pair so the recording pill never pushes Save alone onto a new row under Cancel. */}
         <div className="flex gap-2">
           <Button
-            variant="outline"
-            size="xs"
+            variant="secondary"
+            size="sm"
             // Escape cancels; keep Tab from the comment on Save so Enter cannot discard a new citation.
             tabIndex={-1}
             onPointerDown={(event) => event.preventDefault()}
@@ -156,7 +156,7 @@ export function AssistantCitationCommentEditor({
             <T>Cancel</T>
           </Button>
           <Button
-            size="xs"
+            size="sm"
             disabled={speech.preparing || (commentTooLong && !speech.blocksSubmission)}
             onPointerDown={(event) => event.preventDefault()}
             onClick={submit}

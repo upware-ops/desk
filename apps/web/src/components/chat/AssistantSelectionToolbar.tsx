@@ -18,7 +18,7 @@ import {
   resolveSelectionActionPosition,
   type SelectionActionPoint,
 } from "~/lib/selectionActions";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { BackgroundThreadContext } from "./backgroundThread";
 
 export function AssistantSelectionToolbar({
@@ -194,9 +194,9 @@ export function AssistantSelectionToolbar({
   return createPortal(
     <Button
       ref={toolbarRef}
-      type="button"
-      size="xs"
-      variant="glass"
+      size="sm"
+      variant="secondary"
+      icon={<QuoteIcon aria-hidden="true" />}
       disabled={tooLong}
       aria-label={tooLong ? gt("Selection is too long to cite") : gt("Cite selection in composer")}
       className="fixed z-50 max-w-[calc(100vw-1rem)]"
@@ -211,7 +211,6 @@ export function AssistantSelectionToolbar({
         }
       }}
     >
-      <QuoteIcon aria-hidden="true" className="size-3.5" />
       {tooLong
         ? gt("Shorten selection")
         : gt("Cite", { $context: "verb, button that quotes the selected text" })}
