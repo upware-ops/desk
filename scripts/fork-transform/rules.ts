@@ -346,6 +346,17 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     purpose: "as above",
   },
   {
+    id: "mask-speech-custom-word",
+    kind: "protect",
+    pattern: /T3(?= Code)/g,
+    replacement: "\uF8F0",
+    scope: ["apps/server/src/speech/SpeechService.test.ts"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      'KEEP the custom word "T3 Code" in its term, vocabulary and expected text: the same fixture says it as "T 3 code", which no Desk spelling matches',
+  },
+  {
     id: "mask-browse-fixture-T3",
     kind: "protect",
     pattern: /T3/g,
@@ -2458,6 +2469,12 @@ export const RESIDUE_ALLOWLIST: ReadonlyArray<Allowance> = [
       "apps/marketing/src/pages/95.astro",
     ],
     reason: "output of fork-desktop-copyright and fork-marketing-copyright",
+  },
+  {
+    text: "T3 Code",
+    scope: ["apps/server/src/speech/SpeechService.test.ts"],
+    reason:
+      'kept by mask-speech-custom-word: the fixture says the custom word as "T 3 code", which no Desk spelling matches',
   },
   {
     text: /(?<!\\)\\t3(?=m|[0-9])/g,
