@@ -22,7 +22,7 @@ import {
   SidebarStageBackdrop,
   useEnvironmentStageLabel,
 } from "../SidebarStageBackdrop";
-import { Badge } from "../ui/badge";
+import { Badge } from "../ui/badge-clean";
 import { Button } from "../ui/button";
 import {
   SidebarFooter,
@@ -41,7 +41,8 @@ import { SidebarProviderUpdatePill } from "./SidebarProviderUpdatePill";
 import { SidebarUpdateArchitectureWarning, SidebarUpdatePill } from "./SidebarUpdatePill";
 import { PullRequestGlyph } from "~/components/pullRequest/pullRequestIcons";
 import { observeResize } from "~/lib/observeResize";
-import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { IconButton } from "../ui/icon-button-clean";
+import { Tooltip } from "../ui/tooltip-clean";
 
 export const SidebarChromeHeader = memo(function SidebarChromeHeader({
   isElectron,
@@ -87,9 +88,7 @@ export const SidebarChromeHeader = memo(function SidebarChromeHeader({
         </div>
         {pillLabel ? (
           <div className="ml-1 flex h-7 items-center">
-            <Badge data-environment-identification="pill" size="sm" variant="secondary">
-              {pillLabel}
-            </Badge>
+            <Badge data-environment-identification="pill">{pillLabel}</Badge>
           </div>
         ) : null}
       </div>
@@ -141,30 +140,21 @@ function HistoryNavigationButton({
   );
   const Icon = direction === "back" ? ArrowLeftIcon : ArrowRightIcon;
   return (
-    <SharedTooltipTrigger
-      render={
-        <Button
-          aria-label={label}
-          className={cn(
-            "[-webkit-app-region:no-drag]",
-            onBackdrop && "relative top-auto translate-y-0",
-          )}
-          disabled={!enabled}
-          onClick={() => navigateHistory(direction)}
-          size="icon-sm"
-          variant={onBackdrop ? "media-navigation" : "ghost"}
-        />
-      }
-      label={
-        <>
-          {label}
-          {shortcutLabel ? ` (${shortcutLabel})` : ""}
-        </>
-      }
-      side="bottom"
-    >
-      <Icon className="size-3.5" />
-    </SharedTooltipTrigger>
+    <Tooltip content={label} {...(shortcutLabel ? { shortcut: shortcutLabel } : {})} side="bottom">
+      <Button
+        aria-label={label}
+        className={cn(
+          "[-webkit-app-region:no-drag]",
+          onBackdrop && "relative top-auto translate-y-0",
+        )}
+        disabled={!enabled}
+        onClick={() => navigateHistory(direction)}
+        size="icon-sm"
+        variant={onBackdrop ? "media-navigation" : "ghost"}
+      >
+        <Icon className="size-3.5" />
+      </Button>
+    </Tooltip>
   );
 }
 
@@ -211,14 +201,9 @@ function SidebarUtilityItem({
 }) {
   return (
     <SidebarMenuItem className="shrink-0">
-      <SharedTooltipTrigger
-        render={
-          <SidebarMenuButton aria-label={label} onClick={onClick} size="icon">
-            {icon}
-          </SidebarMenuButton>
-        }
-        label={label}
-      />
+      <Tooltip content={label}>
+        <IconButton icon={icon} label={label} title="" onClick={onClick} />
+      </Tooltip>
     </SidebarMenuItem>
   );
 }
