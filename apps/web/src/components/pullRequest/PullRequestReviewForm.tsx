@@ -11,8 +11,8 @@ import { pullRequestEnvironment } from "~/state/pullRequests";
 import { squashAtomCommandFailure } from "@desk/client-runtime/state/runtime";
 
 import { isCommentSubmitShortcut } from "../diffs/commentSubmitShortcut";
-import { Button } from "../ui/button";
-import { Select, SelectItem, SelectPopup, SelectTrigger } from "../ui/select";
+import { Button } from "../ui/button-clean";
+import { Select } from "../ui/select-clean";
 import { toastManager } from "../ui/toast";
 import { readableFailure } from "./pullRequestDetail.logic";
 import {
@@ -198,32 +198,24 @@ export function PullRequestReviewForm({
         <TextFieldSpeechControls speech={speech} disabled={pending} />
         {offered.length > 1 ? (
           <Select
+            size="sm"
+            className="w-44"
+            aria-label={gt("Review verdict")}
             value={selectedVerdict?.value ?? null}
             disabled={pending}
-            onValueChange={(value) => {
-              if (value !== null) setRequestedVerdict(value);
+            options={offered.map((verdict) => ({
+              value: verdict.value,
+              label: resolve(verdict.label),
+              icon: verdict.icon,
+            }))}
+            onChange={(value) => {
+              const next = offered.find((verdict) => verdict.value === value);
+              if (next) setRequestedVerdict(next.value);
             }}
-          >
-            <SelectTrigger size="xs" className="w-auto min-w-0" aria-label={gt("Review verdict")}>
-              <span className="flex items-center gap-1.5">
-                {selectedVerdict?.icon}
-                {selectedVerdict ? resolve(selectedVerdict.label) : null}
-              </span>
-            </SelectTrigger>
-            <SelectPopup side="top" alignItemWithTrigger={false}>
-              {offered.map((verdict) => (
-                <SelectItem key={verdict.value} value={verdict.value}>
-                  <span className="flex items-center gap-1.5">
-                    {verdict.icon}
-                    {resolve(verdict.label)}
-                  </span>
-                </SelectItem>
-              ))}
-            </SelectPopup>
-          </Select>
+          />
         ) : null}
         <Button
-          size="xs"
+          loading={pending}
           disabled={
             speech.preparing ||
             pending ||

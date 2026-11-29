@@ -6,7 +6,8 @@ import { useRef, useState } from "react";
 
 import { Button } from "../ui/button";
 import { Popover, PopoverClose, PopoverPopup, PopoverTitle, PopoverTrigger } from "../ui/popover";
-import { Toggle, ToggleGroup } from "../ui/toggle-group";
+import { IconButton } from "../ui/icon-button-clean";
+import { SegmentedControl } from "../ui/segmented-control-clean";
 import { PullRequestCommentForm } from "./PullRequestCommentForm";
 import { PullRequestReviewForm } from "./PullRequestReviewForm";
 import {
@@ -124,24 +125,23 @@ export function PullRequestComposer({
       >
         <div className="mb-3 flex items-center justify-between gap-2">
           {canComment && verdicts.length > 0 ? (
-            <ToggleGroup
+            <SegmentedControl
               aria-label={gt("Composer mode")}
-              variant="segmented"
-              value={[mode]}
-              onValueChange={(next) => {
-                const value = next[0];
-                if (value === "comment" || value === "review") setRequestedMode(value);
-              }}
-            >
-              <Toggle value="comment">
-                <T context="noun, composer mode">Comment</T>
-              </Toggle>
-              <Toggle value="review">
-                {pendingComments.length > 0
-                  ? gt("Review ({count})", { count: pendingComments.length })
-                  : gt("Review", { $context: "noun, composer mode" })}
-              </Toggle>
-            </ToggleGroup>
+              size="sm"
+              variant="tray"
+              value={mode}
+              onChange={setRequestedMode}
+              options={[
+                { value: "comment", label: <T context="noun, composer mode">Comment</T> },
+                {
+                  value: "review",
+                  label:
+                    pendingComments.length > 0
+                      ? gt("Review ({count})", { count: pendingComments.length })
+                      : gt("Review", { $context: "noun, composer mode" }),
+                },
+              ]}
+            />
           ) : (
             <PopoverTitle>
               {mode === "review"
@@ -157,23 +157,17 @@ export function PullRequestComposer({
           )}
           <div className="flex items-center gap-1">
             {mode === "review" && pendingComments.length > 0 ? (
-              <Button
-                size="icon-xs"
-                variant="ghost"
-                aria-label={gt("Discard pending line comments")}
-                title={gt("Discard pending line comments")}
+              <IconButton
+                size="sm"
+                label={gt("Discard pending line comments")}
+                icon={<Trash2Icon />}
                 disabled={reviewPending}
                 onClick={() => clearComments(reviewKey)}
-              >
-                <Trash2Icon className="size-3.5" />
-              </Button>
+              />
             ) : null}
             <PopoverClose
-              render={<Button size="icon-xs" variant="ghost" />}
-              aria-label={gt("Close composer")}
-            >
-              <XIcon className="size-3.5" />
-            </PopoverClose>
+              render={<IconButton size="sm" label={gt("Close composer")} icon={<XIcon />} />}
+            />
           </div>
         </div>
         {/* Keep forms mounted to preserve drafts and submit guards across dismissal. */}
