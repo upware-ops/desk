@@ -4,6 +4,7 @@ import { X } from "lucide-react";
 
 import { isValidHistoryTimestamp, type BrowserHistoryEntry } from "~/browserHistoryStore";
 import { RelativeTime } from "~/components/RelativeTime";
+import { IconButton } from "~/components/ui/icon-button-clean";
 
 import { PreviewFaviconIcon } from "./PreviewFaviconIcon";
 
@@ -40,14 +41,14 @@ export function PreviewRecentUrlCard({ threadRef, entry, onOpen, onRemove }: Pro
           </span>
         </div>
       </button>
-      <button
-        type="button"
-        aria-label={gt("Remove {url} from history", { url: label })}
-        onClick={onRemove}
-        className="absolute right-3 rounded p-1 text-muted-foreground opacity-0 hover:bg-accent hover:text-foreground focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring group-hover:opacity-100"
-      >
-        <X className="size-3.5" />
-      </button>
+      <span className="absolute right-3 flex opacity-0 focus-within:opacity-100 group-hover:opacity-100">
+        <IconButton
+          size="sm"
+          icon={<X />}
+          label={gt("Remove {url} from history", { url: label })}
+          onClick={onRemove}
+        />
+      </span>
     </div>
   );
 }

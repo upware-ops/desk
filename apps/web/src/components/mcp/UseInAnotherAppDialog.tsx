@@ -56,10 +56,11 @@ import { useDeskConnectAuthPrompt } from "../clerk/useDeskConnectAuthPrompt";
 import { CommandBlock } from "../CommandBlock";
 import { AccessOption, accessConfig } from "../auth/ConnectAgentSurface";
 import { useAccessEnvironment } from "../settings/useAccessEnvironment";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
+import { IconButton } from "../ui/icon-button-clean";
 import { Dialog } from "../ui/dialog";
 import { RadioGroup } from "../ui/radio-group";
-import { Spinner } from "../ui/spinner";
+import { Spinner } from "../ui/spinner-clean";
 import { toastManager } from "../ui/toast";
 import { WizardFooter, WizardHeader, WizardPanel, WizardPopup, WizardSteps } from "../ui/wizard";
 import { afterFailedCheck, resolveMcpGate } from "./mcpGate";
@@ -200,7 +201,7 @@ function Wizard({
           leading={step === 2 ? <ManageAccessButton environment={environment} /> : undefined}
         >
           {step === 1 ? (
-            <Button variant="outline" onClick={() => setStep(0)}>
+            <Button variant="secondary" onClick={() => setStep(0)}>
               <T>Back</T>
             </Button>
           ) : null}
@@ -397,7 +398,7 @@ function GateScreen({
   const turnOnHere = useDeskConnectTurnOn(environment.environmentId);
   const { openAuthPrompt } = useDeskConnectAuthPrompt();
   const retry = (onClick: () => void) => (
-    <Button variant="outline" onClick={onClick}>
+    <Button variant="secondary" onClick={onClick}>
       <T>Check again</T>
     </Button>
   );
@@ -408,7 +409,7 @@ function GateScreen({
     case "checking":
       return (
         <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Spinner size="sm" tone="muted" />
+          <Spinner size={14} />
           <T>Checking Desk Connect…</T>
         </p>
       );
@@ -494,7 +495,7 @@ function GateScreen({
         >
           {turnOnHere.kind === "here" ? (
             <div className="space-y-2">
-              <Button disabled={connecting} onClick={() => void turnOn()}>
+              <Button disabled={connecting} loading={connecting} onClick={() => void turnOn()}>
                 {connecting ? gt("Connecting…") : gt("Turn on")}
               </Button>
               {operationError ? (
@@ -830,7 +831,12 @@ function ApprovalCode({
           </T>
         </span>
         {live ? null : (
-          <Button size="sm" variant="outline" disabled={pending} onClick={() => void mint()}>
+          <Button
+            variant="secondary"
+            disabled={pending}
+            loading={pending}
+            onClick={() => void mint()}
+          >
             {pending ? gt("Getting code…") : code === null ? gt("Get code") : gt("New code")}
           </Button>
         )}
@@ -866,14 +872,12 @@ function CopyRow({ label, value }: { readonly label: string; readonly value: str
     <div className="flex min-w-0 items-center gap-2 rounded-lg border border-border bg-muted/50 px-3 py-2">
       <span className="shrink-0 text-xs text-muted-foreground">{label}</span>
       <span className="min-w-0 flex-1 truncate font-mono text-sm">{value}</span>
-      <Button
-        size="icon-xs"
-        variant="ghost"
-        aria-label={gt("Copy {label}", { label })}
+      <IconButton
+        size="sm"
+        icon={isCopied ? <CheckIcon /> : <CopyIcon />}
+        label={gt("Copy {label}", { label })}
         onClick={() => copyToClipboard(value, undefined)}
-      >
-        {isCopied ? <CheckIcon className="size-3.5" /> : <CopyIcon className="size-3.5" />}
-      </Button>
+      />
     </div>
   );
 }
