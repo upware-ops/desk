@@ -5,8 +5,8 @@ import { CheckIcon, StarIcon } from "lucide-react";
 import { getDisplayModelName } from "./providerIconUtils";
 import { ComboboxItem } from "../ui/combobox";
 import { Button } from "../ui/button";
-import { Badge } from "../ui/badge";
-import { Kbd } from "../ui/kbd";
+import { Badge } from "~/components/ui/badge-clean";
+import { Kbd } from "~/components/ui/kbd-clean";
 import { cn } from "~/lib/utils";
 import { modelPickerModelKey } from "./modelPickerKeys";
 import { ProviderInstanceIcon } from "./ProviderInstanceIcon";
@@ -96,7 +96,7 @@ export const ModelListRow = memo(function ModelListRow(props: {
           </span>
         ) : null}
         {props.unavailable ? (
-          <Badge variant="outline" size="sm">
+          <Badge>
             <T context="badge on a model that cannot be selected">Unavailable</T>
           </Badge>
         ) : null}
