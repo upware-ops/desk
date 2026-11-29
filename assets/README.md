@@ -30,6 +30,8 @@ Icon Composer's command-line exporter has no `macOS pre-Tahoe` preset; its plain
 
 `vp run icons:export:android` reads layers by name: the production `text.svg`, both `background.svg` files, `dev/app-icon.icon/Assets/annotations.svg` and the nightly `cloud-lower-left.svg` and `cloud-upper-right.svg`. The last three are empty on purpose; the annotations file must keep its `<defs></defs>` element.
 
+For Android the production background is fixed black: `PRODUCTION_BACKGROUND_COLOR` in `scripts/export-android-icons.ts` and the release `androidAdaptiveBackgroundColor` in `apps/mobile/app.config.ts`. Both files come from upstream, so a production background in another color, or one that is not flat, needs a rule in `scripts/fork-transform/rules.ts` that changes those values.
+
 ## The mark outside this directory
 
 The mark's path data is also inlined in `apps/web/src/components/DeskWordmark.tsx`, `apps/mobile/src/components/DeskWordmark.tsx`, `apps/mobile/assets/widget/DeskMark.svg`, `apps/mobile/modules/desk-agent-notifications/android/src/main/res/drawable/agent_activity_mark.xml`, the DMG backgrounds in `apps/desktop/resources/dmg` and `prod/logo.svg`, which no script writes. A new mark must fill the same box of the 128-point canvas, x 15.5309 to 109.925 and y 37 to 93.96: the Android export and the inline view boxes assume it.
