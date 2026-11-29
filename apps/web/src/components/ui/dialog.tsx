@@ -215,7 +215,7 @@ function DialogFooter({
   return (
     <div
       className={cn(
-        "flex flex-col-reverse gap-2 p-4 in-[[data-slot=dialog-popup]:not(:has([data-slot=dialog-panel]))]:pt-0 sm:flex-row sm:justify-end",
+        "flex flex-col-reverse gap-2 p-4 [[data-slot=dialog-header]+&]:pt-0 sm:flex-row sm:justify-end",
         className,
       )}
       data-slot="dialog-footer"
