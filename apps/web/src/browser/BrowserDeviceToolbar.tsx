@@ -9,7 +9,7 @@ import { Link2, Unlink2, X } from "lucide-react";
 import { useState } from "react";
 import { msg, T, useGT, useMessages } from "gt-react";
 
-import { Button } from "~/components/ui/button";
+import { IconButton } from "~/components/ui/icon-button-clean";
 import { Input } from "~/components/ui/input";
 import {
   Select,
@@ -25,7 +25,7 @@ import { cn } from "~/lib/utils";
 import { BROWSER_DEVICE_TOOLBAR_HEIGHT, resizeFreeformViewport } from "./browserViewportLayout";
 import { commitViewportAndAspectRatio } from "./browserDeviceToolbarState";
 import { ScreenRotationIcon } from "./ScreenRotationIcon";
-import { SharedTooltipTrigger } from "~/components/ui/shared-tooltip";
+import { Tooltip } from "~/components/ui/tooltip-clean";
 
 const RESPONSIVE_VALUE = "responsive";
 const SELECT_ITEMS = [
@@ -293,54 +293,39 @@ export function BrowserDeviceToolbar({
         />
       </form>
 
-      <SharedTooltipTrigger
-        render={
-          <Button
-            variant={aspectRatio === null ? "ghost" : "secondary"}
-            size="icon-xs"
-            type="button"
-            aria-label={
-              aspectRatio === null
-                ? gt("Lock viewport aspect ratio")
-                : gt("Unlock viewport aspect ratio")
-            }
-            aria-pressed={aspectRatio !== null}
-            disabled={pending || !customValid}
-            onPointerDown={(event) => event.preventDefault()}
-            onClick={toggleAspectRatio}
-          />
-        }
-        label={aspectRatio === null ? <T>Lock aspect ratio</T> : <T>Unlock aspect ratio</T>}
-      >
-        {aspectRatio === null ? (
-          <Unlink2 className={cn(aspectRatio !== null && "text-foreground")} />
-        ) : (
-          <Link2 className={cn(aspectRatio !== null && "text-foreground")} />
-        )}
-      </SharedTooltipTrigger>
-      <Button
-        variant="ghost"
-        size="icon-xs"
-        type="button"
-        aria-label={gt("Rotate viewport")}
+      <Tooltip content={aspectRatio === null ? gt("Lock aspect ratio") : gt("Unlock aspect ratio")}>
+        <IconButton
+          size="sm"
+          icon={aspectRatio === null ? <Unlink2 /> : <Link2 />}
+          label={
+            aspectRatio === null
+              ? gt("Lock viewport aspect ratio")
+              : gt("Unlock viewport aspect ratio")
+          }
+          title=""
+          pressed={aspectRatio !== null}
+          disabled={pending || !customValid}
+          onPointerDown={(event) => event.preventDefault()}
+          onClick={toggleAspectRatio}
+        />
+      </Tooltip>
+      <IconButton
+        size="sm"
+        icon={<ScreenRotationIcon />}
+        label={gt("Rotate viewport")}
         disabled={pending}
         onClick={rotate}
-      >
-        <ScreenRotationIcon />
-      </Button>
+      />
       <span className="sticky right-0 ml-auto flex bg-background/95">
-        <Button
-          variant="ghost"
-          size="icon-xs"
-          type="button"
-          aria-label={gt("Close device toolbar")}
+        <IconButton
+          size="sm"
+          icon={<X />}
+          label={gt("Close device toolbar")}
           disabled={pending}
           onClick={() => {
             apply({ _tag: "fill" }, null);
           }}
-        >
-          <X />
-        </Button>
+        />
       </span>
     </div>
   );
