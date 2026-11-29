@@ -1,6 +1,6 @@
 import type { SnapShotShortcut } from "@desk/contracts";
 import { snapShotShortcutKeyLabels } from "../../lib/snapShotShortcut";
-import { Kbd, KbdGroup } from "../ui/kbd";
+import { Kbd } from "../ui/kbd-clean";
 
 export function SnapShotShortcutKeys({
   shortcut,
@@ -11,7 +11,7 @@ export function SnapShotShortcutKeys({
 }) {
   const seenLabels = new Map<string, number>();
   return (
-    <KbdGroup>
+    <span className="inline-flex items-center gap-1">
       {snapShotShortcutKeyLabels(shortcut, platform).map((label) => {
         const seen = seenLabels.get(label) ?? 0;
         seenLabels.set(label, seen + 1);
@@ -21,6 +21,6 @@ export function SnapShotShortcutKeys({
           </Kbd>
         );
       })}
-    </KbdGroup>
+    </span>
   );
 }
