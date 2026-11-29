@@ -86,6 +86,7 @@ import { stackedThreadToast, toastManager } from "../ui/toast";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { Button as DeskButton } from "../ui/button";
+import { IconButton } from "../ui/icon-button-clean";
 import { Button } from "../ui/button-clean";
 import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
 import { type ServerClientSessionRecord } from "~/environments/primary";
@@ -1278,16 +1279,14 @@ function ConnectionsSettingsContent({
                 <Menu>
                   <MenuTrigger
                     render={
-                      <DeskButton
+                      <IconButton
                         type="button"
-                        variant="ghost-muted"
-                        size="icon-xs"
-                        aria-label={gt("More actions for this machine")}
+                        size="sm"
+                        label={gt("More actions for this machine")}
+                        icon={<EllipsisIcon className="size-3.5" />}
                       />
                     }
-                  >
-                    <EllipsisIcon className="size-3.5" />
-                  </MenuTrigger>
+                  />
                   <MenuPopup align="end">
                     <EnvironmentIconMenu
                       environmentId={accessEnvironmentId}

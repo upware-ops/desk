@@ -44,7 +44,8 @@ import { Switch } from "../ui/switch-clean";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
-import { Button as DeskButton, InlineButton } from "../ui/button";
+import { InlineButton } from "../ui/button";
+import { IconButton } from "../ui/icon-button-clean";
 import { Button } from "../ui/button-clean";
 import { EmptyState } from "../ui/empty-state-clean";
 import {
@@ -436,17 +437,15 @@ export function SavedBackendListRow({
       <Menu>
         <MenuTrigger
           render={
-            <DeskButton
+            <IconButton
               type="button"
-              variant="ghost-muted"
-              size="icon-xs"
               disabled={isRemoving}
-              aria-label={gt("More actions for {label}", { label: environment.label })}
+              size="sm"
+              label={gt("More actions for {label}", { label: environment.label })}
+              icon={<EllipsisIcon className="size-3.5" />}
             />
           }
-        >
-          <EllipsisIcon className="size-3.5" />
-        </MenuTrigger>
+        />
         <MenuPopup align="end">
           <EnvironmentIconMenu
             environmentId={environmentId}

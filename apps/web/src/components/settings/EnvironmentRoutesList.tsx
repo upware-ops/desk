@@ -36,7 +36,7 @@ import { cn } from "~/lib/utils";
 import type { EnvironmentPresentation } from "~/state/environments";
 import { usePreparedConnection } from "~/state/session";
 import { useAtomCommand } from "~/state/use-atom-command";
-import { Button as DeskButton } from "../ui/button";
+import { IconButton } from "../ui/icon-button-clean";
 import { Button } from "../ui/button-clean";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
@@ -222,12 +222,13 @@ function SortableRouteRow({
       {removable ? (
         <SharedTooltipTrigger
           render={
-            <DeskButton
+            <IconButton
               type="button"
-              variant="ghost-muted"
-              size="icon-xs"
-              aria-label={gt("Remove {route} route", { route: label })}
               onClick={onRemove}
+              size="sm"
+              label={gt("Remove {route} route", { route: label })}
+              icon={<XIcon className="size-3" />}
+              title=""
             />
           }
           label={
@@ -235,9 +236,7 @@ function SortableRouteRow({
               <T>Remove route</T>
             </>
           }
-        >
-          <XIcon className="size-3" />
-        </SharedTooltipTrigger>
+        />
       ) : null}
     </li>
   );

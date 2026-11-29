@@ -1394,13 +1394,13 @@ function NewKeybindingCancelIcon({
   return (
     <SharedTooltipTrigger
       render={
-        <DeskButton
+        <IconButton
           type="button"
-          variant="ghost-muted"
-          size="icon-sm"
           disabled={isSaving}
-          aria-label={gt("Cancel new keybinding")}
           onClick={onCancel}
+          label={gt("Cancel new keybinding")}
+          icon={<XIcon className="size-3.5" />}
+          title=""
         />
       }
       label={
@@ -1408,9 +1408,7 @@ function NewKeybindingCancelIcon({
           <T>Cancel</T>
         </>
       }
-    >
-      <XIcon className="size-3.5" />
-    </SharedTooltipTrigger>
+    />
   );
 }
 
