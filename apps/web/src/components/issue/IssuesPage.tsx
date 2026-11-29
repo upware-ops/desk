@@ -68,14 +68,8 @@ import { WorkspacePageContainer } from "~/components/WorkspacePageContainer";
 import { WorkspacePageHeader } from "~/components/WorkspacePageHeader";
 import { PanelLayoutControls } from "~/components/chat/PanelLayoutControls";
 import { Button } from "~/components/ui/button";
-import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "~/components/ui/empty";
+import { Button as CleanButton } from "~/components/ui/button-clean";
+import { EmptyState } from "~/components/ui/empty-state-clean";
 import { Menu, MenuPopup, MenuRadioGroup, MenuRadioItem, MenuTrigger } from "~/components/ui/menu";
 import { SidebarInset } from "~/components/ui/sidebar";
 import { isCommandPaletteOpen } from "~/commandPaletteBus";
@@ -521,35 +515,31 @@ export function IssuesPage() {
       refreshing={list.isPending}
     />
   ) : everyProjectHidden ? (
-    <Empty>
-      <EmptyMedia variant="icon">
-        <IssueGlyph.issue />
-      </EmptyMedia>
-      <EmptyHeader>
-        <EmptyTitle>
-          <T>Every project is hidden</T>
-        </EmptyTitle>
-      </EmptyHeader>
-      <EmptyContent>
-        <Button variant="outline" onClick={() => updateSearch({ hideProjects: undefined })}>
-          <T>Show all projects</T>
-        </Button>
-      </EmptyContent>
-    </Empty>
+    <div className="flex min-w-0 flex-1 flex-col items-center justify-center">
+      <EmptyState
+        bare
+        icon={<IssueGlyph.issue />}
+        title={<T>Every project is hidden</T>}
+        action={
+          <CleanButton
+            size="sm"
+            variant="secondary"
+            onClick={() => updateSearch({ hideProjects: undefined })}
+          >
+            <T>Show all projects</T>
+          </CleanButton>
+        }
+      />
+    </div>
   ) : groups.length === 0 ? (
-    <Empty>
-      <EmptyMedia variant="icon">
-        <IssueGlyph.issue />
-      </EmptyMedia>
-      <EmptyHeader>
-        <EmptyTitle>
-          <T>No trackers to read</T>
-        </EmptyTitle>
-        <EmptyDescription>
-          <T>Add a project whose remote is on a supported tracker.</T>
-        </EmptyDescription>
-      </EmptyHeader>
-    </Empty>
+    <div className="flex min-w-0 flex-1 flex-col items-center justify-center">
+      <EmptyState
+        bare
+        icon={<IssueGlyph.issue />}
+        title={<T>No trackers to read</T>}
+        text={<T>Add a project whose remote is on a supported tracker.</T>}
+      />
+    </div>
   ) : (
     <div className="flex flex-col gap-6">
       {list.error ? (

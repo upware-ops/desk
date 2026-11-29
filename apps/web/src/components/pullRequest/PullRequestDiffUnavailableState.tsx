@@ -1,13 +1,13 @@
 import type { ScopedThreadRef, SourceControlProviderKind } from "@desk/contracts";
 import { T, useMessages, Var } from "gt-react";
-import { ExternalLinkIcon, TriangleAlertIcon } from "lucide-react";
+import { ExternalLinkIcon, RefreshCwIcon, TriangleAlertIcon } from "lucide-react";
 
 import { useOpenLink } from "~/browser/useOpenLink";
 import { getSourceControlPresentationForKind } from "~/sourceControlPresentation";
 
 import { Button } from "../ui/button";
+import { Button as CleanButton } from "../ui/button-clean";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "../ui/empty";
-import { RefreshIcon } from "../ui/refresh-icon";
 import { changeRequestTermKind } from "./changeRequestTerm";
 import { describePullRequestDiffError } from "./pullRequestDiffError";
 
@@ -44,10 +44,9 @@ export function PullRequestDiffUnavailableState({
         <EmptyDescription>{description}</EmptyDescription>
       </EmptyHeader>
       <div className="flex flex-wrap justify-center gap-2">
-        <Button size="sm" variant="default" onClick={onRetry}>
-          <RefreshIcon />
+        <CleanButton icon={<RefreshCwIcon />} onClick={onRetry}>
           <T>Try again</T>
-        </Button>
+        </CleanButton>
         <Button
           size="sm"
           variant="outline"
