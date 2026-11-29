@@ -8,6 +8,7 @@ import { memo } from "react";
 import { EllipsisIcon, TriangleAlertIcon } from "lucide-react";
 import { Button, InlineButton } from "../ui/button";
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../ui/menu";
+import { Tooltip } from "~/components/ui/tooltip-clean";
 import { composerFloatingLayerProps } from "./composerEventScope";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
@@ -100,7 +101,9 @@ export const ComposerPendingApprovalActions = memo(function ComposerPendingAppro
             </Button>
           );
         return option.warning ? (
-          <SharedTooltipTrigger key={option.decision} render={button} label={option.warning} />
+          <Tooltip key={option.decision} content={option.warning}>
+            {button}
+          </Tooltip>
         ) : (
           button
         );
