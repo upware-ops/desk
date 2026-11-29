@@ -11,7 +11,8 @@ import { serverEnvironment } from "../../state/server";
 import { environmentSession, readEnvironmentScope } from "../../state/session";
 import { useAtomCommand } from "../../state/use-atom-command";
 import type { EnvironmentUsageStatus } from "../../state/usage";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
+import { IconButton } from "../ui/icon-button-clean";
 import {
   Dialog,
   DialogDescription,
@@ -25,7 +26,7 @@ import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import { Menu, MenuCheckboxItem, MenuPopup, MenuSeparator, MenuTrigger } from "../ui/menu";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../ui/table";
-import { Tooltip, TooltipTrigger, TooltipPopup } from "../ui/tooltip";
+import { Tooltip } from "../ui/tooltip-clean";
 import { isUsagePriceEdit, USAGE_PRICE_FIELDS } from "./usagePriceForm";
 import {
   isEmptyUsagePriceDraft,
@@ -321,7 +322,7 @@ export function UsagePriceOverrides({
               </Label>
               <Menu>
                 <MenuTrigger
-                  render={<Button variant="outline" size="sm" className="min-w-0" />}
+                  render={<Button variant="secondary" className="min-w-0" />}
                   aria-labelledby="usage-prices-apply-label usage-prices-selection"
                   disabled={pending || hasChanges}
                 >
@@ -398,19 +399,17 @@ export function UsagePriceOverrides({
                         <TableHead key={field.key}>{messages(field.label)}</TableHead>
                       ))}
                       <TableHead>
-                        <Button
-                          size="icon-xs"
-                          variant="ghost"
-                          aria-label={gt("Add model price")}
+                        <IconButton
+                          size="sm"
+                          icon={<PlusIcon aria-hidden />}
+                          label={gt("Add model price")}
                           disabled={locked}
                           onClick={() => {
                             const id = `new:${nextRowId.current++}`;
                             focusRowRef.current = id;
                             updateDraft({ id, model: "", isNew: true, values: {} });
                           }}
-                        >
-                          <PlusIcon aria-hidden />
-                        </Button>
+                        />
                       </TableHead>
                     </TableRow>
                   </TableHeader>
@@ -541,11 +540,25 @@ export function UsagePriceOverrides({
                               })
                             )}
                             <TableCell>
-                              <Tooltip>
-                                <TooltipTrigger
-                                  render={<Button size="icon-xs" variant="ghost" />}
-                                  disabled={locked}
-                                  aria-label={
+                              <Tooltip
+                                content={
+                                  row.removed
+                                    ? gt("Undo reset")
+                                    : row.isNew
+                                      ? gt("Remove row")
+                                      : gt("Reset to automatic")
+                                }
+                              >
+                                <IconButton
+                                  size="sm"
+                                  icon={
+                                    row.isNew ? (
+                                      <XIcon aria-hidden />
+                                    ) : (
+                                      <RotateCcwIcon aria-hidden />
+                                    )
+                                  }
+                                  label={
                                     row.removed
                                       ? gt("Undo reset for {model}", { model: row.model })
                                       : row.isNew
@@ -554,6 +567,8 @@ export function UsagePriceOverrides({
                                             model: row.model,
                                           })
                                   }
+                                  title=""
+                                  disabled={locked}
                                   onClick={() => {
                                     if (row.isNew)
                                       setDrafts((previous) =>
@@ -563,20 +578,7 @@ export function UsagePriceOverrides({
                                       updateOrDropDraft({ ...row, removed: false });
                                     else updateDraft({ ...row, removed: true });
                                   }}
-                                >
-                                  {row.isNew ? (
-                                    <XIcon aria-hidden />
-                                  ) : (
-                                    <RotateCcwIcon aria-hidden />
-                                  )}
-                                </TooltipTrigger>
-                                <TooltipPopup>
-                                  {row.removed
-                                    ? gt("Undo reset")
-                                    : row.isNew
-                                      ? gt("Remove row")
-                                      : gt("Reset to automatic")}
-                                </TooltipPopup>
+                                />
                               </Tooltip>
                             </TableCell>
                           </TableRow>
@@ -655,6 +657,7 @@ export function UsagePriceOverrides({
               </Button>
             ) : null}
             <Button
+              loading={pending}
               disabled={
                 pending ||
                 (!hasChanges && failedDestinations.length === 0) ||

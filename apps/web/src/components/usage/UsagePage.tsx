@@ -10,7 +10,13 @@ import {
   type UsageProviderKind,
   type UsageSummaryInput,
 } from "@desk/contracts";
-import { CircleAlertIcon, ChevronDownIcon, InfoIcon, SlidersHorizontalIcon } from "lucide-react";
+import {
+  ChartColumnIcon,
+  CircleAlertIcon,
+  ChevronDownIcon,
+  InfoIcon,
+  SlidersHorizontalIcon,
+} from "lucide-react";
 import { T, useGT, useLocale, useMessages, Var } from "gt-react";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { settlePromise } from "@desk/client-runtime/state/runtime";
@@ -57,6 +63,7 @@ import { formatUsageContractMismatch, usageSourceMessages } from "@desk/shared/u
 import { InlineButton } from "../ui/button";
 import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
 import { DropdownMenu, type DropdownMenuItem } from "../ui/dropdown-menu-clean";
+import { EmptyState } from "../ui/empty-state-clean";
 import { IconButton } from "../ui/icon-button-clean";
 import { ScrollArea } from "../ui/scroll-area";
 import { Select } from "../ui/select-clean";
@@ -482,15 +489,18 @@ export function UsagePage() {
         <ScrollArea className="min-h-0 flex-1" observeContent>
           <WorkspacePageContainer width="wide">
             {selectedEnvironments.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                {environments.length === 0
-                  ? showingLimits
-                    ? gt("Connect an environment to see limits.")
-                    : gt("Connect an environment to see usage.")
-                  : showingLimits
-                    ? gt("Select an environment to see limits.")
-                    : gt("Select an environment to see usage.")}
-              </p>
+              <EmptyState
+                icon={<ChartColumnIcon />}
+                title={
+                  environments.length === 0
+                    ? showingLimits
+                      ? gt("Connect an environment to see limits.")
+                      : gt("Connect an environment to see usage.")
+                    : showingLimits
+                      ? gt("Select an environment to see limits.")
+                      : gt("Select an environment to see usage.")
+                }
+              />
             ) : showingLimits ? (
               <UsageLimitsSection
                 selectedEnvironmentIds={selectedEnvironmentIds}
