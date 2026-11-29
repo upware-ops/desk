@@ -19,7 +19,7 @@ import { workEntryDisplayIndicatesToolFailure } from "../../session-logic";
 import ChatMarkdown from "../ChatMarkdown";
 import { assetMediaActionsSource } from "./ChatMarkdownMedia";
 import { Minimize2Icon, XIcon } from "lucide-react";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { getVirtualizedScrollFadeClassName } from "../ui/scroll-area";
 import {
   liveWorkEntryLabel,
@@ -396,8 +396,9 @@ function BackgroundWorktreeSetupChip({ snapshot }: { snapshot: WorktreeSetupSnap
       <PopoverTrigger
         render={
           <Button
-            variant="ghost-muted"
-            size="micro"
+            variant="ghost"
+            size="sm"
+            icon={<Spinner size={12} />}
             className="ml-auto min-w-0 shrink-0"
             aria-label={gt(
               "Background setup is still running: {scriptName}. Show setup progress.",
@@ -406,7 +407,6 @@ function BackgroundWorktreeSetupChip({ snapshot }: { snapshot: WorktreeSetupSnap
           />
         }
       >
-        <Spinner size={12} className="shrink-0" />
         <span className="truncate">
           <T>Background setup</T>
         </span>
