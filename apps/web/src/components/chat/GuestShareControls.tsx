@@ -24,8 +24,7 @@ import { threadEnvironment } from "~/state/threads";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { cn } from "~/lib/utils";
 import { useOrchestrationCommand } from "~/state/use-orchestration-command";
-import { Button } from "../ui/button";
-import { Button as CleanButton } from "../ui/button-clean";
+import { Button } from "../ui/button-clean";
 import { Dialog } from "../ui/dialog-clean";
 import { TextField } from "../ui/text-field-clean";
 import { useAssetUrls } from "~/assets/assetUrls";
@@ -118,24 +117,20 @@ function GuestShareDialog({
       closeLabel={gt("Close")}
       footer={
         state.status === "created" ? (
-          <CleanButton onClick={onClose}>
+          <Button onClick={onClose}>
             <T context="button that closes the dialog">Done</T>
-          </CleanButton>
+          </Button>
         ) : (
           <>
-            <CleanButton
-              variant="secondary"
-              onClick={onClose}
-              disabled={state.status === "creating"}
-            >
+            <Button variant="secondary" onClick={onClose} disabled={state.status === "creating"}>
               <T>Cancel</T>
-            </CleanButton>
-            <CleanButton
+            </Button>
+            <Button
               onClick={() => void create()}
               disabled={!canCreate || state.status === "creating"}
             >
               {state.status === "creating" ? gt("Creating...") : gt("Create link")}
-            </CleanButton>
+            </Button>
           </>
         )
       }
@@ -149,13 +144,13 @@ function GuestShareDialog({
             onFocus={(event) => event.currentTarget.select()}
             className="min-w-0 flex-1"
           />
-          <CleanButton
+          <Button
             variant="secondary"
             icon={isCopied ? <CheckIcon /> : <CopyIcon />}
             onClick={() => copyToClipboard(state.url)}
           >
             {isCopied ? gt("Copied") : gt("Copy", { $context: "verb, copy the link" })}
-          </CleanButton>
+          </Button>
         </div>
       ) : (
         <p className="text-muted-foreground text-sm">
@@ -186,8 +181,8 @@ export function GuestShareIndicator({ threadRef }: { readonly threadRef: ScopedT
       <UserIcon aria-hidden className="size-3.5" />
       <GuestShareStatus share={share} />
       <Button
-        size="xs"
-        variant="ghost-muted"
+        size="sm"
+        variant="ghost"
         disabled={closing}
         onClick={async () => {
           setClosing(true);
@@ -315,8 +310,8 @@ export function GuestPendingMessages({
             {canOperate ? (
               <div className="flex items-center gap-1 pe-1">
                 <Button
-                  size="xs"
-                  variant="ghost-muted"
+                  size="sm"
+                  variant="ghost"
                   disabled={busy}
                   aria-label={gt("Dismiss message from {guestName}", { guestName })}
                   onClick={() => void resolve(message.id, "dismiss")}
@@ -324,7 +319,7 @@ export function GuestPendingMessages({
                   <T>Dismiss</T>
                 </Button>
                 <Button
-                  size="xs"
+                  size="sm"
                   disabled={busy}
                   aria-label={gt("Send message from {guestName}", { guestName })}
                   onClick={() => void resolve(message.id, "send")}
