@@ -1,5 +1,5 @@
-import { cloneElement, type ComponentProps, type ReactElement, type ReactNode } from "react";
-import { HoverCard } from "./ui/hover-card-clean";
+import type { ComponentProps, ReactNode } from "react";
+import { SharedTooltipTrigger } from "./ui/shared-tooltip";
 import { TooltipPopup } from "./ui/tooltip";
 import { cn } from "~/lib/utils";
 
@@ -11,34 +11,26 @@ export function ThreadHoverCardPopup({ className, ...props }: ComponentProps<typ
   );
 }
 
-/** A thread hover card on `render`; the card mounts only while it is open. */
+/** A thread hover card on `render`, drawn by the shared tooltip so a list of rows mounts none. */
 export function ThreadHoverCardTrigger({
   card,
-  render,
-  children,
   side = "right",
   align = "start",
   sideOffset = 4,
-  disabled,
-}: {
+  ...props
+}: Omit<ComponentProps<typeof SharedTooltipTrigger>, "label" | "variant" | "className"> & {
   card: ReactNode;
-  render: ReactElement;
-  children?: ReactNode;
-  side?: "top" | "bottom" | "left" | "right";
-  align?: "start" | "center" | "end";
-  sideOffset?: number;
-  disabled?: boolean | undefined;
 }) {
   return (
-    <HoverCard
-      content={card}
+    <SharedTooltipTrigger
+      {...props}
+      label={card}
       side={side}
       align={align}
-      offset={sideOffset}
-      disabled={disabled === true}
-    >
-      {children === undefined ? render : cloneElement(render, undefined, children)}
-    </HoverCard>
+      sideOffset={sideOffset}
+      variant="glass"
+      className={HOVER_CARD_CLASS_NAME}
+    />
   );
 }
 
