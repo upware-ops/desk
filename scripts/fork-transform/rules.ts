@@ -1579,12 +1579,12 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     replacement: "a guest who watches live in a browser",
     scope: [
       "apps/web/src/components/settings/LabsSettingsPanel.tsx",
-      "apps/web/src/i18n/translations/en.json",
+      "apps/web/src/i18n/translations/*.json",
     ],
     anchored: true,
     appliesToPaths: false,
     purpose:
-      'LENGTH: the guest-links SettingsRow description is reported to sit exactly at the 200-character lint limit; "Desk Connect" adds 2 characters and would trip max-settings-description-length. The same edit is applied to the JSX source and to the English catalog entry so the catalog still equals what gt extracts. The sibling string "... Sign in to T3 Connect to use guest links." is not touched.',
+      'LENGTH: the guest-links SettingsRow description is reported to sit exactly at the 200-character lint limit; "Desk Connect" adds 2 characters and would trip max-settings-description-length. The same edit is applied to the JSX source and to every web catalog, so the English entry still equals what gt extracts and a locale that kept the English sentence still counts as untranslated. The sibling string "... Sign in to T3 Connect to use guest links." is not touched.',
   },
   {
     id: "opencode-name-length-bound",
