@@ -1,10 +1,10 @@
-import { T } from "gt-react";
+import { T, useGT } from "gt-react";
 import type { EnvironmentId, ScopedThreadRef } from "@desk/contracts";
 import { parseUrl } from "@desk/shared/url";
 import { Globe, History, RadioTower } from "lucide-react";
 
 import type { BrowserHistoryEntry } from "~/browserHistoryStore";
-import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "~/components/ui/empty";
+import { EmptyState } from "~/components/ui/empty-state-clean";
 import { DiscoveryList } from "../ui/discovery-list";
 
 import { PreviewLocalServerCard } from "./PreviewLocalServerCard";
@@ -28,6 +28,7 @@ export function PreviewEmptyState({
   onRemoveRecent,
   onOpenUrl,
 }: Props) {
+  const gt = useGT();
   const servers = useDiscoveredLocalServers({
     environmentId,
     configuredUrls,
@@ -36,20 +37,18 @@ export function PreviewEmptyState({
 
   if (servers.length === 0 && recents.length === 0) {
     return (
-      <Empty>
-        <EmptyMedia variant="icon">
-          <Globe className="size-4.5 text-muted-foreground" />
-        </EmptyMedia>
-        <EmptyTitle>
-          <T>No preview yet</T>
-        </EmptyTitle>
-        <EmptyDescription>
+      <EmptyState
+        bare
+        tall
+        icon={<Globe />}
+        title={gt("No preview yet")}
+        text={
           <T>
             Type a URL above, or run a dev script. Local servers this thread starts will show up
             here automatically.
           </T>
-        </EmptyDescription>
-      </Empty>
+        }
+      />
     );
   }
 

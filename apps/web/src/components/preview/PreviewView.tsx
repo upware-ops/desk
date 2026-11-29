@@ -89,7 +89,7 @@ import { isBrowserSettingsReadError } from "~/browser/openFileInPreview";
 import { PreviewFileNotShown, PreviewUnreachable } from "./PreviewUnreachable";
 import type { MessageResolver } from "~/i18n/messages";
 import { revealInFileExplorerLabel } from "./fileExplorerLabel";
-import { Badge } from "~/components/ui/badge";
+import { Badge } from "~/components/ui/badge-clean";
 import { BrowserSurfaceSlot } from "~/browser/BrowserSurfaceSlot";
 import {
   alternatePreviewRuntime,
@@ -112,7 +112,7 @@ import {
 } from "~/browser/browserRecording";
 import { stackedThreadToast, toastManager } from "~/components/ui/toast";
 import { observeResize } from "~/lib/observeResize";
-import { SharedTooltipTrigger } from "~/components/ui/shared-tooltip";
+import { Tooltip } from "~/components/ui/tooltip-clean";
 
 interface Props {
   threadRef: ScopedThreadRef;
@@ -1072,12 +1072,9 @@ export function PreviewView({
         }
         leadingActions={
           activeProfileId !== browserDefaults.profileId ? (
-            <SharedTooltipTrigger
-              render={<Badge variant="outline" className="max-w-28 shrink-0" />}
-              label={activeProfileName}
-            >
-              <span className="truncate">{activeProfileName}</span>
-            </SharedTooltipTrigger>
+            <Tooltip content={activeProfileName}>
+              <Badge className="max-w-28 shrink-0">{activeProfileName}</Badge>
+            </Tooltip>
           ) : null
         }
         trailingActions={
