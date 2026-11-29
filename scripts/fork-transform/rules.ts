@@ -2223,7 +2223,7 @@ export const GZIP_TEMPLATES = "evals/mcp-tool-use/templates/*.json.gz";
 
 // The snapshot whose rule counts, identifiers and protected files were last reviewed. Differences
 // from it are reported as drift and never fail the transform.
-export const REVIEWED_UPSTREAM = "16acd71825142d1b8e5abd0aaa5b84f6982e6b13";
+export const REVIEWED_UPSTREAM = "bc0f04da94f64b5e487c598761a43b4cf06b2ac9";
 
 // The fork's own code on its main line, beside T(upstream).
 export const TOOL_DIR = "scripts/fork-transform/**";
