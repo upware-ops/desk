@@ -163,7 +163,7 @@ const main = (argv: ReadonlyArray<string>) => {
     const report = verify(
       target,
       values.upstream,
-      values.mainline === true ? { mirror: mergedMirror(target, values.upstream) } : {},
+      values.mainline === true ? { mirror: mergedMirror(target, values.upstream, say) } : {},
     );
     writeJson(report);
     reportVerify(report);

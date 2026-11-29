@@ -112,6 +112,8 @@ Both sides are already renamed, so a conflict is real divergence: the fork chang
 
 Finish with `git add <files>` and `git commit --no-edit`. If the intent behind a conflict is unclear, stop and ask.
 
+From here on, never drop the mirror commit: this branch has merged it. If a later step needs a rule change, commit it, run step 3 again with `--to <target>`, which adds a `Re-mirror upstream <target10> with changed rules` commit, and run step 5's `git merge` again.
+
 ## 6. Mark reviewed
 
 Once you have handled every item from step 4, set `REVIEWED_UPSTREAM` in `scripts/fork-transform/rules.ts` to the full `<target>`, and commit it as `chore(fork): mark upstream <target10> as reviewed`. The marker changes only what the next report compares against, not T's output, so the mirror needs no new sync.
@@ -122,7 +124,7 @@ Once you have handled every item from step 4, set `REVIEWED_UPSTREAM` in `script
 vp env exec --node <node> --package-manager <pm> node scripts/fork-transform/cli.ts verify HEAD --upstream <target> --mainline
 ```
 
-It must exit 0 with `unexplained: 0`. `--mainline` takes the mirror commit `HEAD` last merged and lists every upstream-derived path that `HEAD` changed (`edited`) or dropped (`dropped`) since it as the fork's divergence from upstream, without failing on them. It runs the identity, npm-name, package-channel and host checks over the fork-owned and fork-only files too, leaving out only the tool, and checks their relative links and anchors, and the anchors upstream pages link to in them (`link`). It also lists the fork-owned upstream paths `HEAD` has no file for. Today these are upstream's avatars under `apps/marketing/public/pfps/`, which the fork leaves out on purpose; any other path there needs a fork file, so stop and ask. If it reports hits, stop and ask.
+It must exit 0 with `unexplained: 0`. `--mainline` takes the mirror commit `HEAD` last merged, which must be on `<mirror>`, and lists every upstream-derived path that `HEAD` changed (`edited`) or dropped (`dropped`) since it as the fork's divergence from upstream, without failing on them. It runs the identity, npm-name, package-channel and host checks over the fork-owned and fork-only files too, leaving out only the tool, and checks their relative links and anchors, and the anchors upstream pages link to in them (`link`). It also lists the fork-owned upstream paths `HEAD` has no file for. Today these are upstream's avatars under `apps/marketing/public/pfps/`, which the fork leaves out on purpose; any other path there needs a fork file, so stop and ask. If it reports hits, stop and ask.
 
 ## 8. Gate
 

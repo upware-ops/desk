@@ -50,7 +50,7 @@ const mirroredUpstream = (mirrorCommit: string) =>
     .toString()
     .trim();
 
-export const mergedMirror = (main: string, upstream: string) => {
+export const mergedMirror = (main: string, upstream: string, log: (line: string) => void) => {
   const mirror = git([
     "rev-list",
     "-1",
@@ -66,6 +66,22 @@ export const mergedMirror = (main: string, upstream: string) => {
   if (mirrored !== resolve(`${upstream}^{commit}`)) {
     throw new Error(
       `${main} last merged mirror ${mirror}, which mirrors ${mirrored}, not ${upstream}`,
+    );
+  }
+
+  const branch = `refs/heads/${MIRROR_BRANCH}`;
+  if (tryResolve(branch) === undefined) {
+    log(
+      `note: ${branch} does not exist here, so verify cannot check that ${mirror} is on it; fetch it with git fetch origin ${MIRROR_BRANCH}:${MIRROR_BRANCH}`,
+    );
+    return mirror;
+  }
+  try {
+    git(["merge-base", "--is-ancestor", mirror, branch]);
+  } catch (error) {
+    throw new Error(
+      `${main} last merged mirror ${mirror}, which is not on ${branch}: the sync was rebased or its mirror commit dropped after the merge, or ${branch} is behind origin (git fetch origin ${MIRROR_BRANCH}:${MIRROR_BRANCH})`,
+      { cause: error },
     );
   }
   return mirror;
