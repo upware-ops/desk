@@ -2289,9 +2289,9 @@ export const TEXT_CHECKS: ReadonlyArray<ResidueCheck> = [
   {
     id: "N1",
     pattern:
-      /(?:^|[^A-Za-z0-9_-])(?:npx(?: -y| --yes)?|pnpm dlx|bunx|yarn dlx) desk(?![A-Za-z0-9_-])|npm (?:install|i|add|exec|uninstall|un|remove|rm)(?: -g| --global)?(?: --prefix [^\n"`]*?)? desk(?![A-Za-z0-9_-])|npm dist-tag (?:add|rm|ls) desk(?![A-Za-z0-9_-])|bun (?:add|install|i) (?:-g|--global) desk(?![A-Za-z0-9_-])|yarn global add desk(?![A-Za-z0-9_-])|registry\.npmjs\.org\/desk(?![A-Za-z0-9_.-])|npmjs\.com\/package\/desk(?![A-Za-z0-9_.-])|npm view(?: --\S+)* desk@/gm,
+      /(?:^|[^A-Za-z0-9_-])(?:npx|pnpx|pnpm dlx|bunx|bun x|yarn dlx)(?: -\S+)* (?:--package=)?desk(?![A-Za-z0-9_-])|npm (?:install|i|add|exec|x|uninstall|un|remove|rm|update|up|info|show|view)(?: -\S+)*(?: --prefix [^\n"`]*?)? desk(?![A-Za-z0-9_-])|npm dist-tag (?:add|rm|ls) desk(?![A-Za-z0-9_-])|bun (?:add|install|i)(?: -\S+)* desk(?![A-Za-z0-9_-])|yarn global add desk(?![A-Za-z0-9_-])|volta install(?: -\S+)* desk(?![A-Za-z0-9_-])|registry\.npmjs\.org\/desk(?![A-Za-z0-9_.-])|npmjs\.com\/package\/desk(?![A-Za-z0-9_.-])|(?:unpkg\.com|cdn\.jsdelivr\.net\/npm)\/desk(?![A-Za-z0-9_.-])/gm,
     finds:
-      "the npm name desk, which belongs to someone else, looked up, installed, removed, tagged or run",
+      "the npm name desk, which belongs to someone else, looked up, installed, updated, removed, tagged, run or fetched from a CDN",
   },
   {
     id: "N4",
@@ -2309,6 +2309,16 @@ export const CHECK_SAMPLES: ReadonlyArray<readonly [id: string, sample: string]>
   ["P2", "<strong>Desk</strong> Code"],
   ["N1", "npm install --global --prefix '/opt/maria'\\''s node' desk@0.0.45"],
   ["N1", "npm dist-tag add desk@<last-good> nightly"],
+  ["N1", "pnpx desk"],
+  ["N1", "bun x desk"],
+  ["N1", "npx -p desk desk"],
+  ["N1", "npx --package=desk -- serve"],
+  ["N1", "npm exec -- desk serve"],
+  ["N1", "npm show desk version"],
+  ["N1", "bun add desk"],
+  ["N1", "volta install desk@1.2.3"],
+  ["N1", "https://unpkg.com/desk@1/x.js"],
+  ["N1", "https://cdn.jsdelivr.net/npm/desk"],
   ["N4", "brew install --cask desk"],
   ["N4", "https://play.google.com/store/apps/details?id=com.upware.desk"],
   ["Z10", '<path d="M33.4509 93V47.56H15.5309V37H64.3309V47.56" />'],
