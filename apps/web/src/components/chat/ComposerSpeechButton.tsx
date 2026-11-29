@@ -8,9 +8,10 @@ import { VoiceInputErrorPill } from "./VoiceInputErrorPill";
 import { VoiceInputPill, VoiceWaveform } from "./VoiceInputPill";
 import { m, type MessageResolver } from "~/i18n/messages";
 import { cn } from "~/lib/utils";
+import { IconButton } from "~/components/ui/icon-button-clean";
+import { Spinner } from "~/components/ui/spinner-clean";
+import { Tooltip } from "~/components/ui/tooltip-clean";
 import { Button } from "../ui/button";
-import { Spinner } from "../ui/spinner";
-import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
 type DownloadProgress = { downloaded: number; total: number } | null;
 
@@ -107,15 +108,9 @@ function ShortcutTooltip(props: {
   children: ReactElement;
 }) {
   return (
-    <SharedTooltipTrigger
-      render={props.children}
-      label={
-        <>
-          {props.label}
-          {props.shortcut ? ` (${props.shortcut})` : ""}
-        </>
-      }
-    />
+    <Tooltip content={props.label} {...(props.shortcut ? { shortcut: props.shortcut } : {})}>
+      {props.children}
+    </Tooltip>
   );
 }
 
@@ -133,20 +128,17 @@ export function ComposerSpeechButton(props: {
 
   return (
     <ShortcutTooltip label={label} shortcut={props.shortcutLabel}>
-      <Button
-        type="button"
-        size={props.size === "compact" ? "icon-xs" : "icon-sm"}
-        variant="ghost"
-        aria-label={label}
+      <IconButton
+        size={props.size === "compact" ? "sm" : "md"}
+        icon={<MicIcon />}
+        label={label}
+        title=""
         disabled={props.disabled}
         onPointerDown={keepFocus}
         onClick={() => {
           if (!props.disabled) props.onStart();
         }}
-        className="shrink-0"
-      >
-        <MicIcon />
-      </Button>
+      />
     </ShortcutTooltip>
   );
 }
@@ -228,7 +220,9 @@ export function ComposerSpeechRecordingPill(props: {
           </>
         ) : (
           <>
-            <Spinner aria-hidden size="sm" tone="muted" className="shrink-0" />
+            <span className="flex shrink-0 text-muted-foreground">
+              <Spinner />
+            </span>
             <span className="min-w-0 truncate text-sm text-muted-foreground">
               {presentation.status}
             </span>
@@ -257,7 +251,7 @@ export function ComposerSpeechRecordingPill(props: {
             onClick={props.onStop}
             className="shrink-0"
           >
-            {starting ? <Spinner aria-hidden /> : <CheckIcon />}
+            {starting ? <Spinner /> : <CheckIcon />}
           </Button>
         </ShortcutTooltip>
       ) : null}
