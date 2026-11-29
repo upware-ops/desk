@@ -82,7 +82,15 @@ const TOOLCHAIN = ["node", "pnpm", "vp", "cargo", "ktlint", "detekt", "swiftlint
 const toolchain = (work: Work) => {
   const versions: Record<string, string> = {};
   for (const tool of TOOLCHAIN) {
-    const output = run(work, tool, ["--version"]);
+    let output: string;
+    try {
+      output = run(work, tool, ["--version"]);
+    } catch (error) {
+      throw new Error(
+        `phase B preflight: ${error instanceof Error ? error.message : String(error)}`,
+        { cause: error },
+      );
+    }
     const version = /\d+(?:\.\d+)+/.exec(output)?.[0];
     if (version === undefined)
       throw new Error(`phase B preflight: ${tool} --version printed no version:\n${output}`);
