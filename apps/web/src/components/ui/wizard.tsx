@@ -82,7 +82,7 @@ export function WizardSteps({
   const Step = onStepChange ? "button" : "div";
   return (
     <ol
-      className="grid auto-cols-fr grid-flow-col gap-1 rounded-xl bg-(--aui-subtle) p-1 ring-1 ring-(--aui-border)"
+      className="grid auto-cols-fr grid-flow-col gap-1 rounded-xl bg-foreground/4 p-1 ring-1 ring-(--aui-border) dark:bg-foreground/5"
       role="list"
       aria-label={gt("Setup progress")}
     >
