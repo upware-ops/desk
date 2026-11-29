@@ -83,7 +83,8 @@ import {
   usePrimaryEnvironmentId,
 } from "../../state/environments";
 import { EMPTY_SERVER_PROVIDERS } from "../../state/server";
-import { Button } from "../ui/button";
+import { Button as DeskButton } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { DraftInput } from "../ui/draft-input";
 import { Input } from "../ui/input";
 import { Select } from "../ui/select-clean";
@@ -347,10 +348,9 @@ function AboutVersionSection() {
             <TooltipTrigger
               render={
                 <Button
-                  size="sm"
-                  variant="outline"
                   disabled={buttonDisabled || isUpdateActionPending}
                   onClick={handleButtonClick}
+                  variant="secondary"
                 >
                   {buttonLabel}
                 </Button>
@@ -388,14 +388,14 @@ function AboutVersionSection() {
                   },
                 )}{" "}
                 {/* The dialog moves what it can and says why it skips the rest. */}
-                <Button
+                <DeskButton
                   size="xs"
                   variant="link"
                   disabled={updateRun !== null}
                   onClick={() => setSwitchChannel(selectedUpdateChannel)}
                 >
                   <T>Review</T>
-                </Button>
+                </DeskButton>
               </>
             ) : (
               gt(
@@ -2355,7 +2355,7 @@ export function MaintenanceSettingsPanel() {
               : gt("Inspect processes, resource use, and logs on one environment at a time.")
           }
           control={
-            <Button
+            <DeskButton
               render={
                 <Link to="/settings/diagnostics" search={{ machine: environmentId ?? undefined }} />
               }
@@ -2363,7 +2363,7 @@ export function MaintenanceSettingsPanel() {
               variant="outline"
             >
               <T>View diagnostics</T>
-            </Button>
+            </DeskButton>
           }
         />
       </SettingsSection>
@@ -2391,7 +2391,7 @@ export function AboutSettingsPanel() {
             )}
             control={
               primaryPolicy.supportUrl ? (
-                <Button
+                <DeskButton
                   render={
                     <a href={primaryPolicy.supportUrl} target="_blank" rel="noreferrer noopener" />
                   }
@@ -2399,7 +2399,7 @@ export function AboutSettingsPanel() {
                   variant="outline"
                 >
                   <T>Get help</T>
-                </Button>
+                </DeskButton>
               ) : null
             }
           />
@@ -2421,9 +2421,9 @@ export function AboutSettingsPanel() {
             {...setting("welcome-page")}
             description={gt("See your agents, import projects, and set up your phone.")}
             control={
-              <Button size="sm" variant="outline" render={<Link to="/welcome" />}>
+              <DeskButton size="sm" variant="outline" render={<Link to="/welcome" />}>
                 <T context="verb, opens a page">Open</T>
-              </Button>
+              </DeskButton>
             }
           />
         )}
@@ -2438,26 +2438,26 @@ export function AboutSettingsPanel() {
               : gt("How we handle your data. {telemetryOff}", { telemetryOff })
           }
           control={
-            <Button
+            <DeskButton
               render={<a href={PRIVACY_POLICY_URL} target="_blank" rel="noreferrer noopener" />}
               size="sm"
               variant="outline"
             >
               <T>View policy</T>
-            </Button>
+            </DeskButton>
           }
         />
         <SettingsRow
           {...setting("open-source-licenses")}
           description={gt("Notices for dependencies, assets, and optional tools used by Desk.")}
           control={
-            <Button
+            <DeskButton
               render={<Link to="/settings/open-source-licenses" />}
               size="sm"
               variant="outline"
             >
               <T>View licenses</T>
-            </Button>
+            </DeskButton>
           }
         />
       </SettingsSection>

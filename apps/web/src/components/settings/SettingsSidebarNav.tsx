@@ -38,7 +38,7 @@ import { useLocation, useNavigate } from "@tanstack/react-router";
 import { T, useGT, useMessages } from "gt-react";
 
 import { cn } from "../../lib/utils";
-import { Button } from "../ui/button";
+import { IconButton } from "../ui/icon-button-clean";
 import { Kbd } from "../ui/kbd-clean";
 import {
   SidebarContent,
@@ -315,19 +315,17 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
                 className="min-w-0 flex-1"
               />
               {isSearching ? (
-                <Button
+                <IconButton
                   type="button"
-                  size="icon-micro"
-                  variant="ghost-muted"
                   className="shrink-0"
-                  aria-label={gt("Clear settings search")}
                   onClick={() => {
                     clearSearch();
                     searchInputRef.current?.focus();
                   }}
-                >
-                  <XIcon className="size-3" />
-                </Button>
+                  size="sm"
+                  label={gt("Clear settings search")}
+                  icon={<XIcon className="size-3" />}
+                />
               ) : (
                 <Kbd>/</Kbd>
               )}

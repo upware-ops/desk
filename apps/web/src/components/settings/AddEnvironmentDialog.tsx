@@ -39,7 +39,7 @@ import {
 } from "../ui/dialog";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { Alert, AlertDescription } from "../ui/alert";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { AnimatedHeight } from "../AnimatedHeight";
 import { environmentCatalog } from "~/connection/catalog";
 import {
@@ -499,10 +499,10 @@ export function AddEnvironmentDialog({
             <T>This machine is on your Desk Connect account. Use it as a fallback route.</T>
           </p>
           <Button
-            size="xs"
-            variant="outline"
             disabled={isAddingSavedBackend}
             onClick={() => void addRelayRoute()}
+            variant="secondary"
+            size="sm"
           >
             <T>Add Desk Connect</T>
           </Button>
@@ -511,12 +511,13 @@ export function AddEnvironmentDialog({
       {renderRemoteFields()}
       {error ? <p className="text-xs text-destructive">{error}</p> : null}
       <Button
-        variant="outline"
         className="w-full"
         disabled={isAddingSavedBackend}
         onClick={() => void handleAddSavedBackend()}
+        variant="secondary"
+        size="lg"
+        icon={<PlusIcon className="size-3.5" />}
       >
-        <PlusIcon className="size-3.5" />
         {isAddingSavedBackend
           ? gt("Adding…")
           : routeTarget
@@ -646,12 +647,13 @@ export function AddEnvironmentDialog({
           </Alert>
         ) : null}
         <Button
-          variant="outline"
           className="w-full"
           disabled={isAddingSavedBackend}
           onClick={() => void handleAddSavedBackend()}
+          variant="secondary"
+          size="lg"
+          icon={<PlusIcon className="size-3.5" />}
         >
-          <PlusIcon className="size-3.5" />
           {isAddingSavedBackend
             ? gt("Adding…")
             : routeTarget
@@ -668,8 +670,12 @@ export function AddEnvironmentDialog({
         render={
           <DialogTrigger
             render={
-              <Button size="xs" variant="ghost-muted" aria-label={gt("Add environment")}>
-                <PlusIcon className="size-3" />
+              <Button
+                aria-label={gt("Add environment")}
+                variant="ghost"
+                size="sm"
+                icon={<PlusIcon className="size-3" />}
+              >
                 <span>
                   <T>Add environment</T>
                 </span>

@@ -44,7 +44,8 @@ import { Switch } from "../ui/switch-clean";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
-import { Button, InlineButton } from "../ui/button";
+import { Button as DeskButton, InlineButton } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { EmptyState } from "../ui/empty-state-clean";
 import {
   resolveServerConfigVersionMismatch,
@@ -435,7 +436,7 @@ export function SavedBackendListRow({
       <Menu>
         <MenuTrigger
           render={
-            <Button
+            <DeskButton
               type="button"
               variant="ghost-muted"
               size="icon-xs"
@@ -630,7 +631,7 @@ function ConfiguredCloudLinkRow({
   // a fresh sign-in offers both linking and publishing.
   const signedOut = isSignedIn === false;
   const signInButton = (
-    <Button size="sm" variant="outline" onClick={openAuthPrompt}>
+    <Button onClick={openAuthPrompt} variant="secondary">
       <T>Sign in</T>
     </Button>
   );

@@ -101,7 +101,9 @@ import { ProviderPackageIcon } from "../chat/ProviderPackageIcon";
 import { TraitsPicker } from "../chat/TraitsPicker";
 import { VoiceInputSetup } from "../chat/VoiceInputSetup";
 import { Badge } from "../ui/badge-clean";
-import { Button } from "../ui/button";
+import { Button as DeskButton } from "../ui/button";
+import { Button } from "../ui/button-clean";
+import { IconButton } from "../ui/icon-button-clean";
 import { Skeleton } from "../ui/skeleton";
 import { Input } from "../ui/input";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
@@ -337,32 +339,33 @@ function ModelCard(props: ModelCardProps) {
         <div className="flex max-w-full shrink-0 flex-wrap items-center gap-1.5">
           {props.testControls}
           {downloading ? (
-            <Button
-              size="icon-sm"
-              variant="outline"
-              aria-label={gt("Cancel {name} download", { name: model.name })}
+            <IconButton
               disabled={!props.canCancel}
               onClick={props.onCancel}
-            >
-              <XIcon className="size-3.5" />
-            </Button>
+              variant="secondary"
+              label={gt("Cancel {name} download", { name: model.name })}
+              icon={<XIcon className="size-3.5" />}
+            />
           ) : model.state === "downloadable" ? (
-            <Button size="sm" variant="outline" disabled={props.busy} onClick={props.onDownload}>
-              <DownloadIcon />
+            <Button
+              disabled={props.busy}
+              onClick={props.onDownload}
+              variant="secondary"
+              icon={<DownloadIcon />}
+            >
               <T>Download</T>
             </Button>
           ) : model.active ? (
-            <Button size="sm" variant="secondary" disabled>
-              <CheckIcon />
+            <Button disabled variant="secondary" icon={<CheckIcon />}>
               <T>Selected</T>
             </Button>
           ) : (
-            <Button size="sm" variant="outline" disabled={props.busy} onClick={props.onSelect}>
+            <Button disabled={props.busy} onClick={props.onSelect} variant="secondary">
               <T>Use model</T>
             </Button>
           )}
           {model.state === "installed" ? (
-            <Button
+            <DeskButton
               size="icon-sm"
               variant="outline"
               disabled={props.busy}
@@ -374,7 +377,7 @@ function ModelCard(props: ModelCardProps) {
               onClick={props.onDelete}
             >
               {model.linkedFrom ? <UnlinkIcon /> : <Trash2Icon />}
-            </Button>
+            </DeskButton>
           ) : null}
         </div>
       </div>
@@ -448,8 +451,14 @@ function DictionaryEditor(props: {
             }}
           />
         </div>
-        <Button type="button" variant="outline" disabled={!canAddTerm} onClick={addTerm}>
-          <PlusIcon />
+        <Button
+          type="button"
+          disabled={!canAddTerm}
+          onClick={addTerm}
+          variant="secondary"
+          size="lg"
+          icon={<PlusIcon />}
+        >
           <T>Add</T>
         </Button>
       </div>
@@ -494,26 +503,24 @@ function DictionaryEditor(props: {
               ) : (
                 <Button
                   type="button"
-                  size="xs"
-                  variant="ghost-muted"
                   className="ms-auto"
                   disabled={disabled || aliases.length >= 8}
                   aria-label={gt("Add an alias for {term}", { term })}
                   onClick={() => setAliasDraft({ term, value: "" })}
+                  variant="ghost"
+                  size="sm"
                 >
                   <T>Alias</T>
                 </Button>
               )}
-              <Button
+              <IconButton
                 type="button"
-                size="icon-xs"
-                variant="ghost-muted"
                 disabled={disabled}
-                aria-label={gt("Remove {term}", { term })}
                 onClick={() => onChange(words.filter((entry) => entry.term !== term))}
-              >
-                <XIcon />
-              </Button>
+                size="sm"
+                label={gt("Remove {term}", { term })}
+                icon={<XIcon />}
+              />
             </li>
           ))}
         </ul>
@@ -1012,7 +1019,7 @@ function SpeechModelBrowser(props: {
         </InputGroup>
         <Menu onOpenChange={(open) => (open ? undefined : setLanguageSearch(""))}>
           <MenuTrigger
-            render={<Button variant="outline" className="max-w-56" />}
+            render={<Button className="max-w-56" variant="secondary" size="lg" />}
             aria-label={gt("Filter by language: {languagesLabel}", { languagesLabel })}
           >
             <LanguagesIcon />
@@ -1066,7 +1073,7 @@ function SpeechModelBrowser(props: {
         </Menu>
         <Menu>
           <MenuTrigger
-            render={<Button variant="outline" />}
+            render={<Button variant="secondary" size="lg" />}
             aria-label={
               downloadedOnly
                 ? gt("Sort and filter models: {sort}, downloaded only", { sort: sortLabels[sort] })
@@ -1183,9 +1190,8 @@ function SpeechModelBrowser(props: {
           </div>
           <Button
             type="submit"
-            size="sm"
-            variant="outline"
             disabled={controlsDisabled || !existingPath.trim()}
+            variant="secondary"
           >
             <T>Use existing</T>
           </Button>
@@ -1243,14 +1249,13 @@ function TranscriptionTest(props: {
             {speech.available ? (
               speech.state.phase === "idle" ? (
                 <Button
-                  size="sm"
-                  variant="outline"
                   onClick={() => {
                     setShowTranscript(true);
                     void speech.start();
                   }}
+                  variant="secondary"
+                  icon={<MicIcon />}
                 >
-                  <MicIcon />
                   <T>Test model</T>
                 </Button>
               ) : null
@@ -1291,17 +1296,14 @@ function TranscriptionTest(props: {
                 </p>
               ) : null}
             </div>
-            <Button
-              size="icon-sm"
-              variant="ghost-muted"
-              aria-label={gt("Close model test")}
+            <IconButton
               onClick={() => {
                 speech.cancel();
                 setShowTranscript(false);
               }}
-            >
-              <XIcon />
-            </Button>
+              label={gt("Close model test")}
+              icon={<XIcon />}
+            />
           </div>
         ) : null}
       </ModelCard>
@@ -1448,15 +1450,14 @@ export function VoiceSettingsPanel() {
           control={
             <SharedTooltipTrigger
               render={
-                <Button
+                <IconButton
                   type="button"
-                  variant="outline"
-                  size="icon-sm"
-                  aria-label={gt("Refresh microphones")}
                   onClick={() => void refreshMicrophones()}
-                >
-                  <RefreshCwIcon />
-                </Button>
+                  variant="secondary"
+                  label={gt("Refresh microphones")}
+                  icon={<RefreshCwIcon />}
+                  title=""
+                />
               }
               label={
                 <>
@@ -1639,11 +1640,8 @@ export function VoiceSettingsPanel() {
                 (canManageKey || destination.cloudProvider === "openrouter") && (
                   <SharedTooltipTrigger
                     render={
-                      <Button
-                        size="icon-sm"
+                      <IconButton
                         type="button"
-                        variant="ghost"
-                        aria-label={manageLabel}
                         onClick={() => {
                           if (destination.cloudProvider)
                             setPendingCloud({
@@ -1651,9 +1649,10 @@ export function VoiceSettingsPanel() {
                               environmentId: chosenEnvironment.environmentId,
                             });
                         }}
-                      >
-                        <KeyRoundIcon aria-hidden className="size-4" />
-                      </Button>
+                        label={manageLabel}
+                        icon={<KeyRoundIcon aria-hidden className="size-4" />}
+                        title=""
+                      />
                     }
                     label={manageLabel}
                   />

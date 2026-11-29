@@ -22,7 +22,9 @@ import { ensureLocalApi } from "../../localApi";
 import { useEnvironmentQuery } from "../../state/query";
 import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
-import { Button } from "../ui/button";
+import { Button as DeskButton } from "../ui/button";
+import { Button } from "../ui/button-clean";
+import { IconButton } from "../ui/icon-button-clean";
 import { Input } from "../ui/input";
 import { Select } from "../ui/select-clean";
 import { SettingsRow } from "./settingsLayout";
@@ -224,20 +226,12 @@ export function ProviderAuthenticationSection({
           ) : null}
           {url ? (
             <>
-              <Button
-                size="sm"
-                variant="outline"
-                disabled={disabled}
-                onClick={() => void openBrowser()}
-              >
+              <Button disabled={disabled} onClick={() => void openBrowser()} variant="secondary">
                 <T>Open browser</T>
               </Button>
               <SharedTooltipTrigger
                 render={
-                  <Button
-                    aria-label={gt("Copy sign-in link")}
-                    size="icon-sm"
-                    variant="ghost-muted"
+                  <IconButton
                     disabled={disabled}
                     onClick={() => {
                       // Copy during the click to retain clipboard activation; consent must still be
@@ -257,9 +251,10 @@ export function ProviderAuthenticationSection({
                           await send({ type: "browser", action: "accept" });
                       })().catch(() => setError(gt("Could not copy the sign-in link.")));
                     }}
-                  >
-                    <CopyIcon />
-                  </Button>
+                    label={gt("Copy sign-in link")}
+                    icon={<CopyIcon />}
+                    title=""
+                  />
                 }
                 label={
                   <>
@@ -271,7 +266,7 @@ export function ProviderAuthenticationSection({
           ) : null}
           <>
             {needsExternalSetup && provider.setup?.documentationUrl ? (
-              <Button
+              <DeskButton
                 size="sm"
                 variant="outline"
                 render={
@@ -279,11 +274,9 @@ export function ProviderAuthenticationSection({
                 }
               >
                 <T>Open docs</T>
-              </Button>
+              </DeskButton>
             ) : active && auth?.flowId ? (
               <Button
-                size="sm"
-                variant="ghost-muted"
                 aria-label={gt("Cancel sign-in")}
                 disabled={disabled}
                 onClick={() =>
@@ -291,13 +284,12 @@ export function ProviderAuthenticationSection({
                     cancel({ environmentId, input: { instanceId, flowId: auth.flowId! } }),
                   )
                 }
+                variant="ghost"
               >
                 <T>Cancel</T>
               </Button>
             ) : !active && !needsExternalSetup && provider.setup?.canAuthenticate !== false ? (
               <Button
-                size="sm"
-                variant="outline"
                 disabled={disabled || !provider.enabled || !provider.installed || !auth}
                 onClick={() =>
                   void run(() =>
@@ -312,6 +304,7 @@ export function ProviderAuthenticationSection({
                     }),
                   )
                 }
+                variant="secondary"
               >
                 {signedIn
                   ? gt("Change account")
@@ -326,8 +319,6 @@ export function ProviderAuthenticationSection({
             ) : null}
             {!active && signedIn && (provider.auth.canLogout ?? provider.setup?.canAuthenticate) ? (
               <Button
-                size="sm"
-                variant="ghost"
                 disabled={disabled || !auth}
                 onClick={() => {
                   void ensureLocalApi()
@@ -344,6 +335,7 @@ export function ProviderAuthenticationSection({
                       if (confirmed) void run(() => logout(target));
                     });
                 }}
+                variant="ghost"
               >
                 <T>Sign out</T>
               </Button>
@@ -450,13 +442,7 @@ export function ProviderAuthenticationSection({
                   />
                 </label>
               ))}
-              <Button
-                type="submit"
-                size="sm"
-                variant="outline"
-                className="w-fit"
-                disabled={disabled}
-              >
+              <Button type="submit" className="w-fit" disabled={disabled} variant="secondary">
                 <T>Connect</T>
               </Button>
             </form>
@@ -492,10 +478,9 @@ export function ProviderAuthenticationSection({
               </label>
               <Button
                 type="submit"
-                size="sm"
-                variant="outline"
                 className="w-fit"
                 disabled={disabled || !values.callback?.trim()}
+                variant="secondary"
               >
                 <T>Continue</T>
               </Button>

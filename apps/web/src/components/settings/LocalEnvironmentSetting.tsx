@@ -13,7 +13,8 @@ import {
   AlertDialogPopup,
   AlertDialogTitle,
 } from "../ui/alert-dialog";
-import { Button } from "../ui/button";
+import { Button as DeskButton } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { Spinner } from "../ui/spinner";
 import { Switch } from "../ui/switch-clean";
 import { SettingsRow } from "./settingsLayout";
@@ -86,10 +87,13 @@ export function LocalEnvironmentSetting() {
           </AlertDialogHeader>
           {error ? <p className="px-6 pb-4 text-sm text-destructive">{error}</p> : null}
           <AlertDialogFooter>
-            <AlertDialogClose disabled={isUpdating} render={<Button variant="outline" />}>
+            <AlertDialogClose
+              disabled={isUpdating}
+              render={<Button variant="secondary" size="lg" />}
+            >
               <T>Cancel</T>
             </AlertDialogClose>
-            <Button
+            <DeskButton
               variant={enabled ? "destructive" : "default"}
               disabled={isUpdating}
               onClick={() => void applyChange()}
@@ -104,7 +108,7 @@ export function LocalEnvironmentSetting() {
               ) : (
                 gt("Restart and turn on")
               )}
-            </Button>
+            </DeskButton>
           </AlertDialogFooter>
         </AlertDialogPopup>
       </AlertDialog>

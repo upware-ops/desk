@@ -9,7 +9,7 @@ import {
   RESET_THREAD_DETAILS_ITEMS,
   THREAD_DETAILS_ITEMS,
 } from "../chat/threadDetailsItems";
-import { Button } from "../ui/button";
+import { Button as DeskButton } from "../ui/button";
 import { Menu, MenuPopup, MenuTrigger } from "../ui/menu";
 import { SettingResetButton, SettingsRow } from "./settingsLayout";
 import { useSearchableSetting } from "./settingsSearch";
@@ -37,7 +37,7 @@ export function ThreadDetailsItemsRow() {
         <Menu>
           <MenuTrigger
             render={
-              <Button
+              <DeskButton
                 variant="outline"
                 size="sm"
                 className="w-full justify-between sm:w-40"

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { T, useGT, useMessages, Var } from "gt-react";
 
 import { useUpdateEnvironmentSettings } from "../../hooks/useSettings";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import {
   Dialog,
   DialogDescription,
@@ -152,13 +152,14 @@ export function SecretProviderDialog({
           </form>
         </DialogPanel>
         <DialogFooter variant="bare">
-          <Button variant="outline" onClick={onClose}>
+          <Button onClick={onClose} variant="secondary" size="lg">
             <T>Cancel</T>
           </Button>
           <Button
             type="submit"
             form="secret-provider-form"
             disabled={submitted && Result.isFailure(result)}
+            size="lg"
           >
             {existing ? gt("Save changes") : gt("Add provider")}
           </Button>

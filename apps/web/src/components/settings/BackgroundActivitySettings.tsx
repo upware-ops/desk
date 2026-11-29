@@ -13,7 +13,8 @@ import {
   useUpdateScopedSettings,
 } from "./useScopedSettings";
 import { useSettingsScope } from "./SettingsScopeContext";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
+import { IconButton } from "../ui/icon-button-clean";
 import {
   Dialog,
   DialogDescription,
@@ -347,13 +348,14 @@ function BackgroundActivityAdvancedDialog({
         </DialogPanel>
         <DialogFooter>
           <Button
-            variant="outline"
             disabled={!canWriteSettings}
             onClick={() => updateSettings(resetBackgroundActivitySettings())}
+            variant="secondary"
+            size="lg"
           >
             <T>Reset all</T>
           </Button>
-          <Button onClick={() => onOpenChange(false)}>
+          <Button onClick={() => onOpenChange(false)} size="lg">
             <T>Done</T>
           </Button>
         </DialogFooter>
@@ -447,14 +449,13 @@ export function BackgroundActivitySettingsRow() {
           {backgroundActivityProfileOption === "advanced" && isEnvironmentScope ? (
             <SharedTooltipTrigger
               render={
-                <Button
-                  size="icon-sm"
-                  variant="outline"
-                  aria-label={gt("Configure advanced background activity")}
+                <IconButton
                   onClick={() => setBackgroundActivityDialogOpen(true)}
-                >
-                  <SettingsIcon className="size-4" />
-                </Button>
+                  variant="secondary"
+                  label={gt("Configure advanced background activity")}
+                  icon={<SettingsIcon className="size-4" />}
+                  title=""
+                />
               }
               label={
                 <>

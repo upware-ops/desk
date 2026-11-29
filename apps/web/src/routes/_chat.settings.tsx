@@ -3,7 +3,7 @@ import { Outlet, createFileRoute, redirect, useLocation, useRouter } from "@tans
 import { useState, type ReactNode } from "react";
 import { T, useGT, useMessages, Var } from "gt-react";
 import { RotateCcwIcon } from "lucide-react";
-import { Button } from "../components/ui/button";
+import { Button } from "../components/ui/button-clean";
 import { useSettingsRestore } from "../components/settings/SettingsPanels";
 
 import { AppRouteModal, AppRouteModalClose } from "../components/AppRouteModal";
@@ -33,12 +33,12 @@ function RestoreDeviceDefaultsButton({ onRestored }: { onRestored: () => void })
   const { changedSettingLabels, restoreDefaults } = useSettingsRestore(onRestored);
   return (
     <Button
-      size="xs"
-      variant="ghost"
       disabled={changedSettingLabels.length === 0}
       onClick={() => void restoreDefaults()}
+      variant="ghost"
+      size="sm"
+      icon={<RotateCcwIcon className="size-3.5" />}
     >
-      <RotateCcwIcon className="size-3.5" />
       <span className="max-sm:sr-only">
         <T>Restore device defaults</T>
       </span>

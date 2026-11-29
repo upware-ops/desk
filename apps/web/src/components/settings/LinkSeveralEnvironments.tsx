@@ -24,7 +24,7 @@ import { useEnvironmentQuery } from "~/state/query";
 import { useEnvironmentsWithScope } from "~/state/session";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { Checkbox } from "../ui/checkbox";
 import {
   Dialog,
@@ -49,7 +49,7 @@ export function LinkSeveralEnvironmentsAction({
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button size="xs" variant="outline" onClick={() => setOpen(true)}>
+      <Button onClick={() => setOpen(true)} variant="secondary" size="sm">
         <T>Link several…</T>
       </Button>
       <LinkSeveralEnvironmentsDialog
@@ -248,8 +248,6 @@ export function LinkSeveralEnvironmentsDialog({
                   </span>
                   <Button
                     type="button"
-                    size="xs"
-                    variant="ghost-muted"
                     disabled={busy || selectable.length === 0}
                     onClick={() =>
                       setSelected(
@@ -258,6 +256,8 @@ export function LinkSeveralEnvironmentsDialog({
                           : new Set(selectable.map((machine) => machine.environmentId)),
                       )
                     }
+                    variant="ghost"
+                    size="sm"
                   >
                     {chosen.length === selectable.length && selectable.length > 0
                       ? gt("Select none")
@@ -281,10 +281,10 @@ export function LinkSeveralEnvironmentsDialog({
                         </span>
                         <Button
                           type="button"
-                          size="xs"
-                          variant="outline"
                           disabled={links.isPending}
                           onClick={links.refresh}
+                          variant="secondary"
+                          size="sm"
                         >
                           <T>Retry</T>
                         </Button>
@@ -415,11 +415,14 @@ export function LinkSeveralEnvironmentsDialog({
           </form>
         </DialogPanel>
         <DialogFooter variant="bare">
-          <DialogClose disabled={busy} render={<Button variant="outline" type="button" />}>
+          <DialogClose
+            disabled={busy}
+            render={<Button type="button" variant="secondary" size="lg" />}
+          >
             {outcomes.size > 0 ? gt("Done") : gt("Cancel")}
           </DialogClose>
           {outcomes.size > 0 && !busy && chosen.length === 0 ? null : (
-            <Button form={formId} type="submit" disabled={busy || chosen.length === 0}>
+            <Button form={formId} type="submit" disabled={busy || chosen.length === 0} size="lg">
               {busy
                 ? gt("Linking…")
                 : gt("{count, plural, one {Link # machine} other {Link # machines}}", {

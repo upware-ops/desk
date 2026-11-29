@@ -30,7 +30,7 @@ import { useOrchestrationCommand } from "../../state/use-orchestration-command";
 import { getEnvironmentBrowsePlatform } from "../CommandPalette.logic";
 import { resolveTrackedFolderInput, trackedFolderDisplayPath } from "./trackedFolders.logic";
 import { Badge } from "../ui/badge-clean";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import {
   Dialog,
   DialogDescription,
@@ -144,12 +144,12 @@ function CheckoutRepositories({ member }: { member: SidebarProjectGroupMember })
         description={member.workspaceRoot}
         control={
           <Button
-            size="xs"
-            variant="outline"
             disabled={disabled || folders.length >= PROJECT_TRACKED_FOLDERS_MAX}
             onClick={() => setIsAddingFolder(true)}
+            variant="secondary"
+            size="sm"
+            icon={<PlusIcon className="size-3.5" />}
           >
-            <PlusIcon className="size-3.5" />
             <T>Add folder</T>
           </Button>
         }
@@ -185,11 +185,11 @@ function CheckoutRepositories({ member }: { member: SidebarProjectGroupMember })
               // A repository inside the project folder is there for as long as it is on disk.
               folder.discovered === true ? null : (
                 <Button
-                  size="xs"
-                  variant="ghost"
                   disabled={disabled}
                   aria-label={gt("Remove {name} from the project", { name: folder.name })}
                   onClick={() => void save({ untrack: folder.path }, gt("Failed to remove folder"))}
+                  variant="ghost"
+                  size="sm"
                 >
                   <T>Remove</T>
                 </Button>
@@ -217,11 +217,11 @@ function CheckoutRepositories({ member }: { member: SidebarProjectGroupMember })
           }
           control={
             <Button
-              size="xs"
-              variant="ghost"
               disabled={disabled}
               aria-label={gt("Add {name} to the project", { name: folder.name })}
               onClick={() => void save({ track: folder }, gt("Failed to add folder"))}
+              variant="ghost"
+              size="sm"
             >
               <T>Add</T>
             </Button>
@@ -368,10 +368,10 @@ function AddTrackedFolderDialog(props: {
             </div>
           </DialogPanel>
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={props.onClose}>
+            <Button type="button" onClick={props.onClose} variant="secondary" size="lg">
               <T>Cancel</T>
             </Button>
-            <Button type="submit" disabled={folder === null || props.busy}>
+            <Button type="submit" disabled={folder === null || props.busy} size="lg">
               <T>Add folder</T>
             </Button>
           </DialogFooter>

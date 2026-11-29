@@ -38,7 +38,7 @@ import { useEnvironmentScope, usePreparedConnection } from "~/state/session";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { accessConfig } from "../auth/ConnectAgentSurface";
 import { ConnectionStatusDot } from "../ConnectionStatusDot";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { Checkbox } from "../ui/checkbox";
 import {
   Dialog,
@@ -182,12 +182,7 @@ function LinkedEnvironmentRow({
         </div>
         {canUnlink ? (
           <div className="flex w-full shrink-0 items-center gap-2 sm:w-auto sm:justify-end">
-            <Button
-              size="xs"
-              variant="destructive-outline"
-              disabled={busy}
-              onClick={() => void forget()}
-            >
+            <Button disabled={busy} onClick={() => void forget()} variant="destructive" size="sm">
               {busy ? gt("Forgetting…") : gt("Forget")}
             </Button>
           </div>
@@ -208,8 +203,7 @@ function LinkEnvironmentAction({ environmentId }: { readonly environmentId: Envi
       trigger={
         <DialogTrigger
           render={
-            <Button size="xs" variant="default">
-              <PlusIcon className="size-3" />
+            <Button size="sm" icon={<PlusIcon className="size-3" />}>
               {gt("Link", { $context: "verb, links an environment" })}
             </Button>
           }
@@ -635,10 +629,13 @@ export function LinkEnvironmentDialog({
           </form>
         </DialogPanel>
         <DialogFooter variant="bare">
-          <DialogClose disabled={busy} render={<Button variant="outline" type="button" />}>
+          <DialogClose
+            disabled={busy}
+            render={<Button type="button" variant="secondary" size="lg" />}
+          >
             <T>Cancel</T>
           </DialogClose>
-          <Button form={formId} type="submit" disabled={busy || !ready}>
+          <Button form={formId} type="submit" disabled={busy || !ready} size="lg">
             {busy ? gt("Linking…") : gt("Link", { $context: "verb, links an environment" })}
           </Button>
         </DialogFooter>

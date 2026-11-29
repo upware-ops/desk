@@ -17,7 +17,8 @@ import { T, useGT, useMessages } from "gt-react";
 import { deviceSimlockIdentityCheck } from "../../state/device";
 import { environmentAtomList, environmentIdsKey } from "../../state/environmentAtomList";
 
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
+import { IconButton } from "../ui/icon-button-clean";
 import {
   Dialog,
   DialogDescription,
@@ -256,10 +257,16 @@ export function SimlockDeviceHostEditor(props: {
             )}
           </DialogPanel>
           <DialogFooter>
-            <Button type="button" variant="ghost" disabled={props.busy} onClick={props.onClose}>
+            <Button
+              type="button"
+              disabled={props.busy}
+              onClick={props.onClose}
+              variant="ghost"
+              size="lg"
+            >
               <T>Cancel</T>
             </Button>
-            <Button type="submit" disabled={props.busy || problem !== null}>
+            <Button type="submit" disabled={props.busy || problem !== null} size="lg">
               {props.busy ? <Spinner size="xs" /> : null} <T>Save host</T>
             </Button>
           </DialogFooter>
@@ -375,20 +382,17 @@ function SimlockTokenField(props: {
           }}
         />
         {props.token.kind !== "cleared" ? (
-          <Button
+          <IconButton
             type="button"
-            size="icon-sm"
-            variant="ghost-destructive"
-            aria-label={gt("Clear agent token")}
             disabled={props.busy}
             onClick={() => {
               props.onChange({ kind: "cleared" });
               props.onValidityChange(true);
               setInputKey((key) => key + 1);
             }}
-          >
-            <XIcon className="size-3.5" />
-          </Button>
+            label={gt("Clear agent token")}
+            icon={<XIcon className="size-3.5" />}
+          />
         ) : null}
       </div>
       {status ? <p className="text-xs">{status}</p> : null}

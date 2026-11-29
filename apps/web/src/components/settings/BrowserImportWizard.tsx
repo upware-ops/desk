@@ -9,7 +9,7 @@ import type { MessageResolver } from "~/i18n/messages";
 
 import { cn, randomUUID } from "~/lib/utils";
 
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import {
   Dialog,
   DialogClose,
@@ -211,7 +211,7 @@ function QuitStep({
         </DialogDescription>
       </DialogHeader>
       <DialogFooter>
-        <Button variant="outline" onClick={onCancel}>
+        <Button onClick={onCancel} variant="secondary" size="lg">
           <T>Cancel</T>
         </Button>
         <DialogAction onClick={onRechecked}>
@@ -332,7 +332,7 @@ function FullDiskAccessStep({
         ) : null}
       </DialogPanel>
       <DialogFooter>
-        <Button variant="outline" onClick={onCancel}>
+        <Button onClick={onCancel} variant="secondary" size="lg">
           <T>Cancel</T>
         </Button>
         <PermissionContinueButton
@@ -436,12 +436,13 @@ function ConfigureStep({
         ) : null}
       </DialogPanel>
       <DialogFooter>
-        <Button variant="outline" onClick={onCancel}>
+        <Button onClick={onCancel} variant="secondary" size="lg">
           <T>Cancel</T>
         </Button>
         <Button
           disabled={sourceProfileDirectory === "" || targetMissing || targetUncreatable}
           onClick={onImport}
+          size="lg"
         >
           {gt("Import", { $context: "verb" })}
         </Button>
@@ -611,7 +612,7 @@ function DoneStep({
         </DialogPanel>
       ) : null}
       <DialogFooter>
-        <DialogClose render={<Button />} onClick={onClose}>
+        <DialogClose render={<Button size="lg" />} onClick={onClose}>
           <T>Done</T>
         </DialogClose>
       </DialogFooter>
@@ -646,7 +647,7 @@ function BlockedStep({
         </DialogDescription>
       </DialogHeader>
       <DialogFooter>
-        <Button variant="outline" onClick={onClose}>
+        <Button onClick={onClose} variant="secondary" size="lg">
           <T>Close</T>
         </Button>
         {onRetry ? (

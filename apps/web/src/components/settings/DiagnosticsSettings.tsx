@@ -38,7 +38,8 @@ import { useRelativeTimeState } from "../../hooks/useRelativeTimeState";
 import { useEnvironmentQuery } from "../../state/query";
 import { serverEnvironment } from "../../state/server";
 import { useCopyToClipboard } from "../../hooks/useCopyToClipboard";
-import { Button } from "../ui/button";
+import { Button as DeskButton } from "../ui/button";
+import { IconButton } from "../ui/icon-button-clean";
 import { ScrollArea } from "../ui/scroll-area";
 import { Toggle, ToggleGroup } from "../ui/toggle-group";
 import { toastManager } from "../ui/toast";
@@ -222,14 +223,13 @@ function TraceIdCell({ traceId }: { traceId: string }) {
       />
       <SharedTooltipTrigger
         render={
-          <Button
-            size="icon-micro"
-            variant="ghost-muted"
-            aria-label={copied ? gt("Copied trace ID") : gt("Copy trace ID")}
+          <IconButton
             onClick={() => copyToClipboard(traceId)}
-          >
-            <CopyIcon className="size-3" />
-          </Button>
+            size="sm"
+            label={copied ? gt("Copied trace ID") : gt("Copy trace ID")}
+            icon={<CopyIcon className="size-3" />}
+            title=""
+          />
         }
         label={copied ? gt("Copied") : gt("Copy full trace ID")}
       />
@@ -266,7 +266,7 @@ function ProcessNameCell({
       style={{ paddingLeft: `${Math.min(process.depth, 6) * 10}px` }}
     >
       {hasChildren ? (
-        <Button
+        <DeskButton
           size="icon-micro"
           variant="ghost-muted"
           aria-label={isExpanded ? gt("Collapse {name}", { name }) : gt("Expand {name}", { name })}
@@ -277,7 +277,7 @@ function ProcessNameCell({
           ) : (
             <ChevronRightIcon className="size-3.5" />
           )}
-        </Button>
+        </DeskButton>
       ) : (
         <span className="size-5 shrink-0" aria-hidden="true" />
       )}
@@ -726,15 +726,14 @@ function DiagnosticsRefreshButton({
   return (
     <SharedTooltipTrigger
       render={
-        <Button
-          size="icon-xs"
-          variant="ghost-muted"
+        <IconButton
           disabled={isPending}
           onClick={onClick}
-          aria-label={label}
-        >
-          <RefreshIcon refreshing={isPending} />
-        </Button>
+          size="sm"
+          label={label}
+          icon={<RefreshIcon refreshing={isPending} />}
+          title=""
+        />
       }
       label={label}
     />
@@ -1120,19 +1119,18 @@ function DiagnosticsSettingsBody() {
             <DiagnosticsLastChecked checkedAt={data?.readAt ?? null} />
             <SharedTooltipTrigger
               render={
-                <Button
-                  size="icon-xs"
-                  variant="ghost-muted"
+                <IconButton
                   disabled={
                     !canOpenHostEditor ||
                     !observability?.logsDirectoryPath ||
                     isOpeningLogsDirectory
                   }
                   onClick={openLogsDirectory}
-                  aria-label={gt("Open logs folder")}
-                >
-                  <FolderOpenIcon />
-                </Button>
+                  size="sm"
+                  label={gt("Open logs folder")}
+                  icon={<FolderOpenIcon />}
+                  title=""
+                />
               }
               label={
                 <>

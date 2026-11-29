@@ -41,7 +41,8 @@ import {
   AlertDialogPopup,
   AlertDialogTitle,
 } from "../ui/alert-dialog";
-import { Button } from "../ui/button";
+import { Button as DeskButton } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { RefreshIcon } from "../ui/refresh-icon";
 import { toastManager } from "../ui/toast";
 import {
@@ -99,8 +100,12 @@ export function TextGeneratorsSettings({
         {...setting("text-generators")}
         headerAction={
           !readOnly ? (
-            <Button size="xs" variant="outline" onClick={() => setEditing("new")}>
-              <PlusIcon className="size-3" aria-hidden />
+            <Button
+              onClick={() => setEditing("new")}
+              variant="secondary"
+              size="sm"
+              icon={<PlusIcon className="size-3" aria-hidden />}
+            >
               <T>Add generator</T>
             </Button>
           ) : null
@@ -142,7 +147,7 @@ export function TextGeneratorsSettings({
                     <Menu>
                       <MenuTrigger
                         render={
-                          <Button
+                          <DeskButton
                             size="icon-sm"
                             variant="ghost-muted"
                             aria-label={gt("More actions for {name}", { name })}
@@ -227,15 +232,16 @@ export function TextGeneratorsSettings({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogClose render={<Button variant="outline" />}>
+            <AlertDialogClose render={<Button variant="secondary" size="lg" />}>
               <T>Cancel</T>
             </AlertDialogClose>
             <Button
-              variant="destructive"
               onClick={() => {
                 if (removing !== null) updateSettings({ textGenerators: { [removing]: null } });
                 setRemoving(null);
               }}
+              variant="destructive"
+              size="lg"
             >
               <T>Remove</T>
             </Button>
@@ -507,7 +513,7 @@ function TextGeneratorWizard({
         <WizardFooter
           leading={
             step > 0 ? (
-              <Button variant="ghost" onClick={() => setStep(0)}>
+              <Button onClick={() => setStep(0)} variant="ghost" size="lg">
                 <T>Back</T>
               </Button>
             ) : null
@@ -515,17 +521,17 @@ function TextGeneratorWizard({
         >
           {step === 0 ? (
             <>
-              <Button variant="outline" onClick={onClose}>
+              <Button onClick={onClose} variant="secondary" size="lg">
                 <T>Cancel</T>
               </Button>
-              <Button type="submit" form={formId} disabled={!canConnect || checking}>
+              <Button type="submit" form={formId} disabled={!canConnect || checking} size="lg">
                 {checking ? <Spinner /> : null}
                 {checking ? gt("Connecting") : existing ? gt("Save and continue") : gt("Connect")}
               </Button>
             </>
           ) : (
             // Connect's button unmounts here; without this, focus lands on the step list.
-            <Button autoFocus onClick={onClose}>
+            <Button autoFocus onClick={onClose} size="lg">
               <T>Done</T>
             </Button>
           )}
@@ -620,11 +626,11 @@ function TextGenerationTaskPicker({
       <div className="justify-self-end">
         {testable ? (
           <Button
-            size="xs"
-            variant="outline"
             aria-busy={testing}
             disabled={testing}
             onClick={() => void test()}
+            variant="secondary"
+            size="sm"
           >
             {/* Keeps the label's width while testing, so the row never reflows. */}
             <span className="relative">
@@ -798,15 +804,16 @@ function TextGeneratorModelsDialog({
         </DialogPanel>
         <DialogFooter variant="bare">
           <Button
-            variant="outline"
             aria-busy={refreshing}
             disabled={refreshing}
             onClick={() => void refresh()}
+            variant="secondary"
+            size="lg"
+            icon={<RefreshIcon refreshing={refreshing} />}
           >
-            <RefreshIcon refreshing={refreshing} />
             <T>Refresh</T>
           </Button>
-          <Button onClick={onClose}>
+          <Button onClick={onClose} size="lg">
             <T>Done</T>
           </Button>
         </DialogFooter>

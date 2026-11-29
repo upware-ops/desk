@@ -41,7 +41,8 @@ import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { appAtomRegistry } from "../../rpc/atomRegistry";
 import { waitForQuerySettled } from "../../state/waitForQuerySettled";
-import { Button } from "../ui/button";
+import { Button as DeskButton } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { ChatGptConnectionButton } from "./ChatGptConnectionButton";
 import { ChatGptUsageButton } from "./ChatGptUsageButton";
 import { ChatGptAccountPicker } from "./ChatGptAccountPicker";
@@ -185,10 +186,9 @@ export function CodexSetupSection(props: CodexSetupSectionProps) {
         secondaryControl={
           !existingAuthenticated && !existingReady && !existingChecking ? (
             <Button
-              size="sm"
-              variant="ghost-muted"
               disabled={props.existingCliDisabled}
               onClick={() => props.onModeChange("existing")}
+              variant="ghost"
             >
               <T>Use existing CLI</T>
             </Button>
@@ -201,12 +201,12 @@ export function CodexSetupSection(props: CodexSetupSectionProps) {
           title={props.displayName || props.provider?.displayName || "Codex"}
           description={<CodexSignInDescription />}
           control={
-            <Button size="sm" variant="outline" className="min-w-44" disabled>
+            <Button className="min-w-44" disabled variant="secondary">
               <T>Open sign-in page</T>
             </Button>
           }
           secondaryControl={
-            <Button size="sm" variant="ghost-muted" disabled>
+            <Button disabled variant="ghost">
               <T>Cancel</T>
             </Button>
           }
@@ -698,7 +698,7 @@ function ManagedCodexSetup({
         )
       : null;
   const waitingControl = (
-    <Button
+    <DeskButton
       size="sm"
       variant={remoteWeb ? "default" : "outline"}
       className={presentation === "onboarding" ? "min-w-44" : undefined}
@@ -726,7 +726,7 @@ function ManagedCodexSetup({
             : presentation === "onboarding"
               ? gt("Open sign-in page")
               : gt("Signing in...")}
-    </Button>
+    </DeskButton>
   );
   const callbackCompletion =
     !handoff && auth?.phase === "waiting" && url ? (
@@ -766,9 +766,10 @@ function ManagedCodexSetup({
             />
           </div>
           <Button
-            variant="outline"
             type="submit"
             disabled={pending || readOnly || !callbackUrl.trim()}
+            variant="secondary"
+            size="lg"
           >
             <T>Connect</T>
           </Button>
@@ -776,12 +777,12 @@ function ManagedCodexSetup({
         {!remoteWeb ? (
           <div>
             <Button
-              size="xs"
-              variant="ghost-muted"
               onClick={() => void ensureLocalApi().shell.openExternal(url)}
+              variant="ghost"
+              size="sm"
+              iconRight={<ExternalLinkIcon className="size-3.5" />}
             >
               <T>Try sign-in in your browser</T>
-              <ExternalLinkIcon className="size-3.5" />
             </Button>
           </div>
         ) : null}
@@ -790,9 +791,14 @@ function ManagedCodexSetup({
             <summary className="cursor-pointer">
               <T>Other ways to connect</T>
             </summary>
-            <Button className="mt-2" size="sm" variant="outline" render={<a href={handoffUrl} />}>
+            <DeskButton
+              className="mt-2"
+              size="sm"
+              variant="outline"
+              render={<a href={handoffUrl} />}
+            >
               <T>Use Desk desktop for automatic return</T>
-            </Button>
+            </DeskButton>
           </details>
         ) : null}
       </div>
@@ -927,8 +933,6 @@ function ManagedCodexSetup({
           secondaryControl={
             (authActive && !finishingSignIn) || installActive ? (
               <Button
-                size="sm"
-                variant="ghost-muted"
                 disabled={pending || readOnly}
                 onClick={() => {
                   abortOperation();
@@ -941,24 +945,23 @@ function ManagedCodexSetup({
                       }),
                     );
                 }}
+                variant="ghost"
               >
                 <T>Cancel</T>
               </Button>
             ) : !authActive && !authenticated && hasSavedAccount ? (
               <Button
-                size="sm"
-                variant="ghost-muted"
                 disabled={unavailable || busy}
                 onClick={() => void setup("chatgpt-change-account")}
+                variant="ghost"
               >
                 <T>Use a different account</T>
               </Button>
             ) : !authActive && !authenticated && allowExistingCli ? (
               <Button
-                size="sm"
-                variant="ghost-muted"
                 disabled={readOnly || busy || existingCliDisabled}
                 onClick={() => onModeChange("existing")}
+                variant="ghost"
               >
                 <T>Use existing CLI</T>
               </Button>
@@ -989,8 +992,6 @@ function ManagedCodexSetup({
                 {waitingControl}
                 {!finishingSignIn && (
                   <Button
-                    size="sm"
-                    variant="ghost"
                     disabled={pending || readOnly}
                     onClick={() => {
                       if (!handoff && !auth?.flowId) return;
@@ -998,6 +999,7 @@ function ManagedCodexSetup({
                       void cancelSignIn();
                       onSignInCancelled?.();
                     }}
+                    variant="ghost"
                   >
                     <T>Cancel</T>
                   </Button>
@@ -1005,8 +1007,6 @@ function ManagedCodexSetup({
               </>
             ) : installActive ? (
               <Button
-                size="sm"
-                variant="ghost"
                 disabled={pending || readOnly}
                 onClick={() => {
                   if (!installation?.operationId) return;
@@ -1018,6 +1018,7 @@ function ManagedCodexSetup({
                     }),
                   );
                 }}
+                variant="ghost"
               >
                 <T>Cancel</T>
               </Button>
@@ -1025,29 +1026,26 @@ function ManagedCodexSetup({
               <>
                 {updateAvailable ? (
                   <Button
-                    size="sm"
-                    variant="outline"
                     disabled={unavailable || busy}
                     onClick={() =>
                       void run(() => startInstall({ environmentId, input: { instanceId } }))
                     }
+                    variant="secondary"
                   >
                     <T>Update Codex</T>
                   </Button>
                 ) : null}
                 <Button
-                  size="sm"
-                  variant="outline"
                   disabled={unavailable || busy}
                   onClick={() => setAccountPickerOpen(true)}
+                  variant="secondary"
                 >
                   <T>Change account</T>
                 </Button>
                 <Button
-                  size="sm"
-                  variant="ghost"
                   disabled={unavailable || busy}
                   onClick={() => void run(() => logoutAuth(target))}
+                  variant="ghost"
                 >
                   <T>Disconnect</T>
                 </Button>
@@ -1074,20 +1072,18 @@ function ManagedCodexSetup({
                 </ChatGptConnectionButton>
                 {hasSavedAccount ? (
                   <Button
-                    size="sm"
-                    variant="ghost"
                     disabled={unavailable || busy}
                     onClick={() => void setup("chatgpt-change-account")}
+                    variant="ghost"
                   >
                     <T>Use a different account</T>
                   </Button>
                 ) : null}
                 {allowExistingCli ? (
                   <Button
-                    size="sm"
-                    variant="ghost"
                     disabled={readOnly || busy}
                     onClick={() => onModeChange("existing")}
+                    variant="ghost"
                   >
                     <T>Use existing CLI</T>
                   </Button>

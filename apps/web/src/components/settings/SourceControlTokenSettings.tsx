@@ -16,7 +16,8 @@ import {
 } from "@desk/client-runtime/source-control-clients";
 import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
-import { Button, InlineButton } from "../ui/button";
+import { InlineButton } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import { SecretSourceInput, useSecretSources } from "./SecretSourceInput";
@@ -165,18 +166,18 @@ export function SourceControlTokenSettings({
           <div className="flex shrink-0 gap-2">
             {isSaved ? (
               <Button
-                size="xs"
-                variant="outline"
                 disabled={saving}
                 onClick={() => void save(normalizedHost, "")}
+                variant="secondary"
+                size="sm"
               >
                 <T>Remove</T>
               </Button>
             ) : null}
             <Button
               type="submit"
-              size="xs"
               disabled={!normalizedHost || submission === "" || saving}
+              size="sm"
             >
               <T>Save</T>
             </Button>

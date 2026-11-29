@@ -85,7 +85,8 @@ import { Switch } from "../ui/switch-clean";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
-import { Button } from "../ui/button";
+import { Button as DeskButton } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
 import { type ServerClientSessionRecord } from "~/environments/primary";
 import { isDesktopLocalConnectionTarget } from "~/connection/desktopLocal";
@@ -995,12 +996,7 @@ function ConnectionsSettingsContent({
             description={gt("Couldn't load the WSL backend state.")}
             status={<span className="block text-destructive">{desktopWslError}</span>}
             control={
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={loadWslState}
-                disabled={isLoadingWslState}
-              >
+              <Button onClick={loadWslState} disabled={isLoadingWslState} variant="secondary">
                 {isLoadingWslState ? gt("Retrying…") : gt("Retry")}
               </Button>
             }
@@ -1026,10 +1022,9 @@ function ConnectionsSettingsContent({
           }
           control={
             <Button
-              size="sm"
-              variant="outline"
               disabled={isUpdatingWslBackend}
               onClick={() => handleSelectWslMode(BACKEND_VALUE_WSL_OFF)}
+              variant="secondary"
             >
               <T>Switch to Windows</T>
             </Button>
@@ -1283,7 +1278,7 @@ function ConnectionsSettingsContent({
                 <Menu>
                   <MenuTrigger
                     render={
-                      <Button
+                      <DeskButton
                         type="button"
                         variant="ghost-muted"
                         size="icon-xs"
@@ -1510,20 +1505,26 @@ function ConnectionsSettingsContent({
               <AlertDialogFooter>
                 <AlertDialogClose
                   disabled={isUpdatingDesktopServerExposure}
-                  render={<Button variant="outline" disabled={isUpdatingDesktopServerExposure} />}
+                  render={
+                    <Button
+                      disabled={isUpdatingDesktopServerExposure}
+                      variant="secondary"
+                      size="lg"
+                    />
+                  }
                 >
                   <span className="[text-box:trim-both_cap_alphabetic]">
                     <T>Cancel</T>
                   </span>
                 </AlertDialogClose>
                 <Button
-                  variant="default"
                   onClick={handleConfirmDesktopServerExposureChange}
                   disabled={
                     !canManageLocalBackend ||
                     pendingDesktopServerExposureMode === null ||
                     isUpdatingDesktopServerExposure
                   }
+                  size="lg"
                 >
                   {isUpdatingDesktopServerExposure && <Spinner size="sm" />}
                   <span className="[text-box:trim-both_cap_alphabetic]">
@@ -1588,16 +1589,17 @@ function ConnectionsSettingsContent({
               <AlertDialogFooter>
                 <AlertDialogClose
                   disabled={isUpdatingWslBackend}
-                  render={<Button variant="outline" disabled={isUpdatingWslBackend} />}
+                  render={<Button disabled={isUpdatingWslBackend} variant="secondary" size="lg" />}
                 >
                   <T>Cancel</T>
                 </AlertDialogClose>
                 {pendingWslChange?.kind === "enable" ? (
                   <>
                     <Button
-                      variant="outline"
                       onClick={() => handleConfirmEnableWsl("wsl-only")}
                       disabled={isUpdatingWslBackend || !canManageLocalBackend}
+                      variant="secondary"
+                      size="lg"
                     >
                       {isUpdatingWslBackend ? (
                         <>
@@ -1609,9 +1611,9 @@ function ConnectionsSettingsContent({
                       )}
                     </Button>
                     <Button
-                      variant="default"
                       onClick={() => handleConfirmEnableWsl("both")}
                       disabled={isUpdatingWslBackend || !canManageLocalBackend}
+                      size="lg"
                     >
                       {isUpdatingWslBackend ? (
                         <>
@@ -1624,7 +1626,7 @@ function ConnectionsSettingsContent({
                     </Button>
                   </>
                 ) : (
-                  <Button
+                  <DeskButton
                     variant={
                       pendingWslChange?.kind === "disable" ||
                       (pendingWslChange?.kind === "wsl-only" && pendingWslChange.nextValue)
@@ -1652,7 +1654,7 @@ function ConnectionsSettingsContent({
                     ) : (
                       gt("Restart and disable")
                     )}
-                  </Button>
+                  </DeskButton>
                 )}
               </AlertDialogFooter>
             </AlertDialogPopup>
@@ -1676,14 +1678,17 @@ function ConnectionsSettingsContent({
               <AlertDialogFooter>
                 <AlertDialogClose
                   disabled={isUpdatingTailscaleServe}
-                  render={<Button variant="outline" disabled={isUpdatingTailscaleServe} />}
+                  render={
+                    <Button disabled={isUpdatingTailscaleServe} variant="secondary" size="lg" />
+                  }
                 >
                   <T>Cancel</T>
                 </AlertDialogClose>
                 <Button
-                  variant="destructive"
                   onClick={() => void handleConfirmTailscaleServeDisable()}
                   disabled={isUpdatingTailscaleServe || !canManageLocalBackend}
+                  variant="destructive"
+                  size="lg"
                 >
                   {isUpdatingTailscaleServe ? (
                     <>
@@ -1759,13 +1764,16 @@ function ConnectionsSettingsContent({
               <DialogFooter>
                 <DialogClose
                   disabled={isUpdatingTailscaleServe}
-                  render={<Button variant="outline" disabled={isUpdatingTailscaleServe} />}
+                  render={
+                    <Button disabled={isUpdatingTailscaleServe} variant="secondary" size="lg" />
+                  }
                 >
                   <T>Cancel</T>
                 </DialogClose>
                 <Button
                   onClick={() => void handleConfirmTailscaleServeSetup()}
                   disabled={isUpdatingTailscaleServe || !isTailscaleServePortValid}
+                  size="lg"
                 >
                   {isUpdatingTailscaleServe ? (
                     <>

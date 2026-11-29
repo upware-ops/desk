@@ -21,7 +21,7 @@ import {
   type NewProjectScriptInput,
   type ProjectScriptEditorRequest,
 } from "../projectScriptEditor";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import {
   Menu,
   MenuGroup,
@@ -133,10 +133,10 @@ export function ProjectActionsSettings() {
                   render={
                     <Button
                       id="import-scripts"
-                      size="xs"
-                      variant="ghost"
                       disabled={saving || !canWriteSettings}
                       type="button"
+                      variant="ghost"
+                      size="sm"
                     />
                   }
                 >
@@ -171,12 +171,12 @@ export function ProjectActionsSettings() {
               </Menu>
             ) : null}
             <Button
-              size="xs"
-              variant="outline"
               disabled={saving || !canWriteSettings || targets.length === 0}
               onClick={() => setRequest({ scriptId: null, initial: EMPTY_PROJECT_SCRIPT_INPUT })}
+              variant="secondary"
+              size="sm"
+              icon={<PlusIcon className="size-3.5" />}
             >
-              <PlusIcon className="size-3.5" />
               <T>Add action</T>
             </Button>
           </div>

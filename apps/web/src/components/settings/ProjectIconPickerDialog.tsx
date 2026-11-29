@@ -13,7 +13,7 @@ import {
 } from "../../projectIconOptions";
 import { cn } from "~/lib/utils";
 import { lucideIconByName } from "../../lib/lucideIconByName";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import {
   Dialog,
   DialogDescription,
@@ -287,10 +287,10 @@ function ProjectIconPickerBody({
         )}
       </DialogPanel>
       <DialogFooter>
-        <Button variant="outline" onClick={onClose}>
+        <Button onClick={onClose} variant="secondary" size="lg">
           <T>Cancel</T>
         </Button>
-        <Button onClick={save} disabled={mode === "monogram" && !validMonogram}>
+        <Button onClick={save} disabled={mode === "monogram" && !validMonogram} size="lg">
           <T>Save icon</T>
         </Button>
       </DialogFooter>

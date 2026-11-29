@@ -53,7 +53,9 @@ import { useSettingsScope } from "./SettingsScopeContext";
 import { useClientSettings } from "../../hooks/useSettings";
 import { Badge } from "../ui/badge-clean";
 import { Skeleton } from "../ui/skeleton";
-import { Button } from "../ui/button";
+import { Button as DeskButton } from "../ui/button";
+import { Button } from "../ui/button-clean";
+import { IconButton } from "../ui/icon-button-clean";
 import { Input } from "../ui/input";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
 import { Kbd } from "../ui/kbd-clean";
@@ -338,7 +340,7 @@ function WhenExpressionRemoveButton({
       <TooltipTrigger
         delay={200}
         render={
-          <Button
+          <DeskButton
             type="button"
             variant="ghost"
             size="icon-sm"
@@ -529,12 +531,20 @@ function WhenExpressionNodeEditor({
             </SelectItem>
           </SelectContent>
         </Select>
-        <Button type="button" variant="outline" size="compact" onClick={addCondition}>
-          <PlusIcon className="size-3.5" />
+        <Button
+          type="button"
+          onClick={addCondition}
+          variant="secondary"
+          icon={<PlusIcon className="size-3.5" />}
+        >
           {gt("Condition", { $context: "button, adds a when-clause condition" })}
         </Button>
-        <Button type="button" variant="outline" size="compact" onClick={addGroup}>
-          <PlusIcon className="size-3.5" />
+        <Button
+          type="button"
+          onClick={addGroup}
+          variant="secondary"
+          icon={<PlusIcon className="size-3.5" />}
+        >
           {gt("Group", { $context: "button, adds a group of when-clause conditions" })}
         </Button>
         {onRemove ? (
@@ -636,12 +646,20 @@ function WhenExpressionBuilder({
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <Button type="button" variant="outline" size="compact" onClick={addRootCondition}>
-            <PlusIcon className="size-3.5" />
+          <Button
+            type="button"
+            onClick={addRootCondition}
+            variant="secondary"
+            icon={<PlusIcon className="size-3.5" />}
+          >
             {gt("Condition", { $context: "button, adds a when-clause condition" })}
           </Button>
-          <Button type="button" variant="outline" size="compact" onClick={addRootGroup}>
-            <PlusIcon className="size-3.5" />
+          <Button
+            type="button"
+            onClick={addRootGroup}
+            variant="secondary"
+            icon={<PlusIcon className="size-3.5" />}
+          >
             {gt("Group", { $context: "button, adds a group of when-clause conditions" })}
           </Button>
         </div>
@@ -683,12 +701,19 @@ function WhenExpressionBuilder({
         ) : (
           <div className="rounded-md border border-dashed border-border/80 bg-muted/15 p-3">
             <div className="flex flex-wrap gap-2">
-              <Button type="button" size="compact" onClick={addRootCondition}>
-                <PlusIcon className="size-3.5" />
+              <Button
+                type="button"
+                onClick={addRootCondition}
+                icon={<PlusIcon className="size-3.5" />}
+              >
                 {gt("Condition", { $context: "button, adds a when-clause condition" })}
               </Button>
-              <Button type="button" variant="outline" size="compact" onClick={addRootGroup}>
-                <PlusIcon className="size-3.5" />
+              <Button
+                type="button"
+                onClick={addRootGroup}
+                variant="secondary"
+                icon={<PlusIcon className="size-3.5" />}
+              >
                 {gt("Group", { $context: "button, adds a group of when-clause conditions" })}
               </Button>
             </div>
@@ -878,7 +903,6 @@ function KeybindingKeyControl({
     <>
       {isDirty ? (
         <Button
-          size="sm"
           disabled={isSaving || keyDraft.trim().length === 0 || !isWhenDraftValid}
           onClick={save}
         >
@@ -954,7 +978,7 @@ function WhenClauseControl({
     <Popover onOpenChange={handleOpenChange}>
       <PopoverTrigger
         render={
-          <Button
+          <DeskButton
             variant={expression ? "ghost" : "ghost-muted"}
             size="micro"
             className="min-w-0 shrink"
@@ -1001,7 +1025,7 @@ function KeybindingRowMenu({
     <Menu>
       <MenuTrigger
         render={
-          <Button
+          <DeskButton
             type="button"
             variant="ghost-muted"
             size="icon-sm"
@@ -1362,7 +1386,7 @@ function NewKeybindingCancelIcon({
   return (
     <SharedTooltipTrigger
       render={
-        <Button
+        <DeskButton
           type="button"
           variant="ghost-muted"
           size="icon-sm"
@@ -1409,7 +1433,7 @@ function NewKeybindingSettingsRow(props: NewKeybindingProps) {
           />
           <KeybindingConflictWarning labels={draft.conflictLabels} />
           <NewKeybindingKeyInput draft={draft} className="w-44" />
-          <Button size="sm" disabled={isSaving || !draft.canSave} onClick={draft.save}>
+          <Button disabled={isSaving || !draft.canSave} onClick={draft.save}>
             {isSaving ? gt("Saving") : gt("Save", { $context: "verb" })}
           </Button>
           <NewKeybindingCancelIcon isSaving={isSaving} onCancel={onCancel} />
@@ -1468,9 +1492,12 @@ function BrowserKeybindingNotice() {
       <TooltipTrigger
         delay={200}
         render={
-          <Button size="icon-micro" variant="ghost-muted" aria-label={message}>
-            <TriangleAlertIcon className="size-3.5 text-warning" />
-          </Button>
+          <IconButton
+            size="sm"
+            label={message}
+            icon={<TriangleAlertIcon className="size-3.5 text-warning" />}
+            title=""
+          />
         }
       />
       <TooltipPopup side="top" className="max-w-72">
@@ -1692,25 +1719,25 @@ export function KeybindingsSettingsPanel() {
           <KeybindingsSearchInput query={query} onChange={setQuery} inputRef={searchInputRef} />
           <Button
             type="button"
-            variant="outline"
             disabled={isAddingBinding || !canWriteSettings}
             onClick={() => setIsAddingBinding(true)}
+            variant="secondary"
+            size="lg"
+            icon={<PlusIcon aria-hidden className="size-4" />}
           >
-            <PlusIcon aria-hidden className="size-4" />
             <T>Add keybinding</T>
           </Button>
           <SharedTooltipTrigger
             render={
-              <Button
+              <IconButton
                 type="button"
-                variant="outline"
-                size="icon"
                 disabled={!keybindingsConfigPath || !canOpenKeybindingsFile}
                 onClick={openKeybindingsFile}
-                aria-label={gt("Open keybindings.json")}
-              >
-                <FileJsonIcon aria-hidden className="size-4" />
-              </Button>
+                variant="secondary"
+                label={gt("Open keybindings.json")}
+                icon={<FileJsonIcon aria-hidden className="size-4" />}
+                title=""
+              />
             }
             label={
               <>

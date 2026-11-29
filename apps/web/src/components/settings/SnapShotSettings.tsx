@@ -51,7 +51,7 @@ import {
   SettingsSection,
 } from "./settingsLayout";
 import { useSearchableSetting } from "./settingsSearch";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { Menu, MenuItem, MenuPopup, MenuRadioGroup, MenuRadioItem, MenuTrigger } from "../ui/menu";
 import { SelectButton } from "../ui/select";
 import { Switch } from "../ui/switch-clean";
@@ -384,10 +384,10 @@ export function SnapShotSettings() {
                 {settings.snapShotEnabled &&
                 !snapShotSetupComplete(state, settings.snapShotIncludeAccessibility) ? (
                   <Button
-                    size="xs"
-                    variant="outline"
                     disabled={setupBusy}
                     onClick={() => void openSetup()}
+                    variant="secondary"
+                    size="sm"
                   >
                     {snapShotSetupButtonLabel(state, messages)}
                   </Button>
@@ -437,10 +437,10 @@ export function SnapShotSettings() {
                 control={
                   managedShortcut ? (
                     <Button
-                      size="xs"
-                      variant="outline"
                       disabled={setupBusy}
                       onClick={() => void openSetup("shortcut")}
+                      variant="secondary"
+                      size="sm"
                     >
                       <T>Change shortcut</T>
                     </Button>
@@ -450,15 +450,13 @@ export function SnapShotSettings() {
                       {shortcutChanged ? (
                         <>
                           <Button
-                            size="xs"
                             disabled={!canSaveShortcut || setupBusy}
                             onClick={() => void saveShortcut()}
+                            size="sm"
                           >
                             {setupBusy ? gt("Saving…") : gt("Save")}
                           </Button>
                           <Button
-                            size="xs"
-                            variant="ghost"
                             disabled={setupBusy}
                             onClick={() => {
                               stopRecording();
@@ -466,6 +464,8 @@ export function SnapShotSettings() {
                               setCandidate(savedShortcut);
                               setShortcutCheck({ status: "idle", availability: null });
                             }}
+                            variant="ghost"
+                            size="sm"
                           >
                             <T>Cancel</T>
                           </Button>
@@ -474,10 +474,10 @@ export function SnapShotSettings() {
                         state.shortcutCanRetry !== false &&
                         !isModifierPairShortcut(savedShortcut) ? (
                         <Button
-                          size="xs"
-                          variant="ghost"
                           disabled={setupBusy || state.shortcutPending}
                           onClick={() => void setup("retry-shortcut")}
+                          variant="ghost"
+                          size="sm"
                         >
                           <T>Shortcut permissions</T>
                         </Button>

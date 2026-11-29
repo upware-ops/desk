@@ -14,7 +14,8 @@ import type { MessageResolver } from "../../i18n/messages";
 import { cn } from "../../lib/utils";
 import { sortModelsForProviderInstance } from "../../modelOrdering";
 import { MAX_CUSTOM_MODEL_LENGTH } from "../../modelSelection";
-import { Button } from "../ui/button";
+import { Button as DeskButton } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { Input } from "../ui/input";
 import { Switch } from "../ui/switch-clean";
 import { CustomModelEditor } from "./CustomModelEditor";
@@ -373,8 +374,6 @@ export function ProviderModelsSection({
           {builtInModels.length > 0 ? (
             <Button
               type="button"
-              size="xs"
-              variant="ghost-muted"
               onClick={() => {
                 setHeldPlacements(new Map());
                 onHiddenModelsChange(
@@ -382,6 +381,8 @@ export function ProviderModelsSection({
                   builtInModels.map((model) => model.slug),
                 );
               }}
+              variant="ghost"
+              size="sm"
             >
               {allBuiltInModelsHidden ? gt("Enable all") : gt("Disable all")}
             </Button>
@@ -403,13 +404,12 @@ export function ProviderModelsSection({
         {driverKind !== "antigravity" && !isAdding ? (
           <Button
             type="button"
-            size="xs"
-            variant="ghost-muted"
-            // The ghost padding would inset the label from the column edge the toggles align to.
             className="-me-2 ml-auto"
             onClick={() => setIsAdding(true)}
+            variant="ghost"
+            size="sm"
+            icon={<PlusIcon className="size-3" />}
           >
-            <PlusIcon className="size-3" />
             <T>Add custom model</T>
           </Button>
         ) : null}
@@ -493,10 +493,10 @@ export function ProviderModelsSection({
             spellCheck={false}
           />
           <div className="flex shrink-0 gap-2">
-            <Button size="sm" variant="outline" disabled={isSaving} onClick={handleAdd}>
+            <Button disabled={isSaving} onClick={handleAdd} variant="secondary">
               {gt("Add", { $context: "verb, adds a custom model" })}
             </Button>
-            <Button size="sm" variant="ghost" onClick={cancelAdd}>
+            <Button onClick={cancelAdd} variant="ghost">
               <T>Cancel</T>
             </Button>
           </div>
@@ -561,7 +561,7 @@ const ProviderModelRow = memo(function ProviderModelRow({
     >
       <SharedTooltipTrigger
         render={
-          <Button
+          <DeskButton
             size="icon-micro"
             variant="ghost-muted"
             disabled={!canWritePreferences}
@@ -615,7 +615,7 @@ const ProviderModelRow = memo(function ProviderModelRow({
           <>
             <SharedTooltipTrigger
               render={
-                <Button
+                <DeskButton
                   size="icon-micro"
                   variant="ghost-muted"
                   disabled={!canWritePreferences || !canMoveUp}
@@ -633,7 +633,7 @@ const ProviderModelRow = memo(function ProviderModelRow({
             </SharedTooltipTrigger>
             <SharedTooltipTrigger
               render={
-                <Button
+                <DeskButton
                   size="icon-micro"
                   variant="ghost-muted"
                   disabled={!canWritePreferences || !canMoveDown}
@@ -655,7 +655,7 @@ const ProviderModelRow = memo(function ProviderModelRow({
           <>
             <SharedTooltipTrigger
               render={
-                <Button
+                <DeskButton
                   size="icon-micro"
                   variant="ghost-muted"
                   disabled={!canManageCustomModels}
@@ -673,7 +673,7 @@ const ProviderModelRow = memo(function ProviderModelRow({
             </SharedTooltipTrigger>
             <SharedTooltipTrigger
               render={
-                <Button
+                <DeskButton
                   size="icon-micro"
                   variant="ghost-muted"
                   disabled={!canManageCustomModels}

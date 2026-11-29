@@ -37,7 +37,7 @@ import { Switch } from "../ui/switch-clean";
 import { MixedSwitch } from "./ScopedSwitch";
 import { Textarea } from "../ui/textarea";
 import { toastManager } from "../ui/toast";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import {
   SETTINGS_PICKER_TRIGGER_CLASSNAME,
   SettingResetButton,
@@ -262,8 +262,6 @@ export function SourceControlWritingSettingsSection() {
                   placeholder={gt("Write the instructions each selected environment should use.")}
                 />
                 <Button
-                  size="sm"
-                  variant="outline"
                   disabled={allInstructions === null}
                   onClick={() => {
                     if (allInstructions === null) return;
@@ -275,18 +273,18 @@ export function SourceControlWritingSettingsSection() {
                     });
                     setEditingAllInstructions(false);
                   }}
+                  variant="secondary"
                 >
                   <T>Apply instructions to all</T>
                 </Button>
               </>
             ) : (
               <Button
-                size="sm"
-                variant="outline"
                 onClick={() => {
                   setAllInstructions(null);
                   setEditingAllInstructions(true);
                 }}
+                variant="secondary"
               >
                 <T>Write custom instructions for all</T>
               </Button>

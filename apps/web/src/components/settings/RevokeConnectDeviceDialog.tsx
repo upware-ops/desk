@@ -10,7 +10,7 @@ import {
   AlertDialogPopup,
   AlertDialogTitle,
 } from "../ui/alert-dialog";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { Checkbox } from "../ui/checkbox";
 import { Spinner } from "../ui/spinner";
 
@@ -104,10 +104,13 @@ function RevokeConnectDeviceDialogPopup({
         </label>
       </AlertDialogHeader>
       <AlertDialogFooter>
-        <AlertDialogClose disabled={busy} render={<Button variant="outline" disabled={busy} />}>
+        <AlertDialogClose
+          disabled={busy}
+          render={<Button disabled={busy} variant="secondary" size="lg" />}
+        >
           <T>Cancel</T>
         </AlertDialogClose>
-        <Button variant="destructive" disabled={busy} onClick={() => void confirm()}>
+        <Button disabled={busy} onClick={() => void confirm()} variant="destructive" size="lg">
           {busy && <Spinner size="sm" />}
           <T>Revoke</T>
         </Button>

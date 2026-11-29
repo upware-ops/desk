@@ -19,7 +19,7 @@ import { useEnvironmentSettings } from "../../hooks/useSettings";
 import { OnePasswordIcon } from "../Icons";
 import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
-import { Button } from "../ui/button";
+import { Button as DeskButton } from "../ui/button";
 import { DraftInput } from "../ui/draft-input";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
 import { Spinner } from "../ui/spinner";
@@ -177,7 +177,7 @@ function SecretCheckButton(props: {
     <SharedTooltipTrigger
       render={
         <span className="inline-flex">
-          <Button
+          <DeskButton
             type="button"
             size="icon-micro"
             variant="ghost-muted"
@@ -200,7 +200,7 @@ function SecretCheckButton(props: {
             ) : (
               <RefreshCwIcon />
             )}
-          </Button>
+          </DeskButton>
         </span>
       }
       label={description}

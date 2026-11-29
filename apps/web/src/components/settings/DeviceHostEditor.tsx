@@ -3,7 +3,8 @@ import { useState } from "react";
 import * as Option from "effect/Option";
 import type { SshDeviceHostConfig } from "@desk/contracts";
 import { CheckIcon, ChevronDownIcon, MonitorIcon, XIcon } from "lucide-react";
-import { Button, InlineButton } from "../ui/button";
+import { InlineButton } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "../ui/collapsible";
 import { Input } from "../ui/input";
 import { Spinner } from "../ui/spinner";
@@ -229,12 +230,11 @@ function DeviceHostEditorForm({
             )}
             <Button
               type="button"
-              size="sm"
-              variant="outline"
               disabled={busy || checking || !valid}
               onClick={() => {
                 if (Option.isSome(input)) void testConnection(input.value);
               }}
+              variant="secondary"
             >
               {checking ? <Spinner size="xs" /> : null} <T>Test connection</T>
             </Button>
@@ -296,10 +296,14 @@ function DeviceHostEditorForm({
         </Collapsible>
       </DialogPanel>
       <DialogFooter>
-        <Button type="button" variant="ghost" disabled={busy} onClick={onClose}>
+        <Button type="button" disabled={busy} onClick={onClose} variant="ghost" size="lg">
           <T>Cancel</T>
         </Button>
-        <Button type="submit" disabled={busy || checking || !valid || !draft.label.trim()}>
+        <Button
+          type="submit"
+          disabled={busy || checking || !valid || !draft.label.trim()}
+          size="lg"
+        >
           {busy ? <Spinner size="xs" /> : null} <T>Save host</T>
         </Button>
       </DialogFooter>

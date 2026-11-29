@@ -1,7 +1,7 @@
 import { T, useGT, Var } from "gt-react";
 import { useId, useState, type KeyboardEvent } from "react";
 
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 
 export function ThemeCssEditor({
   value,
@@ -113,13 +113,13 @@ export function ThemeCssEditor({
             : gt("Tab moves to the next control.")}
         </p>
         <Button
-          size="xs"
-          variant="ghost"
           disabled={!value}
           onClick={() => {
             onChange("");
             setPosition({ line: 1, column: 1 });
           }}
+          variant="ghost"
+          size="sm"
         >
           <T>Clear CSS</T>
         </Button>

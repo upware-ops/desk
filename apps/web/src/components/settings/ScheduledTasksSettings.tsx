@@ -122,7 +122,9 @@ import { ProviderModelPicker } from "../chat/ProviderModelPicker";
 import { TraitsPicker } from "../chat/TraitsPicker";
 import { createModelSelection } from "@desk/shared/model";
 import { Badge, type BadgeTone } from "../ui/badge-clean";
-import { Button } from "../ui/button";
+import { Button as DeskButton } from "../ui/button";
+import { Button } from "../ui/button-clean";
+import { IconButton } from "../ui/icon-button-clean";
 import {
   Combobox,
   ComboboxEmpty,
@@ -243,12 +245,11 @@ function WebhookFiltersField({
         </div>
         <Button
           className="shrink-0"
-          variant="outline"
-          size="sm"
           disabled={filters.length >= MAX_WEBHOOK_FILTERS}
           onClick={() => onChange([...filters, emptyWebhookFilterDraft()])}
+          variant="secondary"
+          icon={<PlusIcon />}
         >
-          <PlusIcon />
           <T>Add filter</T>
         </Button>
       </div>
@@ -266,14 +267,11 @@ function WebhookFiltersField({
                 onChange={(event) => update(index, { path: event.target.value })}
               />
             </div>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={gt("Remove filter {number}", { number: index + 1 })}
+            <IconButton
               onClick={() => onChange(removeWebhookFilterDraft(filters, filter.id))}
-            >
-              <Trash2Icon />
-            </Button>
+              label={gt("Remove filter {number}", { number: index + 1 })}
+              icon={<Trash2Icon />}
+            />
           </div>
           <div className="flex items-center gap-2">
             <Select
@@ -458,15 +456,15 @@ export function ScheduledTasksSettings(target: {
         variant="plain"
         headerAction={
           <Button
-            size="xs"
-            variant="ghost-muted"
             disabled={!creationEnvironment}
             onClick={() =>
               creationEnvironment &&
               setEditor({ environmentId: creationEnvironment.environmentId, task: null })
             }
+            variant="ghost"
+            size="sm"
+            icon={<PlusIcon className="size-3" />}
           >
-            <PlusIcon className="size-3" />
             <T>New task</T>
           </Button>
         }
@@ -894,7 +892,7 @@ function ScheduledTaskRow({
           <Menu>
             <MenuTrigger
               render={
-                <Button
+                <DeskButton
                   size="icon-sm"
                   variant="ghost"
                   disabled={busy || !canOperate}
@@ -1125,20 +1123,19 @@ function WebhookDeliveriesDialog({
         </DialogPanel>
         <DialogFooter>
           {selectedId !== null ? (
-            <Button variant="outline" size="sm" onClick={() => setSelectedId(null)}>
+            <Button onClick={() => setSelectedId(null)} variant="secondary">
               <T>Back</T>
             </Button>
           ) : (
             <Button
-              variant="outline"
-              size="sm"
               disabled={deliveriesQuery.isPending}
               onClick={deliveriesQuery.refresh}
+              variant="secondary"
             >
               <T>Refresh</T>
             </Button>
           )}
-          <DialogClose render={<Button size="sm" />}>
+          <DialogClose render={<Button />}>
             <T>Done</T>
           </DialogClose>
         </DialogFooter>
@@ -1223,21 +1220,19 @@ function WebhookEndpointField({
           onFocus={(event) => event.currentTarget.select()}
         />
         <Button
-          size="sm"
-          variant="outline"
           type="button"
           disabled={!copyable}
           onClick={() => copyToClipboard(url, undefined)}
+          variant="secondary"
+          icon={<CopyIcon />}
         >
-          <CopyIcon />
           {isCopied ? gt("Copied") : gt("Copy")}
         </Button>
         <Button
-          size="sm"
-          variant="outline"
           type="button"
           disabled={rotating || !canRotate}
           onClick={() => void rotateUrl()}
+          variant="secondary"
         >
           <T>Rotate</T>
         </Button>
@@ -1421,7 +1416,7 @@ function ScheduledTaskDestination({
             }
             aria-label={onThreadModeChange ? gt("Destination thread") : undefined}
             disabled={disabled}
-            render={<Button variant="outline" size="sm" />}
+            render={<Button variant="secondary" />}
             className="w-full justify-between"
           >
             <MessageSquareIcon className="size-3.5 shrink-0 text-muted-foreground" />
@@ -2323,11 +2318,10 @@ function ScheduledTaskEditorForm({
       </DialogPanel>
 
       <DialogFooter>
-        <DialogClose render={<Button variant="outline" size="sm" disabled={saving} />}>
+        <DialogClose render={<Button disabled={saving} variant="secondary" />}>
           <T>Cancel</T>
         </DialogClose>
         <Button
-          size="sm"
           disabled={
             !canOperate ||
             saving ||

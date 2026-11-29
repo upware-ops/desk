@@ -86,7 +86,9 @@ import {
   AlertDialogPopup,
   AlertDialogTitle,
 } from "../ui/alert-dialog";
-import { Button } from "../ui/button";
+import { Button as DeskButton } from "../ui/button";
+import { Button } from "../ui/button-clean";
+import { IconButton } from "../ui/icon-button-clean";
 import { DraftInput } from "../ui/draft-input";
 import { NumberField, NumberFieldGroup, NumberFieldInput } from "../ui/number-field";
 import {
@@ -472,21 +474,19 @@ function BrowserViewportSetting({ disabled }: { readonly disabled: boolean }) {
               </NumberField>
               <SharedTooltipTrigger
                 render={
-                  <Button
-                    size="icon-sm"
-                    variant="ghost-muted"
+                  <IconButton
                     disabled={disabled}
-                    aria-label={
+                    onClick={() =>
+                      updateSettings({ browserDefaultViewport: rotateViewport(sized) })
+                    }
+                    label={
                       presentedSize.height >= presentedSize.width
                         ? gt("Rotate to landscape")
                         : gt("Rotate to portrait")
                     }
-                    onClick={() =>
-                      updateSettings({ browserDefaultViewport: rotateViewport(sized) })
-                    }
-                  >
-                    <ScreenRotationIcon />
-                  </Button>
+                    icon={<ScreenRotationIcon />}
+                    title=""
+                  />
                 }
                 label={
                   <>
@@ -944,7 +944,6 @@ function DeviceIntegrationControls({
         <div className="flex flex-wrap gap-2">
           {state.supportsToolUpdate && needsUpdate ? (
             <Button
-              size="sm"
               disabled={!environmentId || pending !== null || busy}
               onClick={() => {
                 if (!environmentId) return;
@@ -963,8 +962,6 @@ function DeviceIntegrationControls({
           ) : null}
           {state.supportsToolInspection ? (
             <Button
-              size="sm"
-              variant="outline"
               disabled={!environmentId || pending !== null || busy}
               onClick={() => {
                 if (!environmentId) return;
@@ -973,6 +970,7 @@ function DeviceIntegrationControls({
                   setPending(null),
                 );
               }}
+              variant="secondary"
             >
               {pending === "check" ? gt("Checking…") : gt("Check versions")}
             </Button>
@@ -1367,11 +1365,7 @@ function BrowserProfilesSetting({ disabled }: { readonly disabled: boolean }) {
         <Menu onOpenChange={(open) => open && loadSources()}>
           <MenuTrigger
             render={
-              <Button
-                size="sm"
-                variant="outline"
-                disabled={profileWritesDisabled || importInFlight}
-              />
+              <Button disabled={profileWritesDisabled || importInFlight} variant="secondary" />
             }
           >
             <PlusIcon />
@@ -1481,7 +1475,7 @@ function BrowserProfilesSetting({ disabled }: { readonly disabled: boolean }) {
               <Menu>
                 <MenuTrigger
                   render={
-                    <Button
+                    <DeskButton
                       size="icon-xs"
                       variant="ghost-muted"
                       disabled={profileWritesDisabled || importInFlight}
@@ -1575,18 +1569,19 @@ function BrowserProfilesSetting({ disabled }: { readonly disabled: boolean }) {
           <AlertDialogFooter>
             <AlertDialogClose
               disabled={profileRemovalInFlight}
-              render={<Button variant="outline" disabled={profileRemovalInFlight} />}
+              render={<Button disabled={profileRemovalInFlight} variant="secondary" size="lg" />}
             >
               <T>Cancel</T>
             </AlertDialogClose>
             <Button
-              variant="destructive"
               disabled={profileRemovalInFlight || !settingsHydrated || !removalAvailable}
               onClick={() => {
                 if (profilePendingRemoval && settingsHydrated && removalAvailable) {
                   void removeProfile(profilePendingRemoval.id);
                 }
               }}
+              variant="destructive"
+              size="lg"
             >
               {profileRemovalInFlight ? gt("Removing…") : gt("Remove profile")}
             </Button>
@@ -1613,16 +1608,17 @@ function BrowserProfilesSetting({ disabled }: { readonly disabled: boolean }) {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogClose render={<Button variant="outline" />}>
+            <AlertDialogClose render={<Button variant="secondary" size="lg" />}>
               <T>Cancel</T>
             </AlertDialogClose>
             <Button
-              variant="destructive"
               onClick={() => {
                 if (profilePendingClear)
                   clearProfileData(profilePendingClear.id, profilePendingClear.name);
                 setProfilePendingClear(null);
               }}
+              variant="destructive"
+              size="lg"
             >
               <T>Clear data</T>
             </Button>

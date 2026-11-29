@@ -5,7 +5,8 @@ import { useRef, useState, type PointerEvent } from "react";
 import { hexToHsv, hsvToHex, type HsvColor } from "../../lib/color";
 import { ColorHueSlider, ColorSaturationValuePlane } from "../ui/color-picker";
 import { Input } from "../ui/input";
-import { Button } from "../ui/button";
+import { Button as DeskButton } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { Popover, PopoverClose, PopoverPopup, PopoverTrigger } from "../ui/popover";
 import { normalizeProviderAccentColor } from "../../providerInstances";
 
@@ -94,7 +95,7 @@ function ProviderCustomColorPanel(props: {
         {props.showAddButton ? (
           <PopoverClose
             render={
-              <Button type="button" size="compact" onClick={() => onCommit(currentColor)}>
+              <Button type="button" onClick={() => onCommit(currentColor)}>
                 <T>Add color</T>
               </Button>
             }
@@ -123,7 +124,7 @@ function ProviderCustomColorPicker(props: {
     >
       <PopoverTrigger
         render={
-          <Button
+          <DeskButton
             type="button"
             size="icon-sm"
             variant="ghost-muted"
@@ -141,7 +142,7 @@ function ProviderCustomColorPicker(props: {
             ) : (
               <PlusIcon aria-hidden />
             )}
-          </Button>
+          </DeskButton>
         }
       />
       <PopoverPopup side="bottom" align="start" sideOffset={6} padding="none">
@@ -155,7 +156,7 @@ function ProviderCustomColorPicker(props: {
           <div className="border-t border-border/60 p-1">
             <PopoverClose
               render={
-                <Button
+                <DeskButton
                   type="button"
                   size="compact"
                   variant="ghost-muted"
@@ -164,7 +165,7 @@ function ProviderCustomColorPicker(props: {
                 >
                   <XIcon className="size-3.5" aria-hidden />
                   <T>Clear color</T>
-                </Button>
+                </DeskButton>
               }
             />
           </div>

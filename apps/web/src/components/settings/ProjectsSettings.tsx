@@ -2,7 +2,7 @@ import { EnvironmentId } from "@desk/contracts";
 import { T, useGT } from "gt-react";
 import { LayersIcon } from "lucide-react";
 
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { ProjectSettingsPanel } from "./ProjectSettingsPanel";
 import { useSettingsScope } from "./SettingsScopeContext";
 import { SettingsScopeNotice } from "./SettingsScopeNotice";
@@ -19,11 +19,11 @@ export function ProjectsSettings() {
           <p className="text-sm text-muted-foreground">{scope.message}</p>
           {value.machine || value.checkout ? (
             <Button
-              variant="outline"
-              size="xs"
               onClick={() => selectScope(selectEnvironmentAxis(value, ALL_ENVIRONMENTS_VALUE))}
+              variant="secondary"
+              size="sm"
+              icon={<LayersIcon />}
             >
-              <LayersIcon />
               <T>Show all environments</T>
             </Button>
           ) : null}

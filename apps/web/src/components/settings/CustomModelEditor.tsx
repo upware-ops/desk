@@ -5,7 +5,9 @@ import type { ProviderDriverKind, ServerProviderModel } from "@desk/contracts";
 import type { CustomModelDefinition } from "@desk/shared/model";
 
 import { cn } from "../../lib/utils";
-import { Button } from "../ui/button";
+import { Button as DeskButton } from "../ui/button";
+import { Button } from "../ui/button-clean";
+import { IconButton } from "../ui/icon-button-clean";
 import { Input } from "../ui/input";
 import { Select } from "../ui/select-clean";
 import { Switch } from "../ui/switch-clean";
@@ -182,18 +184,16 @@ export function CustomModelEditor({
         />
         {gt("Default", { $context: "marks the default choice" })}
       </label>
-      <Button
-        size="icon-micro"
-        variant="ghost-muted"
-        aria-label={gt("Remove choice")}
+      <IconButton
         onClick={() =>
           updateDescriptor(descriptor.key, {
             choices: descriptor.choices.filter((candidate) => candidate.key !== choice.key),
           })
         }
-      >
-        <XIcon className="size-3" />
-      </Button>
+        size="sm"
+        label={gt("Remove choice")}
+        icon={<XIcon className="size-3" />}
+      />
     </div>
   );
 
@@ -256,30 +256,28 @@ export function CustomModelEditor({
             updateDescriptor(descriptor.key, { type: value === "boolean" ? "boolean" : "select" })
           }
         />
-        <Button
-          size="icon-micro"
-          variant="ghost-muted"
-          aria-label={gt("Remove option {number}", { number: index + 1 })}
+        <IconButton
           onClick={() => removeDescriptor(descriptor.key)}
-        >
-          <XIcon className="size-3" />
-        </Button>
+          size="sm"
+          label={gt("Remove option {number}", { number: index + 1 })}
+          icon={<XIcon className="size-3" />}
+        />
       </div>
       {descriptor.type === "select" ? (
         <div className="flex flex-col gap-1.5 pl-16">
           {descriptor.choices.map((choice) => renderChoice(descriptor, choice))}
           <Button
             type="button"
-            size="xs"
-            variant="ghost-muted"
             className="-ml-2 self-start"
             onClick={() =>
               updateDescriptor(descriptor.key, {
                 choices: [...descriptor.choices, emptyEditorChoice()],
               })
             }
+            variant="ghost"
+            size="sm"
+            icon={<PlusIcon className="size-3" />}
           >
-            <PlusIcon className="size-3" />
             <T>Add choice</T>
           </Button>
         </div>
@@ -347,7 +345,7 @@ export function CustomModelEditor({
               (preset) => !draft.descriptors.some((descriptor) => descriptor.id === preset.id),
             )
             .map((preset) => (
-              <Button
+              <DeskButton
                 key={preset.id}
                 type="button"
                 size="xs"
@@ -357,15 +355,15 @@ export function CustomModelEditor({
               >
                 <PlusIcon className="size-3" />
                 {preset.label}
-              </Button>
+              </DeskButton>
             ))}
           <Button
             type="button"
-            size="xs"
-            variant="ghost-muted"
             onClick={() => addDescriptor(emptyEditorDescriptor())}
+            variant="ghost"
+            size="sm"
+            icon={<PlusIcon className="size-3" />}
           >
-            <PlusIcon className="size-3" />
             <T>Custom option</T>
           </Button>
         </div>
@@ -374,10 +372,10 @@ export function CustomModelEditor({
       {error ? <p className="text-xs text-destructive">{error}</p> : null}
 
       <div className="flex gap-2">
-        <Button size="sm" variant="outline" onClick={handleSave}>
+        <Button onClick={handleSave} variant="secondary">
           {gt("Save", { $context: "verb" })}
         </Button>
-        <Button size="sm" variant="ghost" onClick={onCancel}>
+        <Button onClick={onCancel} variant="ghost">
           <T>Cancel</T>
         </Button>
       </div>

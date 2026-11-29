@@ -16,7 +16,8 @@ import { useEnvironmentQuery } from "../../state/query";
 import { useEnvironmentScope } from "../../state/session";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { Badge } from "../ui/badge-clean";
-import { Button } from "../ui/button";
+import { Button as DeskButton } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { toastManager } from "../ui/toast";
 import { WORKTREE_LAYOUT_COMMAND_LABELS } from "../WorktreeLayoutApprovalDialogHost";
 import { SettingsRow, SettingsSection } from "./settingsLayout";
@@ -81,7 +82,7 @@ function CheckoutWorktreeLayout({
           title={gt("Could not load the worktree layout commands")}
           description={query.error}
           control={
-            <Button size="xs" variant="outline" onClick={query.refresh}>
+            <Button onClick={query.refresh} variant="secondary" size="sm">
               <T>Retry</T>
             </Button>
           }
@@ -153,7 +154,7 @@ function CheckoutWorktreeLayout({
           }
           description={m(WORKTREE_LAYOUT_COMMAND_LABELS[command.kind])}
           control={
-            <Button
+            <DeskButton
               size="xs"
               variant={command.approved ? "ghost" : "outline"}
               disabled={
@@ -171,7 +172,7 @@ function CheckoutWorktreeLayout({
               onClick={() => void save(command, !command.approved)}
             >
               {command.approved ? <T>Revoke</T> : <T>Approve</T>}
-            </Button>
+            </DeskButton>
           }
         >
           <pre className="mb-2 max-h-48 overflow-auto whitespace-pre-wrap wrap-anywhere rounded-md border bg-muted/40 px-3 py-2 font-mono text-xs">

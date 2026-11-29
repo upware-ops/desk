@@ -32,7 +32,9 @@ import {
 } from "../../themePalette";
 import { useViewportSize } from "../../hooks/useViewportSize";
 import { cn } from "../../lib/utils";
-import { Button } from "../ui/button";
+import { Button as DeskButton } from "../ui/button";
+import { Button } from "../ui/button-clean";
+import { IconButton } from "../ui/icon-button-clean";
 import { Input } from "../ui/input";
 import { Switch } from "../ui/switch-clean";
 import { Toggle, ToggleGroup } from "../ui/toggle-group";
@@ -1232,7 +1234,7 @@ export function ThemeEditorPanel({
         <Tooltip>
           <TooltipTrigger
             render={
-              <Button
+              <DeskButton
                 aria-label={
                   isInspecting ? gt("Cancel inspecting app colors") : gt("Inspect app colors")
                 }
@@ -1249,29 +1251,27 @@ export function ThemeEditorPanel({
               >
                 <MousePointer2Icon />
                 {isInspecting ? gt("Cancel") : gt("Inspect")}
-              </Button>
+              </DeskButton>
             }
           />
           <TooltipPopup data-theme-editor-panel="">
             {isInspecting ? gt("Cancel and clear the selection") : gt("Pick a color from the app")}
           </TooltipPopup>
         </Tooltip>
-        <Button
+        <DeskButton
           aria-label={isMinimized ? gt("Expand the theme editor") : gt("Minimize the theme editor")}
           size="icon-xs"
           variant="ghost"
           onClick={() => setIsMinimized(!isMinimized)}
         >
           {isMinimized ? <ChevronUpIcon /> : <ChevronDownIcon />}
-        </Button>
-        <Button
-          aria-label={gt("Close the theme editor")}
-          size="icon-xs"
-          variant="ghost"
+        </DeskButton>
+        <IconButton
           onClick={() => onOpenChange(false)}
-        >
-          <XIcon />
-        </Button>
+          size="sm"
+          label={gt("Close the theme editor")}
+          icon={<XIcon />}
+        />
       </div>
 
       {isMinimized ? null : (
@@ -1291,9 +1291,9 @@ export function ThemeEditorPanel({
             <div className="space-y-2">
               <Button
                 aria-expanded={cssOpen}
-                size="xs"
-                variant="ghost"
                 onClick={() => setCssOpen(!cssOpen)}
+                variant="ghost"
+                size="sm"
               >
                 {cssOpen ? <ChevronDownIcon /> : <ChevronRightIcon />}
                 <T>Custom CSS</T>
@@ -1312,10 +1312,10 @@ export function ThemeEditorPanel({
             </div>
           </div>
           <div className="flex items-center justify-end gap-2 border-t border-border/70 px-3 py-2">
-            <Button size="sm" variant="ghost" onClick={() => onOpenChange(false)}>
+            <Button onClick={() => onOpenChange(false)} variant="ghost">
               <T>Cancel</T>
             </Button>
-            <Button disabled={!name.trim()} size="sm" onClick={handleSubmit}>
+            <Button disabled={!name.trim()} onClick={handleSubmit}>
               {isEditing ? (
                 mergeTarget ? (
                   gt("Merge into “{label}”", { label: mergeTarget.label })

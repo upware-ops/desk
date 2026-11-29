@@ -16,7 +16,7 @@ import type { EnvironmentPresentation } from "../../state/environments";
 import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
 import { resolveEnvModeLabel, WORKTREE_SUBMODULES_LABELS } from "../BranchToolbar.logic";
 import { PULL_REQUEST_MERGE_METHOD_LABELS } from "../pullRequest/pullRequestDetail.logic";
-import { Button, InlineButton } from "../ui/button";
+import { Button as DeskButton, InlineButton } from "../ui/button";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "../ui/collapsible";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
 import { useOptionalSettingsScope } from "./SettingsScopeContext";
@@ -284,7 +284,7 @@ export function SettingInheritance({
         render={
           <PopoverTrigger
             render={
-              <Button
+              <DeskButton
                 size="icon-micro"
                 variant="ghost-muted"
                 aria-label={gt("{overrideSummary}. Show where this value comes from", {
@@ -365,7 +365,7 @@ export function SettingInheritance({
                   <Collapsible>
                     <CollapsibleTrigger
                       render={
-                        <Button
+                        <DeskButton
                           variant="ghost"
                           size="sm-multiline"
                           className="w-full justify-start text-left"

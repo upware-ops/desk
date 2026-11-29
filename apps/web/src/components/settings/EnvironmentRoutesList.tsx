@@ -36,7 +36,8 @@ import { cn } from "~/lib/utils";
 import type { EnvironmentPresentation } from "~/state/environments";
 import { usePreparedConnection } from "~/state/session";
 import { useAtomCommand } from "~/state/use-atom-command";
-import { Button } from "../ui/button";
+import { Button as DeskButton } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
 export function EnvironmentRoutesList({
@@ -130,8 +131,12 @@ export function EnvironmentRoutesList({
         </SortableContext>
       </DndContext>
       <div className="-ml-1.5 pt-1">
-        <Button size="xs" variant="ghost-muted" onClick={onAddRoute}>
-          <PlusIcon className="size-3" />
+        <Button
+          onClick={onAddRoute}
+          variant="ghost"
+          size="sm"
+          icon={<PlusIcon className="size-3" />}
+        >
           <T>Add route</T>
         </Button>
       </div>
@@ -217,7 +222,7 @@ function SortableRouteRow({
       {removable ? (
         <SharedTooltipTrigger
           render={
-            <Button
+            <DeskButton
               type="button"
               variant="ghost-muted"
               size="icon-xs"

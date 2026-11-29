@@ -20,7 +20,8 @@ import { useNowMinute } from "../../hooks/useNowMinute";
 import { useFormattingLocale } from "../../i18n/I18nProvider";
 import { reconcileSnoozeDraft, sortSnoozeRows } from "./SnoozePresetsSettings.logic";
 import { formatShortTimestamp } from "../../timestampFormat";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
+import { IconButton } from "../ui/icon-button-clean";
 import { Input } from "../ui/input";
 import {
   NumberField,
@@ -315,14 +316,11 @@ function SnoozePresetList(props: {
               ) : (
                 <span className="truncate">{preview.text}</span>
               )}
-              <Button
-                variant="ghost-muted"
-                size="icon-sm"
-                aria-label={gt("Remove snooze option {number}", { number: index + 1 })}
+              <IconButton
                 onClick={() => props.onRemove(index)}
-              >
-                <XIcon />
-              </Button>
+                label={gt("Remove snooze option {number}", { number: index + 1 })}
+                icon={<XIcon />}
+              />
             </div>
           </div>
         );
@@ -334,13 +332,11 @@ function SnoozePresetList(props: {
       </p>
       <div>
         <Button
-          variant="ghost-muted"
-          size="compact"
-          // Not `disabled`: that drops focus, which the list would read as leaving it and sort.
           aria-disabled={props.presets.length >= MAX_SNOOZE_PRESETS || undefined}
           onClick={props.presets.length >= MAX_SNOOZE_PRESETS ? undefined : props.onAdd}
+          variant="ghost"
+          icon={<PlusIcon />}
         >
-          <PlusIcon />
           <T>Add option</T>
         </Button>
         {props.presets.length >= MAX_SNOOZE_PRESETS ? (

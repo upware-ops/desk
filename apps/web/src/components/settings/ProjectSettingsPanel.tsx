@@ -36,7 +36,7 @@ import { refreshProjectFaviconUrl } from "../../state/assets";
 import { projectEnvironment } from "../../state/projects";
 import { ProjectFavicon } from "../ProjectFavicon";
 import { Alert, AlertDescription } from "../ui/alert";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { Input } from "../ui/input";
 import { Select } from "../ui/select-clean";
 import { Switch } from "../ui/switch-clean";
@@ -435,11 +435,10 @@ function ProjectDetail({
       </div>
       {hasMultipleCheckouts ? (
         <Button
-          size="sm"
-          variant="outline"
           disabled={!editableIds.has(member.environmentId)}
           onClick={() => void removeMembers([member])}
           aria-label={gt("Remove checkout {path}", { path: member.workspaceRoot })}
+          variant="secondary"
         >
           {gt("Remove", { $context: "verb, removes a checkout" })}
         </Button>
@@ -607,22 +606,20 @@ function ProjectDetail({
               <div className="flex items-center gap-2">
                 <ProjectFavicon project={group} className="size-6" />
                 <Button
-                  size="sm"
-                  variant="outline"
                   type="button"
                   aria-label={gt("Choose a project icon")}
                   disabled={isSavingFavicon || !canEditGroup}
                   onClick={() => setIconPickerOpen(true)}
+                  variant="secondary"
                 >
                   <T>Choose icon</T>
                 </Button>
                 <Button
-                  size="sm"
-                  variant="outline"
                   type="button"
                   aria-label={gt("Choose a project icon file")}
                   disabled={isSavingFavicon || !canEditGroup}
                   onClick={() => setFaviconPickerOpen(true)}
+                  variant="secondary"
                 >
                   <T>Choose file</T>
                 </Button>
@@ -657,8 +654,6 @@ function ProjectDetail({
                 }
                 control={
                   <Button
-                    size="sm"
-                    variant="outline"
                     disabled={isOrganizing}
                     onClick={() =>
                       void organize(
@@ -668,6 +663,7 @@ function ProjectDetail({
                           : gt("Failed to archive project"),
                       )
                     }
+                    variant="secondary"
                   >
                     {group.archived
                       ? gt("Unarchive")
@@ -706,12 +702,11 @@ function ProjectDetail({
             }
             control={
               <Button
-                size="sm"
-                variant="destructive-outline"
                 disabled={!canEditGroup}
                 onClick={() => void removeMembers(group.memberProjects)}
+                variant="destructive"
+                icon={<Trash2Icon />}
               >
-                <Trash2Icon />
                 {hasOtherMembers
                   ? gt("Remove checkout")
                   : group.memberProjects.length > 1

@@ -18,7 +18,7 @@ import type { EnvironmentPresentation } from "~/state/environments";
 import { peerLinkEnvironment } from "~/state/peerLinks";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { accessConfig } from "../auth/ConnectAgentSurface";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { Input } from "../ui/input";
 import { formatAccessTimestamp } from "./ConnectionsSettings.logic";
 import { EnvironmentRow, EnvironmentTransportLabel } from "./EnvironmentRow";
@@ -176,7 +176,7 @@ export function FleetDetails(props: FleetDetailsProps) {
             </span>{" "}
             {connectProblem.message}
           </p>
-          <Button size="xs" variant="outline" onClick={connectProblem.retry}>
+          <Button onClick={connectProblem.retry} variant="secondary" size="sm">
             {gt("Try again")}
           </Button>
         </div>
@@ -447,7 +447,7 @@ function StackDetails({
         >
           {range}
         </Heading>
-        <Button size="xs" variant="outline" onClick={onToggle}>
+        <Button onClick={onToggle} variant="secondary" size="sm">
           {stack.expanded
             ? gt("Collapse", { $context: "button: folds a group of machines back into one card" })
             : gt("Show on map")}
@@ -553,8 +553,7 @@ function LinkAnother({
   const canLink = useAtomValue(peerLinkEnvironment.link.permissionAtom(node.environmentId));
   if (!canLink || node.linking !== "ready") return null;
   return (
-    <Button size="xs" onClick={() => onLinkFrom(node.id)}>
-      <PlusIcon className="size-3" />
+    <Button onClick={() => onLinkFrom(node.id)} size="sm" icon={<PlusIcon className="size-3" />}>
       {gt("Link", { $context: "verb, links an environment" })}
     </Button>
   );
@@ -570,10 +569,10 @@ function Reconnect({ environment }: { readonly environment: EnvironmentPresentat
     <div className="flex flex-wrap items-center gap-2">
       <span className="text-muted-foreground">{savedBackendStatus(environment, m).text}</span>
       <Button
-        size="xs"
-        variant="outline"
         disabled={phase === "connecting"}
         onClick={() => void retryNow(environment.environmentId)}
+        variant="secondary"
+        size="sm"
       >
         {gt("Reconnect")}
       </Button>
@@ -702,11 +701,11 @@ function NodeDetails({
         <div className="flex flex-wrap items-start justify-between gap-2">
           <Heading detail={gt("Known only through a link")}>{node.label}</Heading>
           <Button
-            size="xs"
-            variant="outline"
             onClick={() => onAddEnvironment(node.address ?? undefined)}
+            variant="secondary"
+            size="sm"
+            icon={<PlusIcon className="size-3" />}
           >
-            <PlusIcon className="size-3" />
             {gt("Add environment")}
           </Button>
         </div>
@@ -826,19 +825,14 @@ function LinkDetails({
         </h3>
         <div className="flex items-center gap-2">
           {onLinkBack ? (
-            <Button size="xs" variant="outline" onClick={onLinkBack}>
+            <Button onClick={onLinkBack} variant="secondary" size="sm">
               {gt("Link back…", {
                 $context: "button: also link the second machine to the first one",
               })}
             </Button>
           ) : null}
           {canUnlink ? (
-            <Button
-              size="xs"
-              variant="destructive-outline"
-              disabled={busy}
-              onClick={() => void forget()}
-            >
+            <Button disabled={busy} onClick={() => void forget()} variant="destructive" size="sm">
               {busy ? gt("Forgetting…") : gt("Forget")}
             </Button>
           ) : null}

@@ -12,7 +12,7 @@ import type { ServerPairingLinkRecord } from "~/environments/primary";
 import { authEnvironment } from "~/state/auth";
 import { m } from "~/i18n/messages";
 import { useAtomCommand } from "~/state/use-atom-command";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import {
   connectDeviceName,
@@ -91,8 +91,6 @@ export function ConnectDeviceApprovalSettings({
               </div>
               <div className="flex w-full shrink-0 items-center gap-2 sm:w-auto sm:justify-end">
                 <Button
-                  size="xs"
-                  variant="destructive-outline"
                   disabled={!canWrite || busy}
                   onClick={() =>
                     void run(request.id, async () =>
@@ -102,11 +100,12 @@ export function ConnectDeviceApprovalSettings({
                       ),
                     )
                   }
+                  variant="destructive"
+                  size="sm"
                 >
                   <T>Deny</T>
                 </Button>
                 <Button
-                  size="xs"
                   disabled={!canWrite || busy}
                   onClick={() =>
                     void run(request.id, async () =>
@@ -116,6 +115,7 @@ export function ConnectDeviceApprovalSettings({
                       ),
                     )
                   }
+                  size="sm"
                 >
                   {busy ? gt("Saving…") : gt("Approve")}
                 </Button>
@@ -144,8 +144,6 @@ export function ConnectDeviceApprovalSettings({
               </div>
               <div className="flex w-full shrink-0 items-center gap-2 sm:w-auto sm:justify-end">
                 <Button
-                  size="xs"
-                  variant="destructive-outline"
                   disabled={!canWrite || busy}
                   onClick={() =>
                     requestRevoke(
@@ -162,6 +160,8 @@ export function ConnectDeviceApprovalSettings({
                         ),
                     )
                   }
+                  variant="destructive"
+                  size="sm"
                 >
                   {busy ? gt("Revoking…") : gt("Revoke")}
                 </Button>

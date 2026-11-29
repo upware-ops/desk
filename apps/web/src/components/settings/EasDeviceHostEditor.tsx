@@ -16,7 +16,8 @@ import { XIcon } from "lucide-react";
 
 import { deviceEasAccountCheck, deviceEnvironment } from "../../state/device";
 import { useAtomCommand } from "../../state/use-atom-command";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
+import { IconButton } from "../ui/icon-button-clean";
 import {
   Dialog,
   DialogDescription,
@@ -250,20 +251,17 @@ export function EasDeviceHostEditor(props: {
                   }}
                 />
                 {token.kind !== "cleared" ? (
-                  <Button
+                  <IconButton
                     type="button"
-                    size="icon-sm"
-                    variant="ghost-destructive"
-                    aria-label={gt("Clear access token")}
                     onClick={() => {
                       setToken({ kind: "cleared" });
                       setTokenValid(true);
                       setTokenInputKey((key) => key + 1);
                       resetAccount();
                     }}
-                  >
-                    <XIcon className="size-3.5" />
-                  </Button>
+                    label={gt("Clear access token")}
+                    icon={<XIcon className="size-3.5" />}
+                  />
                 ) : null}
               </div>
             </div>
@@ -281,10 +279,9 @@ export function EasDeviceHostEditor(props: {
               </p>
               <Button
                 type="button"
-                size="sm"
-                variant="outline"
                 disabled={props.busy || !tokenValid || account.status === "checking"}
                 onClick={() => void checkAccount()}
+                variant="secondary"
               >
                 {account.status === "checking" ? <Spinner size="xs" /> : null} <T>Check account</T>
               </Button>
@@ -344,10 +341,16 @@ export function EasDeviceHostEditor(props: {
             )}
           </DialogPanel>
           <DialogFooter>
-            <Button type="button" variant="ghost" disabled={props.busy} onClick={props.onClose}>
+            <Button
+              type="button"
+              disabled={props.busy}
+              onClick={props.onClose}
+              variant="ghost"
+              size="lg"
+            >
               <T>Cancel</T>
             </Button>
-            <Button type="submit" disabled={props.busy || !valid}>
+            <Button type="submit" disabled={props.busy || !valid} size="lg">
               {props.busy ? <Spinner size="xs" /> : null} <T>Save host</T>
             </Button>
           </DialogFooter>

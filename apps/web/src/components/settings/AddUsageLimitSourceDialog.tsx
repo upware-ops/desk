@@ -3,7 +3,7 @@ import { T, useGT, Var } from "gt-react";
 import { useId, useState } from "react";
 
 import { useUpdateEnvironmentSettings } from "../../hooks/useSettings";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import {
   Dialog,
   DialogDescription,
@@ -157,15 +157,16 @@ export function AddUsageLimitSourceDialog({
         </DialogPanel>
         <DialogFooter variant="bare">
           <Button
-            variant="outline"
             onClick={() => {
               reset();
               onOpenChange(false);
             }}
+            variant="secondary"
+            size="lg"
           >
             <T>Cancel</T>
           </Button>
-          <Button type="submit" form={formId} disabled={!canSave}>
+          <Button type="submit" form={formId} disabled={!canSave} size="lg">
             {http ? <T>Add source</T> : <T>Add hub</T>}
           </Button>
         </DialogFooter>

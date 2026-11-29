@@ -11,7 +11,7 @@ import { T, useGT, useMessages } from "gt-react";
 
 import { hasCloudPublicConfig } from "~/cloud/publicConfig";
 import { useDeskConnectAuthPrompt } from "../clerk/useDeskConnectAuthPrompt";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { NumberField, NumberFieldGroup, NumberFieldInput } from "../ui/number-field";
 import { Select } from "../ui/select-clean";
 import { Switch } from "../ui/switch-clean";
@@ -125,7 +125,7 @@ function GuestLinksRowWithSignIn() {
         "Share a thread with a guest who watches it live in a browser and sends messages you approve. Sign in to Desk Connect to use guest links.",
       )}
       control={
-        <Button size="sm" variant="outline" onClick={openAuthPrompt}>
+        <Button onClick={openAuthPrompt} variant="secondary">
           <T>Sign in</T>
         </Button>
       }

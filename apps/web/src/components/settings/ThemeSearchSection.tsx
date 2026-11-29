@@ -26,7 +26,8 @@ import {
   AlertDialogTitle,
 } from "../ui/alert-dialog";
 import { Alert, AlertDescription } from "../ui/alert";
-import { Button } from "../ui/button";
+import { Button as DeskButton } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
 import { Select } from "../ui/select-clean";
 import { Spinner } from "../ui/spinner";
@@ -354,8 +355,6 @@ export function ThemeSearchSection({
               <Button
                 key={suggestion}
                 disabled={installingId !== null}
-                size="xs"
-                variant="ghost"
                 onClick={() => {
                   if (query.trim() === suggestion) {
                     themeSearch.searchNow();
@@ -363,6 +362,8 @@ export function ThemeSearchSection({
                     changeQuery(suggestion);
                   }
                 }}
+                variant="ghost"
+                size="sm"
               >
                 {suggestion}
               </Button>
@@ -452,14 +453,14 @@ export function ThemeSearchSection({
                   <div className="mt-auto flex items-center justify-between gap-2">
                     <div className="flex min-w-0 items-center gap-2">
                       {extension.sourceUrl ? (
-                        <Button
+                        <DeskButton
                           aria-label={gt("View source for {name}", { name: extension.name })}
                           render={<a href={extension.sourceUrl} rel="noreferrer" target="_blank" />}
                           size="icon-micro"
                           variant="ghost-muted"
                         >
                           {sourceLinkIcon(extension.sourceUrl)}
-                        </Button>
+                        </DeskButton>
                       ) : null}
                     </div>
                     <Button
@@ -473,9 +474,9 @@ export function ThemeSearchSection({
                             : gt("Install {name}", { name: extension.name })
                       }
                       disabled={installingId !== null}
-                      size="xs"
-                      variant="outline"
                       onClick={() => void handleInstall(extension, false)}
+                      variant="secondary"
+                      size="sm"
                     >
                       {isInstalling ? (
                         <Spinner />
@@ -519,7 +520,7 @@ export function ThemeSearchSection({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogClose render={<Button variant="outline" />}>
+            <AlertDialogClose render={<Button variant="secondary" size="lg" />}>
               <T>Cancel</T>
             </AlertDialogClose>
             <Button
@@ -528,6 +529,7 @@ export function ThemeSearchSection({
                 setPendingUpdate(null);
                 if (extension) void handleInstall(extension, true);
               }}
+              size="lg"
             >
               <T>Update theme</T>
             </Button>

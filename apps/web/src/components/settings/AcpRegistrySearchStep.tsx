@@ -25,7 +25,8 @@ import { serverEnvironment } from "../../state/server";
 import { useEnvironmentQuery } from "../../state/query";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { Alert, AlertDescription } from "../ui/alert";
-import { Button } from "../ui/button";
+import { Button as DeskButton } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
 import { ScrollArea } from "../ui/scroll-area";
 import { isConfiguredAcpRegistryAgent } from "./AddProviderInstanceDialog.logic";
@@ -205,9 +206,8 @@ export function AcpRegistrySearchStep({
         <Button
           disabled={preparingId !== null}
           onClick={onManualConfiguration}
-          size="sm"
           type="button"
-          variant="ghost-muted"
+          variant="ghost"
         >
           <T>Enter manually</T>
         </Button>
@@ -215,9 +215,8 @@ export function AcpRegistrySearchStep({
           <Button
             disabled={preparingId !== null}
             onClick={onLocalConfiguration}
-            size="sm"
             type="button"
-            variant="outline"
+            variant="secondary"
           >
             <T>Local ACP command</T>
           </Button>
@@ -320,14 +319,14 @@ function AcpRegistryAgentRow({
           {aboutUrl ? (
             <SharedTooltipTrigger
               render={
-                <Button
+                <DeskButton
                   size="icon-xs"
                   variant="ghost-muted"
                   aria-label={gt("About {name}", { name: agent.name })}
                   render={<a href={aboutUrl} target="_blank" rel="noreferrer" />}
                 >
                   <ExternalLinkIcon />
-                </Button>
+                </DeskButton>
               }
               label={
                 <>
@@ -338,7 +337,7 @@ function AcpRegistryAgentRow({
               }
             />
           ) : null}
-          <Button
+          <DeskButton
             aria-label={
               alreadyAdded
                 ? gt("Already added {name}", { name: agent.name })
@@ -358,7 +357,7 @@ function AcpRegistryAgentRow({
               : isPreparing
                 ? progressLabel
                 : gt("Add", { $context: "verb, adds an agent" })}
-          </Button>
+          </DeskButton>
         </div>
       </div>
     </article>

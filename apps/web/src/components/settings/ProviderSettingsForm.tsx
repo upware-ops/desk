@@ -17,7 +17,8 @@ import { PlusIcon, XIcon } from "lucide-react";
 
 import { m, type MessageResolver } from "../../i18n/messages";
 import { cn } from "../../lib/utils";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
+import { IconButton } from "../ui/icon-button-clean";
 import { DraftInput } from "../ui/draft-input";
 import { Input } from "../ui/input";
 import { SecretInput } from "./SecretInput";
@@ -450,11 +451,10 @@ function ProviderCommandArguments({
       control={
         <Button
           type="button"
-          size="sm"
-          variant="outline"
           onClick={() => updateArguments([...rows, makeCommandArgumentDraftRow("")])}
+          variant="secondary"
+          icon={<PlusIcon />}
         >
-          <PlusIcon />
           <T>Add argument</T>
         </Button>
       }
@@ -482,17 +482,15 @@ function ProviderCommandArguments({
                   aria-label={gt("Argument {number}", { number: index + 1 })}
                   spellCheck={false}
                 />
-                <Button
+                <IconButton
                   type="button"
-                  size="icon-micro"
-                  variant="ghost-destructive"
                   onClick={() =>
                     updateArguments(rows.filter((current) => current.id !== argument.id))
                   }
-                  aria-label={gt("Remove argument {number}", { number: index + 1 })}
-                >
-                  <XIcon />
-                </Button>
+                  size="sm"
+                  label={gt("Remove argument {number}", { number: index + 1 })}
+                  icon={<XIcon />}
+                />
               </div>
             ),
           )}
@@ -599,15 +597,12 @@ function SecretSettingsControl({
         }
       />
       {configured ? (
-        <Button
+        <IconButton
           type="button"
-          size="icon-sm"
-          variant="ghost-destructive"
           onClick={() => onChange(nextProviderConfigWithFieldValue(value, field, ""))}
-          aria-label={gt("Clear {field}", { field: field.label })}
-        >
-          <XIcon className="size-3.5" />
-        </Button>
+          label={gt("Clear {field}", { field: field.label })}
+          icon={<XIcon className="size-3.5" />}
+        />
       ) : null}
     </div>
   );
@@ -786,15 +781,12 @@ function ProviderSettingsFieldRow({
             onCommit={(next) => onChange(nextProviderConfigWithFieldValue(value, field, next))}
           />
           {secretConfigured ? (
-            <Button
+            <IconButton
               type="button"
-              size="icon-sm"
-              variant="ghost-destructive"
               onClick={() => onChange(nextProviderConfigWithFieldValue(value, field, ""))}
-              aria-label={gt("Clear {field}", { field: field.label })}
-            >
-              <XIcon className="size-3.5" />
-            </Button>
+              label={gt("Clear {field}", { field: field.label })}
+              icon={<XIcon className="size-3.5" />}
+            />
           ) : null}
         </div>
       ) : (

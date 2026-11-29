@@ -33,7 +33,8 @@ import { cn } from "../../lib/utils";
 import { normalizeProviderAccentColor } from "../../providerInstances";
 import { managedInstanceLocks, useManagedPolicy } from "../../state/managedPolicy";
 import { readEnvironmentScope, useEnvironmentScope } from "../../state/session";
-import { Button } from "../ui/button";
+import { Button as DeskButton } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { ChatGptConnectionButton } from "./ChatGptConnectionButton";
 import { Dialog } from "../ui/dialog";
 import { Badge } from "../ui/badge-clean";
@@ -507,7 +508,7 @@ export function AddProviderInstanceDialog({
               {wizardStep === 0 && (moreDriverOptions.length > 0 || acpRegistryAllowed) ? (
                 <Collapsible open={showMoreProviders} onOpenChange={setShowMoreProviders}>
                   <div className="flex pt-2">
-                    <CollapsibleTrigger render={<Button variant="ghost-muted" size="xs" />}>
+                    <CollapsibleTrigger render={<Button variant="ghost" size="sm" />}>
                       {showMoreProviders ? gt("Show less") : gt("Show more")}
                       <ChevronDownIcon
                         aria-hidden
@@ -556,8 +557,8 @@ export function AddProviderInstanceDialog({
                                 setIsManualAcpConfiguration(false);
                                 setHasAttemptedSubmit(false);
                               }}
-                              size="xs"
                               variant="ghost"
+                              size="sm"
                             >
                               <T>Search registry</T>
                             </Button>
@@ -753,7 +754,7 @@ export function AddProviderInstanceDialog({
             </WizardPanel>
 
             <WizardFooter>
-              <Button
+              <DeskButton
                 variant={wizardStep === 0 ? "ghost-muted" : "outline"}
                 size="sm"
                 disabled={isSaving || isPreparingRegistryAgent}
@@ -766,10 +767,10 @@ export function AddProviderInstanceDialog({
                 }}
               >
                 {wizardStep === 0 ? gt("Cancel") : gt("Back")}
-              </Button>
+              </DeskButton>
               {wizardStep === 0 && driver === "codex" ? (
                 <>
-                  <Button variant="outline" size="sm" onClick={() => navigateToStep(1)}>
+                  <Button onClick={() => navigateToStep(1)} variant="secondary">
                     <T>Configure manually</T>
                   </Button>
                   {driverLocks?.configKeys.has("setupMode") ? null : (
@@ -781,7 +782,6 @@ export function AddProviderInstanceDialog({
                 </>
               ) : wizardStep < (isAcpRegistry ? 1 : 2) ? (
                 <Button
-                  size="sm"
                   disabled={isPreparingRegistryAgent}
                   onClick={() => navigateToStep(wizardStep + 1)}
                 >
@@ -789,7 +789,6 @@ export function AddProviderInstanceDialog({
                 </Button>
               ) : (
                 <Button
-                  size="sm"
                   disabled={isSaving || !canManageProviders}
                   onClick={() => void handleSave()}
                 >

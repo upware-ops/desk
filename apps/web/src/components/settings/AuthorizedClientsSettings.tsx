@@ -51,7 +51,7 @@ import {
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
 import { QRCodeSvg } from "../ui/qr-code";
 import { stackedThreadToast, toastManager } from "../ui/toast";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { Textarea } from "../ui/textarea";
 import {
   type ServerClientSessionRecord,
@@ -309,13 +309,13 @@ const PairingLinkListRow = memo(function PairingLinkListRow({
         <div className="flex w-full shrink-0 items-center gap-2 sm:w-auto sm:justify-end">
           {shareablePairingUrl && canCopyToClipboard ? (
             <Button
-              size="xs"
-              variant="outline"
               aria-expanded={isQrPanelOpen}
               aria-controls={qrPanelId}
               onClick={() => setIsQrPanelOpen((open) => !open)}
+              variant="secondary"
+              size="sm"
+              icon={<QrCodeIcon aria-hidden />}
             >
-              <QrCodeIcon aria-hidden />
               <T>Share</T>
             </Button>
           ) : null}
@@ -328,12 +328,12 @@ const PairingLinkListRow = memo(function PairingLinkListRow({
           >
             {!credential ? null : canCopyToClipboard ? (
               shareablePairingUrl ? null : (
-                <Button size="xs" variant="outline" onClick={handleCopyCode}>
+                <Button onClick={handleCopyCode} variant="secondary" size="sm">
                   <T>Copy code</T>
                 </Button>
               )
             ) : (
-              <DialogTrigger render={<Button size="xs" variant="outline" />}>
+              <DialogTrigger render={<Button variant="secondary" size="sm" />}>
                 {shareablePairingUrl ? gt("Show link") : gt("Show code")}
               </DialogTrigger>
             )}
@@ -381,11 +381,11 @@ const PairingLinkListRow = memo(function PairingLinkListRow({
                 ) : null}
               </DialogPanel>
               <DialogFooter variant="bare">
-                <Button variant="outline" onClick={() => setIsRevealDialogOpen(false)}>
+                <Button onClick={() => setIsRevealDialogOpen(false)} variant="secondary" size="lg">
                   <T>Done</T>
                 </Button>
                 {canCopyToClipboard ? (
-                  <Button variant="outline" onClick={handleCopyCode}>
+                  <Button onClick={handleCopyCode} variant="secondary" size="lg">
                     <T>Copy code</T>
                   </Button>
                 ) : null}
@@ -393,10 +393,10 @@ const PairingLinkListRow = memo(function PairingLinkListRow({
             </DialogPopup>
           </Dialog>
           <Button
-            size="xs"
-            variant="destructive-outline"
             disabled={!canRevoke || revokingPairingLinkId === pairingLink.id}
             onClick={() => void onRevoke(pairingLink.id)}
+            variant="destructive"
+            size="sm"
           >
             {revokingPairingLinkId === pairingLink.id ? gt("Revoking…") : gt("Revoke")}
           </Button>
@@ -459,15 +459,15 @@ const PairingLinkListRow = memo(function PairingLinkListRow({
                 label={qrPairingUrl}
               />
               <Button
-                size="xs"
-                variant="ghost"
                 className="shrink-0"
                 onClick={() => copyPairingValue(qrPairingUrl, copyKindForUrl(qrPairingUrl))}
+                variant="ghost"
+                size="sm"
               >
                 <T>Copy link</T>
               </Button>
             </div>
-            <Button size="xs" variant="ghost" onClick={handleCopyCode}>
+            <Button onClick={handleCopyCode} variant="ghost" size="sm">
               <T>Copy code only</T>
             </Button>
           </div>
@@ -567,10 +567,10 @@ const ConnectedClientListRow = memo(function ConnectedClientListRow({
         <div className="flex w-full shrink-0 items-center gap-2 sm:w-auto sm:justify-end">
           {!clientSession.current ? (
             <Button
-              size="xs"
-              variant="destructive-outline"
               disabled={!canRevoke || revokingClientSessionId === clientSession.sessionId}
               onClick={() => void onRevokeSession(clientSession.sessionId)}
+              variant="destructive"
+              size="sm"
             >
               {revokingClientSessionId === clientSession.sessionId ? gt("Revoking…") : gt("Revoke")}
             </Button>
@@ -672,22 +672,25 @@ export const AuthorizedClientsHeaderAction = memo(function AuthorizedClientsHead
 
   return (
     <div className="flex flex-wrap items-center justify-end gap-2">
-      <Button size="xs" variant="outline" onClick={() => openUseInAnotherApp(environmentId)}>
-        <PlugIcon className="size-3" />
+      <Button
+        onClick={() => openUseInAnotherApp(environmentId)}
+        variant="secondary"
+        size="sm"
+        icon={<PlugIcon className="size-3" />}
+      >
         <T>Use in another app (MCP)</T>
       </Button>
       <Button
-        size="xs"
-        variant="destructive-outline"
         disabled={isRevokingOtherClients || !canRevokeOtherClients(clientSessions)}
         onClick={() => void onRevokeOtherClients()}
+        variant="destructive"
+        size="sm"
       >
         {isRevokingOtherClients ? gt("Revoking…") : gt("Revoke others")}
       </Button>
       {pairingDenial !== undefined ? (
         <ManagedControl reason={pairingDenial}>
-          <Button size="xs" variant="default" disabled>
-            <PlusIcon className="size-3" />
+          <Button disabled size="sm" icon={<PlusIcon className="size-3" />}>
             <T>Create link</T>
           </Button>
         </ManagedControl>
@@ -699,8 +702,7 @@ export const AuthorizedClientsHeaderAction = memo(function AuthorizedClientsHead
         {pairingDenial === undefined ? (
           <DialogTrigger
             render={
-              <Button size="xs" variant="default">
-                <PlusIcon className="size-3" />
+              <Button size="sm" icon={<PlusIcon className="size-3" />}>
                 <T>Create link</T>
               </Button>
             }
@@ -743,8 +745,6 @@ export const AuthorizedClientsHeaderAction = memo(function AuthorizedClientsHead
                 </div>
                 <div className="flex gap-1">
                   <Button
-                    size="xs"
-                    variant="outline"
                     disabled={isCreatingPairingLink}
                     onClick={() =>
                       setPairingScopes(
@@ -756,12 +756,12 @@ export const AuthorizedClientsHeaderAction = memo(function AuthorizedClientsHead
                         ].filter((scope) => delegatableScopes.includes(scope)),
                       )
                     }
+                    variant="secondary"
+                    size="sm"
                   >
                     <T>Read only</T>
                   </Button>
                   <Button
-                    size="xs"
-                    variant="outline"
                     disabled={isCreatingPairingLink}
                     onClick={() =>
                       setPairingScopes(
@@ -770,6 +770,8 @@ export const AuthorizedClientsHeaderAction = memo(function AuthorizedClientsHead
                         ),
                       )
                     }
+                    variant="secondary"
+                    size="sm"
                   >
                     {gt("Standard", { $context: "standard permission preset" })}
                   </Button>
@@ -825,15 +827,17 @@ export const AuthorizedClientsHeaderAction = memo(function AuthorizedClientsHead
           </DialogPanel>
           <DialogFooter variant="bare">
             <Button
-              variant="outline"
               disabled={isCreatingPairingLink}
               onClick={() => setDialogOpen(false)}
+              variant="secondary"
+              size="lg"
             >
               <T>Cancel</T>
             </Button>
             <Button
               disabled={isCreatingPairingLink || selectedScopes.length === 0}
               onClick={() => void handleCreatePairingLink()}
+              size="lg"
             >
               {isCreatingPairingLink ? gt("Creating…") : gt("Create link")}
             </Button>
@@ -976,10 +980,10 @@ export const AdvertisedEndpointListRow = memo(function AdvertisedEndpointListRow
           {needsTailscaleSetup ? (
             <ManagedControl reason={remoteDenial}>
               <Button
-                size="xs"
-                variant="outline"
                 onClick={() => onSetupTailscaleServe(endpoint)}
                 disabled={isUpdatingTailscaleServe || remoteDenial !== undefined}
+                variant="secondary"
+                size="sm"
               >
                 {isUpdatingTailscaleServe ? gt("Restarting…") : gt("Setup", { $context: "verb" })}
               </Button>
@@ -987,16 +991,16 @@ export const AdvertisedEndpointListRow = memo(function AdvertisedEndpointListRow
           ) : null}
           {canDisableTailscaleServe ? (
             <Button
-              size="xs"
-              variant="destructive-outline"
               onClick={() => onDisableTailscaleServe(endpoint)}
               disabled={isUpdatingTailscaleServe}
+              variant="destructive"
+              size="sm"
             >
               {isUpdatingTailscaleServe ? gt("Restarting…") : gt("Disable")}
             </Button>
           ) : null}
           {!needsTailscaleSetup && !isDefault ? (
-            <Button size="xs" variant="outline" onClick={() => onSetDefault(endpoint)}>
+            <Button onClick={() => onSetDefault(endpoint)} variant="secondary" size="sm">
               <T>Set as default</T>
             </Button>
           ) : null}

@@ -4,7 +4,7 @@ import { SettingsIcon } from "lucide-react";
 import { shortcutLabelForCommand } from "../../keybindings";
 import { commandForProjectScript } from "../../projectScripts";
 import { ScriptIcon } from "../projectScriptEditor";
-import { Button } from "../ui/button";
+import { IconButton } from "../ui/icon-button-clean";
 import { SettingsRow } from "./settingsLayout";
 
 export function ProjectActionsList({
@@ -59,15 +59,13 @@ export function ProjectActionsList({
               <span className="text-xs text-muted-foreground">{shortcutLabel}</span>
             ) : null}
             <span className="flex shrink-0 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100">
-              <Button
-                size="icon-xs"
-                variant="ghost-muted"
-                aria-label={gt("Edit {name}", { name: script.name })}
+              <IconButton
                 disabled={disabled}
                 onClick={() => onEdit(script)}
-              >
-                <SettingsIcon className="size-3.5" />
-              </Button>
+                size="sm"
+                label={gt("Edit {name}", { name: script.name })}
+                icon={<SettingsIcon className="size-3.5" />}
+              />
             </span>
           </>
         }

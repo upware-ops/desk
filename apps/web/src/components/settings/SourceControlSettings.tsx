@@ -19,7 +19,8 @@ import { serverEnvironment } from "../../state/server";
 import { sourceControlEnvironment } from "../../state/sourceControl";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { Badge } from "../ui/badge-clean";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
+import { IconButton } from "../ui/icon-button-clean";
 import { Collapsible, CollapsibleContent } from "../ui/collapsible";
 import { EmptyState } from "../ui/empty-state-clean";
 import { Skeleton } from "../ui/skeleton";
@@ -315,17 +316,17 @@ function DiscoveryItemRow({
           </div>
           <div className="flex w-full shrink-0 items-center gap-2 sm:w-auto sm:justify-end">
             {hasDetails ? (
-              <Button
-                size="icon-xs"
-                variant="ghost-muted"
+              <IconButton
                 onClick={() => setIsExpanded((open) => !open)}
                 aria-expanded={isExpanded}
-                aria-label={gt("Toggle {label} details", { label: item.label })}
-              >
-                <ChevronDownIcon
-                  className={cn("size-3.5 transition-transform", isExpanded && "rotate-180")}
-                />
-              </Button>
+                size="sm"
+                label={gt("Toggle {label} details", { label: item.label })}
+                icon={
+                  <ChevronDownIcon
+                    className={cn("size-3.5 transition-transform", isExpanded && "rotate-180")}
+                  />
+                }
+              />
             ) : null}
             {offered ? (
               <SharedTooltipTrigger
@@ -435,8 +436,12 @@ function EmptySourceControlDiscovery({
                 )
           }
           action={
-            <Button size="sm" variant="outline" onClick={onScan} disabled={isPending}>
-              <RefreshIcon size="sm" refreshing={isPending} />
+            <Button
+              onClick={onScan}
+              disabled={isPending}
+              variant="secondary"
+              icon={<RefreshIcon size="sm" refreshing={isPending} />}
+            >
               <T>Scan</T>
             </Button>
           }
@@ -550,15 +555,14 @@ export function SourceControlSettingsPanel() {
   const scanButton = (
     <SharedTooltipTrigger
       render={
-        <Button
-          size="icon-xs"
-          variant="ghost-muted"
+        <IconButton
           onClick={handleScan}
           disabled={discovery.isPending}
-          aria-label={gt("Rescan server environment")}
-        >
-          <RefreshIcon refreshing={discovery.isPending} />
-        </Button>
+          size="sm"
+          label={gt("Rescan server environment")}
+          icon={<RefreshIcon refreshing={discovery.isPending} />}
+          title=""
+        />
       }
       label={
         <>
