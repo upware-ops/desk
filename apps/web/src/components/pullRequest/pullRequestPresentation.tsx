@@ -30,6 +30,7 @@ import { useOpenLink } from "~/browser/useOpenLink";
 import { cn } from "~/lib/utils";
 
 import { Badge } from "../ui/badge";
+import { Badge as CleanBadge } from "../ui/badge-clean";
 import { InlineButton } from "../ui/button";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import type { PullRequestReviewOutcome } from "./pullRequestDetail.logic";
@@ -334,7 +335,7 @@ const REVIEW_OUTCOME_PRESENTATION = {
     staleRingClassName:
       "ring-2 ring-[color-mix(in_srgb,var(--color-emerald-500)_35%,var(--background))] dark:ring-[color-mix(in_srgb,var(--color-emerald-400)_35%,var(--background))]",
     fillClassName: "fill-emerald-500 dark:fill-emerald-400",
-    badgeVariant: "success",
+    badgeTone: "success",
   },
   "changes-requested": {
     label: msg("Changes requested"),
@@ -347,7 +348,7 @@ const REVIEW_OUTCOME_PRESENTATION = {
     ringClassName: "ring-2 ring-destructive",
     staleRingClassName: "ring-2 ring-[color-mix(in_srgb,var(--destructive)_35%,var(--background))]",
     fillClassName: "fill-destructive",
-    badgeVariant: "error",
+    badgeTone: "danger",
   },
   dismissed: {
     label: msg("Review dismissed"),
@@ -360,7 +361,7 @@ const REVIEW_OUTCOME_PRESENTATION = {
     staleRingClassName:
       "ring-2 ring-[color-mix(in_srgb,var(--contrast-muted-foreground)_30%,var(--background))]",
     fillClassName: "fill-muted-foreground",
-    badgeVariant: "outline",
+    badgeTone: "neutral",
   },
 } as const satisfies Record<
   PullRequestReviewOutcome,
@@ -372,7 +373,7 @@ const REVIEW_OUTCOME_PRESENTATION = {
     ringClassName: string;
     staleRingClassName: string;
     fillClassName: string;
-    badgeVariant: "success" | "error" | "outline";
+    badgeTone: "success" | "danger" | "neutral";
   }
 >;
 
@@ -451,12 +452,9 @@ export function PullRequestReviewOutcomeBadge({
   const m = useMessages();
   const presentation = REVIEW_OUTCOME_PRESENTATION[outcome];
   return (
-    <Badge size="sm" variant={presentation.badgeVariant} className={className}>
-      <span className="inline-flex items-baseline gap-1">
-        <presentation.Icon aria-hidden className="size-3 self-center" />
-        <span>{m(presentation.label)}</span>
-      </span>
-    </Badge>
+    <CleanBadge tone={presentation.badgeTone} icon={<presentation.Icon />} className={className}>
+      {m(presentation.label)}
+    </CleanBadge>
   );
 }
 
