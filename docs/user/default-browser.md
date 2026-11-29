@@ -1,5 +1,7 @@
 # Use Desk as your default browser
 
+> **Fork notice.** Desk is a fork with no releases, hosted relay, hosted web app or store apps, so steps that depend on them describe upstream's product. To run Desk, see the [install guide](https://github.com/upware-ops/desk/blob/main/docs/user/install.md).
+
 On macOS, you can set the Desk desktop app as your default web browser so links from other apps and local HTML files open directly in Desk.
 
 ## Enable

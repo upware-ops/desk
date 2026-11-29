@@ -1,5 +1,7 @@
 # Kiro
 
+> **Fork notice.** Desk is a fork with no releases, hosted relay, hosted web app or store apps, so steps that depend on them describe upstream's product. To run Desk, see the [install guide](https://github.com/upware-ops/desk/blob/main/docs/user/install.md).
+
 Run the [Kiro CLI](https://kiro.dev/docs/cli/) (V3 engine) in Desk with your Kiro account, custom agents, steering, hooks, and MCP config.
 
 ## Set up Kiro

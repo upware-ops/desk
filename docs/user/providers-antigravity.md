@@ -1,5 +1,7 @@
 # Antigravity
 
+> **Fork notice.** Desk is a fork with no releases, hosted relay, hosted web app or store apps, so steps that depend on them describe upstream's product. To run Desk, see the [install guide](https://github.com/upware-ops/desk/blob/main/docs/user/install.md).
+
 Desk runs Google's official Antigravity ACP agent on your selected environment, with a Desk-managed CLI installation and sign-in separate from your terminal or IDE.
 
 ## Set up Antigravity

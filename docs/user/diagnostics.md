@@ -1,5 +1,7 @@
 # Maintenance, power, and diagnostics
 
+> **Fork notice.** Desk is a fork with no releases, hosted relay, hosted web app or store apps, so steps that depend on them describe upstream's product. To run Desk, see the [install guide](https://github.com/upware-ops/desk/blob/main/docs/user/install.md).
+
 Control how aggressively Desk runs background checks, keep your computer awake while agents work, inspect server health, and analyze local trace files.
 
 ## Background activity and power

@@ -1,5 +1,7 @@
 # Files in question answers
 
+> **Fork notice.** Desk is a fork with no releases, hosted relay, hosted web app or store apps, so steps that depend on them describe upstream's product. To run Desk, see the [install guide](https://github.com/upware-ops/desk/blob/main/docs/user/install.md).
+
 When an agent asks a question that accepts a custom answer, you can attach files or paste images alongside (or instead of) a typed response.
 
 - **Web and desktop**: Click **Attach files** or paste an image into the answer field.

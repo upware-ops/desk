@@ -1,5 +1,7 @@
 # Grok Build
 
+> **Fork notice.** Desk is a fork with no releases, hosted relay, hosted web app or store apps, so steps that depend on them describe upstream's product. To run Desk, see the [install guide](https://github.com/upware-ops/desk/blob/main/docs/user/install.md).
+
 Run xAI's [Grok Build CLI](https://x.ai/cli) in Desk using your xAI subscription or `XAI_API_KEY`.
 
 ## Set up Grok Build

@@ -1,5 +1,7 @@
 # Desk User Guide
 
+> **Fork notice.** Desk is a fork with no releases, hosted relay, hosted web app or store apps, so steps that depend on them describe upstream's product. To run Desk, see the [install guide](https://github.com/upware-ops/desk/blob/main/docs/user/install.md).
+
 Welcome to Desk. This guide explains how Desk works, what you need before starting, what to expect, and where to find documentation for every feature.
 
 ## How Desk works

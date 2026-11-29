@@ -1,5 +1,7 @@
 # Context in portable handoffs
 
+> **Fork notice.** Desk is a fork with no releases, hosted relay, hosted web app or store apps, so steps that depend on them describe upstream's product. To run Desk, see the [install guide](https://github.com/upware-ops/desk/blob/main/docs/user/install.md).
+
 When you switch providers mid-thread, continue after a portable restart, or fork a thread the provider cannot resume natively, Desk transfers a budgeted selection of conversation history to the new provider session.
 
 ## What transfers

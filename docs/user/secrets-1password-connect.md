@@ -1,5 +1,7 @@
 # 1Password Connect on a remote server
 
+> **Fork notice.** Desk is a fork with no releases, hosted relay, hosted web app or store apps, so steps that depend on them describe upstream's product. To run Desk, see the [install guide](https://github.com/upware-ops/desk/blob/main/docs/user/install.md).
+
 Read secrets from a self-hosted 1Password Connect server on headless or [remote](./remote-access.md) Desk hosts without desktop approval prompts. If you don't already run Connect, a [1Password service account](./secrets-1password-service-account.md) is simpler. See [Secrets](./secrets.md) for basics.
 
 ## Set it up

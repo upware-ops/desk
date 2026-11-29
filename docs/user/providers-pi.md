@@ -1,5 +1,7 @@
 # Pi
 
+> **Fork notice.** Desk is a fork with no releases, hosted relay, hosted web app or store apps, so steps that depend on them describe upstream's product. To run Desk, see the [install guide](https://github.com/upware-ops/desk/blob/main/docs/user/install.md).
+
 Run your existing [Pi](https://pi.dev) (**0.84.3+**, Node.js **22.19+**) installation in Desk while keeping Pi's models, auth, extensions, skills, and native session history.
 
 ## Set up Pi

@@ -1,5 +1,7 @@
 # CLI reference (`desk`)
 
+> **Fork notice.** Desk is a fork with no releases, hosted relay, hosted web app or store apps, so steps that depend on them describe upstream's product. To run Desk, see the [install guide](https://github.com/upware-ops/desk/blob/main/docs/user/install.md).
+
 The `desk` command runs and manages Desk servers, background services, remote access, threads, workflows, and diagnostics. Run `desk --help` or `desk <command> --help` for full flags.
 
 See [Install Desk](./install.md#command-line) for installation (`curl -fsSL https://desk.invalid/install.sh | sh`, `irm https://desk.invalid/install.ps1 | iex`, or `npx @upware/desk@latest`).
