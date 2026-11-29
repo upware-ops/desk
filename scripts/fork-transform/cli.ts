@@ -74,11 +74,9 @@ const reportVerify = (report: ReturnType<typeof verify>) => {
     say("Upstream-derived paths changed or dropped since the mirror (divergence, not a failure):");
     for (const { check, path } of report.divergence) say(`  ${check} ${path}`);
   }
-  if (report.forkOwnedMissing.length > 0) {
-    say(
-      "Fork-owned upstream paths this tree lacks (give each a fork file, or leave it out on purpose):",
-    );
-    for (const path of report.forkOwnedMissing) say(`  ${path}`);
+  if (report.forkOwnedNotProvided.length > 0) {
+    say("Fork-owned upstream paths left out on purpose (FORK_OWNED_NOT_PROVIDED):");
+    for (const path of report.forkOwnedNotProvided) say(`  ${path}`);
   }
   for (const hit of report.unexplained)
     say(`  ${hit.check} ${hit.path}: ${JSON.stringify(hit.context)}`);

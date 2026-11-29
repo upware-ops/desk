@@ -6,6 +6,7 @@ import {
   CHECK_SAMPLES,
   CONTENT_RULES,
   FORK_OWNED,
+  FORK_OWNED_NOT_PROVIDED,
   GZIP_TEMPLATES,
   HOST_PROJECT_FILE,
   HOST_SAMPLE,
@@ -533,18 +534,28 @@ export const verify = (
 
   const found = scan(output, origin, target.hosts, mainline);
   const links = mainline ? brokenLinks(output, (path) => isForkFile(origin, path)) : [];
-  const forkOwnedMissing = mainline
+  const forkOwnedAbsent = mainline
     ? target.upstream
-        .filter(({ path }) => matchesAny(path, FORK_OWNED))
-        .map(({ path }) => renamePath(path))
-        .filter((path) => !present.has(path))
+        .map(({ path }) => path)
+        .filter((path) => matchesAny(path, FORK_OWNED) && !present.has(renamePath(path)))
     : [];
+  const notProvided = forkOwnedAbsent
+    .filter((path) => matchesAny(path, FORK_OWNED_NOT_PROVIDED))
+    .map((path) => renamePath(path));
+  const forkOwnedMissing = forkOwnedAbsent
+    .filter((path) => !matchesAny(path, FORK_OWNED_NOT_PROVIDED))
+    .map((path) => ({
+      check: "fork-owned-missing",
+      path: renamePath(path),
+      context: `no fork file for ${path}`,
+    }));
   const failures = negatives();
   const strays = mainline
     ? []
     : found.unmapped.map((path) => ({ check: "unmapped", path, context: "no upstream path" }));
   const unexplained = [
     ...missing,
+    ...forkOwnedMissing,
     ...strays,
     ...found.unexplained,
     ...links,
@@ -573,7 +584,7 @@ export const verify = (
     ...(options.mirror === undefined
       ? []
       : [
-          `main line since mirror ${options.mirror.slice(0, 10)}: ${divergence.length} upstream-derived paths changed or dropped, ${links.length} broken links, ${forkOwnedMissing.length} fork-owned upstream paths absent`,
+          `main line since mirror ${options.mirror.slice(0, 10)}: ${divergence.length} upstream-derived paths changed or dropped, ${links.length} broken links, ${forkOwnedMissing.length} fork-owned upstream paths without a fork file, ${notProvided.length} left out on purpose`,
         ]),
     `hosts with a desk or upware label outside reserved TLDs: ${[...found.hosts.keys()].sort().join(", ") || "none"}`,
     newTokens === null
@@ -591,7 +602,7 @@ export const verify = (
     checks: found.counts,
     unmapped: found.unmapped,
     divergence,
-    forkOwnedMissing,
+    forkOwnedNotProvided: notProvided,
     hosts: Object.fromEntries([...found.hosts].sort()),
     newTokens,
     probes: {

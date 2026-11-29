@@ -2209,6 +2209,9 @@ export const FORK_OWNED: ReadonlyArray<string> = [
   "renovate.json",
 ];
 
+// Fork-owned upstream paths the fork gives no file on purpose: its tweets.ts names no avatar.
+export const FORK_OWNED_NOT_PROVIDED: ReadonlyArray<string> = ["apps/marketing/public/pfps/**"];
+
 // Kept at their upstream path: vendored references and the host's project file.
 export const UNRENAMED: ReadonlyArray<string> = [".repos/**", "t3.json"];
 
