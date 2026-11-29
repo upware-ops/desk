@@ -691,13 +691,20 @@ export const regenerate = (
     if (status !== "" && !leftover) {
       throw new Error(`${work.dir} has uncommitted changes:\n${tail(status)}`);
     }
-    const engines = JSON.parse(git(["show", `${upstream}:package.json`]).toString()).engines?.node;
+    const manifest = JSON.parse(git(["show", `${upstream}:package.json`]).toString());
+    const engines = manifest.engines?.node;
     if (engines !== undefined && process.version !== `v${engines}`) {
       throw new Error(
         `phase B needs Node ${engines} (the repository's engines.node); this is ${process.version}`,
       );
     }
     const versions = toolchain(work);
+    const pnpm = /^pnpm@(\d+(?:\.\d+)+)/.exec(manifest.packageManager ?? "")?.[1];
+    if (pnpm !== undefined && versions.pnpm !== pnpm) {
+      throw new Error(
+        `phase B needs pnpm ${pnpm} (the repository's packageManager); this is ${versions.pnpm}`,
+      );
+    }
     log(
       `phase B toolchain: ${Object.entries(versions)
         .map(([tool, version]) => `${tool} ${version}`)
