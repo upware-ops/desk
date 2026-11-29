@@ -709,6 +709,7 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
       "docs/user/triage.md",
       "docs/user/outside-agents.md",
       "docs/user/project-settings.md",
+      "docs/user/**.md",
       "docs/operations/02_connect-setup.md",
       "docs/operations/03_release.md",
       "docs/operations/05_relay-observability.md",
@@ -719,7 +720,7 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     anchored: true,
     appliesToPaths: false,
     purpose:
-      "FORK: docs on releases, hosted services and store apps the fork lacks say so under their title, as fork-notice-agents does for AGENTS.md; the triage playbook's notice is repeated in the prompt that must stay byte-identical to it",
+      "FORK: user pages and other docs on releases, hosted services and store apps the fork lacks say so under their title, as fork-notice-agents does for AGENTS.md; the triage playbook's notice is repeated in the prompt that must stay byte-identical to it",
   },
   {
     id: "fork-analytics-default-doc",
