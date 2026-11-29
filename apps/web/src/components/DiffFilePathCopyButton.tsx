@@ -4,7 +4,7 @@ import { CheckIcon, CopyIcon } from "lucide-react";
 import { useRef } from "react";
 import { useCopyToClipboard } from "../hooks/useCopyToClipboard";
 import { ANCHORED_COPY_TOAST_TIMEOUT_MS, showAnchoredCopyErrorToast } from "./ui/anchoredCopyToast";
-import { Button } from "./ui/button";
+import { IconButton } from "./ui/icon-button-clean";
 import { SharedTooltipTrigger } from "./ui/shared-tooltip";
 
 export function DiffFilePathCopyButton({
@@ -24,11 +24,12 @@ export function DiffFilePathCopyButton({
   return (
     <SharedTooltipTrigger
       render={
-        <Button
+        <IconButton
           ref={ref}
-          size="icon-micro"
-          variant="ghost-muted"
-          aria-label={gt("Copy file path")}
+          size="sm"
+          label={gt("Copy file path")}
+          title=""
+          icon={isCopied ? <CheckIcon className="text-success" /> : <CopyIcon />}
           onClick={() =>
             copyToClipboard(formatFilePathForClipboard(filePath, workspaceRoot), undefined)
           }
@@ -39,8 +40,6 @@ export function DiffFilePathCopyButton({
           <p>{isCopied ? gt("Copied") : gt("Copy path")}</p>
         </>
       }
-    >
-      {isCopied ? <CheckIcon className="size-3 text-success" /> : <CopyIcon className="size-3" />}
-    </SharedTooltipTrigger>
+    />
   );
 }
