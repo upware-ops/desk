@@ -1,5 +1,4 @@
 import { useGT } from "gt-react";
-import { LoaderCircleIcon } from "lucide-react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { observeVisibleAnimation } from "~/lib/visibleAnimation";
 import { cn } from "~/lib/utils";
@@ -26,16 +25,24 @@ function Spinner({
   size,
   tone,
   ...props
-}: React.ComponentPropsWithoutRef<typeof LoaderCircleIcon> & VariantProps<typeof spinnerVariants>) {
+}: React.ComponentPropsWithoutRef<"svg"> & VariantProps<typeof spinnerVariants>) {
   const gt = useGT();
   return (
-    <LoaderCircleIcon
+    <svg
       aria-label={gt("Loading")}
       ref={observeVisibleAnimation}
       className={cn(spinnerVariants({ size, tone }), className)}
+      fill="none"
+      height="24"
       role="status"
+      viewBox="0 0 16 16"
+      width="24"
+      xmlns="http://www.w3.org/2000/svg"
       {...props}
-    />
+    >
+      <circle cx="8" cy="8" r="6" stroke="currentColor" strokeOpacity="0.18" strokeWidth="1.8" />
+      <path d="M8 2a6 6 0 0 1 6 6" stroke="currentColor" strokeLinecap="round" strokeWidth="1.8" />
+    </svg>
   );
 }
 
