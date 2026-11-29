@@ -64,7 +64,7 @@ provider.
 | [Codex](./providers-codex.md)             | Connect with ChatGPT in its provider settings, or run `codex login` |
 | [Claude](./providers-claude.md)           | Install Claude Code, then run `claude auth login`                   |
 | [Cursor](./cursor.md)                     | Sign in from its provider settings                                  |
-| Grok Build                                | Install the Grok Build CLI, then run `grok login`                   |
+| [Grok Build](./providers-grok.md)         | Install the Grok Build CLI, then run `grok login`                   |
 | [Kiro](./providers-kiro.md)               | Install the Kiro CLI, then run `kiro-cli login`                     |
 | [OpenCode](./providers-opencode.md)       | Install OpenCode, then run `opencode auth login`                    |
 | [Antigravity](./providers-antigravity.md) | Install its runtime and sign in from its provider settings          |

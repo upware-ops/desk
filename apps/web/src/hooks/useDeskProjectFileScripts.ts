@@ -14,6 +14,7 @@ export interface DeskProjectFileState {
   status: "loading" | "missing" | "invalid" | "valid";
   file: DeskProjectFile | null;
   scripts: ReadonlyArray<DeskProjectFileScript>;
+  refresh: () => void;
 }
 
 export function useDeskProjectFileState(
@@ -23,23 +24,18 @@ export function useDeskProjectFileState(
   const query = useProjectFileQuery(environmentId, cwd ?? "", DESK_PROJECT_FILE_NAME, cwd !== null);
   const contents = query.data && !query.data.truncated ? query.data.contents : null;
   const isPending = query.isPending;
+  const refresh = query.refresh;
   if (contents === null) {
     return {
       status: isPending ? "loading" : "missing",
       file: null,
       scripts: NO_SCRIPTS,
+      refresh,
     } as const;
   }
   const file = parseDeskProjectFile(contents);
   if (file === null) {
-    return { status: "invalid", file: null, scripts: NO_SCRIPTS } as const;
+    return { status: "invalid", file: null, scripts: NO_SCRIPTS, refresh } as const;
   }
-  return { status: "valid", file, scripts: file.scripts ?? NO_SCRIPTS } as const;
-}
-
-export function useDeskProjectFileScripts(
-  environmentId: EnvironmentId,
-  cwd: string | null,
-): ReadonlyArray<DeskProjectFileScript> {
-  return useDeskProjectFileState(environmentId, cwd).scripts;
+  return { status: "valid", file, scripts: file.scripts ?? NO_SCRIPTS, refresh } as const;
 }

@@ -59,7 +59,16 @@ for lock in $(git ls-files '*Cargo.lock' ':!:.repos/*'); do cargo fetch --locked
 ```
 
 - `node` and `pnpm` must print the pins, which `vp env exec` downloads if needed. Phase B also checks that Node equals the synced commit's `engines.node`.
-- cargo must be 1.85 or later, because the crates use edition 2024. Phase B runs `cargo update --offline`, so the loop caches every crate the Rust lockfiles name. It must print no `FAILED` line.
+- cargo must be 1.85 or later, because the crates use edition 2024. Phase B runs `cargo update --offline` on the lockfiles of the commit it syncs, but the loop reads `<main>`'s, those of the last sync. It must print no `FAILED` line. For a sync with `--to`, run the same loop over the target's lockfiles too, exported with `git archive`:
+
+  ```sh
+  mkdir ../cargo-target && git archive <target> native | tar -x -C ../cargo-target
+  for lock in $(find ../cargo-target -name Cargo.lock); do cargo fetch --locked --manifest-path "${lock%.lock}.toml" || echo "FAILED $lock"; done
+  rm -r ../cargo-target
+  ```
+
+  Without `--to`, expect the `cargo-locks` row of step 3 when upstream adds a crate.
+
 - ktlint and detekt need a Java runtime. `brew bundle install --file apps/mobile/Brewfile` installs both, and SwiftLint. Phase B refuses to start without any of them, and records the version of each tool it runs in `Toolchain` trailers of the mirror commit. Phase B's formatter runs ktlint over the renamed Kotlin files, so ktlint's version shapes the mirror. This skill was tested with ktlint 1.8.0, detekt 1.23.8, SwiftLint 0.65.1, cargo 1.98.1 and Git 2.55.
 - Phase B needs the npm registry: its install fetches package metadata even when the pnpm store already holds every package, and the licence notices fetch SPDX texts they lack. Cargo, by contrast, runs offline, so the `cargo fetch` loop above must have cached every crate first.
 
@@ -70,6 +79,8 @@ vp env exec --node <node> --package-manager <pm> node scripts/fork-transform/cli
 ```
 
 It reads upstream's `main`, fetches it by URL without adding a remote, runs T and verify, and commits one mirror commit onto `<mirror>`. It never pushes. To sync to a given upstream commit instead of upstream's tip, add `--to <full commit id>`. That commit must be the one the mirror holds or descend from it. Given the one it holds, sync runs T again and commits `Re-mirror upstream <target10> with changed rules` only when the result differs from the mirror's tree; that is how a rule fix reaches a published mirror. Expect 3 to 8 minutes. On success it prints `committed <commit> on refs/heads/<mirror>` and the commit message.
+
+To sync to an upstream release, pass `--to` the first field of `git ls-remote <url> refs/tags/<tag>`, with `UPSTREAM_URL` from `scripts/fork-transform/transform.ts` as `<url>`: it is the release's commit id, which sync needs because it fetches without tags. The pull request names both the version and the commit.
 
 | Output                                                       | Meaning and action                                                                                                                                                                                                                                                                                                                                                                                          |
 | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -95,6 +106,8 @@ The output lists what changed since the reviewed snapshot (`REVIEWED_UPSTREAM` i
 - **`Rule matches/files changed`** (`phaseA.ruleDrift`): counts move as upstream grows. Rules that lost matches come first, tagged `lost matches`; each deserves a look at the upstream change, an anchored one most of all.
 - **`New identifiers`** (`verify.newTokens`): these are upstream spellings. Find each with `git grep -n <token> <target>`, then read the same lines in the mirror with `git show <mirror>:<path>`, using the path as T renamed it. Check that the rename is right.
 - **`hosts with a desk or upware label`** (`verify.hosts`): for information only. Verify already failed every such host that is neither in upstream's text nor in `REVIEWED_HOSTS`.
+
+Verify recognises only the upstream hosts, keys and accounts that `IDENTITIES` in `rules.ts` lists, so also scan the lines that `git diff <REVIEWED_UPSTREAM> <target>` adds for URLs, hostnames, API keys and tokens, account, project or team ids, DSNs, bucket names, OAuth client ids, update feeds and telemetry endpoints. An upstream-run one needs a binding rule. A third-party public API that the user's own account uses, such as a model provider, npm or GitHub's API in general, is fine. Record each find and its decision in the pull request body (step 9).
 
 If an item needs a rule change, stop and ask. The mirror commit is not published yet, so it can be made again under the new rules: commit the rule change in `../desk-sync`, drop the mirror commit with `git branch -f <mirror> <mirror>~1`, and run step 3 again with `--to <target>`. Step 5's branch then carries the rule change. Drop a commit only when step 3 printed `committed`: a failed run committed nothing, and the drop would then discard a published commit.
 
@@ -176,7 +189,7 @@ gh pr create --repo upware-ops/desk --base main --head sync/upstream-<target10> 
 gh pr merge <number> --repo upware-ops/desk --merge --match-head-commit <sync branch head>
 ```
 
-If git rejects the push, `origin` moved since step 1, for example because someone else pushed a mirror commit: stop and ask. The body file holds the report summary, the drift you handled, any failures the gate found already there, and the model and harness that did the work. `--head` keeps `gh` from pushing or forking. Actions are disabled for the repository, so no workflow runs on the pull request, and the ruleset on `main` and `<mirror>` blocks only deletion and non-fast-forward updates, so nothing blocks the merge.
+If git rejects the push, `origin` moved since step 1, for example because someone else pushed a mirror commit: stop and ask. The body file holds the report summary, the drift you handled, the service bindings step 4 found and what you decided, any failures the gate found already there, and the model and harness that did the work. `--head` keeps `gh` from pushing or forking. Actions are disabled for the repository, so no workflow runs on the pull request, and the ruleset on `main` and `<mirror>` blocks only deletion and non-fast-forward updates, so nothing blocks the merge.
 
 Without a pull request, if you may push to `main`:
 

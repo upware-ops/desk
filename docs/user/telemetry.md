@@ -12,12 +12,12 @@ accepts PostHog's batch API. Set all three of these in the server's environment,
 then restart it:
 
 - `DESK_TELEMETRY_ENABLED=true`
-- `DESK_POSTHOG_HOST`: the endpoint's origin. Events are posted to its `/batch/` path.
-- `DESK_POSTHOG_KEY`: the project API key the endpoint expects.
+- `DESK_TELEMETRY_HOST`: the endpoint's origin. Events are posted to its `/batch/` path.
+- `DESK_TELEMETRY_KEY`: the project API key the endpoint expects.
 
-The desktop app does not read `DESK_POSTHOG_HOST` or `DESK_POSTHOG_KEY` from
-your shell profile, so set them for a server you start yourself, such as with
-`desk serve`. `DO_NOT_TRACK=1` keeps events off even when
+The desktop app does not read `DESK_TELEMETRY_HOST` or `DESK_TELEMETRY_KEY`
+from your shell profile, so set them for a server you start yourself, such as
+with `desk serve`. `DO_NOT_TRACK=1` keeps events off even when
 `DESK_TELEMETRY_ENABLED=true`, and so does a
 [managed policy](./managed-policy.md#other-capabilities) with `telemetry: false`.
 
@@ -37,7 +37,9 @@ ask an agent for appears in the thread as a card and is saved only if you press
 reports stay on your machine, where `desk feedback list` shows them. A report
 also goes to your endpoint only if usage events are on when it is saved.
 
-## Export diagnostics to your own receiver
+<a id="export-diagnostics-to-your-own-receiver"></a>
+
+## Export diagnostics to your own OpenTelemetry receiver
 
 To send traces, metrics, or logs to an OpenTelemetry receiver, open
 **Settings > Maintenance > Diagnostics**, select an environment, and enter each

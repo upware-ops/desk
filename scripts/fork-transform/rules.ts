@@ -346,6 +346,17 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     purpose: "as above",
   },
   {
+    id: "mask-speech-custom-word",
+    kind: "protect",
+    pattern: /T3(?= Code)/g,
+    replacement: "\uF8F0",
+    scope: ["apps/server/src/speech/SpeechService.test.ts"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      'KEEP the custom word "T3 Code" in its term, vocabulary and expected text: the same fixture says it as "T 3 code", which no Desk spelling matches',
+  },
+  {
     id: "mask-browse-fixture-T3",
     kind: "protect",
     pattern: /T3/g,
@@ -709,6 +720,7 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
       "docs/user/triage.md",
       "docs/user/outside-agents.md",
       "docs/user/project-settings.md",
+      "docs/user/**.md",
       "docs/operations/02_connect-setup.md",
       "docs/operations/03_release.md",
       "docs/operations/05_relay-observability.md",
@@ -719,7 +731,7 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     anchored: true,
     appliesToPaths: false,
     purpose:
-      "FORK: docs on releases, hosted services and store apps the fork lacks say so under their title, as fork-notice-agents does for AGENTS.md; the triage playbook's notice is repeated in the prompt that must stay byte-identical to it",
+      "FORK: user pages and other docs on releases, hosted services and store apps the fork lacks say so under their title, as fork-notice-agents does for AGENTS.md; the triage playbook's notice is repeated in the prompt that must stay byte-identical to it",
   },
   {
     id: "fork-analytics-default-doc",
@@ -2223,7 +2235,7 @@ export const GZIP_TEMPLATES = "evals/mcp-tool-use/templates/*.json.gz";
 
 // The snapshot whose rule counts, identifiers and protected files were last reviewed. Differences
 // from it are reported as drift and never fail the transform.
-export const REVIEWED_UPSTREAM = "16acd71825142d1b8e5abd0aaa5b84f6982e6b13";
+export const REVIEWED_UPSTREAM = "bc0f04da94f64b5e487c598761a43b4cf06b2ac9";
 
 // The fork's own code on its main line, beside T(upstream).
 export const TOOL_DIR = "scripts/fork-transform/**";
@@ -2457,6 +2469,12 @@ export const RESIDUE_ALLOWLIST: ReadonlyArray<Allowance> = [
       "apps/marketing/src/pages/95.astro",
     ],
     reason: "output of fork-desktop-copyright and fork-marketing-copyright",
+  },
+  {
+    text: "T3 Code",
+    scope: ["apps/server/src/speech/SpeechService.test.ts"],
+    reason:
+      'kept by mask-speech-custom-word: the fixture says the custom word as "T 3 code", which no Desk spelling matches',
   },
   {
     text: /(?<!\\)\\t3(?=m|[0-9])/g,
