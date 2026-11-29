@@ -222,15 +222,16 @@ function SegmentPopover({
             <span key={choice.key} className="flex items-center gap-3">
               <span className="tabular-nums">{choice.summary}</span>
               {choice.availableCount > 0 ? (
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  disabled={redeem.busy || !redeem.canManageProviders}
-                  className="ms-auto"
-                  onClick={() => onRedeem(choice)}
-                >
-                  {redeem.busy ? gt("Using…") : choice.actionLabel}
-                </Button>
+                <span className="ms-auto">
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    disabled={redeem.busy || !redeem.canManageProviders}
+                    onClick={() => onRedeem(choice)}
+                  >
+                    {redeem.busy ? gt("Using…") : choice.actionLabel}
+                  </Button>
+                </span>
               ) : null}
             </span>
           ))}

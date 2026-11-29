@@ -323,13 +323,11 @@ export function CloudEnvironmentConnectRows({
             <T>Could not load Desk Connect environments</T>
           </p>
           <p className="mt-1 text-xs text-muted-foreground">{discoveryProblem}</p>
-          <Button
-            variant="secondary"
-            className="mt-3"
-            onClick={() => void refreshRelayEnvironments()}
-          >
-            <T>Try again</T>
-          </Button>
+          <div className="mt-3">
+            <Button variant="secondary" onClick={() => void refreshRelayEnvironments()}>
+              <T>Try again</T>
+            </Button>
+          </div>
         </div>
       );
     }

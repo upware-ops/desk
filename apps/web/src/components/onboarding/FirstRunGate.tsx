@@ -201,21 +201,22 @@ function FirstRunRecovery({
             ? gt("Your saved settings could not be loaded.")
             : gt("Desk could not confirm this workspace.")}
         </p>
-        <Button
-          className="mt-5"
-          variant="secondary"
-          icon={<RefreshIcon refreshing={retrying} />}
-          disabled={retrying}
-          onClick={() => {
-            if (settingsReadFailed) {
-              void ensureClientSettingsHydrated().catch(() => undefined);
-            } else {
-              window.location.reload();
-            }
-          }}
-        >
-          {settingsReadFailed ? gt("Retry") : gt("Reload")}
-        </Button>
+        <div className="mt-5">
+          <Button
+            variant="secondary"
+            icon={<RefreshIcon refreshing={retrying} />}
+            disabled={retrying}
+            onClick={() => {
+              if (settingsReadFailed) {
+                void ensureClientSettingsHydrated().catch(() => undefined);
+              } else {
+                window.location.reload();
+              }
+            }}
+          >
+            {settingsReadFailed ? gt("Retry") : gt("Reload")}
+          </Button>
+        </div>
       </div>
     </main>
   );

@@ -460,15 +460,16 @@ export function WorkflowRunFeed({
         className="mx-auto flex w-full max-w-5xl min-w-0 flex-col px-5 pt-5 pb-10"
       >
         <header className="space-y-1">
-          <Button
-            variant="ghost"
-            className="-ms-2.5 md:hidden"
-            icon={<ArrowLeftIcon />}
-            onClick={() => onSelect(null)}
-            aria-label={gt("Back to the list of runs")}
-          >
-            <T context="noun, the list of workflow runs">Runs</T>
-          </Button>
+          <div className="-ms-2.5 md:hidden">
+            <Button
+              variant="ghost"
+              icon={<ArrowLeftIcon />}
+              onClick={() => onSelect(null)}
+              aria-label={gt("Back to the list of runs")}
+            >
+              <T context="noun, the list of workflow runs">Runs</T>
+            </Button>
+          </div>
           {parent === null ? null : (
             <button
               type="button"

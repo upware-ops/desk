@@ -69,7 +69,6 @@ export function FileSurfaceAction(props: {
   return (
     <Tooltip content={props.label}>
       <IconButton
-        className="shrink-0"
         icon={props.children}
         label={props.label}
         title=""

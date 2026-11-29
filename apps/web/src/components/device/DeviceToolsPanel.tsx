@@ -101,13 +101,9 @@ export function DeviceToolsPanel(props: {
           <T>Tools</T>
         </span>
         {pending ? <Spinner size={12} /> : null}
-        <IconButton
-          size="sm"
-          icon={<X />}
-          label={gt("Close tools")}
-          className="ml-auto"
-          onClick={props.onClose}
-        />
+        <span className="ml-auto flex">
+          <IconButton size="sm" icon={<X />} label={gt("Close tools")} onClick={props.onClose} />
+        </span>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto">
         {error ? (

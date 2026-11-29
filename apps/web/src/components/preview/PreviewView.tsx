@@ -1072,9 +1072,11 @@ export function PreviewView({
         }
         leadingActions={
           activeProfileId !== browserDefaults.profileId ? (
-            <Tooltip content={activeProfileName}>
-              <Badge className="max-w-28 shrink-0">{activeProfileName}</Badge>
-            </Tooltip>
+            <span className="flex max-w-28 min-w-0 shrink-0">
+              <Tooltip content={activeProfileName}>
+                <Badge>{activeProfileName}</Badge>
+              </Tooltip>
+            </span>
           ) : null
         }
         trailingActions={
