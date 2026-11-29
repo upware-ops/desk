@@ -51,6 +51,7 @@ import { formatRelativeTimeLabel } from "../../timestampFormat";
 import ChatMarkdown from "../ChatMarkdown";
 import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
 import { Button as LinkButton } from "../ui/button";
+import { Badge } from "../ui/badge-clean";
 import { Button } from "../ui/button-clean";
 import { TextField } from "../ui/text-field-clean";
 import { stackedThreadToast, toastManager } from "../ui/toast";
@@ -169,23 +170,25 @@ const WORKFLOW_TONE_CLASS: Record<WorkflowRunTone, string> = {
   done: "text-success-foreground",
 };
 
+const WORKFLOW_BADGE_TONE = {
+  input: "warning",
+  failed: "danger",
+  working: "info",
+  quiet: "neutral",
+  done: "success",
+} as const satisfies Record<WorkflowRunTone, string>;
+
 export function WorkflowStateWord({ node }: { readonly node: WorkflowRunNode }) {
   const m = useMessages();
   const state = workflowRunState(node, m);
   return (
-    <span
-      className={cn(
-        "flex shrink-0 items-center gap-1 text-xs font-medium whitespace-nowrap",
-        WORKFLOW_TONE_CLASS[state.tone],
-      )}
+    <Badge
+      tone={WORKFLOW_BADGE_TONE[state.tone]}
+      dot={state.tone === "working" || state.tone === "input"}
+      icon={state.tone === "done" ? <CheckIcon /> : undefined}
     >
-      {state.tone === "working" ? (
-        <span aria-hidden className="size-1.5 rounded-full bg-info" />
-      ) : state.tone === "done" ? (
-        <CheckIcon aria-hidden className="size-3" />
-      ) : null}
       {state.word}
-    </span>
+    </Badge>
   );
 }
 
