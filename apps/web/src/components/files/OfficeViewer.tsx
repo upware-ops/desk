@@ -1,5 +1,4 @@
 import { thrownErrorMessage } from "@desk/client-runtime/errors";
-/* oxlint-disable react/no-array-index-key -- Spreadsheet rows and columns retain their source positions. */
 import { formatAttachmentSize } from "@desk/client-runtime/state/attachments";
 import type { OfficePreviewKind } from "@desk/shared/filePreview";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
@@ -9,13 +8,7 @@ import { m } from "~/i18n/messages";
 
 import VirtualTablePreview from "./VirtualTablePreview";
 
-import {
-  Select,
-  SelectItem,
-  SelectPopup,
-  SelectTrigger,
-  SelectValue,
-} from "~/components/ui/select";
+import { Select } from "~/components/ui/select-clean";
 
 import { FileSurfaceAction, FileSurfaceLoading, FileSurfaceNotice } from "./fileSurfaceChrome";
 import { OFFICE_PREVIEW_MAX_BYTES, type OfficeWorkerResult } from "./officePreviewProtocol";
@@ -237,48 +230,28 @@ function ExtendedOfficeViewer(props: {
           {workbook ? (
             <div className="min-w-0 flex-1">
               <Select
-                value={page}
-                onValueChange={(value) => {
-                  if (value !== null) selectPage(value);
-                }}
-              >
-                <SelectTrigger
-                  aria-label={gt("Sheet", { $context: "noun, spreadsheet sheet picker" })}
-                  size="xs"
-                >
-                  <SelectValue>{sheet ? sheetName(page) : undefined}</SelectValue>
-                </SelectTrigger>
-                <SelectPopup>
-                  {workbook.sheets.map((item, index) => (
-                    <SelectItem key={index} value={index}>
-                      {item.name ?? sheetName(index)}
-                    </SelectItem>
-                  ))}
-                </SelectPopup>
-              </Select>
+                size="sm"
+                aria-label={gt("Sheet", { $context: "noun, spreadsheet sheet picker" })}
+                value={sheet ? String(page) : null}
+                onChange={(value) => selectPage(Number(value))}
+                options={workbook.sheets.map((item, index) => ({
+                  value: String(index),
+                  label: item.name ?? sheetName(index),
+                }))}
+              />
             </div>
           ) : previewDocument?.navigation === "chapter" ? (
             <div className="min-w-0 flex-1">
               <Select
-                value={page}
-                onValueChange={(value) => {
-                  if (value !== null) selectPage(value);
-                }}
-              >
-                <SelectTrigger
-                  aria-label={gt("Chapter", { $context: "noun, book chapter picker" })}
-                  size="xs"
-                >
-                  <SelectValue>{documentPage ? pageTitle(page) : undefined}</SelectValue>
-                </SelectTrigger>
-                <SelectPopup>
-                  {previewDocument.pages.map((item, index) => (
-                    <SelectItem key={index} value={index}>
-                      {item.title ?? pageTitle(index)}
-                    </SelectItem>
-                  ))}
-                </SelectPopup>
-              </Select>
+                size="sm"
+                aria-label={gt("Chapter", { $context: "noun, book chapter picker" })}
+                value={documentPage ? String(page) : null}
+                onChange={(value) => selectPage(Number(value))}
+                options={previewDocument.pages.map((item, index) => ({
+                  value: String(index),
+                  label: item.title ?? pageTitle(index),
+                }))}
+              />
             </div>
           ) : (
             <span className="flex-1 text-center tabular-nums" aria-live="polite">

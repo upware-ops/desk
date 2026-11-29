@@ -5,7 +5,7 @@ import { createContext, useContext, useRef, useState } from "react";
 import { useStableCallback } from "~/hooks/useStableCallback";
 import { ContextChip, ContextChipAction, ContextChipLabel } from "../ContextChip";
 import { middleTruncateAttachmentName } from "../composerInlineChip";
-import { Spinner } from "../ui/spinner";
+import { Spinner } from "../ui/spinner-clean";
 
 export const AudioPreviewUnmountContext = createContext<((audio: HTMLAudioElement) => void) | null>(
   null,
@@ -143,7 +143,7 @@ function AudioChip(props: AudioPreviewProps) {
             });
         }}
       >
-        {loading && props.src ? <Spinner aria-hidden /> : <Icon aria-hidden />}
+        {loading && props.src ? <Spinner /> : <Icon aria-hidden />}
       </ContextChipAction>
       <ContextChipLabel className={props.variant === "bubble" ? "flex-1" : "max-w-72"}>
         {open ? (

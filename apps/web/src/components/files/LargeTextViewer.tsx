@@ -1,7 +1,7 @@
 import { msg, T, useGT, useMessages } from "gt-react";
 import { useEffect, useImperativeHandle, useRef, useState, type RefObject } from "react";
 import { m } from "~/i18n/messages";
-import { Spinner } from "~/components/ui/spinner";
+import { Spinner } from "~/components/ui/spinner-clean";
 import { parseDelimitedPreview } from "@desk/shared/delimitedPreview";
 import { formatAttachmentSize } from "@desk/client-runtime/state/attachments";
 import { useClientSettings } from "~/hooks/useSettings";
@@ -282,8 +282,8 @@ export default function LargeTextViewer(props: {
           : null}
       </div>
       {!meta.complete ? (
-        <div className="pointer-events-none absolute right-4 bottom-3 z-20">
-          <Spinner size="md" tone="muted" />
+        <div className="pointer-events-none absolute right-4 bottom-3 z-20 text-muted-foreground">
+          <Spinner size={16} label={gt("Loading")} />
         </div>
       ) : null}
       {meta.columnsTruncated ? (
