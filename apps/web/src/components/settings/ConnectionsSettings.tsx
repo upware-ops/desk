@@ -52,7 +52,7 @@ import { FoldedSettingsSection } from "./FoldedSettingsSection";
 import { EnvironmentsMap } from "./EnvironmentsMap";
 import { LinkedEnvironmentsSettings } from "./LinkedEnvironmentsSettings";
 import { addEnvironmentPrefillAtom } from "~/state/linkedThreadView";
-import { Toggle, ToggleGroup } from "../ui/toggle-group";
+import { SegmentedControl } from "../ui/segmented-control-clean";
 import { useMediaQuery } from "~/hooks/useMediaQuery";
 import { usePeerLinkHosts } from "~/state/peerLinks";
 import { LoadBalancingSettings } from "./LoadBalancingSettings";
@@ -1813,21 +1813,21 @@ function ConnectionsSettingsContent({
         title={gt("Environments")}
         titleAction={
           roomForMap ? (
-            <ToggleGroup
+            <SegmentedControl
               aria-label={gt("Show environments as")}
-              value={[environmentsView]}
-              onValueChange={(next) => {
-                const value = next[0];
-                if (value === "map" || value === "list") setPickedEnvironmentsView(value);
-              }}
-            >
-              <Toggle value="map">
-                {gt("Map", { $context: "view switch: show machines as a diagram" })}
-              </Toggle>
-              <Toggle value="list">
-                {gt("List", { $context: "view switch: show items as a list" })}
-              </Toggle>
-            </ToggleGroup>
+              value={environmentsView}
+              options={[
+                {
+                  value: "map",
+                  label: gt("Map", { $context: "view switch: show machines as a diagram" }),
+                },
+                {
+                  value: "list",
+                  label: gt("List", { $context: "view switch: show items as a list" }),
+                },
+              ]}
+              onChange={setPickedEnvironmentsView}
+            />
           ) : null
         }
         headerAction={

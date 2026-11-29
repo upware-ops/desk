@@ -40,7 +40,7 @@ import {
   DialogPopup,
   DialogTitle,
 } from "../ui/dialog";
-import { Input } from "../ui/input";
+import { Input as DeskInput } from "../ui/input";
 import { Label } from "../ui/label";
 import { SettingsRow, SettingsSection } from "./settingsLayout";
 
@@ -314,7 +314,7 @@ function AddTrackedFolderDialog(props: {
               <Label htmlFor={inputId}>
                 <T>Folder path</T>
               </Label>
-              <Input
+              <DeskInput
                 id={inputId}
                 font="mono"
                 autoComplete="off"

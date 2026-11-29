@@ -41,7 +41,7 @@ import { useCopyToClipboard } from "../../hooks/useCopyToClipboard";
 import { Button as DeskButton } from "../ui/button";
 import { IconButton } from "../ui/icon-button-clean";
 import { ScrollArea } from "../ui/scroll-area";
-import { Toggle, ToggleGroup } from "../ui/toggle-group";
+import { SegmentedControl } from "../ui/segmented-control-clean";
 import { toastManager } from "../ui/toast";
 import {
   formatDiagnosticsDuration,
@@ -543,23 +543,21 @@ function ResourceHistoryWindowSelector({
 }) {
   const gt = useGT();
   return (
-    <ToggleGroup
+    <SegmentedControl
       aria-label={gt("Process history period")}
-      variant="segmented"
-      value={[String(selectedWindowMs)]}
-      onValueChange={(next) => {
+      variant="tray"
+      value={String(selectedWindowMs)}
+      options={RESOURCE_HISTORY_WINDOWS.map((option) => ({
+        value: String(option.windowMs),
+        label: option.label,
+      }))}
+      onChange={(next) => {
         const selected = RESOURCE_HISTORY_WINDOWS.find(
-          (option) => String(option.windowMs) === next[0],
+          (option) => String(option.windowMs) === next,
         );
         if (selected) onSelect(selected.windowMs);
       }}
-    >
-      {RESOURCE_HISTORY_WINDOWS.map((option) => (
-        <Toggle key={option.windowMs} value={String(option.windowMs)}>
-          {option.label}
-        </Toggle>
-      ))}
-    </ToggleGroup>
+    />
   );
 }
 

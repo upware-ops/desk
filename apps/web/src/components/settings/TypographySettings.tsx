@@ -16,7 +16,7 @@ import { useGT } from "gt-react";
 import { useLocalStorage } from "../../hooks/useLocalStorage";
 import { useScopedSettings, useUpdateScopedSettings } from "./useScopedSettings";
 import { isMacPlatform } from "../../lib/utils";
-import { Input } from "../ui/input";
+import { TextField } from "../ui/text-field-clean";
 import {
   DEFAULT_CODE_FONT_STACK,
   DEFAULT_SANS_FONT_STACK,
@@ -487,13 +487,11 @@ function FontFamilySettingsRow({
         onSelect={onValueChange}
       />
     ) : (
-      <Input
-        size="sm"
+      <TextField
         aria-label={gt("{title} family", { title })}
         aria-invalid={draftPending || undefined}
         autoCapitalize="off"
         autoComplete="off"
-        className="min-w-0 flex-1"
         maxLength={200}
         onFocus={() => {
           setInputFocused(true);
@@ -534,6 +532,8 @@ function FontFamilySettingsRow({
         placeholder={defaultFamily}
         spellCheck={false}
         value={draft}
+        size="sm"
+        className="min-w-0 flex-1"
       />
     );
   const control = (

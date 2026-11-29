@@ -23,9 +23,10 @@ import {
   DialogPopup,
   DialogTitle,
 } from "../ui/dialog";
-import { Input } from "../ui/input";
+import { Input as DeskInput } from "../ui/input";
+import { TextField } from "../ui/text-field-clean";
 import { ScrollArea } from "../ui/scroll-area";
-import { Toggle, ToggleGroup } from "../ui/toggle-group";
+import { SegmentedControl } from "../ui/segmented-control-clean";
 
 const DEFAULT_ICON = "folder-code";
 
@@ -124,25 +125,17 @@ function ProjectIconPickerBody({
         </DialogDescription>
       </DialogHeader>
       <DialogPanel className="flex min-h-0 flex-col">
-        <ToggleGroup
+        <SegmentedControl
           aria-label={gt("Icon type")}
-          variant="segmented"
-          value={[mode]}
-          onValueChange={(next) => {
-            const value = next[0];
-            if (value === "lucide" || value === "emoji" || value === "monogram") setMode(value);
-          }}
-        >
-          <Toggle value="lucide">
-            <T>Icons</T>
-          </Toggle>
-          <Toggle value="emoji">
-            <T>Emoji</T>
-          </Toggle>
-          <Toggle value="monogram">
-            <T>Monogram</T>
-          </Toggle>
-        </ToggleGroup>
+          variant="tray"
+          value={mode}
+          options={[
+            { value: "lucide", label: <T>Icons</T> },
+            { value: "emoji", label: <T>Emoji</T> },
+            { value: "monogram", label: <T>Monogram</T> },
+          ]}
+          onChange={setMode}
+        />
 
         {mode !== "emoji" ? (
           <div>
@@ -172,7 +165,7 @@ function ProjectIconPickerBody({
         {mode === "lucide" ? (
           <>
             {/* Native search inputs clear on Escape even during IME composition. */}
-            <Input
+            <TextField
               type="text"
               role="searchbox"
               value={query}
@@ -233,7 +226,7 @@ function ProjectIconPickerBody({
               <label htmlFor="project-monogram" className="text-sm font-medium">
                 <T>Letters</T>
               </label>
-              <Input
+              <DeskInput
                 id="project-monogram"
                 value={letters}
                 onChange={(event) => setLetters(event.currentTarget.value)}
@@ -271,7 +264,7 @@ function ProjectIconPickerBody({
               <div className="mb-2 text-xs font-medium text-muted-foreground">
                 <T>Or paste any emoji</T>
               </div>
-              <Input
+              <TextField
                 value={customEmoji}
                 aria-label={gt("Custom emoji")}
                 placeholder={gt("Paste an emoji")}

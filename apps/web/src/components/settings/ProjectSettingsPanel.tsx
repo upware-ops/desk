@@ -37,7 +37,7 @@ import { projectEnvironment } from "../../state/projects";
 import { ProjectFavicon } from "../ProjectFavicon";
 import { Alert, AlertDescription } from "../ui/alert";
 import { Button } from "../ui/button-clean";
-import { Input } from "../ui/input";
+import { TextField } from "../ui/text-field-clean";
 import { Select } from "../ui/select-clean";
 import { Switch } from "../ui/switch-clean";
 import { stackedThreadToast, toastManager } from "../ui/toast";
@@ -560,10 +560,8 @@ function ProjectDetail({
               ) : null
             }
             control={
-              <Input
+              <TextField
                 key={`${group.projectKey}:${group.displayName}`}
-                size="sm"
-                className="w-full sm:w-64"
                 aria-label={gt("Project name")}
                 disabled={!canEditGroup}
                 defaultValue={group.displayName}
@@ -579,6 +577,8 @@ function ProjectDetail({
                   if (event.nativeEvent.isComposing || event.keyCode === 229) return;
                   if (event.key === "Enter") event.currentTarget.blur();
                 }}
+                size="sm"
+                className="w-full sm:w-64"
               />
             }
           />

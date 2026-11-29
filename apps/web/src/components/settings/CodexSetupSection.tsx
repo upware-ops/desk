@@ -46,7 +46,8 @@ import { Button } from "../ui/button-clean";
 import { ChatGptConnectionButton } from "./ChatGptConnectionButton";
 import { ChatGptUsageButton } from "./ChatGptUsageButton";
 import { ChatGptAccountPicker } from "./ChatGptAccountPicker";
-import { Input } from "../ui/input";
+import { Input as DeskInput } from "../ui/input";
+import { TextField } from "../ui/text-field-clean";
 import { OpenAI } from "../Icons";
 import { RedactedSensitiveText } from "./RedactedSensitiveText";
 import { SettingsRow } from "./settingsLayout";
@@ -752,7 +753,7 @@ function ManagedCodexSetup({
           }}
         >
           <div className="min-w-0 flex-1">
-            <Input
+            <DeskInput
               aria-label={gt("ChatGPT sign-in redirect URL")}
               type="password"
               autoComplete="off"
@@ -1141,7 +1142,7 @@ export function CodexManagedRuntimeFields({
         description={gt("Selected by Desk.")}
         control={
           <div className="w-full sm:w-80">
-            <Input
+            <TextField
               aria-label={gt("Codex binary path")}
               value={executablePath}
               title={executablePath}
@@ -1158,7 +1159,7 @@ export function CodexManagedRuntimeFields({
         description={gt("Shared Codex config, sessions, and state.")}
         control={
           <div className="w-full sm:w-80">
-            <Input
+            <TextField
               aria-label={gt("Codex home path")}
               value={provider?.runtimePaths?.homePath ?? ""}
               title={provider?.runtimePaths?.homePath}
@@ -1177,7 +1178,7 @@ export function CodexManagedRuntimeFields({
         }
         control={
           <div className="w-full sm:w-80">
-            <Input
+            <TextField
               aria-label={gt("Codex shadow home path")}
               value={provider?.runtimePaths?.shadowHomePath ?? ""}
               title={provider?.runtimePaths?.shadowHomePath ?? undefined}

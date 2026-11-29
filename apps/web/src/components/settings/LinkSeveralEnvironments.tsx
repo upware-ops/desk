@@ -25,7 +25,8 @@ import { useEnvironmentsWithScope } from "~/state/session";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
 import { Button } from "../ui/button-clean";
-import { Checkbox } from "../ui/checkbox";
+import { Checkbox as DeskCheckbox } from "../ui/checkbox";
+import { Checkbox } from "../ui/checkbox-clean";
 import {
   Dialog,
   DialogClose,
@@ -320,7 +321,7 @@ export function LinkSeveralEnvironmentsDialog({
                     return (
                       <li key={id}>
                         <label className="flex cursor-pointer items-center gap-2.5 px-3 py-2 text-sm has-data-disabled:cursor-default">
-                          <Checkbox
+                          <DeskCheckbox
                             checked={available && selected.has(id)}
                             disabled={busy || !available}
                             onCheckedChange={(checked) => toggle(id, checked)}
@@ -390,17 +391,10 @@ export function LinkSeveralEnvironmentsDialog({
             ) : null}
             <LinkAccessPicker value={access} onChange={setAccess} disabled={busy} />
             {backOffered && sourceLabel !== undefined ? (
-              <label className="flex cursor-pointer items-start gap-2.5 text-sm has-data-disabled:cursor-default">
-                <Checkbox
-                  checked={alsoLinkBack}
-                  disabled={busy}
-                  onCheckedChange={setAlsoLinkBack}
-                />
-                <span className="min-w-0 space-y-0.5">
-                  <span className="block font-medium text-foreground">
-                    {gt("Also link each machine back to {source}", { source: sourceLabel })}
-                  </span>
-                  <span className="block text-xs text-muted-foreground">
+              <Checkbox
+                label={gt("Also link each machine back to {source}", { source: sourceLabel })}
+                description={
+                  <>
                     {gt("Agents there can then work on {source} too.", { source: sourceLabel })}
                     {alsoLinkBack && oneWayOnly > 0
                       ? ` ${gt(
@@ -408,9 +402,12 @@ export function LinkSeveralEnvironmentsDialog({
                           { count: oneWayOnly },
                         )}`
                       : null}
-                  </span>
-                </span>
-              </label>
+                  </>
+                }
+                checked={alsoLinkBack}
+                disabled={busy}
+                onChange={(event) => setAlsoLinkBack(event.target.checked)}
+              />
             ) : null}
           </form>
         </DialogPanel>

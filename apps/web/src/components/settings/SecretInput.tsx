@@ -1,7 +1,7 @@
 import { useGT } from "gt-react";
 
 import { DraftInput, type DraftInputProps } from "../ui/draft-input";
-import { Input, type InputProps } from "../ui/input";
+import { Input as DeskInput, type InputProps } from "../ui/input";
 
 type SecretInputProps = Omit<InputProps, "type" | "autoComplete" | "defaultValue" | "value"> & {
   /** Pass only the replacement draft as `value`. */
@@ -37,5 +37,5 @@ export function SecretInput({
       />
     );
   }
-  return <Input {...shared} />;
+  return <DeskInput {...shared} />;
 }

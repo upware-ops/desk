@@ -35,7 +35,8 @@ import { cn } from "../../lib/utils";
 import { Button as DeskButton } from "../ui/button";
 import { Button } from "../ui/button-clean";
 import { IconButton } from "../ui/icon-button-clean";
-import { Input } from "../ui/input";
+import { Input as DeskInput } from "../ui/input";
+import { TextField } from "../ui/text-field-clean";
 import { Switch } from "../ui/switch-clean";
 import { Toggle, ToggleGroup } from "../ui/toggle-group";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
@@ -934,7 +935,7 @@ export function ThemeEditorPanel({
       <span className="text-sm font-medium">
         <T>Theme name</T>
       </span>
-      <Input
+      <DeskInput
         autoFocus
         size="sm"
         onChange={(event) => {
@@ -998,9 +999,8 @@ export function ThemeEditorPanel({
       </div>
       <div className="flex min-w-0 items-start gap-3">
         {isAdvanced ? (
-          <Input
+          <TextField
             aria-label={gt("Filter colors")}
-            className="min-w-0 flex-1"
             onChange={(event) => setRoleQuery(event.currentTarget.value)}
             onKeyDown={(event) => {
               if (event.key !== "Escape" || !roleQuery) return;
@@ -1011,8 +1011,9 @@ export function ThemeEditorPanel({
               setRoleQuery("");
             }}
             placeholder={gt("Filter colors")}
-            size="sm"
             value={roleQuery}
+            size="sm"
+            className="min-w-0 flex-1"
           />
         ) : null}
         <label className="ml-auto flex shrink-0 cursor-pointer items-center gap-2 pt-0.5 text-sm font-medium">

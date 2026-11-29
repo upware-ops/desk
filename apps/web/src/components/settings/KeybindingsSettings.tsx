@@ -56,7 +56,7 @@ import { Skeleton } from "../ui/skeleton";
 import { Button as DeskButton } from "../ui/button";
 import { Button } from "../ui/button-clean";
 import { IconButton } from "../ui/icon-button-clean";
-import { Input } from "../ui/input";
+import { Input as DeskInput } from "../ui/input";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
 import { Kbd } from "../ui/kbd-clean";
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../ui/menu";
@@ -934,7 +934,7 @@ function KeybindingKeyControl({
           )}
         </button>
       ) : (
-        <Input
+        <DeskInput
           data-keybinding-capture=""
           autoFocus={isRecording}
           aria-label={gt("Keybinding for {command}", { command: commandLabel(row.command, m) })}
@@ -1330,7 +1330,7 @@ function NewKeybindingKeyInput({
 }) {
   const gt = useGT();
   return (
-    <Input
+    <DeskInput
       data-keybinding-capture=""
       autoFocus={autoFocus}
       aria-label={

@@ -105,7 +105,7 @@ import { Button as DeskButton } from "../ui/button";
 import { Button } from "../ui/button-clean";
 import { IconButton } from "../ui/icon-button-clean";
 import { Skeleton } from "../ui/skeleton";
-import { Input } from "../ui/input";
+import { TextField } from "../ui/text-field-clean";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
 import {
   Menu,
@@ -131,7 +131,7 @@ import {
 } from "../ui/select";
 import { Select } from "../ui/select-clean";
 import { Switch } from "../ui/switch-clean";
-import { Textarea } from "../ui/textarea";
+import { TextArea } from "../ui/text-area-clean";
 import { toastManager } from "../ui/toast";
 import { MicrophoneOrderList } from "./MicrophoneOrderList";
 import { MicrophoneTest } from "./MicrophoneTest";
@@ -435,9 +435,9 @@ function DictionaryEditor(props: {
       <div className="flex items-start gap-2">
         {/* One line while empty, so a wrapped placeholder never makes the field taller than Add. */}
         <div className="min-w-0 flex-1 [&_textarea]:placeholder-shown:whitespace-nowrap">
-          <Textarea
+          <TextArea
             value={termDraft}
-            rows={1}
+            minRows={1}
             maxLength={5_100}
             disabled={disabled}
             placeholder={gt("Add words, separated by commas")}
@@ -477,13 +477,12 @@ function DictionaryEditor(props: {
                 <span className="text-muted-foreground">← {aliases.join(", ")}</span>
               ) : null}
               {aliasDraft?.term === term ? (
-                <Input
+                <TextField
                   autoFocus
                   value={aliasDraft.value}
                   maxLength={50}
                   aria-label={gt("Alias for {term}", { term })}
                   placeholder={gt("Misspelling")}
-                  className="ms-auto w-32"
                   onChange={(event) => setAliasDraft({ term, value: event.target.value })}
                   onBlur={() => setAliasDraft(null)}
                   onKeyDown={(event) => {
@@ -499,6 +498,7 @@ function DictionaryEditor(props: {
                     event.preventDefault();
                     addAlias();
                   }}
+                  className="ms-auto w-32"
                 />
               ) : (
                 <Button
@@ -1180,12 +1180,12 @@ function SpeechModelBrowser(props: {
           }}
         >
           <div className="w-full min-w-0 flex-1">
-            <Input
-              size="compact"
+            <TextField
               aria-label={gt("Path to a model file or folder already on this environment")}
               placeholder={gt("Already downloaded elsewhere? Paste the model file or folder path")}
               value={existingPath}
               onChange={(e) => setExistingPath(e.target.value)}
+              size="sm"
             />
           </div>
           <Button
@@ -1850,7 +1850,7 @@ export function VoiceSettingsPanel() {
           >
             {settings.speechPostProcessingPrompt.mode === "custom" ? (
               <div className="mt-3 pb-2">
-                <Textarea
+                <TextArea
                   aria-label={gt("Custom cleanup instructions")}
                   maxLength={10_000}
                   value={settings.speechPostProcessingPrompt.customInstructions}
@@ -1874,18 +1874,18 @@ export function VoiceSettingsPanel() {
             title={gt("Correction cue")}
             description={gt("The phrase you say to fix a mistake, like “scratch that”.")}
             control={
-              <Input
+              <TextField
                 key={settings.speechCorrectionWord}
                 defaultValue={settings.speechCorrectionWord}
                 maxLength={50}
                 placeholder="sorry"
                 aria-label={gt("Correction cue")}
-                className="@min-[32rem]/settings-row:w-40"
                 onBlur={(event) => {
                   const next = event.target.value.trim();
                   if (next !== settings.speechCorrectionWord)
                     void updateClientSettings({ speechCorrectionWord: next });
                 }}
+                className="@min-[32rem]/settings-row:w-40"
               />
             }
           />

@@ -35,7 +35,7 @@ import { TraitsPicker } from "../chat/TraitsPicker";
 import { Select } from "../ui/select-clean";
 import { Switch } from "../ui/switch-clean";
 import { MixedSwitch } from "./ScopedSwitch";
-import { Textarea } from "../ui/textarea";
+import { TextArea } from "../ui/text-area-clean";
 import { toastManager } from "../ui/toast";
 import { Button } from "../ui/button-clean";
 import {
@@ -252,10 +252,10 @@ export function SourceControlWritingSettingsSection() {
           <div className="mt-3 max-w-2xl space-y-2 pb-3.5">
             {editingAllInstructions ? (
               <>
-                <Textarea
+                <TextArea
                   value={allInstructions ?? ""}
                   onChange={(event) => setAllInstructions(event.target.value)}
-                  rows={4}
+                  minRows={4}
                   aria-label={gt(
                     "Custom commit and pull request instructions for all selected environments",
                   )}
@@ -292,7 +292,7 @@ export function SourceControlWritingSettingsSection() {
           </div>
         ) : style.mode === "custom" ? (
           <div className="mt-3 max-w-2xl pb-3.5">
-            <Textarea
+            <TextArea
               key={style.customInstructions}
               ref={customInstructionsRef}
               defaultValue={style.customInstructions}
@@ -302,7 +302,7 @@ export function SourceControlWritingSettingsSection() {
                   updateSettings({ sourceControlWritingStyle: { customInstructions } });
                 }
               }}
-              rows={4}
+              minRows={4}
               placeholder={gt(
                 "Keep commit subjects under 60 characters. Keep pull request descriptions short and plain.",
               )}
@@ -454,13 +454,13 @@ export function SourceControlWritingSettingsSection() {
             }
           >
             <div className="mt-3 max-w-2xl pb-3.5">
-              <Textarea
+              <TextArea
                 key={`${scopeKey}:${mixedReviewGuideInstructions}:${settings.reviewGuideInstructions}`}
                 aria-label={gt("Review guide instructions")}
                 onChange={() => {
                   reviewGuideInstructionsEdited.current = true;
                 }}
-                rows={4}
+                minRows={4}
                 defaultValue={mixedReviewGuideInstructions ? "" : settings.reviewGuideInstructions}
                 placeholder={
                   mixedReviewGuideInstructions

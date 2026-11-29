@@ -4,7 +4,7 @@ import { useRef, useState, type PointerEvent } from "react";
 
 import { hexToHsv, hsvToHex, type HsvColor } from "../../lib/color";
 import { ColorHueSlider, ColorSaturationValuePlane } from "../ui/color-picker";
-import { Input } from "../ui/input";
+import { Input as DeskInput } from "../ui/input";
 import { Button as DeskButton } from "../ui/button";
 import { Button } from "../ui/button-clean";
 import { Popover, PopoverClose, PopoverPopup, PopoverTrigger } from "../ui/popover";
@@ -76,7 +76,7 @@ function ProviderCustomColorPanel(props: {
             onInteractionEnd={endDrag}
           />
         </div>
-        <Input
+        <DeskInput
           nativeInput
           size="compact"
           value={hexDraft ?? currentColor}

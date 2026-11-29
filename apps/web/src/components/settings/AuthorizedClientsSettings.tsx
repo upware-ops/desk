@@ -52,7 +52,7 @@ import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
 import { QRCodeSvg } from "../ui/qr-code";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { Button } from "../ui/button-clean";
-import { Textarea } from "../ui/textarea";
+import { TextArea } from "../ui/text-area-clean";
 import {
   type ServerClientSessionRecord,
   type ServerPairingLinkRecord,
@@ -361,10 +361,10 @@ const PairingLinkListRow = memo(function PairingLinkListRow({
                 </DialogDescription>
               </DialogHeader>
               <DialogPanel>
-                <Textarea
+                <TextArea
                   readOnly
                   value={revealValue}
-                  rows={isRevealValueUrl ? 4 : 3}
+                  minRows={isRevealValueUrl ? 4 : 3}
                   onFocus={(event) => event.currentTarget.select()}
                   onClick={(event) => event.currentTarget.select()}
                 />

@@ -8,7 +8,8 @@ import { cn } from "../../lib/utils";
 import { Button as DeskButton } from "../ui/button";
 import { Button } from "../ui/button-clean";
 import { IconButton } from "../ui/icon-button-clean";
-import { Input } from "../ui/input";
+import { Input as DeskInput } from "../ui/input";
+import { TextField } from "../ui/text-field-clean";
 import { Select } from "../ui/select-clean";
 import { Switch } from "../ui/switch-clean";
 import {
@@ -153,7 +154,7 @@ export function CustomModelEditor({
 
   const renderChoice = (descriptor: EditorDescriptor, choice: EditorChoice) => (
     <div key={choice.key} className="flex items-center gap-2">
-      <Input
+      <DeskInput
         size="compact"
         value={choice.id}
         onChange={(event) => updateChoice(descriptor.key, choice.key, { id: event.target.value })}
@@ -163,15 +164,15 @@ export function CustomModelEditor({
         spellCheck={false}
         aria-label={gt("Choice value")}
       />
-      <Input
-        size="compact"
+      <TextField
         value={choice.label}
         onChange={(event) =>
           updateChoice(descriptor.key, choice.key, { label: event.target.value })
         }
         placeholder={gt("Label", { $context: "noun, display name" })}
-        className="min-w-0 flex-1"
         aria-label={gt("Choice label")}
+        size="sm"
+        className="min-w-0 flex-1"
       />
       <label className="flex shrink-0 items-center gap-1.5 text-2xs text-muted-foreground">
         <Switch
@@ -224,7 +225,7 @@ export function CustomModelEditor({
           />
         ) : null}
         {idSelectValue(descriptor) === CUSTOM_ID_VALUE ? (
-          <Input
+          <DeskInput
             size="compact"
             value={descriptor.id}
             onChange={(event) => updateDescriptor(descriptor.key, { id: event.target.value })}
@@ -235,13 +236,13 @@ export function CustomModelEditor({
             aria-label={gt("Option id")}
           />
         ) : null}
-        <Input
-          size="compact"
+        <TextField
           value={descriptor.label}
           onChange={(event) => updateDescriptor(descriptor.key, { label: event.target.value })}
           placeholder={gt("Label", { $context: "noun, display name" })}
-          className="min-w-0 flex-1"
           aria-label={gt("Option label")}
+          size="sm"
+          className="min-w-0 flex-1"
         />
         <Select
           size="sm"
@@ -301,7 +302,7 @@ export function CustomModelEditor({
         <label htmlFor={domId("name")} className="text-xs text-muted-foreground">
           <T>Display name</T>
         </label>
-        <Input
+        <DeskInput
           id={domId("name")}
           size="sm"
           autoFocus

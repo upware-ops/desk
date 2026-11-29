@@ -26,7 +26,7 @@ import { ensureLocalApi } from "../../localApi";
 import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { Button } from "../ui/button-clean";
-import { Input } from "../ui/input";
+import { Input as DeskInput } from "../ui/input";
 import { Select } from "../ui/select-clean";
 import { toastManager } from "../ui/toast";
 import { SettingsRow } from "./settingsLayout";
@@ -657,7 +657,7 @@ function InstanceSessionManagement(
                         }))}
                         onChange={(value) => updateDraft({ apiType: value })}
                       />
-                      <Input
+                      <DeskInput
                         size="sm"
                         type="url"
                         aria-label={gt("{provider} base URL", { provider: provider.providerId })}
@@ -667,7 +667,7 @@ function InstanceSessionManagement(
                         onValueChange={(value) => updateDraft({ baseUrl: value })}
                       />
                     </div>
-                    <Input
+                    <DeskInput
                       size="sm"
                       type="password"
                       aria-label={gt("{provider} write-only headers JSON", {

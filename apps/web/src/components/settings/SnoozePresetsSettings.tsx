@@ -22,7 +22,7 @@ import { reconcileSnoozeDraft, sortSnoozeRows } from "./SnoozePresetsSettings.lo
 import { formatShortTimestamp } from "../../timestampFormat";
 import { Button } from "../ui/button-clean";
 import { IconButton } from "../ui/icon-button-clean";
-import { Input } from "../ui/input";
+import { Input as DeskInput } from "../ui/input";
 import {
   NumberField,
   NumberFieldDecrement,
@@ -332,6 +332,7 @@ function SnoozePresetList(props: {
       </p>
       <div>
         <Button
+          // Not `disabled`: that drops focus, which the list would read as leaving it and sort.
           aria-disabled={props.presets.length >= MAX_SNOOZE_PRESETS || undefined}
           onClick={props.presets.length >= MAX_SNOOZE_PRESETS ? undefined : props.onAdd}
           variant="ghost"
@@ -395,7 +396,7 @@ function SnoozePresetFields(props: {
           <span className="text-xs text-muted-foreground">
             {gt("at", { $context: "before a time of day, as in: Monday at 09:00" })}
           </span>
-          <Input
+          <DeskInput
             nativeInput
             size="sm"
             type="time"

@@ -86,7 +86,7 @@ import { EMPTY_SERVER_PROVIDERS } from "../../state/server";
 import { Button as DeskButton } from "../ui/button";
 import { Button } from "../ui/button-clean";
 import { DraftInput } from "../ui/draft-input";
-import { Input } from "../ui/input";
+import { TextField } from "../ui/text-field-clean";
 import { Select } from "../ui/select-clean";
 import { Switch } from "../ui/switch-clean";
 import { ScopedSwitch } from "./ScopedSwitch";
@@ -801,12 +801,10 @@ function AutoSettleDaysInput({
   };
 
   return (
-    <Input
-      size="sm"
+    <TextField
       type="number"
       min={MIN_SIDEBAR_AUTO_SETTLE_AFTER_DAYS}
       max={MAX_SIDEBAR_AUTO_SETTLE_AFTER_DAYS}
-      className="w-full sm:w-24"
       value={field.draft}
       onChange={(event) => setField(editAutoSettleDaysField(field, event.target.value))}
       onBlur={commit}
@@ -821,6 +819,8 @@ function AutoSettleDaysInput({
         }
       }}
       aria-label={gt("Days of inactivity before auto-settle")}
+      size="sm"
+      className="w-full sm:w-24"
     />
   );
 }

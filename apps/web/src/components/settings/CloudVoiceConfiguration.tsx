@@ -63,7 +63,7 @@ import {
   DialogPopup,
   DialogTitle,
 } from "../ui/dialog";
-import { Input } from "../ui/input";
+import { TextField } from "../ui/text-field-clean";
 import { Label } from "../ui/label";
 import { SecretInput } from "./SecretInput";
 import { SecretSourceSelect } from "./SecretSourceInput";
@@ -283,7 +283,7 @@ export function CloudVoiceConfiguration({
         )}
         <div className="min-w-0 flex-1">
           {sourceId !== null ? (
-            <Input
+            <TextField
               key={sourceId}
               id="voice-cloud-key"
               name="reference"

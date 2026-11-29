@@ -2,9 +2,9 @@ import { msg, useGT, useMessages } from "gt-react";
 import { useRef } from "react";
 import { BranchNamingMode, DEFAULT_SERVER_SETTINGS } from "@desk/contracts";
 
-import { Input } from "../ui/input";
+import { TextField } from "../ui/text-field-clean";
 import { Select } from "../ui/select-clean";
-import { Textarea } from "../ui/textarea";
+import { TextArea } from "../ui/text-area-clean";
 import { SettingsRow, SettingResetButton } from "./settingsLayout";
 import { useSettingsScope } from "./SettingsScopeContext";
 import { useSearchableSetting } from "./settingsSearch";
@@ -96,7 +96,7 @@ export function BranchNamingSettings() {
             ) : null
           }
           control={
-            <Input
+            <TextField
               key={`${scopeKey}:${prefixMixed}:${settings.branchNamePrefix}`}
               aria-label={gt("Branch prefix")}
               autoCapitalize="none"
@@ -138,13 +138,13 @@ export function BranchNamingSettings() {
           }
         >
           <div className="mt-3 max-w-2xl pb-3.5">
-            <Textarea
+            <TextArea
               key={`${scopeKey}:${instructionsMixed}:${settings.branchNameInstructions}`}
               aria-label={gt("Branch naming instructions")}
               onChange={() => {
                 instructionsEdited.current = true;
               }}
-              rows={4}
+              minRows={4}
               defaultValue={instructionsMixed ? "" : settings.branchNameInstructions}
               placeholder={
                 instructionsMixed

@@ -19,7 +19,7 @@ import { peerLinkEnvironment } from "~/state/peerLinks";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { accessConfig } from "../auth/ConnectAgentSurface";
 import { Button } from "../ui/button-clean";
-import { Input } from "../ui/input";
+import { TextField } from "../ui/text-field-clean";
 import { formatAccessTimestamp } from "./ConnectionsSettings.logic";
 import { EnvironmentRow, EnvironmentTransportLabel } from "./EnvironmentRow";
 import {
@@ -457,8 +457,7 @@ function StackDetails({
         <div className="mb-1.5 flex items-center gap-3">
           <div className="w-56">
             {/* Native search inputs clear on Escape even during IME composition. */}
-            <Input
-              size="compact"
+            <TextField
               type="text"
               role="searchbox"
               value={query}
@@ -475,6 +474,7 @@ function StackDetails({
                 event.preventDefault();
                 setQuery("");
               }}
+              size="sm"
             />
           </div>
           {needle === "" ? null : (

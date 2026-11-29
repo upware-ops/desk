@@ -24,7 +24,7 @@ import { toastManager } from "../ui/toast";
 import { msg, T, useGT, useMessages, Var } from "gt-react";
 import { m, type MessageResolver } from "../../i18n/messages";
 
-import { Input } from "../ui/input";
+import { TextField } from "../ui/text-field-clean";
 import { Select } from "../ui/select-clean";
 import { Switch } from "../ui/switch-clean";
 import {
@@ -86,7 +86,7 @@ export function WorktreesDirectoryRow() {
         ) : null
       }
       control={
-        <Input
+        <TextField
           key={`${scopeKey}:${mixed}:${settings.worktreesDirectory}`}
           aria-label={gt("Worktree location")}
           autoCapitalize="none"

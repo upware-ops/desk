@@ -16,7 +16,8 @@ import { sortModelsForProviderInstance } from "../../modelOrdering";
 import { MAX_CUSTOM_MODEL_LENGTH } from "../../modelSelection";
 import { Button as DeskButton } from "../ui/button";
 import { Button } from "../ui/button-clean";
-import { Input } from "../ui/input";
+import { Input as DeskInput } from "../ui/input";
+import { TextField } from "../ui/text-field-clean";
 import { Switch } from "../ui/switch-clean";
 import { CustomModelEditor } from "./CustomModelEditor";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
@@ -353,7 +354,7 @@ export function ProviderModelsSection({
     <div className="lg:flex lg:h-full lg:min-h-0 lg:flex-col">
       <div className="flex flex-wrap items-center justify-between gap-2">
         {showFilter ? (
-          <Input
+          <TextField
             value={filter}
             onChange={(event) => setFilter(event.target.value)}
             onKeyDown={(event) => {
@@ -364,10 +365,10 @@ export function ProviderModelsSection({
               setFilter("");
             }}
             placeholder={gt("Filter models")}
-            size="sm"
-            className="w-56 max-w-full"
             spellCheck={false}
             aria-label={gt("Filter models")}
+            size="sm"
+            className="w-56 max-w-full"
           />
         ) : null}
         <div className="flex items-center gap-2">
@@ -404,6 +405,7 @@ export function ProviderModelsSection({
         {driverKind !== "antigravity" && !isAdding ? (
           <Button
             type="button"
+            // The ghost padding would inset the label from the column edge the toggles align to.
             className="-me-2 ml-auto"
             onClick={() => setIsAdding(true)}
             variant="ghost"
@@ -467,7 +469,7 @@ export function ProviderModelsSection({
 
       {driverKind === "antigravity" || !canManageCustomModels ? null : isAdding ? (
         <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-          <Input
+          <DeskInput
             id={`provider-instance-${instanceId}-custom-model`}
             size="sm"
             autoFocus

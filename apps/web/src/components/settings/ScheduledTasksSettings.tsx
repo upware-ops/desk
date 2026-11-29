@@ -110,12 +110,12 @@ import {
   taskToDraft,
   unbindDraftFromThread,
   type DraftState,
-  type ScheduleMode,
   type WorkspaceMode,
 } from "./scheduledTasksSettings.logic";
 import { Label } from "../ui/label";
 import { Menu, MenuTrigger, MenuPopup, MenuItem, MenuSeparator } from "../ui/menu";
 import { ToggleGroup, Toggle } from "../ui/toggle-group";
+import { SegmentedControl } from "../ui/segmented-control-clean";
 import { EmptyState } from "../ui/empty-state-clean";
 import { Skeleton } from "../ui/skeleton";
 import { ProviderModelPicker } from "../chat/ProviderModelPicker";
@@ -144,7 +144,8 @@ import {
   DialogPopup,
   DialogTitle,
 } from "../ui/dialog";
-import { Input } from "../ui/input";
+import { Input as DeskInput } from "../ui/input";
+import { TextField } from "../ui/text-field-clean";
 import { Select } from "../ui/select-clean";
 import { Switch } from "../ui/switch-clean";
 import { Textarea } from "../ui/textarea";
@@ -260,7 +261,7 @@ function WebhookFiltersField({
         <div key={filter.id} className="space-y-2 pt-1">
           <div className="flex items-center gap-2">
             <div className="grid min-w-0 flex-1 grid-cols-1">
-              <Input
+              <TextField
                 aria-label={gt("Filter {number} path", { number: index + 1 })}
                 placeholder="body.action"
                 value={filter.path}
@@ -290,7 +291,7 @@ function WebhookFiltersField({
             />
             {filter.op === "exists" ? null : (
               <div className="grid min-w-0 flex-1 grid-cols-1">
-                <Input
+                <TextField
                   aria-label={gt("Filter {number} value", { number: index + 1 })}
                   // oxlint-disable-next-line desk/no-untranslated-copy -- webhook action values, matched literally
                   placeholder={filter.op === "in" ? "opened, reopened" : "opened"}
@@ -1213,7 +1214,7 @@ function WebhookEndpointField({
   return (
     <div className="space-y-1.5">
       <div className="flex items-center gap-2">
-        <Input
+        <TextField
           readOnly
           aria-label={gt("Webhook URL")}
           value={url}
@@ -1775,7 +1776,7 @@ function ScheduledTaskEditorForm({
             </p>
           ) : null}
           <Field label={gt("Name")} htmlFor="scheduled-task-title">
-            <Input
+            <DeskInput
               id="scheduled-task-title"
               placeholder={gt("e.g. Check for Sentry issues")}
               value={draft.title}
@@ -1868,7 +1869,7 @@ function ScheduledTaskEditorForm({
           ) : null}
           {draft.workspaceMode === "existing_worktree" ? (
             <Field label={gt("Checkout path")} htmlFor="scheduled-task-checkout">
-              <Input
+              <DeskInput
                 id="scheduled-task-checkout"
                 value={draft.existingWorktreePath}
                 placeholder="/path/to/checkout"
@@ -1955,11 +1956,22 @@ function ScheduledTaskEditorForm({
               <Label>
                 <T>Schedule</T>
               </Label>
-              <ToggleGroup
+              <SegmentedControl
                 aria-label={gt("Schedule type")}
-                value={[draft.scheduleMode]}
-                onValueChange={(values) => {
-                  const mode = values[0] as ScheduleMode | undefined;
+                value={draft.scheduleMode}
+                options={[
+                  { value: "fixed", label: <T>At a time</T> },
+                  ...(offersOnce || draft.scheduleMode === "once"
+                    ? [{ value: "once" as const, label: <T>Once</T> }]
+                    : []),
+                  { value: "interval", label: <T>Every interval</T> },
+                  {
+                    value: "webhook",
+                    label: <T>On webhook</T>,
+                    disabled: webhookDenial !== undefined && draft.scheduleMode !== "webhook",
+                  },
+                ]}
+                onChange={(mode) => {
                   if (
                     mode === "fixed" ||
                     mode === "once" ||
@@ -1988,25 +2000,7 @@ function ScheduledTaskEditorForm({
                       };
                     });
                 }}
-              >
-                <Toggle value="fixed">
-                  <T>At a time</T>
-                </Toggle>
-                {offersOnce || draft.scheduleMode === "once" ? (
-                  <Toggle value="once">
-                    <T>Once</T>
-                  </Toggle>
-                ) : null}
-                <Toggle value="interval">
-                  <T>Every interval</T>
-                </Toggle>
-                <Toggle
-                  value="webhook"
-                  disabled={webhookDenial !== undefined && draft.scheduleMode !== "webhook"}
-                >
-                  <T>On webhook</T>
-                </Toggle>
-              </ToggleGroup>
+              />
             </div>
 
             {webhookDenial !== undefined ? (
@@ -2042,7 +2036,7 @@ function ScheduledTaskEditorForm({
                   hint={gt("minutes, optional")}
                   htmlFor="scheduled-task-max-age"
                 >
-                  <Input
+                  <DeskInput
                     id="scheduled-task-max-age"
                     type="number"
                     nativeInput
@@ -2067,7 +2061,7 @@ function ScheduledTaskEditorForm({
                   hint={gt("template, optional")}
                   htmlFor="scheduled-task-replay-key"
                 >
-                  <Input
+                  <DeskInput
                     id="scheduled-task-replay-key"
                     placeholder="{{headers.delivery-id}}"
                     value={draft.replayKey}
@@ -2084,7 +2078,7 @@ function ScheduledTaskEditorForm({
                   hint={gt("template, optional")}
                   htmlFor="scheduled-task-coalesce-key"
                 >
-                  <Input
+                  <DeskInput
                     id="scheduled-task-coalesce-key"
                     placeholder="{{body.id}}"
                     value={draft.coalesceKey}
@@ -2098,7 +2092,7 @@ function ScheduledTaskEditorForm({
                   hint={gt("seconds, 10–3600")}
                   htmlFor="scheduled-task-coalesce-window"
                 >
-                  <Input
+                  <DeskInput
                     id="scheduled-task-coalesce-window"
                     type="number"
                     nativeInput
@@ -2140,7 +2134,7 @@ function ScheduledTaskEditorForm({
                 {draft.signatureEnabled ? (
                   <div className="grid gap-3 sm:grid-cols-2">
                     <Field label={gt("Header")} htmlFor="scheduled-task-signature-header">
-                      <Input
+                      <DeskInput
                         id="scheduled-task-signature-header"
                         value={draft.signatureHeader}
                         onChange={(event) =>
@@ -2152,7 +2146,7 @@ function ScheduledTaskEditorForm({
                       />
                     </Field>
                     <Field label={gt("Prefix")} htmlFor="scheduled-task-signature-prefix">
-                      <Input
+                      <DeskInput
                         id="scheduled-task-signature-prefix"
                         value={draft.signaturePrefix}
                         placeholder={gt("None")}
@@ -2182,7 +2176,7 @@ function ScheduledTaskEditorForm({
                       />
                     </Field>
                     <Field label={gt("Secret")} htmlFor="scheduled-task-signature-secret">
-                      <Input
+                      <DeskInput
                         id="scheduled-task-signature-secret"
                         type="password"
                         autoComplete="off"
@@ -2208,7 +2202,7 @@ function ScheduledTaskEditorForm({
                 <Label htmlFor="scheduled-task-run-at">
                   <T>Run on</T>
                 </Label>
-                <Input
+                <DeskInput
                   type="datetime-local"
                   id="scheduled-task-run-at"
                   nativeInput
@@ -2225,7 +2219,7 @@ function ScheduledTaskEditorForm({
                   <Label htmlFor="scheduled-task-time">
                     <T>Run at</T>
                   </Label>
-                  <Input
+                  <DeskInput
                     type="time"
                     id="scheduled-task-time"
                     aria-describedby={
@@ -2279,7 +2273,7 @@ function ScheduledTaskEditorForm({
                 <Label htmlFor="scheduled-task-interval">
                   <T>Run every</T>
                 </Label>
-                <Input
+                <DeskInput
                   type="number"
                   id="scheduled-task-interval"
                   nativeInput

@@ -54,7 +54,8 @@ import {
   DialogPopup,
   DialogTitle,
 } from "../ui/dialog";
-import { Input } from "../ui/input";
+import { Input as DeskInput } from "../ui/input";
+import { TextField } from "../ui/text-field-clean";
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../ui/menu";
 import { Label } from "../ui/label";
 import { Spinner } from "../ui/spinner";
@@ -431,7 +432,7 @@ function TextGeneratorWizard({
                     <Label htmlFor="text-generator-url">
                       <T>Base URL</T>
                     </Label>
-                    <Input
+                    <DeskInput
                       id="text-generator-url"
                       placeholder="http://localhost:11434/v1"
                       value={baseUrl}
@@ -467,7 +468,7 @@ function TextGeneratorWizard({
                   <Label htmlFor="text-generator-label">
                     <T>Name (optional)</T>
                   </Label>
-                  <Input
+                  <DeskInput
                     id="text-generator-label"
                     placeholder={
                       existing !== null
@@ -673,7 +674,7 @@ function TextGeneratorModelList({
     <div className="grid gap-2">
       {models.length > 8 ? (
         // Native search inputs clear on Escape even during IME composition.
-        <Input
+        <TextField
           type="text"
           role="searchbox"
           enterKeyHint="search"
