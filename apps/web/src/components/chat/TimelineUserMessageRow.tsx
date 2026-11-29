@@ -43,6 +43,8 @@ import {
   LinkIcon,
 } from "lucide-react";
 import { Button, InlineButton } from "../ui/button";
+import { IconButton } from "../ui/icon-button-clean";
+import { Tooltip } from "../ui/tooltip-clean";
 import { FreshSessionRow, ModelSwitchRow } from "./V2LifecycleRow";
 import { useAssetUrlRefresh, useAssetUrls, useAssetUrlState } from "../../assets/assetUrls";
 import { AttachmentImage } from "../media/AttachmentImage";
@@ -373,13 +375,12 @@ function AutomationMessageRow({ row }: { row: Extract<TimelineRow, { kind: "mess
               {typeof revertTurnCount === "number" && (
                 <RevertUserMessageButton turnCount={revertTurnCount} messageId={row.message.id} />
               )}
-              <MessageCopyButton text={text} variant="ghost" />
+              <MessageCopyButton text={text} />
               {promptLink !== null && (
                 <MessageCopyButton
                   text={promptLink}
                   label={gt("Copy prompt link")}
                   icon={LinkIcon}
-                  variant="ghost"
                 />
               )}
             </div>
@@ -884,16 +885,10 @@ function UserTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "message" 
                   },
                 }
               : {})}
-            variant="ghost"
           />
         )}
         {promptLink !== null && (
-          <MessageCopyButton
-            text={promptLink}
-            label={gt("Copy prompt link")}
-            icon={LinkIcon}
-            variant="ghost"
-          />
+          <MessageCopyButton text={promptLink} label={gt("Copy prompt link")} icon={LinkIcon} />
         )}
       </div>
     </div>
@@ -1177,27 +1172,19 @@ function RevertUserMessageButton({
   const ctx = use(TimelineRowCtx);
   const activity = use(TimelineRowActivityCtx);
   const gt = useGT();
+  const label = gt("Edit from here");
 
   return (
-    <SharedTooltipTrigger
-      render={
-        <Button
-          type="button"
-          size="xs"
-          variant="ghost"
-          disabled={activity.isRevertingCheckpoint || activity.isWorking}
-          onClick={() => ctx.onRevertToTurnCount(turnCount, messageId)}
-          aria-label={gt("Edit from here")}
-        />
-      }
-      label={
-        <>
-          <T>Edit from here</T>
-        </>
-      }
-    >
-      <PencilIcon className="size-3" />
-    </SharedTooltipTrigger>
+    <Tooltip content={label}>
+      <IconButton
+        size="sm"
+        label={label}
+        title=""
+        disabled={activity.isRevertingCheckpoint || activity.isWorking}
+        onClick={() => ctx.onRevertToTurnCount(turnCount, messageId)}
+        icon={<PencilIcon />}
+      />
+    </Tooltip>
   );
 }
 

@@ -3,11 +3,11 @@ import { CodeIcon, WorkflowIcon } from "lucide-react";
 import { Suspense, use, useState, type ReactNode } from "react";
 
 import { RenderErrorBoundary } from "../RenderErrorBoundary";
-import { Button } from "../ui/button";
+import { IconButton } from "../ui/icon-button-clean";
 import { MarkdownCodeBlock } from "./MarkdownCodeBlock";
 import { findRevealRef, MarkdownFindContext } from "./markdownFindContext";
 import { MermaidDiagram } from "./MermaidDiagram";
-import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { Tooltip } from "../ui/tooltip-clean";
 
 export function MarkdownMermaidCodeBlock({
   code,
@@ -42,20 +42,15 @@ export function MarkdownMermaidCodeBlock({
       diagram={showDiagram}
       viewToggle={
         isStreaming ? null : (
-          <SharedTooltipTrigger
-            render={
-              <Button
-                type="button"
-                variant="ghost-muted"
-                size="icon-xs"
-                onClick={() => setShowCode((value) => !value)}
-                aria-label={toggleLabel}
-              />
-            }
-            label={toggleLabel}
-          >
-            {showCode ? <WorkflowIcon className="size-3" /> : <CodeIcon className="size-3" />}
-          </SharedTooltipTrigger>
+          <Tooltip content={toggleLabel}>
+            <IconButton
+              size="sm"
+              label={toggleLabel}
+              title=""
+              onClick={() => setShowCode((value) => !value)}
+              icon={showCode ? <WorkflowIcon /> : <CodeIcon />}
+            />
+          </Tooltip>
         )
       }
     >
