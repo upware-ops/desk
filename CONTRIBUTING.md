@@ -34,6 +34,10 @@ While the repository variable `PR_LIMITS_ENFORCE` is `true`, [pr-limits.yml](.gi
 
 Under the same switch, the workflow asks an author without write access to rebase a pull request that conflicts with its base, and closes it if it still conflicts after 7 days with no activity.
 
+## Bans
+
+An account is banned by a `-github:<login> <reason>` line in [.github/VOUCHED.td](.github/VOUCHED.td). [issue-vouch.yml](.github/workflows/issue-vouch.yml) closes a new issue from a banned account, and while `PR_LIMITS_ENFORCE` is `true`, [pr-limits.yml](.github/workflows/pr-limits.yml) closes a new pull request from one. Both leave a comment that links here.
+
 ## Closure and reconsideration
 
 A pull request closed for breaking a rule gets a comment that names the rule. To have it reconsidered, fix the problem and comment on it, or open a new pull request that links it.
