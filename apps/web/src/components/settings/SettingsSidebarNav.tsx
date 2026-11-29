@@ -39,7 +39,7 @@ import { T, useGT, useMessages } from "gt-react";
 
 import { cn } from "../../lib/utils";
 import { Button } from "../ui/button";
-import { Kbd } from "../ui/kbd";
+import { Kbd } from "../ui/kbd-clean";
 import {
   SidebarContent,
   SidebarFooter,

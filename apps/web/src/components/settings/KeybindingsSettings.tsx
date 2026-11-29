@@ -45,17 +45,18 @@ import {
 
 import { isElectron } from "../../env";
 import { useOpenInPreferredEditor } from "../../editorPreferences";
+import { isMacPlatform } from "@desk/shared/keybindings";
 import { formatShortcutKeyParts, formatShortcutLabel } from "../../keybindings";
 import { cn } from "../../lib/utils";
 import { serverEnvironment } from "../../state/server";
 import { useSettingsScope } from "./SettingsScopeContext";
 import { useClientSettings } from "../../hooks/useSettings";
-import { Badge } from "../ui/badge";
+import { Badge } from "../ui/badge-clean";
 import { Skeleton } from "../ui/skeleton";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
-import { Kbd, KbdGroup } from "../ui/kbd";
+import { Kbd } from "../ui/kbd-clean";
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../ui/menu";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import {
@@ -105,13 +106,12 @@ import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { useAtomCommand } from "../../state/use-atom-command";
 
 function KeybindingPill({ shortcut }: { shortcut: KeybindingShortcut }) {
-  const parts = formatShortcutKeyParts(shortcut);
   return (
-    <KbdGroup>
-      {parts.map((part, index) => (
-        <Kbd key={index === parts.length - 1 ? "key" : part}>{part}</Kbd>
-      ))}
-    </KbdGroup>
+    <Kbd
+      size="md"
+      platform={isMacPlatform(navigator.platform) ? "mac" : "other"}
+      keys={[...formatShortcutKeyParts(shortcut)]}
+    />
   );
 }
 
@@ -1037,7 +1037,7 @@ function KeybindingSourceBadge({ source }: { source: KeybindingRow["source"] }) 
   const gt = useGT();
   if (source === "Default") return null;
   return (
-    <Badge variant="outline" size="sm">
+    <Badge>
       {source === "Custom"
         ? gt("Custom", { $context: "keybinding source badge" })
         : gt("Project", { $context: "keybinding source badge" })}
