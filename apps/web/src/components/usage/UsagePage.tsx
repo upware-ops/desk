@@ -39,7 +39,6 @@ import { environmentPresentations } from "../../state/presentation";
 import { primaryServerKeybindingsAtom, serverEnvironment } from "../../state/server";
 import { isCommandPaletteOpen } from "../../commandPaletteBus";
 import { isModelPickerOpen } from "../../modelPickerVisibility";
-import { shortcutLabelForCommand } from "../../keybindings";
 import { useUsage, type EnvironmentUsageStatus } from "../../state/usage";
 import { useAtomCommand } from "../../state/use-atom-command";
 import {
@@ -55,21 +54,15 @@ import {
   makeWindow,
 } from "@desk/shared/usageFormat";
 import { formatUsageContractMismatch, usageSourceMessages } from "@desk/shared/usageFormatCopy";
-import { Button, InlineButton } from "../ui/button";
+import { InlineButton } from "../ui/button";
 import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
-import {
-  Menu,
-  MenuCheckboxItem,
-  MenuItem,
-  MenuPopup,
-  MenuSeparator,
-  MenuTrigger,
-} from "../ui/menu";
+import { DropdownMenu, type DropdownMenuItem } from "../ui/dropdown-menu-clean";
+import { IconButton } from "../ui/icon-button-clean";
 import { ScrollArea } from "../ui/scroll-area";
-import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
+import { SegmentedControl } from "../ui/segmented-control-clean";
+import { Select } from "../ui/select-clean";
 import { AppRouteModal, AppRouteModalClose } from "../AppRouteModal";
-import { Skeleton } from "../ui/skeleton";
-import { Toggle, ToggleGroup } from "../ui/toggle-group";
+import { Loading, Skeleton } from "../ui/skeleton-clean";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
 import {
   WorkspaceBreadcrumb,
@@ -182,16 +175,7 @@ export function UsagePage() {
   const gt = useGT();
   const locale = useLocale();
   const m = useMessages();
-  const shortcutTitle = (
-    option: (typeof METRIC_OPTIONS)[number] | (typeof WINDOW_OPTIONS)[number],
-  ) => {
-    const shortcut = shortcutLabelForCommand(keybindings, option.command, {
-      context: { usagePageOpen: true },
-    });
-    return shortcut
-      ? gt("{label} ({shortcut})", { label: m(option.label), shortcut })
-      : m(option.label);
-  };
+
   const [windowSelection, setWindowSelection] = useState(() => ({
     days: preferences.windowDays,
     window: makeWindow(
@@ -375,8 +359,15 @@ export function UsagePage() {
           start: formatDayShort(shownWindow.sinceDay, locale),
           end: formatDayShort(shownWindow.untilDay, locale),
         });
-  const windowOptionLabel = WINDOW_OPTIONS.find((option) => option.days === windowDays)?.label;
-  const metricOptionLabel = METRIC_OPTIONS.find((option) => option.value === metric)?.label;
+  const refreshButton = (
+    <IconButton
+      icon={<RefreshIcon refreshing={isRefreshing} />}
+      label={showingLimits ? gt("Refresh limits") : gt("Refresh usage")}
+      aria-busy={isRefreshing}
+      disabled={isRefreshing || (!showingLimits && !canReadDiagnostics)}
+      onClick={refreshWindow}
+    />
+  );
   const topbarContent = (
     <div className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 py-2 @4xl/usage-header:flex">
       <WorkspaceBreadcrumb ariaLabel={gt("Usage breadcrumb")} className="min-w-0">
@@ -417,104 +408,59 @@ export function UsagePage() {
         {/* Limits are always current, so they have no period. The period sits before the metric
             tabs so dropping it never moves them. */}
         {showingLimits ? null : (
-          <ToggleGroup
+          <SegmentedControl
             aria-label={gt("Usage period")}
-            variant="segmented"
-            value={[String(windowDays)]}
-            onValueChange={(next) => {
-              const value = next[0];
-              if (value) selectWindow(Number(value));
-            }}
-          >
-            {WINDOW_OPTIONS.map((option) => (
-              <Toggle key={option.days} value={String(option.days)} title={shortcutTitle(option)}>
-                {m(option.label)}
-              </Toggle>
-            ))}
-          </ToggleGroup>
+            size="sm"
+            value={String(windowDays)}
+            onChange={(value) => selectWindow(Number(value))}
+            options={WINDOW_OPTIONS.map((option) => ({
+              value: String(option.days),
+              label: m(option.label),
+            }))}
+          />
         )}
-        <ToggleGroup
+        <SegmentedControl
           aria-label={gt("Usage metric")}
-          variant="segmented"
-          value={[metric]}
-          onValueChange={(next) => {
-            const value = next[0];
+          size="sm"
+          value={metric}
+          onChange={(value) => {
             if (isUsageMetric(value)) selectMetric(value);
           }}
-        >
-          {METRIC_OPTIONS.map((option) => (
-            <Toggle key={option.value} value={option.value} title={shortcutTitle(option)}>
-              {m(option.label)}
-            </Toggle>
-          ))}
-        </ToggleGroup>
-        <Button
-          onClick={refreshWindow}
-          aria-label={showingLimits ? gt("Refresh limits") : gt("Refresh usage")}
-          aria-busy={isRefreshing}
-          disabled={isRefreshing || (!showingLimits && !canReadDiagnostics)}
-          size="icon-sm"
-          variant="ghost"
-        >
-          <RefreshIcon size="sm" refreshing={isRefreshing} />
-        </Button>
+          options={METRIC_OPTIONS.map((option) => ({
+            value: option.value,
+            label: m(option.label),
+          }))}
+        />
+        {refreshButton}
       </div>
       <div className="ms-auto flex shrink-0 items-center justify-end gap-1 @4xl/usage-header:hidden">
         {showingLimits ? null : (
-          <Select value={String(windowDays)} onValueChange={(value) => selectWindow(Number(value))}>
-            <SelectTrigger
-              aria-label={gt("Usage period")}
-              size="compact"
-              variant="ghost"
-              className="w-auto min-w-0"
-            >
-              <SelectValue>{windowOptionLabel && m(windowOptionLabel)}</SelectValue>
-            </SelectTrigger>
-            <SelectPopup align="end" alignItemWithTrigger={false}>
-              {WINDOW_OPTIONS.map((option) => (
-                <SelectItem
-                  key={option.days}
-                  value={String(option.days)}
-                  title={shortcutTitle(option)}
-                >
-                  {m(option.label)}
-                </SelectItem>
-              ))}
-            </SelectPopup>
-          </Select>
+          <Select
+            aria-label={gt("Usage period")}
+            size="sm"
+            className="w-28"
+            value={String(windowDays)}
+            onChange={(value) => selectWindow(Number(value))}
+            options={WINDOW_OPTIONS.map((option) => ({
+              value: String(option.days),
+              label: m(option.label),
+            }))}
+          />
         )}
         <Select
+          aria-label={gt("Usage metric")}
+          size="sm"
+          className="w-24"
           value={metric}
-          onValueChange={(value) => {
+          onChange={(value) => {
             if (isUsageMetric(value)) selectMetric(value);
           }}
-        >
-          <SelectTrigger
-            aria-label={gt("Usage metric")}
-            size="compact"
-            variant="ghost"
-            className="w-auto min-w-0"
-          >
-            <SelectValue>{metricOptionLabel && m(metricOptionLabel)}</SelectValue>
-          </SelectTrigger>
-          <SelectPopup align="end" alignItemWithTrigger={false}>
-            {METRIC_OPTIONS.map((option) => (
-              <SelectItem key={option.value} value={option.value} title={shortcutTitle(option)}>
-                {m(option.label)}
-              </SelectItem>
-            ))}
-          </SelectPopup>
-        </Select>
-        <Button
-          onClick={refreshWindow}
-          aria-label={showingLimits ? gt("Refresh limits") : gt("Refresh usage")}
-          aria-busy={isRefreshing}
-          disabled={isRefreshing || (!showingLimits && !canReadDiagnostics)}
-          size="icon-sm"
-          variant="ghost"
-        >
-          <RefreshIcon size="sm" refreshing={isRefreshing} />
-        </Button>
+          options={METRIC_OPTIONS.map((option) => ({
+            value: option.value,
+            label: m(option.label),
+          }))}
+        />
+        {refreshButton}
       </div>
     </div>
   );
@@ -902,26 +848,16 @@ function UsageOverview({
           <h2 className="text-sm font-medium text-foreground">
             <T>Breakdown</T>
           </h2>
-          <ToggleGroup
+          <SegmentedControl
             aria-label={gt("Usage breakdown")}
-            variant="segmented"
-            value={[breakdown]}
-            onValueChange={(next) => {
-              const value = next[0];
-              if (value === "model" || value === "time") setBreakdown(value);
-            }}
-          >
-            {(
-              [
-                { value: "model", label: gt("Model") },
-                { value: "time", label: shownHourly ? gt("Hour") : gt("Day") },
-              ] as const
-            ).map((option) => (
-              <Toggle key={option.value} value={option.value}>
-                {option.label}
-              </Toggle>
-            ))}
-          </ToggleGroup>
+            size="sm"
+            value={breakdown}
+            onChange={setBreakdown}
+            options={[
+              { value: "model", label: gt("Model") },
+              { value: "time", label: shownHourly ? gt("Hour") : gt("Day") },
+            ]}
+          />
         </div>
 
         {breakdown === "model" ? (
@@ -1161,7 +1097,7 @@ function UsageCoverageNotice({
   }
 
   return (
-    <div className="flex flex-col gap-1 border-t border-border px-2 py-2 text-xs text-muted-foreground">
+    <div className="flex flex-col gap-1 border-b border-border px-2 py-2 text-xs text-muted-foreground">
       {failed.map((environment) => (
         <span key={environment.label}>
           {gt("{environment}: {error}", {
@@ -1223,108 +1159,105 @@ function UsageEnvironmentFilter({
     selectedEnvironments.some((environment) => environment.error !== null) ||
     contractMismatches.length > 0;
 
+  const items: DropdownMenuItem[] = [
+    {
+      label: gt("All environments"),
+      type: "checkbox",
+      checked: allSelected,
+      keepOpen: true,
+      onSelect: () => onSelectionChange(allSelected ? new Set() : null),
+    },
+    ...environments.map((environment, index): DropdownMenuItem => {
+      const checked =
+        selectedEnvironmentIds === null || selectedEnvironmentIds.has(environment.environmentId);
+      const progress = usageEnvironmentProgress(environment, refreshing);
+      const status =
+        environment.error !== null
+          ? gt("Unavailable")
+          : environment.summary !== null &&
+              !isCompatibleUsageContractVersion(
+                environment.summary.contractVersion,
+                USAGE_CONTRACT_VERSION,
+              )
+            ? gt("Update required")
+            : !environment.isConnected
+              ? gt("Connecting…")
+              : progress.phase === "loading"
+                ? gt("Scanning…")
+                : progress.phase === "stale"
+                  ? gt("Refreshing…")
+                  : progress.phase === "partway"
+                    ? updatingProvidersLabel(progress.providers, providerLabel, m)
+                    : gt("Ready", { $context: "environment usage status" });
+      return {
+        label: environment.label,
+        ...(showUsageStatus ? { description: status } : {}),
+        type: "checkbox",
+        checked,
+        divider: index === 0,
+        keepOpen: true,
+        onSelect: () => {
+          const next = new Set(selectedEnvironments.map((entry) => entry.environmentId));
+          if (checked) next.delete(environment.environmentId);
+          else next.add(environment.environmentId);
+          onSelectionChange(next.size === environments.length ? null : next);
+        },
+      };
+    }),
+    {
+      label: gt("Model prices"),
+      icon: <SlidersHorizontalIcon />,
+      divider: true,
+      onSelect: onOpenModelPrices,
+    },
+  ];
+  const notices = (
+    <>
+      {environments.length === 0 ? (
+        <p className="px-2 py-2 text-xs text-muted-foreground">
+          <T>No environments connected.</T>
+        </p>
+      ) : null}
+      {showUsageStatus && isPartial ? (
+        <p className="px-2 py-2 text-xs text-muted-foreground">
+          <T>Totals are partial while selected environments scan.</T>
+        </p>
+      ) : null}
+      {showUsageStatus ? (
+        <UsageCoverageNotice
+          environments={selectedEnvironments}
+          duplicateSources={duplicateSources}
+          contractMismatches={contractMismatches}
+        />
+      ) : null}
+    </>
+  );
+
   return (
-    <Menu>
-      <MenuTrigger render={<InlineButton />} className="group/usage-environment min-w-0 max-w-full">
-        <WorkspaceBreadcrumbText>{label}</WorkspaceBreadcrumbText>
-        <span className="flex size-3.5 shrink-0 items-center justify-center text-muted-foreground">
-          {showUsageStatus && hasIssue ? (
-            <CircleAlertIcon
-              className="size-3.5 text-warning-foreground"
-              aria-label={gt("Some environments could not report usage")}
-            />
-          ) : (
-            <ChevronDownIcon
-              className="size-3.5 opacity-60 transition-opacity group-hover/usage-environment:opacity-100 group-focus-visible/usage-environment:opacity-100 group-data-popup-open/usage-environment:opacity-100"
-              aria-hidden
-            />
-          )}
-        </span>
-      </MenuTrigger>
-      <MenuPopup align="start">
-        <MenuCheckboxItem
-          checked={allSelected}
-          closeOnClick={false}
-          onCheckedChange={(checked) => onSelectionChange(checked ? null : new Set())}
-        >
-          <T>All environments</T>
-        </MenuCheckboxItem>
-        <MenuSeparator />
-        {environments.map((environment) => {
-          const checked =
-            selectedEnvironmentIds === null ||
-            selectedEnvironmentIds.has(environment.environmentId);
-          const progress = usageEnvironmentProgress(environment, refreshing);
-          const status =
-            environment.error !== null
-              ? gt("Unavailable")
-              : environment.summary !== null &&
-                  !isCompatibleUsageContractVersion(
-                    environment.summary.contractVersion,
-                    USAGE_CONTRACT_VERSION,
-                  )
-                ? gt("Update required")
-                : !environment.isConnected
-                  ? gt("Connecting…")
-                  : progress.phase === "loading"
-                    ? gt("Scanning…")
-                    : progress.phase === "stale"
-                      ? gt("Refreshing…")
-                      : progress.phase === "partway"
-                        ? updatingProvidersLabel(progress.providers, providerLabel, m)
-                        : gt("Ready", { $context: "environment usage status" });
-          return (
-            <MenuCheckboxItem
-              key={environment.environmentId}
-              checked={checked}
-              closeOnClick={false}
-              onCheckedChange={(nextChecked) => {
-                const next = new Set(selectedEnvironments.map((entry) => entry.environmentId));
-                if (nextChecked) next.add(environment.environmentId);
-                else next.delete(environment.environmentId);
-                onSelectionChange(next.size === environments.length ? null : next);
-              }}
-            >
-              <span className="flex min-w-0 items-center gap-3">
-                <span className="min-w-0 flex-1 truncate">{environment.label}</span>
-                {showUsageStatus ? (
-                  <span
-                    className={cn(
-                      "shrink-0 text-xs text-muted-foreground",
-                      environment.error !== null && "text-destructive",
-                    )}
-                  >
-                    {status}
-                  </span>
-                ) : null}
-              </span>
-            </MenuCheckboxItem>
-          );
-        })}
-        {environments.length === 0 ? (
-          <p className="px-2 py-2 text-xs text-muted-foreground">
-            <T>No environments connected.</T>
-          </p>
-        ) : null}
-        {showUsageStatus && isPartial ? (
-          <p className="px-2 py-2 text-xs text-muted-foreground">
-            <T>Totals are partial while selected environments scan.</T>
-          </p>
-        ) : null}
-        {showUsageStatus ? (
-          <UsageCoverageNotice
-            environments={selectedEnvironments}
-            duplicateSources={duplicateSources}
-            contractMismatches={contractMismatches}
-          />
-        ) : null}
-        <MenuSeparator />
-        <MenuItem onClick={onOpenModelPrices}>
-          <SlidersHorizontalIcon aria-hidden />
-          <T>Model prices</T>
-        </MenuItem>
-      </MenuPopup>
-    </Menu>
+    <DropdownMenu
+      className="min-w-0 max-w-full"
+      items={items}
+      header={notices}
+      // oxlint-disable-next-line react/no-unstable-nested-components -- DropdownMenu calls trigger as a render function
+      trigger={({ triggerProps }) => (
+        <InlineButton {...triggerProps} className="group/usage-environment min-w-0 max-w-full">
+          <WorkspaceBreadcrumbText>{label}</WorkspaceBreadcrumbText>
+          <span className="flex size-3.5 shrink-0 items-center justify-center text-muted-foreground">
+            {showUsageStatus && hasIssue ? (
+              <CircleAlertIcon
+                className="size-3.5 text-warning-foreground"
+                aria-label={gt("Some environments could not report usage")}
+              />
+            ) : (
+              <ChevronDownIcon
+                className="size-3.5 opacity-60 transition-opacity group-hover/usage-environment:opacity-100 group-focus-visible/usage-environment:opacity-100 group-aria-expanded/usage-environment:opacity-100"
+                aria-hidden
+              />
+            )}
+          </span>
+        </InlineButton>
+      )}
+    />
   );
 }
 
@@ -1348,115 +1281,117 @@ function UsageProviderFilter({
               count: visible.length,
             });
 
+  const items: DropdownMenuItem[] = [
+    {
+      label: gt("All providers"),
+      type: "checkbox",
+      checked: hiddenProviders.size === 0,
+      keepOpen: true,
+      onSelect: () => onChange(hiddenProviders.size === 0 ? PROVIDER_ORDER : []),
+    },
+    ...PROVIDER_ORDER.map((provider, index): DropdownMenuItem => ({
+      label: PROVIDER_PRESENTATION[provider].label,
+      logo: <ProviderMark provider={provider} className="size-3.5" />,
+      type: "checkbox",
+      checked: !hiddenProviders.has(provider),
+      divider: index === 0,
+      keepOpen: true,
+      onSelect: () =>
+        onChange(
+          PROVIDER_ORDER.filter((entry) =>
+            entry === provider ? !hiddenProviders.has(entry) : hiddenProviders.has(entry),
+          ),
+        ),
+    })),
+  ];
+
   return (
-    <Menu>
-      <MenuTrigger render={<InlineButton />} className="group/usage-provider min-w-0 max-w-full">
-        <span className="min-w-0 truncate">{label}</span>
-        <ChevronDownIcon
-          className="size-3.5 shrink-0 text-muted-foreground opacity-60 transition-opacity group-hover/usage-provider:opacity-100 group-focus-visible/usage-provider:opacity-100 group-data-popup-open/usage-provider:opacity-100"
-          aria-hidden
-        />
-      </MenuTrigger>
-      <MenuPopup align="start">
-        <MenuCheckboxItem
-          checked={hiddenProviders.size === 0}
-          closeOnClick={false}
-          onCheckedChange={(checked) => onChange(checked ? [] : PROVIDER_ORDER)}
-        >
-          <T>All providers</T>
-        </MenuCheckboxItem>
-        <MenuSeparator />
-        {PROVIDER_ORDER.map((provider) => (
-          <MenuCheckboxItem
-            key={provider}
-            checked={!hiddenProviders.has(provider)}
-            closeOnClick={false}
-            onCheckedChange={(checked) =>
-              onChange(
-                PROVIDER_ORDER.filter((entry) =>
-                  entry === provider ? !checked : hiddenProviders.has(entry),
-                ),
-              )
-            }
-          >
-            <span className="flex min-w-0 items-center gap-2">
-              <ProviderMark provider={provider} className="size-3.5" />
-              <span className="truncate">{PROVIDER_PRESENTATION[provider].label}</span>
-            </span>
-          </MenuCheckboxItem>
-        ))}
-      </MenuPopup>
-    </Menu>
+    <DropdownMenu
+      className="min-w-0 max-w-full"
+      items={items}
+      // oxlint-disable-next-line react/no-unstable-nested-components -- DropdownMenu calls trigger as a render function
+      trigger={({ triggerProps }) => (
+        <InlineButton {...triggerProps} className="group/usage-provider min-w-0 max-w-full">
+          <span className="min-w-0 truncate">{label}</span>
+          <ChevronDownIcon
+            className="size-3.5 shrink-0 text-muted-foreground opacity-60 transition-opacity group-hover/usage-provider:opacity-100 group-focus-visible/usage-provider:opacity-100 group-aria-expanded/usage-provider:opacity-100"
+            aria-hidden
+          />
+        </InlineButton>
+      )}
+    />
   );
 }
 
 function UsageSkeleton() {
   const gt = useGT();
   return (
-    <>
-      <section className="grid gap-6 lg:grid-cols-[minmax(0,18rem)_minmax(0,1fr)]">
-        <div className="flex flex-col gap-5">
-          <div className="flex flex-col gap-1">
-            <Skeleton className="h-10 w-36" />
-            <Skeleton className="h-4 w-32" />
-          </div>
-          {PROVIDER_ORDER.map((provider) => (
-            <div key={provider} className="flex flex-col gap-1">
-              <div className="flex min-h-5 items-center justify-between gap-4">
-                <span className="flex items-center gap-2">
-                  <Skeleton shape="pill" className="size-2 shrink-0" />
-                  <Skeleton shape="pill" className="size-4 shrink-0" />
-                  <Skeleton className="h-3.5 w-20" />
-                </span>
-                <Skeleton className="h-3.5 w-14" />
-              </div>
-              <Skeleton className="h-4 w-36" />
+    <Loading label={gt("Loading usage")}>
+      <div className="flex flex-col gap-6">
+        <section className="grid gap-6 lg:grid-cols-[minmax(0,18rem)_minmax(0,1fr)]">
+          <div className="flex flex-col gap-5">
+            <div className="flex flex-col gap-1">
+              <Skeleton width={144} height={40} />
+              <Skeleton width={128} height={16} />
             </div>
-          ))}
-        </div>
-
-        <div className="flex flex-col gap-3">
-          <Skeleton className="h-5 w-24" />
-          <div className="flex flex-col gap-1">
-            <Skeleton className="ml-16 h-56" />
-            <Skeleton className="ml-16 h-4" />
+            {PROVIDER_ORDER.map((provider) => (
+              <div key={provider} className="flex flex-col gap-1">
+                <div className="flex min-h-5 items-center justify-between gap-4">
+                  <span className="flex items-center gap-2">
+                    <Skeleton width={8} height={8} radius="50%" />
+                    <Skeleton width={16} height={16} radius="50%" />
+                    <Skeleton width={80} height={14} />
+                  </span>
+                  <Skeleton width={56} height={14} />
+                </div>
+                <Skeleton width={144} height={16} />
+              </div>
+            ))}
           </div>
-        </div>
-      </section>
 
-      <section className="flex flex-col gap-2">
-        <h2 className="text-sm font-medium text-foreground">
-          <T>Totals</T>
-        </h2>
-        <MetricSkeletons
-          labels={[
-            gt("Processed tokens"),
-            gt("Cached input"),
-            gt("Uncached input"),
-            gt("Output", { $context: "output tokens" }),
-            gt("Cache savings"),
-          ]}
-        />
-      </section>
+          <div className="flex flex-col gap-3">
+            <Skeleton width={96} height={20} />
+            <div className="flex flex-col gap-1 ps-16">
+              <Skeleton height={224} />
+              <Skeleton height={16} />
+            </div>
+          </div>
+        </section>
 
-      <section className="grid gap-x-12 gap-y-8 lg:grid-cols-2">
-        <div className="flex flex-col gap-2.5">
-          <Skeleton className="h-5 w-28" />
-          <Skeleton className="h-2" />
-          <Skeleton className="h-4 w-72" />
-        </div>
-      </section>
-
-      <section className="flex flex-col gap-3">
-        <div className="flex items-center justify-between gap-3">
+        <section className="flex flex-col gap-2">
           <h2 className="text-sm font-medium text-foreground">
-            <T>Breakdown</T>
+            <T>Totals</T>
           </h2>
-          <Skeleton shape="card" className="h-7 w-28" />
-        </div>
-        <Skeleton className="h-44" />
-      </section>
-    </>
+          <MetricSkeletons
+            labels={[
+              gt("Processed tokens"),
+              gt("Cached input"),
+              gt("Uncached input"),
+              gt("Output", { $context: "output tokens" }),
+              gt("Cache savings"),
+            ]}
+          />
+        </section>
+
+        <section className="grid gap-x-12 gap-y-8 lg:grid-cols-2">
+          <div className="flex flex-col gap-2.5">
+            <Skeleton width={112} height={20} />
+            <Skeleton height={8} />
+            <Skeleton width={288} height={16} />
+          </div>
+        </section>
+
+        <section className="flex flex-col gap-3">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-sm font-medium text-foreground">
+              <T>Breakdown</T>
+            </h2>
+            <Skeleton width={112} height={28} />
+          </div>
+          <Skeleton height={176} />
+        </section>
+      </div>
+    </Loading>
   );
 }
 
@@ -1466,7 +1401,7 @@ function MetricSkeletons({ labels }: { readonly labels: readonly string[] }) {
       {labels.map((label) => (
         <div key={label} className="flex flex-col gap-0.5">
           <span className="text-xs text-muted-foreground">{label}</span>
-          <Skeleton className="h-6 w-16" />
+          <Skeleton width={64} height={24} />
         </div>
       ))}
     </div>
