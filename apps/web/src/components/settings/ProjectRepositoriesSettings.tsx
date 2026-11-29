@@ -29,7 +29,7 @@ import { useEnvironmentScope } from "../../state/session";
 import { useOrchestrationCommand } from "../../state/use-orchestration-command";
 import { getEnvironmentBrowsePlatform } from "../CommandPalette.logic";
 import { resolveTrackedFolderInput, trackedFolderDisplayPath } from "./trackedFolders.logic";
-import { Badge } from "../ui/badge";
+import { Badge } from "../ui/badge-clean";
 import { Button } from "../ui/button";
 import {
   Dialog,
@@ -170,7 +170,7 @@ function CheckoutRepositories({ member }: { member: SidebarProjectGroupMember })
               <span className="flex min-w-0 items-center gap-2">
                 <span className="min-w-0 truncate">{folder.name}</span>
                 {folder.state ? (
-                  <Badge size="sm" variant={folder.state === "missing" ? "warning" : "outline"}>
+                  <Badge tone={folder.state === "missing" ? "warning" : "neutral"}>
                     {m(FOLDER_STATE_LABELS[folder.state])}
                   </Badge>
                 ) : null}
@@ -205,7 +205,7 @@ function CheckoutRepositories({ member }: { member: SidebarProjectGroupMember })
           title={
             <span className="flex min-w-0 items-center gap-2">
               <span className="min-w-0 truncate text-muted-foreground">{folder.name}</span>
-              <Badge size="sm" variant="outline">
+              <Badge>
                 <T>In workspace file</T>
               </Badge>
             </span>

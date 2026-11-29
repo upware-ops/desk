@@ -64,7 +64,7 @@ import {
 } from "~/components/device/DeviceSetup";
 import { isElectron } from "../../env";
 
-import { Badge } from "../ui/badge";
+import { Badge } from "../ui/badge-clean";
 import {
   Menu,
   MenuGroup,

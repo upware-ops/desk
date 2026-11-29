@@ -36,7 +36,7 @@ import { readEnvironmentScope, useEnvironmentScope } from "../../state/session";
 import { Button } from "../ui/button";
 import { ChatGptConnectionButton } from "./ChatGptConnectionButton";
 import { Dialog } from "../ui/dialog";
-import { Badge } from "../ui/badge";
+import { Badge } from "../ui/badge-clean";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "../ui/collapsible";
 import { Input } from "../ui/input";
 import { RadioGroup } from "../ui/radio-group";
@@ -134,11 +134,7 @@ function ProviderOptionGrid({
           >
             <CheckIcon className="size-3.5 shrink-0" />
           </RadioPrimitive.Indicator>
-          {option.badgeLabel ? (
-            <Badge variant="warning" size="sm">
-              {option.badgeLabel}
-            </Badge>
-          ) : null}
+          {option.badgeLabel ? <Badge tone="warning">{option.badgeLabel}</Badge> : null}
         </RadioPrimitive.Root>
       ))}
     </RadioGroup>

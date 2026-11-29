@@ -26,7 +26,7 @@ import { useAtomCommand } from "../../state/use-atom-command";
 import { LinearIcon } from "../Icons";
 import { cn } from "~/lib/utils";
 
-import { Badge } from "../ui/badge";
+import { Badge } from "../ui/badge-clean";
 import { CheckboxMark } from "../ui/checkbox";
 import { Button, InlineButton } from "../ui/button";
 import { Collapsible, CollapsibleContent } from "../ui/collapsible";
@@ -176,7 +176,7 @@ function TrackerRow({
               <span className="truncate text-xs text-muted-foreground">{tracker.workspace}</span>
             ) : null}
             {tracker.connected && tracker.account === null ? (
-              <Badge variant="destructive" size="sm">
+              <Badge tone="danger">
                 <T>Credential rejected</T>
               </Badge>
             ) : null}

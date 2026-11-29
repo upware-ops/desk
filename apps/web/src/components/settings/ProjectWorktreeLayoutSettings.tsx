@@ -15,7 +15,7 @@ import { useManagedPolicy } from "../../state/managedPolicy";
 import { useEnvironmentQuery } from "../../state/query";
 import { useEnvironmentScope } from "../../state/session";
 import { useAtomCommand } from "../../state/use-atom-command";
-import { Badge } from "../ui/badge";
+import { Badge } from "../ui/badge-clean";
 import { Button } from "../ui/button";
 import { toastManager } from "../ui/toast";
 import { WORKTREE_LAYOUT_COMMAND_LABELS } from "../WorktreeLayoutApprovalDialogHost";
@@ -137,15 +137,15 @@ function CheckoutWorktreeLayout({
             <span className="flex min-w-0 items-center gap-2">
               <span className="min-w-0 truncate">{m(COMMAND_TITLES[command.kind])}</span>
               {policyDenial !== undefined ? (
-                <Badge size="sm" variant="outline">
+                <Badge>
                   <T>Off</T>
                 </Badge>
               ) : command.approved ? (
-                <Badge size="sm" variant="success">
+                <Badge tone="success">
                   <T>Approved</T>
                 </Badge>
               ) : (
-                <Badge size="sm" variant="warning">
+                <Badge tone="warning">
                   <T>Needs approval</T>
                 </Badge>
               )}

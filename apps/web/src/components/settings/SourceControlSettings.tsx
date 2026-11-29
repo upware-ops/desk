@@ -18,17 +18,10 @@ import { useEnvironmentQuery } from "../../state/query";
 import { serverEnvironment } from "../../state/server";
 import { sourceControlEnvironment } from "../../state/sourceControl";
 import { useAtomCommand } from "../../state/use-atom-command";
-import { Badge } from "../ui/badge";
+import { Badge } from "../ui/badge-clean";
 import { Button } from "../ui/button";
 import { Collapsible, CollapsibleContent } from "../ui/collapsible";
-import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "../ui/empty";
+import { EmptyState } from "../ui/empty-state-clean";
 import { Skeleton } from "../ui/skeleton";
 import { Switch } from "../ui/switch-clean";
 import { msg, T, useGT, useMessages, Var } from "gt-react";
@@ -310,15 +303,11 @@ function DiscoveryItemRow({
               <span className="truncate text-sm font-medium text-foreground">{item.label}</span>
               {version ? <code className="text-xs text-muted-foreground">{version}</code> : null}
               {isVcsNotReady(item) ? (
-                <Badge variant="warning" size="sm">
+                <Badge tone="warning">
                   <T>Coming Soon</T>
                 </Badge>
               ) : null}
-              {authStatus?.badge ? (
-                <Badge variant={authStatus.badge} size="sm">
-                  {authStatus.label}
-                </Badge>
-              ) : null}
+              {authStatus?.badge ? <Badge>{authStatus.label}</Badge> : null}
             </div>
             <p className="flex min-w-0 flex-wrap items-center gap-x-1 text-xs leading-normal text-muted-foreground/80">
               {itemSummary({ item, auth, authAccount, resolve: messages })}
@@ -431,29 +420,28 @@ function EmptySourceControlDiscovery({
 
   return (
     <SettingsSection id={searchableSetting("source-control").id} title={gt("Server environment")}>
-      <Empty>
-        <EmptyMedia variant="icon">
-          <PullRequestGlyph.pullRequest />
-        </EmptyMedia>
-        <EmptyHeader>
-          <EmptyTitle>
-            {hasError ? gt("Could not scan the server environment") : gt("Nothing detected yet")}
-          </EmptyTitle>
-          <EmptyDescription>
-            {hasError
+      <div className="p-6">
+        <EmptyState
+          bare
+          icon={<PullRequestGlyph.pullRequest />}
+          title={
+            hasError ? gt("Could not scan the server environment") : gt("Nothing detected yet")
+          }
+          text={
+            hasError
               ? error
               : gt(
                   "Install Git on the server, add optional hosting integrations or credentials your workspace needs, then rescan.",
-                )}
-          </EmptyDescription>
-        </EmptyHeader>
-        <EmptyContent>
-          <Button size="sm" variant="outline" onClick={onScan} disabled={isPending}>
-            <RefreshIcon size="sm" refreshing={isPending} />
-            <T>Scan</T>
-          </Button>
-        </EmptyContent>
-      </Empty>
+                )
+          }
+          action={
+            <Button size="sm" variant="outline" onClick={onScan} disabled={isPending}>
+              <RefreshIcon size="sm" refreshing={isPending} />
+              <T>Scan</T>
+            </Button>
+          }
+        />
+      </div>
     </SettingsSection>
   );
 }

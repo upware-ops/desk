@@ -116,12 +116,12 @@ import {
 import { Label } from "../ui/label";
 import { Menu, MenuTrigger, MenuPopup, MenuItem, MenuSeparator } from "../ui/menu";
 import { ToggleGroup, Toggle } from "../ui/toggle-group";
-import { Empty, EmptyHeader, EmptyTitle, EmptyDescription, EmptyMedia } from "../ui/empty";
+import { EmptyState } from "../ui/empty-state-clean";
 import { Skeleton } from "../ui/skeleton";
 import { ProviderModelPicker } from "../chat/ProviderModelPicker";
 import { TraitsPicker } from "../chat/TraitsPicker";
 import { createModelSelection } from "@desk/shared/model";
-import { Badge } from "../ui/badge";
+import { Badge, type BadgeTone } from "../ui/badge-clean";
 import { Button } from "../ui/button";
 import {
   Combobox,
@@ -367,7 +367,7 @@ export function ScheduledRelativeLabel(props: { value: string | null }) {
   return relativeLabel(props.value, Date.parse(`${nowMinute}:00.000Z`), messages);
 }
 
-function deliveryOutcomeVariant(outcome: string) {
+function deliveryOutcomeTone(outcome: string): BadgeTone {
   if (outcome === "accepted") return "success";
   if (
     outcome === "duplicate" ||
@@ -378,8 +378,8 @@ function deliveryOutcomeVariant(outcome: string) {
   ) {
     return "warning";
   }
-  if (outcome === "dispatch_failed" || outcome === "rejected_signature") return "error";
-  return "outline";
+  if (outcome === "dispatch_failed" || outcome === "rejected_signature") return "danger";
+  return "neutral";
 }
 
 const RUN_STATUS_LABELS: Record<ScheduledTask["lastRunStatus"], string> = {
@@ -389,11 +389,11 @@ const RUN_STATUS_LABELS: Record<ScheduledTask["lastRunStatus"], string> = {
   failed: msg("Failed", { $context: "scheduled task run status" }),
 };
 
-function statusVariant(status: ScheduledTask["lastRunStatus"]) {
-  if (status === "failed") return "error";
+function statusTone(status: ScheduledTask["lastRunStatus"]): BadgeTone {
+  if (status === "failed") return "danger";
   if (status === "succeeded") return "success";
   if (status === "running") return "info";
-  return "outline";
+  return "neutral";
 }
 
 export function ScheduledTasksSettings(target: {
@@ -487,19 +487,11 @@ export function ScheduledTasksSettings(target: {
             <SettingsRow title={scope.message} />
           </SettingsSection>
         ) : environments.length === 0 ? (
-          <Empty>
-            <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <Clock3Icon />
-              </EmptyMedia>
-              <EmptyTitle>
-                <T>No environments available</T>
-              </EmptyTitle>
-              <EmptyDescription>
-                <T>Connect an environment to manage scheduled tasks.</T>
-              </EmptyDescription>
-            </EmptyHeader>
-          </Empty>
+          <EmptyState
+            icon={<Clock3Icon />}
+            title={gt("No environments available")}
+            text={gt("Connect an environment to manage scheduled tasks.")}
+          />
         ) : environments.length > 1 ? (
           <ScheduledTaskEnvironmentList
             environmentId={linkedEnvironmentId}
@@ -892,7 +884,7 @@ function ScheduledTaskRow({
             )}
           </span>
           {task.lastRunStatus !== "never" ? (
-            <Badge variant={statusVariant(task.lastRunStatus)}>
+            <Badge tone={statusTone(task.lastRunStatus)}>
               {messages(RUN_STATUS_LABELS[task.lastRunStatus])}
             </Badge>
           ) : null}
@@ -1042,7 +1034,7 @@ function WebhookDeliveriesDialog({
             <div className="space-y-4">
               <div className="flex flex-wrap items-center gap-2 text-sm">
                 <Badge
-                  variant={deliveryOutcomeVariant(
+                  tone={deliveryOutcomeTone(
                     selected.pendingWindow ? "coalesced" : selected.outcome,
                   )}
                 >
@@ -1115,7 +1107,7 @@ function WebhookDeliveriesDialog({
                     onClick={() => setSelectedId(delivery.id)}
                   >
                     <Badge
-                      variant={deliveryOutcomeVariant(
+                      tone={deliveryOutcomeTone(
                         delivery.pendingWindow ? "coalesced" : delivery.outcome,
                       )}
                     >
