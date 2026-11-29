@@ -14,6 +14,7 @@ import {
 import { cn } from "~/lib/utils";
 import { useNativeTitlebarHeight } from "~/lib/windowControlsOverlay";
 import { Button, type ButtonVariant } from "~/components/ui/button";
+import { IconButton } from "~/components/ui/icon-button-clean";
 import {
   DIALOG_BACKDROP_CLASS,
   DIALOG_MEDIA_BACKDROP_CLASS,
@@ -130,7 +131,7 @@ function DialogPopup({
         className={cn(
           variant === "media" ? DIALOG_MEDIA_POPUP_CLASS : DIALOG_POPUP_CLASS,
           "row-start-2 text-popover-foreground",
-          variant === "default" && "max-h-full max-w-lg",
+          variant === "default" && "max-h-full max-w-120",
           bottomStickOnMobile && DIALOG_MOBILE_SHEET_CLASS,
           className,
         )}
@@ -141,13 +142,17 @@ function DialogPopup({
       >
         {children}
         {showCloseButton && (
-          <DialogPrimitive.Close
-            aria-label={gt("Close", { $context: "button, closes the dialog" })}
-            className="absolute end-2 top-2"
-            render={<Button size="icon" variant="ghost" />}
-          >
-            <XIcon />
-          </DialogPrimitive.Close>
+          <div className="absolute end-3 top-3">
+            <DialogPrimitive.Close
+              render={
+                <IconButton
+                  icon={<XIcon />}
+                  label={gt("Close", { $context: "button, closes the dialog" })}
+                  title=""
+                />
+              }
+            />
+          </div>
         )}
       </DialogPrimitive.Popup>
     ),
@@ -191,7 +196,7 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       className={cn(
-        "flex flex-col gap-2 p-6 in-[[data-slot=dialog-popup]:has([data-slot=dialog-panel])]:pb-3 max-sm:pb-4",
+        "flex flex-col gap-1 px-5 pt-4 pb-5 in-[[data-slot=dialog-popup]:has([data-slot=dialog-panel])]:pb-3 max-sm:pb-4",
         className,
       )}
       data-slot="dialog-header"
@@ -202,7 +207,7 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
 
 function DialogFooter({
   className,
-  variant = "default",
+  variant: _variant = "default",
   ...props
 }: React.ComponentProps<"div"> & {
   variant?: "default" | "bare";
@@ -210,9 +215,7 @@ function DialogFooter({
   return (
     <div
       className={cn(
-        "flex flex-col-reverse gap-2 px-6 sm:flex-row sm:justify-end sm:rounded-b-[calc(var(--radius-2xl)-1px)]",
-        variant === "default" && "border-t bg-muted/72 py-4",
-        variant === "bare" && "py-4",
+        "flex flex-col-reverse gap-2 p-4 in-[[data-slot=dialog-popup]:not(:has([data-slot=dialog-panel]))]:pt-0 sm:flex-row sm:justify-end",
         className,
       )}
       data-slot="dialog-footer"
@@ -224,7 +227,10 @@ function DialogFooter({
 function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
   return (
     <DialogPrimitive.Title
-      className={cn("wrap-anywhere font-semibold text-xl leading-snug", className)}
+      className={cn(
+        "wrap-anywhere font-medium text-[15px] leading-[22px] tracking-[-0.005em]",
+        className,
+      )}
       data-slot="dialog-title"
       {...props}
     />
@@ -234,7 +240,7 @@ function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
 function DialogDescription({ className, ...props }: DialogPrimitive.Description.Props) {
   return (
     <DialogPrimitive.Description
-      className={cn("text-muted-foreground text-sm", className)}
+      className={cn("text-muted-foreground text-[13px] leading-5", className)}
       data-slot="dialog-description"
       {...props}
     />
@@ -250,7 +256,7 @@ function DialogPanel({
     <ScrollArea scrollFade={scrollFade}>
       <div
         className={cn(
-          "space-y-4 p-6 in-[[data-slot=dialog-popup]:has([data-slot=dialog-header])]:pt-1 in-[[data-slot=dialog-popup]:has([data-slot=dialog-footer]:not(.border-t))]:pb-1",
+          "space-y-4 p-5 in-[[data-slot=dialog-popup]:has([data-slot=dialog-header])]:pt-0 in-[[data-slot=dialog-popup]:has([data-slot=dialog-footer]:not(.border-t))]:pb-1",
           className,
         )}
         data-slot="dialog-panel"
