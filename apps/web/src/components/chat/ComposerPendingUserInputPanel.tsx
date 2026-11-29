@@ -9,7 +9,7 @@ import type { PendingUserInputDraftAnswer } from "@desk/client-runtime/state/pen
 import { derivePendingUserInputProgress } from "../../pendingUserInput";
 import { CheckboxMark } from "../ui/checkbox";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "../ui/collapsible";
-import { Kbd } from "../ui/kbd";
+import { Kbd } from "~/components/ui/kbd-clean";
 import { cn } from "~/lib/utils";
 import { isInSideChatPane } from "~/lib/sideChatPane";
 import { ComposerBanner } from "./ComposerBanner";
