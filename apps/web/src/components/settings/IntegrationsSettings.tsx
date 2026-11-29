@@ -74,6 +74,7 @@ import {
   MenuSeparator,
   MenuTrigger,
 } from "../ui/menu";
+import { DropdownMenu } from "../ui/dropdown-menu-clean";
 import { readLocalApi } from "~/localApi";
 
 import { toastManager } from "../ui/toast";
@@ -86,7 +87,6 @@ import {
   AlertDialogPopup,
   AlertDialogTitle,
 } from "../ui/alert-dialog";
-import { Button as DeskButton } from "../ui/button";
 import { Button } from "../ui/button-clean";
 import { IconButton } from "../ui/icon-button-clean";
 import { DraftInput } from "../ui/draft-input";
@@ -1472,63 +1472,62 @@ function BrowserProfilesSetting({ disabled }: { readonly disabled: boolean }) {
                   </span>
                 ) : null}
               </span>
-              <Menu>
-                <MenuTrigger
-                  render={
-                    <DeskButton
-                      size="icon-xs"
-                      variant="ghost-muted"
-                      disabled={profileWritesDisabled || importInFlight}
-                      aria-label={gt("{name} options", { name: profile.name })}
-                    />
-                  }
-                >
-                  <MoreVertical />
-                </MenuTrigger>
-                <MenuPopup align="end">
-                  <MenuItem
-                    disabled={!settingsHydrated || isDefault || defaultProfileReadOnly}
-                    onClick={() => {
+              <DropdownMenu
+                align="end"
+                items={[
+                  {
+                    label: gt("Set as default"),
+                    disabled: !settingsHydrated || isDefault || defaultProfileReadOnly,
+                    onSelect: () => {
                       if (settingsHydrated) {
                         updateDefaultProfile({ browserDefaultProfileId: profile.id });
                       }
-                    }}
-                  >
-                    <T>Set as default</T>
-                  </MenuItem>
-                  <MenuItem
-                    disabled={!settingsHydrated || !removalAvailable}
-                    onClick={() => {
+                    },
+                  },
+                  {
+                    label: gt("Clear cookies and cache"),
+                    disabled: !settingsHydrated || !removalAvailable,
+                    onSelect: () => {
                       if (serverProfileData.environmentIds.length > 0) {
                         setProfilePendingClear(profile);
                       } else clearProfileData(profile.id, profile.name);
-                    }}
-                  >
-                    <T>Clear cookies and cache</T>
-                  </MenuItem>
-                  {builtIn ? null : (
-                    <MenuItem
-                      variant="destructive"
-                      disabled={!settingsHydrated || !removalAvailable}
-                      onClick={() => {
-                        if (settingsHydrated) setProfilePendingRemoval(profile);
-                      }}
-                    >
-                      <T>Remove profile and data</T>
-                    </MenuItem>
-                  )}
-                  {!removalAvailable ? (
-                    <>
-                      <MenuSeparator />
-                      <MenuItem disabled>
-                        {environmentsReady
-                          ? gt("Connect to an environment to clear profile data")
-                          : gt("Checking environments…")}
-                      </MenuItem>
-                    </>
-                  ) : null}
-                </MenuPopup>
-              </Menu>
+                    },
+                  },
+                  ...(builtIn
+                    ? []
+                    : [
+                        {
+                          label: gt("Remove profile and data"),
+                          danger: true,
+                          disabled: !settingsHydrated || !removalAvailable,
+                          onSelect: () => {
+                            if (settingsHydrated) setProfilePendingRemoval(profile);
+                          },
+                        },
+                      ]),
+                  ...(removalAvailable
+                    ? []
+                    : [
+                        {
+                          label: environmentsReady
+                            ? gt("Connect to an environment to clear profile data")
+                            : gt("Checking environments…"),
+                          divider: true,
+                          disabled: true,
+                        },
+                      ]),
+                ]}
+                // oxlint-disable-next-line react/no-unstable-nested-components -- DropdownMenu calls trigger as a render function.
+                trigger={({ triggerProps }) => (
+                  <IconButton
+                    {...triggerProps}
+                    size="sm"
+                    disabled={profileWritesDisabled || importInFlight}
+                    label={gt("{name} options", { name: profile.name })}
+                    icon={<MoreVertical />}
+                  />
+                )}
+              />
             </div>
           );
         })}

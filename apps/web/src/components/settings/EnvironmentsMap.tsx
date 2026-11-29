@@ -74,6 +74,7 @@ import { Button } from "../ui/button-clean";
 import { IconButton } from "../ui/icon-button-clean";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../ui/menu";
+import { DropdownMenu } from "../ui/dropdown-menu-clean";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
 import {
   buildFleetGraph,
@@ -1266,22 +1267,19 @@ function CodeOnlyNotice({
         {needsCodeText(machines.length, gt)}
       </p>
       {/* Linking through an environment that already reaches these machines would be offered here. */}
-      <Menu>
-        <MenuTrigger
-          render={
-            <Button variant="secondary" size="sm">
-              {gt("Link one with a code…")}
-            </Button>
-          }
-        />
-        <MenuPopup align="end">
-          {machines.map((machine) => (
-            <MenuItem key={machine.id} onClick={() => onLinkOne(dropped.sourceId, machine.id)}>
-              {machine.label}
-            </MenuItem>
-          ))}
-        </MenuPopup>
-      </Menu>
+      <DropdownMenu
+        align="end"
+        items={machines.map((machine) => ({
+          label: machine.label,
+          onSelect: () => onLinkOne(dropped.sourceId, machine.id),
+        }))}
+        // oxlint-disable-next-line react/no-unstable-nested-components -- DropdownMenu calls trigger as a render function.
+        trigger={({ triggerProps }) => (
+          <Button {...triggerProps} variant="secondary" size="sm">
+            {gt("Link one with a code…")}
+          </Button>
+        )}
+      />
       <IconButton onClick={onDismiss} size="sm" label={gt("Dismiss")} icon={<XIcon />} />
     </div>
   );

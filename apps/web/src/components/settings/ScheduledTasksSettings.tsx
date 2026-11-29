@@ -113,7 +113,7 @@ import {
   type WorkspaceMode,
 } from "./scheduledTasksSettings.logic";
 import { Label } from "../ui/label";
-import { Menu, MenuTrigger, MenuPopup, MenuItem, MenuSeparator } from "../ui/menu";
+import { DropdownMenu } from "../ui/dropdown-menu-clean";
 import { ToggleGroup, Toggle } from "../ui/toggle-group";
 import { SegmentedControl } from "../ui/segmented-control-clean";
 import { EmptyState } from "../ui/empty-state-clean";
@@ -122,7 +122,6 @@ import { ProviderModelPicker } from "../chat/ProviderModelPicker";
 import { TraitsPicker } from "../chat/TraitsPicker";
 import { createModelSelection } from "@desk/shared/model";
 import { Badge, type BadgeTone } from "../ui/badge-clean";
-import { Button as DeskButton } from "../ui/button";
 import { Button } from "../ui/button-clean";
 import { IconButton } from "../ui/icon-button-clean";
 import {
@@ -890,42 +889,34 @@ function ScheduledTaskRow({
             aria-label={gt("Enable {title}", { title: task.title })}
             onChange={() => void act("toggle")}
           />
-          <Menu>
-            <MenuTrigger
-              render={
-                <DeskButton
-                  size="icon-sm"
-                  variant="ghost"
-                  disabled={busy || !canOperate}
-                  aria-label={gt("Actions for {title}", { title: task.title })}
-                />
-              }
-            >
-              <MoreHorizontalIcon className="size-4" />
-            </MenuTrigger>
-            <MenuPopup align="end">
-              <MenuItem onClick={onEdit}>
-                <PencilIcon />
-                <T>Edit</T>
-              </MenuItem>
-              {isWebhook ? (
-                <MenuItem onClick={() => setDeliveriesOpen(true)}>
-                  <InboxIcon />
-                  <T>Deliveries</T>
-                </MenuItem>
-              ) : (
-                <MenuItem onClick={() => void act("run")}>
-                  <PlayIcon />
-                  <T>Run now</T>
-                </MenuItem>
-              )}
-              <MenuSeparator />
-              <MenuItem onClick={() => void act("delete")}>
-                <Trash2Icon />
-                Delete
-              </MenuItem>
-            </MenuPopup>
-          </Menu>
+          <DropdownMenu
+            align="end"
+            items={[
+              { label: gt("Edit"), icon: <PencilIcon />, onSelect: onEdit },
+              isWebhook
+                ? {
+                    label: gt("Deliveries"),
+                    icon: <InboxIcon />,
+                    onSelect: () => setDeliveriesOpen(true),
+                  }
+                : { label: gt("Run now"), icon: <PlayIcon />, onSelect: () => void act("run") },
+              {
+                label: gt("Delete"),
+                icon: <Trash2Icon />,
+                divider: true,
+                onSelect: () => void act("delete"),
+              },
+            ]}
+            // oxlint-disable-next-line react/no-unstable-nested-components -- DropdownMenu calls trigger as a render function.
+            trigger={({ triggerProps }) => (
+              <IconButton
+                {...triggerProps}
+                disabled={busy || !canOperate}
+                label={gt("Actions for {title}", { title: task.title })}
+                icon={<MoreHorizontalIcon />}
+              />
+            )}
+          />
           {deliveriesOpen ? (
             <WebhookDeliveriesDialog
               environmentId={environmentId}

@@ -59,7 +59,7 @@ import { IconButton } from "../ui/icon-button-clean";
 import { Input as DeskInput } from "../ui/input";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
 import { Kbd } from "../ui/kbd-clean";
-import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../ui/menu";
+import { DropdownMenu } from "../ui/dropdown-menu-clean";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import {
   Combobox,
@@ -1022,38 +1022,46 @@ function KeybindingRowMenu({
   const canRemove = row.source !== "Default" && !row.isUnassigned;
 
   return (
-    <Menu>
-      <MenuTrigger
-        render={
-          <DeskButton
-            type="button"
-            variant="ghost-muted"
-            size="icon-sm"
-            disabled={isSaving}
-            aria-label={gt("Actions for {command}", { command: commandLabel(row.command, m) })}
-          />
-        }
-      >
-        <EllipsisIcon className="size-3.5" />
-      </MenuTrigger>
-      <MenuPopup align="end">
-        {canReset ? (
-          <MenuItem disabled={isSaving} onClick={() => onReset(row)}>
-            <T>Reset to default</T>
-          </MenuItem>
-        ) : null}
-        {canUnassign ? (
-          <MenuItem variant="destructive" disabled={isSaving} onClick={() => onUnassign(row)}>
-            {gt("Unassign", { $context: "verb, removes the key from a keyboard shortcut" })}
-          </MenuItem>
-        ) : null}
-        {canRemove ? (
-          <MenuItem variant="destructive" disabled={isSaving} onClick={() => onRemove(row)}>
-            {gt("Remove", { $context: "verb, removes a keybinding" })}
-          </MenuItem>
-        ) : null}
-      </MenuPopup>
-    </Menu>
+    <DropdownMenu
+      align="end"
+      items={[
+        ...(canReset
+          ? [{ label: gt("Reset to default"), disabled: isSaving, onSelect: () => onReset(row) }]
+          : []),
+        ...(canUnassign
+          ? [
+              {
+                label: gt("Unassign", {
+                  $context: "verb, removes the key from a keyboard shortcut",
+                }),
+                danger: true,
+                disabled: isSaving,
+                onSelect: () => onUnassign(row),
+              },
+            ]
+          : []),
+        ...(canRemove
+          ? [
+              {
+                label: gt("Remove", { $context: "verb, removes a keybinding" }),
+                danger: true,
+                disabled: isSaving,
+                onSelect: () => onRemove(row),
+              },
+            ]
+          : []),
+      ]}
+      // oxlint-disable-next-line react/no-unstable-nested-components -- DropdownMenu calls trigger as a render function.
+      trigger={({ triggerProps }) => (
+        <IconButton
+          {...triggerProps}
+          type="button"
+          disabled={isSaving}
+          label={gt("Actions for {command}", { command: commandLabel(row.command, m) })}
+          icon={<EllipsisIcon />}
+        />
+      )}
+    />
   );
 }
 

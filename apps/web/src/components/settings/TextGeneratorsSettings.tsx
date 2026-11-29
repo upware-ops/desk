@@ -41,7 +41,6 @@ import {
   AlertDialogPopup,
   AlertDialogTitle,
 } from "../ui/alert-dialog";
-import { Button as DeskButton } from "../ui/button";
 import { Button } from "../ui/button-clean";
 import { RefreshIcon } from "../ui/refresh-icon";
 import { toastManager } from "../ui/toast";
@@ -56,7 +55,8 @@ import {
 } from "../ui/dialog";
 import { Input as DeskInput } from "../ui/input";
 import { TextField } from "../ui/text-field-clean";
-import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../ui/menu";
+import { DropdownMenu } from "../ui/dropdown-menu-clean";
+import { IconButton } from "../ui/icon-button-clean";
 import { Label } from "../ui/label";
 import { Spinner } from "../ui/spinner";
 import { Switch } from "../ui/switch-clean";
@@ -145,33 +145,26 @@ export function TextGeneratorsSettings({
               control={
                 readOnly ? null : (
                   <div className="flex items-center gap-2">
-                    <Menu>
-                      <MenuTrigger
-                        render={
-                          <DeskButton
-                            size="icon-sm"
-                            variant="ghost-muted"
-                            aria-label={gt("More actions for {name}", { name })}
-                          />
-                        }
-                      >
-                        <MoreVertical />
-                      </MenuTrigger>
-                      <MenuPopup align="end">
-                        <MenuItem onClick={() => setEditing({ id, config })}>
-                          <T>Edit</T>
-                        </MenuItem>
-                        <MenuItem
-                          disabled={!config.enabled}
-                          onClick={() => setViewing({ id, config })}
-                        >
-                          <T>Show models</T>
-                        </MenuItem>
-                        <MenuItem variant="destructive" onClick={() => setRemoving(id)}>
-                          <T>Remove</T>
-                        </MenuItem>
-                      </MenuPopup>
-                    </Menu>
+                    <DropdownMenu
+                      align="end"
+                      items={[
+                        { label: gt("Edit"), onSelect: () => setEditing({ id, config }) },
+                        {
+                          label: gt("Show models"),
+                          disabled: !config.enabled,
+                          onSelect: () => setViewing({ id, config }),
+                        },
+                        { label: gt("Remove"), danger: true, onSelect: () => setRemoving(id) },
+                      ]}
+                      // oxlint-disable-next-line react/no-unstable-nested-components -- DropdownMenu calls trigger as a render function.
+                      trigger={({ triggerProps }) => (
+                        <IconButton
+                          {...triggerProps}
+                          label={gt("More actions for {name}", { name })}
+                          icon={<MoreVertical />}
+                        />
+                      )}
+                    />
                     <Switch
                       checked={config.enabled}
                       onChange={({ target: { checked: enabled } }) =>
