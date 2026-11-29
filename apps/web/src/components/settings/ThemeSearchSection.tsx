@@ -28,7 +28,7 @@ import {
 import { Alert, AlertDescription } from "../ui/alert";
 import { Button } from "../ui/button";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
-import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
+import { Select } from "../ui/select-clean";
 import { Spinner } from "../ui/spinner";
 import { msg, T, useGT, useMessages, Var } from "gt-react";
 import { m } from "../../i18n/messages";
@@ -259,7 +259,7 @@ export function ThemeSearchSection({
     themeSearch.setQuery(nextQuery);
   };
 
-  const handleSortChange = (value: OpenVsxThemeSort | null) => {
+  const handleSortChange = (value: string) => {
     const nextSort = SORT_OPTIONS.find((option) => option.value === value)?.value;
     if (!nextSort) return;
     setSortBy(nextSort);
@@ -374,23 +374,17 @@ export function ThemeSearchSection({
                 <T>Sort</T>
               </p>
               <Select
+                size="sm"
+                className="w-40"
+                aria-label={gt("Sort themes")}
                 disabled={installingId !== null}
                 value={sortBy}
-                onValueChange={handleSortChange}
-              >
-                <SelectTrigger size="sm" className="w-40" aria-label={gt("Sort themes")}>
-                  <SelectValue>
-                    {messages(SORT_OPTIONS.find((option) => option.value === sortBy)?.label ?? "")}
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectPopup align="end" alignItemWithTrigger={false}>
-                  {SORT_OPTIONS.map((option) => (
-                    <SelectItem key={option.value} hideIndicator value={option.value}>
-                      {messages(option.label)}
-                    </SelectItem>
-                  ))}
-                </SelectPopup>
-              </Select>
+                options={SORT_OPTIONS.map((option) => ({
+                  value: option.value,
+                  label: messages(option.label),
+                }))}
+                onChange={handleSortChange}
+              />
             </div>
           ) : null}
         </div>

@@ -30,7 +30,7 @@ import {
 import { AdvancedSettings } from "./AdvancedSettings";
 import { CodeFontPreview, PromptFontPreview, TerminalFontPreview } from "./SettingsFontPreviews";
 import { discoverInstalledFonts, FontFamilyPicker, useFontEnumeration } from "./FontFamilyPicker";
-import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
+import { Select } from "../ui/select-clean";
 import { Switch } from "../ui/switch-clean";
 import {
   SettingResetButton,
@@ -540,28 +540,21 @@ function FontFamilySettingsRow({
     <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto @min-[32rem]/settings-row:flex-nowrap">
       <div className="min-w-36 flex-1 sm:w-44 sm:flex-none">{familyControl}</div>
       <Select
+        size="sm"
+        className="w-22 shrink-0"
+        aria-label={size.label}
         value={String(size.value)}
-        onValueChange={(next) => {
-          if (typeof next !== "string") return;
+        options={Array.from({ length: size.max - size.min + 1 }, (_, index) => {
+          const px = size.min + index;
+          return { value: String(px), label: `${px} px` };
+        })}
+        onChange={(next) => {
           const parsed = Number(next);
           if (Number.isInteger(parsed) && parsed >= size.min && parsed <= size.max) {
             size.onChange(parsed);
           }
         }}
-      >
-        <SelectTrigger size="sm" className="w-22 shrink-0" aria-label={size.label}>
-          <SelectValue>{size.value} px</SelectValue>
-        </SelectTrigger>
-        <SelectPopup align="end" alignItemWithTrigger={false}>
-          {Array.from({ length: size.max - size.min + 1 }, (_, index) => size.min + index).map(
-            (px) => (
-              <SelectItem hideIndicator key={px} value={String(px)}>
-                {px} px
-              </SelectItem>
-            ),
-          )}
-        </SelectPopup>
-      </Select>
+      />
     </div>
   );
   return (

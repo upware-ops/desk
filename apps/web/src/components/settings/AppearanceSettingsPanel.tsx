@@ -24,7 +24,7 @@ import { useCustomThemes } from "../../hooks/useCustomThemes";
 import { useEnvironmentIdentificationMode } from "../../hooks/useSettings";
 import { useTheme } from "../../hooks/useTheme";
 import { useScopedSettings, useUpdateScopedSettings } from "./useScopedSettings";
-import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
+import { Select } from "../ui/select-clean";
 import { Switch } from "../ui/switch-clean";
 import { ThemeLibrary } from "./ThemeSettings";
 import {
@@ -114,11 +114,6 @@ export function AppearanceSettingsPanel() {
   const environmentStageVariant = resolveSidebarStageBackdropVariant(environmentStageLabel);
   const environmentIdentificationOptionList =
     environmentIdentificationOptions(environmentStageVariant);
-  const environmentIdentificationLabel = m(
-    environmentIdentificationOptionList.find(
-      ([value]) => value === settings.environmentIdentificationMode,
-    )?.[1] ?? ENVIRONMENT_IDENTIFICATION_LABELS[settings.environmentIdentificationMode],
-  );
   const effectiveEnvironmentIdentificationMode = useEnvironmentIdentificationMode();
   const themeHidesEnvironmentArtwork =
     effectiveEnvironmentIdentificationMode === "pill" &&
@@ -283,21 +278,23 @@ export function AppearanceSettingsPanel() {
           control={
             <div className="w-full sm:w-40">
               <Select
+                size="sm"
+                aria-label={gt("Chat width")}
                 value={settings.chatWidth}
-                onValueChange={(value) => {
+                options={[
+                  {
+                    value: "comfortable",
+                    label: m(CHAT_WIDTH_LABELS.comfortable),
+                    description: gt("Default"),
+                  },
+                  { value: "wide", label: m(CHAT_WIDTH_LABELS.wide) },
+                  { value: "full", label: m(CHAT_WIDTH_LABELS.full) },
+                ]}
+                onChange={(value) => {
                   if (value === "comfortable" || value === "wide" || value === "full")
                     updateSettings({ chatWidth: value });
                 }}
-              >
-                <SelectTrigger size="sm" className="w-full min-w-0" aria-label={gt("Chat width")}>
-                  <SelectValue>{m(CHAT_WIDTH_LABELS[settings.chatWidth])}</SelectValue>
-                </SelectTrigger>
-                <SelectPopup align="end" alignItemWithTrigger={false}>
-                  <SelectItem value="comfortable">{gt("Comfortable (default)")}</SelectItem>
-                  <SelectItem value="wide">{m(CHAT_WIDTH_LABELS.wide)}</SelectItem>
-                  <SelectItem value="full">{m(CHAT_WIDTH_LABELS.full)}</SelectItem>
-                </SelectPopup>
-              </Select>
+              />
             </div>
           }
         />
@@ -319,27 +316,23 @@ export function AppearanceSettingsPanel() {
           control={
             <div className="w-full sm:w-40">
               <Select
+                size="sm"
+                aria-label={gt("HTML preview width")}
                 value={settings.htmlPreviewWidth}
-                onValueChange={(value) => {
+                options={[
+                  {
+                    value: "chat",
+                    label: m(HTML_PREVIEW_WIDTH_LABELS.chat),
+                    description: gt("Default"),
+                  },
+                  { value: "wide", label: m(HTML_PREVIEW_WIDTH_LABELS.wide) },
+                  { value: "full", label: m(HTML_PREVIEW_WIDTH_LABELS.full) },
+                ]}
+                onChange={(value) => {
                   if (value === "chat" || value === "wide" || value === "full")
                     updateSettings({ htmlPreviewWidth: value });
                 }}
-              >
-                <SelectTrigger
-                  size="sm"
-                  className="w-full min-w-0"
-                  aria-label={gt("HTML preview width")}
-                >
-                  <SelectValue>
-                    {m(HTML_PREVIEW_WIDTH_LABELS[settings.htmlPreviewWidth])}
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectPopup align="end" alignItemWithTrigger={false}>
-                  <SelectItem value="chat">{gt("Match chat (default)")}</SelectItem>
-                  <SelectItem value="wide">{m(HTML_PREVIEW_WIDTH_LABELS.wide)}</SelectItem>
-                  <SelectItem value="full">{m(HTML_PREVIEW_WIDTH_LABELS.full)}</SelectItem>
-                </SelectPopup>
-              </Select>
+              />
             </div>
           }
         />
@@ -362,24 +355,22 @@ export function AppearanceSettingsPanel() {
           control={
             <div className="w-full sm:w-40">
               <Select
+                size="sm"
+                aria-label={gt("Effort display")}
                 value={settings.effortDisplay}
-                onValueChange={(value) => {
+                options={[
+                  {
+                    value: "label",
+                    label: m(EFFORT_DISPLAY_LABELS.label),
+                    description: gt("Default"),
+                  },
+                  { value: "bars", label: m(EFFORT_DISPLAY_LABELS.bars) },
+                ]}
+                onChange={(value) => {
                   if (value === "bars" || value === "label")
                     updateSettings({ effortDisplay: value });
                 }}
-              >
-                <SelectTrigger
-                  size="sm"
-                  className="w-full min-w-0"
-                  aria-label={gt("Effort display")}
-                >
-                  <SelectValue>{m(EFFORT_DISPLAY_LABELS[settings.effortDisplay])}</SelectValue>
-                </SelectTrigger>
-                <SelectPopup align="end" alignItemWithTrigger={false}>
-                  <SelectItem value="label">{gt("Word (default)")}</SelectItem>
-                  <SelectItem value="bars">{m(EFFORT_DISPLAY_LABELS.bars)}</SelectItem>
-                </SelectPopup>
-              </Select>
+              />
             </div>
           }
         />
@@ -487,29 +478,24 @@ export function AppearanceSettingsPanel() {
             }
             control={
               <Select
+                size="sm"
+                className="w-full sm:w-40"
+                aria-label={gt("Environment identification")}
                 value={settings.environmentIdentificationMode}
-                onValueChange={(value) => {
+                placeholder={m(
+                  ENVIRONMENT_IDENTIFICATION_LABELS[settings.environmentIdentificationMode],
+                )}
+                options={environmentIdentificationOptionList.map(([value, label]) => ({
+                  value,
+                  label: m(label),
+                }))}
+                onChange={(value) => {
                   const option = environmentIdentificationOptionList.find(
                     ([optionValue]) => optionValue === value,
                   );
                   if (option) updateSettings({ environmentIdentificationMode: option[0] });
                 }}
-              >
-                <SelectTrigger
-                  size="sm"
-                  className="w-full sm:w-40"
-                  aria-label={gt("Environment identification")}
-                >
-                  <SelectValue>{environmentIdentificationLabel}</SelectValue>
-                </SelectTrigger>
-                <SelectPopup align="end" alignItemWithTrigger={false}>
-                  {environmentIdentificationOptionList.map(([value, label]) => (
-                    <SelectItem hideIndicator key={value} value={value}>
-                      {m(label)}
-                    </SelectItem>
-                  ))}
-                </SelectPopup>
-              </Select>
+              />
             }
           />
           <SettingsRow

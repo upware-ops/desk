@@ -3,7 +3,6 @@ import { m as resolveMessage } from "~/i18n/messages";
 import { useAtomValue } from "@effect/atom-react";
 import { NotificationSettings } from "./NotificationSettings";
 import { PRIVACY_POLICY_URL } from "../../legalLinks";
-import { CheckIcon } from "lucide-react";
 import { msg, T, useGT, useMessages } from "gt-react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useRef, useState } from "react";
@@ -33,7 +32,7 @@ import { createModelSelection, pickModelSelection } from "@desk/shared/model";
 import { resolvePastedPath } from "@desk/shared/path";
 import * as Equal from "effect/Equal";
 import * as Schema from "effect/Schema";
-import { APP_VERSION, HOSTED_APP_CHANNEL, HOSTED_APP_CHANNEL_LABEL } from "../../branding";
+import { APP_VERSION, HOSTED_APP_CHANNEL } from "../../branding";
 import { AboutVersionTitle } from "./AboutVersionTitle";
 import { CliCommandSettingsRow } from "./CliCommandSettingsRow";
 import { MobileAppSettingsRow } from "./MobileAppSettingsRow";
@@ -87,7 +86,7 @@ import { EMPTY_SERVER_PROVIDERS } from "../../state/server";
 import { Button } from "../ui/button";
 import { DraftInput } from "../ui/draft-input";
 import { Input } from "../ui/input";
-import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
+import { Select } from "../ui/select-clean";
 import { Switch } from "../ui/switch-clean";
 import { ScopedSwitch } from "./ScopedSwitch";
 import { stackedThreadToast, toastManager } from "../ui/toast";
@@ -407,34 +406,25 @@ function AboutVersionSection() {
           managed={updatesDenial}
           control={
             <Select
+              size="sm"
+              className="w-full sm:w-40"
+              aria-label={gt("Update track")}
+              disabled={switchChannel !== null || updateRun !== null}
               value={selectedUpdateChannel}
-              onValueChange={(value) => {
+              options={[
+                { value: "latest", label: channelSwitchLabel("latest", messages) },
+                {
+                  value: "nightly",
+                  label: channelSwitchLabel("nightly", messages),
+                  disabled: nightlyDeniedBy !== undefined && selectedUpdateChannel !== "nightly",
+                },
+              ]}
+              onChange={(value) => {
                 if (value !== selectedUpdateChannel) {
                   setSwitchChannel(value as DesktopUpdateChannel);
                 }
               }}
-            >
-              <SelectTrigger
-                size="sm"
-                className="w-full sm:w-40"
-                aria-label={gt("Update track")}
-                disabled={switchChannel !== null || updateRun !== null}
-              >
-                <SelectValue>{channelSwitchLabel(selectedUpdateChannel, messages)}</SelectValue>
-              </SelectTrigger>
-              <SelectPopup align="end" alignItemWithTrigger={false}>
-                <SelectItem hideIndicator value="latest">
-                  <T>Stable</T>
-                </SelectItem>
-                <SelectItem
-                  hideIndicator
-                  value="nightly"
-                  disabled={nightlyDeniedBy !== undefined && selectedUpdateChannel !== "nightly"}
-                >
-                  <T>Nightly</T>
-                </SelectItem>
-              </SelectPopup>
-            </Select>
+            />
           }
         />
       ) : selectedHostedAppChannel ? (
@@ -443,26 +433,21 @@ function AboutVersionSection() {
           description={gt("Switches the hosted app release channel.")}
           control={
             <Select
+              size="sm"
+              className="w-full sm:w-40"
+              aria-label={gt("Update track")}
               value={selectedHostedAppChannel}
-              onValueChange={(value) => {
+              options={[
+                { value: "latest", label: gt("Latest") },
+                { value: "nightly", label: gt("Nightly") },
+              ]}
+              onChange={(value) => {
                 if (value === selectedHostedAppChannel) return;
                 window.location.assign(
                   buildHostedChannelSelectionUrl({ channel: value as HostedAppChannel }),
                 );
               }}
-            >
-              <SelectTrigger size="sm" className="w-full sm:w-40" aria-label={gt("Update track")}>
-                <SelectValue>{HOSTED_APP_CHANNEL_LABEL}</SelectValue>
-              </SelectTrigger>
-              <SelectPopup align="end" alignItemWithTrigger={false}>
-                <SelectItem hideIndicator value="latest">
-                  <T>Latest</T>
-                </SelectItem>
-                <SelectItem hideIndicator value="nightly">
-                  <T>Nightly</T>
-                </SelectItem>
-              </SelectPopup>
-            </Select>
+            />
           }
         />
       ) : null}
@@ -931,26 +916,20 @@ export function GeneralSettingsPanel() {
           }
           control={
             <Select
+              size="sm"
+              className="w-full sm:w-44"
+              aria-label={gt("Project order")}
               value={settings.sidebarProjectSortOrder}
-              onValueChange={(value) => {
+              options={SidebarProjectSortOrder.literals.map((sortOrder) => ({
+                value: sortOrder,
+                label: m(SIDEBAR_PROJECT_SORT_ORDER_LABELS[sortOrder]),
+              }))}
+              onChange={(value) => {
                 if (isSidebarProjectSortOrder(value)) {
                   updateSettings({ sidebarProjectSortOrder: value });
                 }
               }}
-            >
-              <SelectTrigger size="sm" className="w-full sm:w-44" aria-label={gt("Project order")}>
-                <SelectValue>
-                  {m(SIDEBAR_PROJECT_SORT_ORDER_LABELS[settings.sidebarProjectSortOrder])}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectPopup align="end" alignItemWithTrigger={false}>
-                {SidebarProjectSortOrder.literals.map((sortOrder) => (
-                  <SelectItem hideIndicator key={sortOrder} value={sortOrder}>
-                    {m(SIDEBAR_PROJECT_SORT_ORDER_LABELS[sortOrder])}
-                  </SelectItem>
-                ))}
-              </SelectPopup>
-            </Select>
+            />
           }
         />
         <SettingsRow
@@ -1105,30 +1084,20 @@ export function GeneralSettingsPanel() {
             }
             control={
               <Select
+                size="sm"
+                className="w-full sm:w-40"
+                aria-label={gt("Quit shortcut behavior")}
                 value={settings.confirmQuit}
-                onValueChange={(value) => {
+                options={Object.entries(QUIT_CONFIRMATION_MODE_LABELS).map(([value, label]) => ({
+                  value,
+                  label: m(label),
+                }))}
+                onChange={(value) => {
                   if (value === "direct" || value === "hold" || value === "double-click") {
                     updateSettings({ confirmQuit: value });
                   }
                 }}
-              >
-                <SelectTrigger
-                  size="sm"
-                  className="w-full sm:w-40"
-                  aria-label={gt("Quit shortcut behavior")}
-                >
-                  <SelectValue>
-                    {m(QUIT_CONFIRMATION_MODE_LABELS[settings.confirmQuit])}
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectPopup align="end" alignItemWithTrigger={false}>
-                  {Object.entries(QUIT_CONFIRMATION_MODE_LABELS).map(([value, label]) => (
-                    <SelectItem hideIndicator key={value} value={value}>
-                      {m(label)}
-                    </SelectItem>
-                  ))}
-                </SelectPopup>
-              </Select>
+              />
             }
           />
         ) : null}
@@ -1152,31 +1121,23 @@ export function GeneralSettingsPanel() {
           }
           control={
             <Select
+              size="sm"
+              className="w-full sm:w-40"
+              aria-label={gt("Language")}
               value={languageValue}
-              onValueChange={(value) => {
+              options={[
+                { value: SYSTEM_LANGUAGE, label: m(TIMESTAMP_FORMAT_LABELS.locale) },
+                ...SUPPORTED_LOCALES.map((locale) => ({
+                  value: locale,
+                  label: nativeLanguageName(locale),
+                })),
+              ]}
+              onChange={(value) => {
                 if (value) {
                   updateSettings({ language: value });
                 }
               }}
-            >
-              <SelectTrigger size="sm" className="w-full sm:w-40" aria-label={gt("Language")}>
-                <SelectValue>
-                  {languageValue === SYSTEM_LANGUAGE
-                    ? m(TIMESTAMP_FORMAT_LABELS.locale)
-                    : nativeLanguageName(languageValue)}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectPopup align="end" alignItemWithTrigger={false}>
-                <SelectItem hideIndicator value={SYSTEM_LANGUAGE}>
-                  {m(TIMESTAMP_FORMAT_LABELS.locale)}
-                </SelectItem>
-                {SUPPORTED_LOCALES.map((locale) => (
-                  <SelectItem hideIndicator key={locale} value={locale}>
-                    {nativeLanguageName(locale)}
-                  </SelectItem>
-                ))}
-              </SelectPopup>
-            </Select>
+            />
           }
         />
         <SettingsRow
@@ -1196,32 +1157,21 @@ export function GeneralSettingsPanel() {
           }
           control={
             <Select
+              size="sm"
+              className="w-full sm:w-40"
+              aria-label={gt("Timestamp format")}
               value={settings.timestampFormat}
-              onValueChange={(value) => {
+              options={[
+                { value: "locale", label: m(TIMESTAMP_FORMAT_LABELS.locale) },
+                { value: "12-hour", label: m(TIMESTAMP_FORMAT_LABELS["12-hour"]) },
+                { value: "24-hour", label: m(TIMESTAMP_FORMAT_LABELS["24-hour"]) },
+              ]}
+              onChange={(value) => {
                 if (value === "locale" || value === "12-hour" || value === "24-hour") {
                   updateSettings({ timestampFormat: value });
                 }
               }}
-            >
-              <SelectTrigger
-                size="sm"
-                className="w-full sm:w-40"
-                aria-label={gt("Timestamp format")}
-              >
-                <SelectValue>{m(TIMESTAMP_FORMAT_LABELS[settings.timestampFormat])}</SelectValue>
-              </SelectTrigger>
-              <SelectPopup align="end" alignItemWithTrigger={false}>
-                <SelectItem hideIndicator value="locale">
-                  {m(TIMESTAMP_FORMAT_LABELS.locale)}
-                </SelectItem>
-                <SelectItem hideIndicator value="12-hour">
-                  {m(TIMESTAMP_FORMAT_LABELS["12-hour"])}
-                </SelectItem>
-                <SelectItem hideIndicator value="24-hour">
-                  {m(TIMESTAMP_FORMAT_LABELS["24-hour"])}
-                </SelectItem>
-              </SelectPopup>
-            </Select>
+            />
           }
         />
       </SettingsSection>
@@ -1288,35 +1238,16 @@ export function ChatSettingsPanel() {
           }
           control={
             <Select
+              size="sm"
+              className="w-auto min-w-0 max-w-full"
+              aria-label={gt("Send shortcut")}
               value={settings.sendShortcut}
-              onValueChange={(value) => {
+              options={sendShortcutOptions.map(({ value, label }) => ({ value, label }))}
+              onChange={(value) => {
                 const option = sendShortcutOptions.find((option) => option.value === value);
                 if (option) updateSettings({ sendShortcut: option.value });
               }}
-            >
-              <SelectTrigger
-                size="sm"
-                className="w-auto min-w-0 max-w-full"
-                aria-label={gt("Send shortcut")}
-              >
-                <SelectValue>
-                  {
-                    sendShortcutOptions.find((option) => option.value === settings.sendShortcut)
-                      ?.label
-                  }
-                </SelectValue>
-              </SelectTrigger>
-              <SelectPopup align="end" alignItemWithTrigger={false}>
-                {sendShortcutOptions.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
-                    <span className="flex items-center justify-between gap-4">
-                      {option.label}
-                      {settings.sendShortcut === option.value && <CheckIcon aria-hidden="true" />}
-                    </span>
-                  </SelectItem>
-                ))}
-              </SelectPopup>
-            </Select>
+            />
           }
         />
         <AdvancedSettings targetIds={[setting("skills-in-slash-menu").id]}>
@@ -1383,31 +1314,20 @@ export function ChatSettingsPanel() {
           }
           control={
             <Select
+              size="sm"
+              className="w-auto min-w-0"
+              aria-label={gt("Follow-up behavior")}
               value={settings.followUpBehavior}
-              onValueChange={(value) => {
+              options={[
+                { value: "queue", label: gt("Queue") },
+                { value: "steer", label: gt("Steer") },
+              ]}
+              onChange={(value) => {
                 if (value === "queue" || value === "steer") {
                   updateSettings({ followUpBehavior: value });
                 }
               }}
-            >
-              <SelectTrigger
-                size="sm"
-                className="w-auto min-w-0"
-                aria-label={gt("Follow-up behavior")}
-              >
-                <SelectValue>
-                  {settings.followUpBehavior === "queue" ? gt("Queue") : gt("Steer")}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectPopup align="end" alignItemWithTrigger={false}>
-                <SelectItem value="queue">
-                  <T>Queue</T>
-                </SelectItem>
-                <SelectItem value="steer">
-                  <T>Steer</T>
-                </SelectItem>
-              </SelectPopup>
-            </Select>
+            />
           }
         />
       </SettingsSection>
@@ -1440,31 +1360,20 @@ export function ChatSettingsPanel() {
           }
           control={
             <Select
+              size="sm"
+              className="w-auto min-w-0"
+              aria-label={gt("Open subagents and side chats in")}
               value={settings.sideThreadOpenTarget}
-              onValueChange={(value) => {
+              options={[
+                { value: "panel", label: gt("Side panel") },
+                { value: "main", label: gt("Main view") },
+              ]}
+              onChange={(value) => {
                 if (value === "panel" || value === "main") {
                   updateSettings({ sideThreadOpenTarget: value });
                 }
               }}
-            >
-              <SelectTrigger
-                size="sm"
-                className="w-auto min-w-0"
-                aria-label={gt("Open subagents and side chats in")}
-              >
-                <SelectValue>
-                  {settings.sideThreadOpenTarget === "panel" ? gt("Side panel") : gt("Main view")}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectPopup align="end" alignItemWithTrigger={false}>
-                <SelectItem value="panel">
-                  <T>Side panel</T>
-                </SelectItem>
-                <SelectItem value="main">
-                  <T>Main view</T>
-                </SelectItem>
-              </SelectPopup>
-            </Select>
+            />
           }
         />
       </SettingsSection>
@@ -1514,24 +1423,18 @@ function ToolCallVisibilityRow() {
       }
       control={
         <Select
+          size="sm"
+          className="w-full sm:w-40"
+          aria-label={gt("Tool calls in chat")}
           value={settings.toolCallVisibility}
-          onValueChange={(value) => {
+          options={ToolCallVisibility.literals.map((value) => ({
+            value,
+            label: messages(TOOL_CALL_VISIBILITY_LABELS[value]),
+          }))}
+          onChange={(value) => {
             if (isToolCallVisibility(value)) updateSettings({ toolCallVisibility: value });
           }}
-        >
-          <SelectTrigger size="sm" className="w-full sm:w-40" aria-label={gt("Tool calls in chat")}>
-            <SelectValue>
-              {messages(TOOL_CALL_VISIBILITY_LABELS[settings.toolCallVisibility])}
-            </SelectValue>
-          </SelectTrigger>
-          <SelectPopup align="end" alignItemWithTrigger={false}>
-            {ToolCallVisibility.literals.map((value) => (
-              <SelectItem key={value} value={value}>
-                {messages(TOOL_CALL_VISIBILITY_LABELS[value])}
-              </SelectItem>
-            ))}
-          </SelectPopup>
-        </Select>
+        />
       }
     />
   );
@@ -1572,30 +1475,20 @@ function ScreenReaderAnnouncementsRow() {
       }
       control={
         <Select
+          size="sm"
+          className="w-full sm:w-48"
+          aria-label={gt("Screen reader announcements")}
           value={settings.screenReaderAnnouncements}
-          onValueChange={(value) => {
+          options={ScreenReaderAnnouncements.literals.map((value) => ({
+            value,
+            label: messages(SCREEN_READER_ANNOUNCEMENTS_LABELS[value]),
+          }))}
+          onChange={(value) => {
             if (isScreenReaderAnnouncements(value)) {
               updateSettings({ screenReaderAnnouncements: value });
             }
           }}
-        >
-          <SelectTrigger
-            size="sm"
-            className="w-full sm:w-48"
-            aria-label={gt("Screen reader announcements")}
-          >
-            <SelectValue>
-              {messages(SCREEN_READER_ANNOUNCEMENTS_LABELS[settings.screenReaderAnnouncements])}
-            </SelectValue>
-          </SelectTrigger>
-          <SelectPopup align="end" alignItemWithTrigger={false}>
-            {ScreenReaderAnnouncements.literals.map((value) => (
-              <SelectItem key={value} value={value}>
-                {messages(SCREEN_READER_ANNOUNCEMENTS_LABELS[value])}
-              </SelectItem>
-            ))}
-          </SelectPopup>
-        </Select>
+        />
       }
     />
   );
@@ -1642,6 +1535,19 @@ function DiffColorsSettingsRow() {
   const gt = useGT();
   const settings = useScopedSettings();
   const updateSettings = useUpdateScopedSettings();
+  const swatch = (
+    <span
+      aria-hidden="true"
+      className={
+        settings.diffColorScheme === "blue-orange"
+          ? "flex shrink-0 flex-row-reverse gap-1"
+          : "flex shrink-0 gap-1"
+      }
+    >
+      <span className="size-2 rounded-full bg-diff-deletion" />
+      <span className="size-2 rounded-full bg-diff-addition" />
+    </span>
+  );
   return (
     <SettingsRow
       {...setting("diff-color-scheme")}
@@ -1659,39 +1565,27 @@ function DiffColorsSettingsRow() {
       control={
         <div className="w-full sm:w-40">
           <Select
+            size="sm"
+            aria-label={gt("Diff colors")}
             value={settings.diffColorScheme}
-            onValueChange={(value) => {
+            options={[
+              {
+                value: "red-green",
+                label: gt("Red & green"),
+                description: gt("Default"),
+                icon: settings.diffColorScheme === "red-green" ? swatch : undefined,
+              },
+              {
+                value: "blue-orange",
+                label: gt("Blue & orange"),
+                icon: settings.diffColorScheme === "blue-orange" ? swatch : undefined,
+              },
+            ]}
+            onChange={(value) => {
               if (value === "red-green" || value === "blue-orange")
                 updateSettings({ diffColorScheme: value });
             }}
-          >
-            <SelectTrigger size="sm" className="w-full min-w-0" aria-label={gt("Diff colors")}>
-              <span
-                aria-hidden="true"
-                className={
-                  settings.diffColorScheme === "blue-orange"
-                    ? "flex shrink-0 flex-row-reverse gap-1"
-                    : "flex shrink-0 gap-1"
-                }
-              >
-                <span className="size-2 rounded-full bg-diff-deletion" />
-                <span className="size-2 rounded-full bg-diff-addition" />
-              </span>
-              <SelectValue>
-                {settings.diffColorScheme === "blue-orange"
-                  ? gt("Blue & orange")
-                  : gt("Red & green")}
-              </SelectValue>
-            </SelectTrigger>
-            <SelectPopup align="end" alignItemWithTrigger={false}>
-              <SelectItem value="red-green">
-                <T>Red & green (default)</T>
-              </SelectItem>
-              <SelectItem value="blue-orange">
-                <T>Blue & orange</T>
-              </SelectItem>
-            </SelectPopup>
-          </Select>
+          />
         </div>
       }
     />
@@ -1723,25 +1617,20 @@ export function DiffsSettingsPanel() {
           }
           control={
             <Select
+              size="sm"
+              className="w-full sm:w-40"
+              aria-label={gt("Diff layout")}
               value={settings.diffLayout}
-              onValueChange={(value) => {
+              options={[
+                { value: "stacked", label: messages(DIFF_LAYOUT_LABELS.stacked) },
+                { value: "split", label: messages(DIFF_LAYOUT_LABELS.split) },
+              ]}
+              onChange={(value) => {
                 if (value === "stacked" || value === "split") {
                   updateSettings({ diffLayout: value });
                 }
               }}
-            >
-              <SelectTrigger size="sm" className="w-full sm:w-40" aria-label={gt("Diff layout")}>
-                <SelectValue>{messages(DIFF_LAYOUT_LABELS[settings.diffLayout])}</SelectValue>
-              </SelectTrigger>
-              <SelectPopup align="end" alignItemWithTrigger={false}>
-                <SelectItem hideIndicator value="stacked">
-                  {messages(DIFF_LAYOUT_LABELS.stacked)}
-                </SelectItem>
-                <SelectItem hideIndicator value="split">
-                  {messages(DIFF_LAYOUT_LABELS.split)}
-                </SelectItem>
-              </SelectPopup>
-            </Select>
+            />
           }
         />
         <SettingsRow
@@ -1788,31 +1677,20 @@ export function DiffsSettingsPanel() {
           }
           control={
             <Select
+              size="sm"
+              className="w-full sm:w-40"
+              aria-label={gt("Default diff file state")}
               value={settings.diffFilesCollapsed ? "collapsed" : "expanded"}
-              onValueChange={(value) => {
+              options={[
+                { value: "expanded", label: gt("Expanded") },
+                { value: "collapsed", label: gt("Collapsed") },
+              ]}
+              onChange={(value) => {
                 if (value === "expanded" || value === "collapsed") {
                   updateSettings({ diffFilesCollapsed: value === "collapsed" });
                 }
               }}
-            >
-              <SelectTrigger
-                size="sm"
-                className="w-full sm:w-40"
-                aria-label={gt("Default diff file state")}
-              >
-                <SelectValue>
-                  {settings.diffFilesCollapsed ? gt("Collapsed") : gt("Expanded")}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectPopup align="end" alignItemWithTrigger={false}>
-                <SelectItem hideIndicator value="expanded">
-                  <T>Expanded</T>
-                </SelectItem>
-                <SelectItem hideIndicator value="collapsed">
-                  <T>Collapsed</T>
-                </SelectItem>
-              </SelectPopup>
-            </Select>
+            />
           }
         />
         <DiffColorsSettingsRow />
@@ -1893,41 +1771,22 @@ function ScopedCompactIdleThreadsRow() {
       }
       control={
         <Select
+          size="sm"
+          className="w-full sm:w-56"
+          aria-label={gt("Compact idle threads")}
           value={idleCompaction.mixed ? null : globalIdleCompaction(settings)}
-          onValueChange={(value) => {
+          placeholder={gt("Mixed")}
+          options={IDLE_COMPACTION_MODES.map((mode) => ({
+            value: mode.value,
+            label: messages(IDLE_COMPACTION_MODE_LABELS[mode.value]),
+            // A server from before modes has only the on/off switch, so it cannot store "Never".
+            disabled: mode.value === "off" && !idleCompaction.neverAvailable,
+          }))}
+          onChange={(value) => {
             const mode = IDLE_COMPACTION_MODES.find((candidate) => candidate.value === value);
             if (mode) updateSettings({ idleCompaction: mode.value });
           }}
-        >
-          <SelectTrigger
-            size="sm"
-            className="w-full sm:w-56"
-            aria-label={gt("Compact idle threads")}
-          >
-            <SelectValue>
-              {(value: string | null) =>
-                value === null
-                  ? gt("Mixed")
-                  : IDLE_COMPACTION_MODES.some((mode) => mode.value === value)
-                    ? messages(IDLE_COMPACTION_MODE_LABELS[value as IdleCompactionMode])
-                    : undefined
-              }
-            </SelectValue>
-          </SelectTrigger>
-          <SelectPopup align="end" alignItemWithTrigger={false}>
-            {IDLE_COMPACTION_MODES.map((mode) => (
-              <SelectItem
-                hideIndicator
-                key={mode.value}
-                value={mode.value}
-                // A server from before modes has only the on/off switch, so it cannot store "Never".
-                disabled={mode.value === "off" && !idleCompaction.neverAvailable}
-              >
-                {messages(IDLE_COMPACTION_MODE_LABELS[mode.value])}
-              </SelectItem>
-            ))}
-          </SelectPopup>
-        </Select>
+        />
       }
     />
   );
@@ -2342,33 +2201,21 @@ export function ThreadsSettingsPanel() {
             }
             control={
               <Select
+                size="sm"
+                className="w-full sm:w-56"
+                aria-label={gt("Response streaming")}
                 value={mixedResponseStreamingMode ? null : settings.responseStreamingMode}
-                onValueChange={(value) => {
+                placeholder={gt("Mixed")}
+                options={[
+                  { value: "turn", label: messages(RESPONSE_STREAMING_MODE_LABELS.turn) },
+                  { value: "paragraph", label: messages(RESPONSE_STREAMING_MODE_LABELS.paragraph) },
+                ]}
+                onChange={(value) => {
                   if (value === "turn" || value === "paragraph") {
                     updateSettings({ responseStreamingMode: value });
                   }
                 }}
-              >
-                <SelectTrigger
-                  size="sm"
-                  className="w-full sm:w-56"
-                  aria-label={gt("Response streaming")}
-                >
-                  <SelectValue>
-                    {(value: ResponseStreamingMode | null) =>
-                      value === null ? gt("Mixed") : messages(RESPONSE_STREAMING_MODE_LABELS[value])
-                    }
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectPopup align="end" alignItemWithTrigger={false}>
-                  <SelectItem hideIndicator value="turn">
-                    {messages(RESPONSE_STREAMING_MODE_LABELS.turn)}
-                  </SelectItem>
-                  <SelectItem hideIndicator value="paragraph">
-                    {messages(RESPONSE_STREAMING_MODE_LABELS.paragraph)}
-                  </SelectItem>
-                </SelectPopup>
-              </Select>
+              />
             }
           />
         </AdvancedSettings>
