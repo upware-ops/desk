@@ -1,6 +1,6 @@
 import type { DesktopPreviewColorScheme } from "@desk/contracts";
 import { msg, useGT, useMessages } from "gt-react";
-import { Minus, MoreVertical, Plus as PlusIcon, RotateCcw } from "lucide-react";
+import { MoreVertical } from "lucide-react";
 
 import { DropdownMenu, type DropdownMenuItem } from "~/components/ui/dropdown-menu-clean";
 import { IconButton } from "~/components/ui/icon-button-clean";
@@ -98,7 +98,6 @@ export function PreviewMoreMenu({
     },
     {
       label: gt("Zoom in"),
-      icon: <PlusIcon />,
       divider: true,
       disabled,
       keepOpen: true,
@@ -106,7 +105,6 @@ export function PreviewMoreMenu({
     },
     {
       label: gt("Zoom out"),
-      icon: <Minus />,
       disabled,
       keepOpen: true,
       onSelect: actions.zoomOut,
@@ -114,7 +112,6 @@ export function PreviewMoreMenu({
     {
       label: gt("Reset zoom"),
       description: zoomLabel,
-      icon: <RotateCcw />,
       disabled,
       keepOpen: true,
       onSelect: actions.resetZoom,
