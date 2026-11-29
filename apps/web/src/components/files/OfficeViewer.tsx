@@ -232,6 +232,7 @@ function ExtendedOfficeViewer(props: {
               <Select
                 size="sm"
                 aria-label={gt("Sheet", { $context: "noun, spreadsheet sheet picker" })}
+                placeholder=""
                 value={sheet ? String(page) : null}
                 onChange={(value) => selectPage(Number(value))}
                 options={workbook.sheets.map((item, index) => ({
@@ -245,6 +246,7 @@ function ExtendedOfficeViewer(props: {
               <Select
                 size="sm"
                 aria-label={gt("Chapter", { $context: "noun, book chapter picker" })}
+                placeholder=""
                 value={documentPage ? String(page) : null}
                 onChange={(value) => selectPage(Number(value))}
                 options={previewDocument.pages.map((item, index) => ({
