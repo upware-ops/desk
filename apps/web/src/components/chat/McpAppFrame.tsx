@@ -29,7 +29,8 @@ import { APP_BASE_NAME, APP_VERSION } from "~/branding";
 import { isConfirmDialogActive, requestConfirmDialog } from "~/confirmDialog";
 import { useHtmlRenderTheme } from "~/hooks/useHtmlRenderTheme";
 import { useStableCallback } from "~/hooks/useStableCallback";
-import { Button } from "~/components/ui/button";
+import { Button } from "~/components/ui/button-clean";
+import { IconButton } from "~/components/ui/icon-button-clean";
 import { isElectron } from "~/env";
 import { m } from "~/i18n/messages";
 import { cn } from "~/lib/utils";
@@ -436,7 +437,7 @@ export function McpAppFrame(props: {
           </T>
         </span>
         <Button
-          size="xs"
+          size="sm"
           variant="ghost"
           onClick={() => {
             setSrc(null);
@@ -489,14 +490,11 @@ export function McpAppFrame(props: {
             className="flex h-10 shrink-0 items-center justify-between border-border border-b px-3 text-sm"
           >
             <span className="truncate">{app.server}</span>
-            <Button
-              aria-label={gt("Exit full screen")}
-              size="icon-sm"
-              variant="ghost"
+            <IconButton
+              label={gt("Exit full screen")}
               onClick={() => setDisplayMode("inline")}
-            >
-              <Minimize2Icon className="size-4" />
-            </Button>
+              icon={<Minimize2Icon />}
+            />
           </div>
         ) : null}
         {navigatedAway ? (

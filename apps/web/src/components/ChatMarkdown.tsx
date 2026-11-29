@@ -116,7 +116,7 @@ import {
   showExternalLinkContextMenu,
 } from "./chat/externalLinkContextMenu";
 import { SharedTooltipTrigger } from "./ui/shared-tooltip";
-import { Button } from "./ui/button";
+import { Button } from "./ui/button-clean";
 import { stackedThreadToast, toastManager } from "./ui/toast";
 import { recordVisitForThread } from "../browserHistoryStore";
 import { contextMenuSourceOf, openContextMenuFromKeyboard } from "../contextMenuSource";
@@ -335,9 +335,8 @@ function CodexArtifactTemplateCard(props: {
       {props.onUse ? (
         <Button
           data-thread-find-ignore
-          type="button"
           size="sm"
-          variant="outline"
+          variant="secondary"
           className="shrink-0"
           onClick={() => props.onUse?.(props.template)}
         >

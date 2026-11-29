@@ -8,7 +8,8 @@ import { backgroundWorkHoldsCompletion } from "@desk/shared/orchestrationV2Pendi
 import { T, useGT } from "gt-react";
 import { useState } from "react";
 
-import { Button, InlineButton } from "../ui/button";
+import { InlineButton } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import {
   Dialog,
   DialogHeader,
@@ -102,7 +103,7 @@ export function BackgroundWorkDetails(props: {
                   {childThreadId ? (
                     <Button
                       size="sm"
-                      variant="outline"
+                      variant="secondary"
                       onClick={() => {
                         setOpen(false);
                         props.onOpenThread(childThreadId);
