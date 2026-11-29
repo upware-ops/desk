@@ -136,7 +136,6 @@ export function DiffCommentAnnotation({
         completionScope={completionScope}
         readOnly={speech?.freezesEditor}
         autoFocus={focusOnMount}
-        size="sm"
         value={displayedText}
         dir={textDirection(displayedText)}
         placeholder={placeholder ?? gt("Add a comment…")}

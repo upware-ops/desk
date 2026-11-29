@@ -25,7 +25,7 @@ import { usePullRequestFilterOptions } from "~/state/pullRequests";
 import { useDebouncedValue } from "~/state/queries";
 
 import { Popover, PopoverPopup } from "../ui/popover";
-import { Textarea, type TextareaProps } from "../ui/textarea";
+import { TextArea, type TextAreaProps } from "../ui/text-area-clean";
 import { PULL_REQUEST_STATE_PRESENTATION } from "./pullRequestIcons";
 import { PullRequestActorAvatar, resolvePullRequestState } from "./pullRequestPresentation";
 
@@ -174,7 +174,7 @@ export function PullRequestMarkdownTextarea({
   onFocus,
   onBlur,
   ...props
-}: Omit<TextareaProps, "value" | "onChange"> & {
+}: Omit<TextAreaProps, "value" | "onChange"> & {
   readonly value: string;
   readonly onValueChange: (value: string) => void;
   readonly completionScope: PullRequestCompletionScope | null;
@@ -219,7 +219,7 @@ export function PullRequestMarkdownTextarea({
 
   return (
     <>
-      <Textarea
+      <TextArea
         {...props}
         ref={(node) => {
           setElement(node);

@@ -124,7 +124,7 @@ export function PullRequestCommentForm({
         disabled={locked}
         readOnly={speech.freezesEditor}
         value={body}
-        rows={3}
+        minRows={3}
         placeholder={gt("Leave a comment")}
         aria-label={gt(
           "Comment on this {term, select, mr {merge request} cr {change request} other {pull request}}",

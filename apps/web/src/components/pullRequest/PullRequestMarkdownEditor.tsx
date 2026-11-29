@@ -116,7 +116,7 @@ export function PullRequestMarkdownEditor({
           disabled={saving}
           completionScope={completionScope}
           value={draft}
-          rows={6}
+          minRows={6}
           placeholder={placeholder}
           aria-label={label}
           onValueChange={setDraft}

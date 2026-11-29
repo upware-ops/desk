@@ -176,7 +176,7 @@ export function PullRequestReviewForm({
       <PullRequestMarkdownTextarea
         ref={textareaRef}
         completionScope={completionScope}
-        rows={3}
+        minRows={3}
         readOnly={speech.freezesEditor}
         value={body}
         placeholder={placeholder}

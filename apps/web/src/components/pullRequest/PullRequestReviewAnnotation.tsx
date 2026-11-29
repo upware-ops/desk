@@ -452,7 +452,6 @@ export function ReviewThreadCard({
                       ref={replyRef}
                       readOnly={speech.freezesEditor}
                       autoFocus
-                      size="sm"
                       completionScope={completionScope}
                       value={reply}
                       placeholder={gt("Reply", { $context: "noun, placeholder" })}
