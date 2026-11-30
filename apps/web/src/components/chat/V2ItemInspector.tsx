@@ -27,7 +27,7 @@ import { resolveDiffThemeName } from "../../lib/diffRendering";
 import { getSyntaxHighlighterPromise } from "../../lib/syntaxHighlighting";
 import { useTurnItemDetail } from "../../state/queries";
 import { formatWorkspaceRelativePath } from "../../filePathDisplay";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import ChatMarkdown from "../ChatMarkdown";
 import { ChatMarkdownAssetImage } from "./ChatMarkdownMedia";
 import { RenderErrorBoundary } from "../RenderErrorBoundary";
@@ -352,8 +352,8 @@ export const V2ItemInspector = memo(function V2ItemInspector(props: V2ItemInspec
             ) : null}
             {props.onOpenToolDiff ? (
               <Button
-                size="xs"
-                variant="outline"
+                size="sm"
+                variant="secondary"
                 onClick={() =>
                   props.onOpenToolDiff?.({
                     threadId: props.projectedItem.sourceThreadId,

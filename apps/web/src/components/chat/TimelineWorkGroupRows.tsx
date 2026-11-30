@@ -19,7 +19,7 @@ import { workEntryDisplayIndicatesToolFailure } from "../../session-logic";
 import ChatMarkdown from "../ChatMarkdown";
 import { assetMediaActionsSource } from "./ChatMarkdownMedia";
 import { Minimize2Icon, XIcon } from "lucide-react";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { getVirtualizedScrollFadeClassName } from "../ui/scroll-area";
 import {
   liveWorkEntryLabel,
@@ -29,7 +29,8 @@ import {
   type MessagesTimelineRow,
 } from "./MessagesTimeline.logic";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
-import { Spinner } from "../ui/spinner";
+import { Spinner } from "../ui/spinner-clean";
+import { ThinkingLoader } from "../ui/thinking-loader-clean";
 import { WorktreeSetupCard } from "./WorktreeSetupCard";
 import { cn } from "~/lib/utils";
 import { type TimestampFormat } from "@desk/contracts/settings";
@@ -395,8 +396,9 @@ function BackgroundWorktreeSetupChip({ snapshot }: { snapshot: WorktreeSetupSnap
       <PopoverTrigger
         render={
           <Button
-            variant="ghost-muted"
-            size="micro"
+            variant="ghost"
+            size="sm"
+            icon={<Spinner size={12} />}
             className="ml-auto min-w-0 shrink-0"
             aria-label={gt(
               "Background setup is still running: {scriptName}. Show setup progress.",
@@ -405,7 +407,6 @@ function BackgroundWorktreeSetupChip({ snapshot }: { snapshot: WorktreeSetupSnap
           />
         }
       >
-        <Spinner className="size-3 shrink-0" />
         <span className="truncate">
           <T>Background setup</T>
         </span>
@@ -454,28 +455,32 @@ export function ThinkingTimelineRow({ row }: { row: Extract<TimelineRow, { kind:
   if (isPreparingWorktree || isCompacting) return <WorkLogRow label="" />;
   // A failed group keeps this disclosure while an approval waits, but nothing is thinking then.
   const live = ctx.pendingApprovals.size === 0;
-  const activity = (
-    <LiveActivityRow
-      label={
-        (providerStartingLabel === null ? null : m(providerStartingLabel)) ??
-        row.label ??
-        liveAnswerPreview ??
-        gt("Thinking")
-      }
-      iconName="brain"
-      iconNode={
-        providerStarting === null ? undefined : (
-          <ProviderStartingIcon
-            environmentId={ctx.activeThreadEnvironmentId ?? null}
-            instanceId={providerStarting.instanceId}
-            driver={providerStarting.driver}
-          />
-        )
-      }
-      active={live}
-      shimmer={live}
-    />
-  );
+  const phaseLabel =
+    (providerStartingLabel === null ? null : m(providerStartingLabel)) ?? row.label ?? null;
+  const label = phaseLabel ?? liveAnswerPreview ?? gt("Thinking");
+  // The zen answer preview changes with the streamed text, so it stays a plain row.
+  const activity =
+    live && (phaseLabel !== null || liveAnswerPreview === null) ? (
+      <div className="flex min-h-6 min-w-0 items-center ps-1">
+        <ThinkingLoader phases={[label]} variant="plain" />
+      </div>
+    ) : (
+      <LiveActivityRow
+        label={label}
+        iconName="brain"
+        iconNode={
+          providerStarting === null ? undefined : (
+            <ProviderStartingIcon
+              environmentId={ctx.activeThreadEnvironmentId ?? null}
+              instanceId={providerStarting.instanceId}
+              driver={providerStarting.driver}
+            />
+          )
+        }
+        active={live}
+        shimmer={live}
+      />
+    );
   const { groupId } = row;
   if (groupId === undefined) return activity;
   return (

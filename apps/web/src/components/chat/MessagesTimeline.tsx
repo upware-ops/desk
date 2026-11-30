@@ -67,7 +67,8 @@ import {
   ChevronDownIcon,
   ChevronRightIcon,
 } from "lucide-react";
-import { Skeleton } from "../ui/skeleton";
+import { EmptyState } from "../ui/empty-state-clean";
+import { Loading, Skeleton } from "../ui/skeleton-clean";
 import { ExpandedImagePreview } from "./ExpandedImagePreview";
 import {
   CHAT_TIMELINE_ANCHOR_OFFSET,
@@ -1467,9 +1468,12 @@ const ConversationTimeline = memo(function ConversationTimeline({
           className="flex h-full items-center justify-center ps-(--chat-lane-inset-start) pe-(--chat-lane-inset-end)"
           style={{ paddingBottom: emptyPlaceholderInset }}
         >
-          <p className="text-sm text-muted-foreground">
-            <T>Send a message to start the conversation.</T>
-          </p>
+          <EmptyState
+            bare
+            icon={<MessagesSquareIcon aria-hidden />}
+            title={<T>No messages yet</T>}
+            text={<T>Send a message to start the conversation.</T>}
+          />
         </div>
       </>
     );
@@ -1883,16 +1887,21 @@ function useDeferredWorkLoading(
 function WorkHistorySkeleton() {
   const gt = useGT();
   return (
-    <div role="status" aria-label={gt("Loading work history")} className="space-y-2 px-1 pb-1 pt-3">
-      {[0, 1, 2].map((index) => (
-        <div key={index} className="flex items-center gap-2" aria-hidden="true">
-          <Skeleton className="size-3 shrink-0" />
-          <Skeleton
-            shape="pill"
-            className={index === 0 ? "h-2.5 w-2/5" : index === 1 ? "h-2.5 w-3/5" : "h-2.5 w-1/3"}
-          />
+    <div className="px-1 pb-1 pt-3">
+      <Loading label={gt("Loading work history")}>
+        <div className="space-y-2">
+          {[0, 1, 2].map((index) => (
+            <div key={index} className="flex items-center gap-2" aria-hidden="true">
+              <Skeleton width={12} height={12} />
+              <Skeleton
+                width={index === 0 ? "40%" : index === 1 ? "60%" : "33%"}
+                height={10}
+                radius={999}
+              />
+            </div>
+          ))}
         </div>
-      ))}
+      </Loading>
     </div>
   );
 }

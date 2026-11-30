@@ -37,9 +37,10 @@ import { accessConfig } from "../auth/ConnectAgentSurface";
 import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
 import { LinkAccessPicker } from "../settings/LinkAccessPicker";
 import { LinkAddressWarning, LinkMachineBadge } from "../settings/LinkMachineSelect";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
+import { Card, CardFooter, CardHeader } from "../ui/card-clean";
+import { TextField } from "../ui/text-field-clean";
 import { Dialog } from "../ui/dialog";
-import { Input } from "../ui/input";
 import { Radio, RadioGroup } from "../ui/radio-group";
 import { WizardFooter, WizardHeader, WizardPanel, WizardPopup, WizardSteps } from "../ui/wizard";
 import { WorkLogRow } from "./WorkLog";
@@ -124,50 +125,49 @@ function PendingLinkRequest(props: {
   };
 
   return (
-    <div
-      data-v2-item-type={item.type}
-      className="flex min-w-0 flex-col gap-3 rounded-xl border border-border/60 bg-card p-4"
-    >
-      <div className="flex min-w-0 flex-col gap-1">
-        <p className="text-sm font-medium text-foreground">
-          {item.url === undefined
+    <Card data-v2-item-type={item.type}>
+      <CardHeader
+        titleAs="p"
+        title={
+          item.url === undefined
             ? gt("Link a machine to this environment")
-            : gt("Link {target} to this environment", { target })}
-        </p>
-        {item.reason.trim() ? <p className="text-sm text-muted-foreground">{item.reason}</p> : null}
-      </div>
-      {error !== null ? (
-        <p role="alert" className="text-xs text-destructive">
-          {error}
-        </p>
-      ) : null}
-      {canAnswer ? (
-        <div className="flex min-w-0 items-center justify-end gap-2">
-          <Button
-            type="button"
-            size="xs"
-            variant="ghost-muted"
-            disabled={declining}
-            onClick={() => void decline()}
-          >
-            <T>Decline</T>
-          </Button>
-          <Button type="button" size="xs" disabled={declining} onClick={() => setOpen(true)}>
-            {picksMachine(item) ? gt("Choose machine…") : gt("Review link…")}
-          </Button>
-        </div>
-      ) : (
-        <p className="text-xs text-muted-foreground">
-          <T>Only a session that manages access here can answer this.</T>
-        </p>
-      )}
+            : gt("Link {target} to this environment", { target })
+        }
+        description={item.reason.trim() ? item.reason : null}
+      />
+      <CardFooter>
+        {error !== null ? (
+          <p role="alert" className="text-destructive">
+            {error}
+          </p>
+        ) : null}
+        {canAnswer ? (
+          <>
+            <Button
+              variant="ghost"
+              className="ms-auto"
+              disabled={declining}
+              onClick={() => void decline()}
+            >
+              <T>Decline</T>
+            </Button>
+            <Button disabled={declining} onClick={() => setOpen(true)}>
+              {picksMachine(item) ? gt("Choose machine…") : gt("Review link…")}
+            </Button>
+          </>
+        ) : (
+          <p>
+            <T>Only a session that manages access here can answer this.</T>
+          </p>
+        )}
+      </CardFooter>
       <LinkRequestDialog
         environmentId={props.environmentId}
         item={item}
         open={open}
         onOpenChange={setOpen}
       />
-    </div>
+    </Card>
   );
 }
 
@@ -370,21 +370,11 @@ function LinkRequestDialog(props: {
                   />
                 ) : null}
                 {asksAddress ? (
-                  <label className="block space-y-1.5">
-                    <span className="block text-xs font-medium text-foreground">
-                      <T>Address</T>
-                    </span>
-                    <Input
-                      value={address}
-                      onChange={(event) => setAddress(event.target.value)}
-                      placeholder="https://machine.tailnet.ts.net"
-                      disabled={busy}
-                      nativeInput
-                      spellCheck={false}
-                    />
-                    {target.kind === "machine" ? (
-                      <span className="block text-xs text-muted-foreground">
-                        {unnamed ? (
+                  <TextField
+                    label={<T>Address</T>}
+                    hint={
+                      target.kind === "machine" ? (
+                        unnamed ? (
                           <T>
                             This app has no address for a machine that another machine can reach.
                             Enter its https or Tailscale address.
@@ -394,10 +384,15 @@ function LinkRequestDialog(props: {
                             This app has no address for <Var>{target.label}</Var> that another
                             machine can reach. Enter its https or Tailscale address.
                           </T>
-                        )}
-                      </span>
-                    ) : null}
-                  </label>
+                        )
+                      ) : undefined
+                    }
+                    value={address}
+                    onChange={(event) => setAddress(event.target.value)}
+                    placeholder="https://machine.tailnet.ts.net"
+                    disabled={busy}
+                    spellCheck={false}
+                  />
                 ) : null}
               </>
             ) : (
@@ -409,21 +404,10 @@ function LinkRequestDialog(props: {
                   <>
                     {needsAddress ? <LinkAddressWarning address={address} /> : null}
                     {canMint ? null : (
-                      <label className="block space-y-1.5">
-                        <span className="block text-xs font-medium text-foreground">
-                          <T>Pairing code</T>
-                        </span>
-                        <Input
-                          value={pairingCode}
-                          onChange={(event) => setPairingCode(event.target.value)}
-                          placeholder={gt("Paste the code")}
-                          disabled={busy}
-                          autoComplete="one-time-code"
-                          nativeInput
-                          spellCheck={false}
-                        />
-                        <span className="block text-xs text-muted-foreground">
-                          {unnamed ? (
+                      <TextField
+                        label={<T>Pairing code</T>}
+                        hint={
+                          unnamed ? (
                             <T>
                               Create a link on a machine: Settings → Sharing & access → Authorized
                               clients → Create link, then paste its code here.
@@ -433,9 +417,15 @@ function LinkRequestDialog(props: {
                               Create a link on <Var>{targetName}</Var>: Settings → Sharing & access
                               → Authorized clients → Create link, then paste its code here.
                             </T>
-                          )}
-                        </span>
-                      </label>
+                          )
+                        }
+                        value={pairingCode}
+                        onChange={(event) => setPairingCode(event.target.value)}
+                        placeholder={gt("Paste the code")}
+                        disabled={busy}
+                        autoComplete="one-time-code"
+                        spellCheck={false}
+                      />
                     )}
                     <LinkAccessPicker value={access} onChange={setAccess} disabled={busy} />
                   </>
@@ -460,8 +450,8 @@ function LinkRequestDialog(props: {
         <WizardFooter>
           {current === "access" && steps.length > 1 ? (
             <Button
-              variant="outline"
-              type="button"
+              variant="secondary"
+              size="lg"
               disabled={busy}
               onClick={() => {
                 setStep("machine");
@@ -471,11 +461,12 @@ function LinkRequestDialog(props: {
               <T>Back</T>
             </Button>
           ) : (
-            <Button variant="outline" type="button" disabled={busy} onClick={close}>
+            <Button variant="secondary" size="lg" disabled={busy} onClick={close}>
               <T>Cancel</T>
             </Button>
           )}
           <Button
+            size="lg"
             form={formId}
             type="submit"
             disabled={busy || (finishesHere ? !ready : !machineReady)}

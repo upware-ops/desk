@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 
 import { cn } from "~/lib/utils";
+import { Separator } from "~/components/ui/separator-clean";
 import { SharedTooltipTrigger } from "~/components/ui/shared-tooltip";
 
 export function TimelineSystemDivider(props: {
@@ -43,41 +44,42 @@ export function TimelineSystemDivider(props: {
   );
 
   return (
-    <div
-      className={cn(
-        "flex min-w-0 items-center gap-2 py-2 text-2xs text-muted-foreground",
-        props.tone === "danger" && "text-destructive",
-      )}
-    >
-      <span aria-hidden="true" className="h-px flex-1 bg-border/70" />
-      {props.onAction ? (
-        <SharedTooltipTrigger
-          render={
-            <button
-              type="button"
-              aria-label={props.actionLabel}
-              onClick={props.onAction}
+    <div className="py-2">
+      <Separator
+        label={
+          props.onAction ? (
+            <SharedTooltipTrigger
+              render={
+                <button
+                  type="button"
+                  aria-label={props.actionLabel}
+                  onClick={props.onAction}
+                  className={cn(
+                    "min-w-0 cursor-pointer rounded-full border border-border/70 bg-background px-2.5 py-1 transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70",
+                    props.wrapDetail ? "text-center" : "flex items-center gap-1.5",
+                    props.tone === "danger" && "text-destructive",
+                  )}
+                />
+              }
+              label={props.actionLabel}
+            >
+              {content}
+            </SharedTooltipTrigger>
+          ) : (
+            <span
               className={cn(
-                "min-w-0 cursor-pointer rounded-full border border-border/70 bg-background px-2.5 py-1 transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70",
-                props.wrapDetail ? "text-center" : "flex items-center gap-1.5",
+                "min-w-0 rounded-full px-2 py-1",
+                props.wrapDetail
+                  ? "text-center"
+                  : "flex flex-wrap items-center justify-center gap-1.5",
+                props.tone === "danger" && "text-destructive",
               )}
-            />
-          }
-          label={props.actionLabel}
-        >
-          {content}
-        </SharedTooltipTrigger>
-      ) : (
-        <span
-          className={cn(
-            "min-w-0 rounded-full px-2 py-1",
-            props.wrapDetail ? "text-center" : "flex flex-wrap items-center justify-center gap-1.5",
-          )}
-        >
-          {content}
-        </span>
-      )}
-      <span aria-hidden="true" className="h-px flex-1 bg-border/70" />
+            >
+              {content}
+            </span>
+          )
+        }
+      />
     </div>
   );
 }

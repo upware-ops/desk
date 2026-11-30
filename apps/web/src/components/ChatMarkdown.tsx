@@ -116,7 +116,8 @@ import {
   showExternalLinkContextMenu,
 } from "./chat/externalLinkContextMenu";
 import { SharedTooltipTrigger } from "./ui/shared-tooltip";
-import { Button } from "./ui/button";
+import { Button } from "./ui/button-clean";
+import { Card, CardHeader } from "./ui/card-clean";
 import { stackedThreadToast, toastManager } from "./ui/toast";
 import { recordVisitForThread } from "../browserHistoryStore";
 import { contextMenuSourceOf, openContextMenuFromKeyboard } from "../contextMenuSource";
@@ -311,40 +312,35 @@ function CodexArtifactTemplateCard(props: {
   );
 
   return (
-    <div
+    <Card
       role="group"
       aria-label={gt("{name} template", { name: props.template.displayName })}
       dir={textDirection(props.template.displayName)}
       data-chat-markdown-artifact-template
-      className="my-[0.65rem] flex w-full min-w-0 items-center gap-3 rounded-xl border border-border/70 bg-card/60 px-3 py-2.5 text-foreground shadow-xs"
+      className="my-[0.65rem]"
       data-artifact-kind={props.template.artifactKind}
       data-markdown-copy={`${props.template.displayName} (${presentationLabel})\n\n`}
       data-skill-name={props.template.skillName}
     >
-      <div className="flex min-w-0 flex-1 items-center gap-3">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border/70 bg-background text-muted-foreground shadow-xs">
-          <Icon aria-hidden className="size-5" />
-        </span>
-        <div className="min-w-0">
-          <div className="truncate text-sm font-medium text-foreground">
-            {props.template.displayName}
-          </div>
-          <div className="text-xs text-muted-foreground">{presentationLabel}</div>
-        </div>
-      </div>
-      {props.onUse ? (
-        <Button
-          data-thread-find-ignore
-          type="button"
-          size="sm"
-          variant="outline"
-          className="shrink-0"
-          onClick={() => props.onUse?.(props.template)}
-        >
-          <T>Use template</T>
-        </Button>
-      ) : null}
-    </div>
+      <CardHeader
+        titleAs="p"
+        icon={<Icon aria-hidden />}
+        title={props.template.displayName}
+        description={presentationLabel}
+        action={
+          props.onUse ? (
+            <Button
+              data-thread-find-ignore
+              size="sm"
+              variant="secondary"
+              onClick={() => props.onUse?.(props.template)}
+            >
+              <T>Use template</T>
+            </Button>
+          ) : null
+        }
+      />
+    </Card>
   );
 }
 

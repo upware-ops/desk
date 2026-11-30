@@ -2,14 +2,16 @@ import { shouldPreserveAssistantLineBreaks } from "@desk/shared/assistantInsight
 import { MessageId, type TurnItemId } from "@desk/contracts";
 import { canForkProjectedAssistantItem } from "@desk/client-runtime/state/thread-workflows";
 import { agentWorkingDirectories } from "@desk/client-runtime/workspace-basename-lookup";
-import { T, useGT, useMessages } from "gt-react";
+import { useGT, useMessages } from "gt-react";
 import { use, useState } from "react";
 import { type ChatMessage } from "../../types";
 import ChatMarkdown from "../ChatMarkdown";
 import { GitForkIcon, ReplyIcon } from "lucide-react";
 import { captureAssistantMessageOpening } from "~/lib/assistantTextSelection";
 import { responseContextRecord } from "~/lib/composerContextRecords";
-import { Button } from "../ui/button";
+import { Badge } from "../ui/badge-clean";
+import { IconButton } from "../ui/icon-button-clean";
+import { Tooltip } from "../ui/tooltip-clean";
 import { ProposedPlanCard } from "./ProposedPlanCard";
 import { HtmlRenderFrame } from "./HtmlRenderFrame";
 import { McpAppFrame } from "./McpAppFrame";
@@ -146,31 +148,23 @@ function AssistantForkButton({
   if (!canFork || onForkFromRun === undefined || projectedItem.item.runId === null) return null;
   const runId = projectedItem.item.runId;
 
+  const label = gt("Fork from this response");
   return (
-    <SharedTooltipTrigger
-      render={
-        <Button
-          type="button"
-          size="xs"
-          variant="ghost"
-          disabled={busy}
-          onClick={() => {
-            setBusy(true);
-            void onForkFromRun({ sourceThreadId: projectedItem.sourceThreadId, runId }).finally(
-              () => setBusy(false),
-            );
-          }}
-          aria-label={gt("Fork from this response")}
-        />
-      }
-      label={
-        <>
-          <T>Fork from this response</T>
-        </>
-      }
-    >
-      <GitForkIcon className={cn("size-3", busy && "animate-pulse")} />
-    </SharedTooltipTrigger>
+    <Tooltip content={label}>
+      <IconButton
+        size="sm"
+        label={label}
+        title=""
+        disabled={busy}
+        onClick={() => {
+          setBusy(true);
+          void onForkFromRun({ sourceThreadId: projectedItem.sourceThreadId, runId }).finally(() =>
+            setBusy(false),
+          );
+        }}
+        icon={<GitForkIcon className={cn(busy && "animate-pulse")} />}
+      />
+    </Tooltip>
   );
 }
 
@@ -274,33 +268,19 @@ function AssistantReplyButton({ message, itemId }: { message: ChatMessage; itemI
     );
   };
 
+  const label = gt("Reply to this response");
   return (
-    <SharedTooltipTrigger
-      render={
-        <Button
-          type="button"
-          size="xs"
-          variant="ghost-muted"
-          onClick={reply}
-          aria-label={gt("Reply to this response")}
-        />
-      }
-      label={
-        <>
-          <T>Reply to this response</T>
-        </>
-      }
-    >
-      <ReplyIcon className="size-3" />
-    </SharedTooltipTrigger>
+    <Tooltip content={label}>
+      <IconButton size="sm" label={label} title="" onClick={reply} icon={<ReplyIcon />} />
+    </Tooltip>
   );
 }
 
 function AssistantStatusBadge({ status }: { status: string }) {
   return (
-    <span className="rounded-full border border-border/70 px-1.5 py-0.5 font-mono text-3xs text-muted-foreground">
+    <Badge tone={status === "failed" ? "danger" : status === "running" ? "info" : "neutral"}>
       {status}
-    </span>
+    </Badge>
   );
 }
 
@@ -323,7 +303,7 @@ function AssistantCopyButton({
     return null;
   }
 
-  return <MessageCopyButton text={assistantCopyState.text ?? ""} variant="ghost" />;
+  return <MessageCopyButton text={assistantCopyState.text ?? ""} />;
 }
 
 export function ProposedPlanTimelineRow({

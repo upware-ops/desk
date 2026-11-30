@@ -29,7 +29,9 @@ import { APP_BASE_NAME, APP_VERSION } from "~/branding";
 import { isConfirmDialogActive, requestConfirmDialog } from "~/confirmDialog";
 import { useHtmlRenderTheme } from "~/hooks/useHtmlRenderTheme";
 import { useStableCallback } from "~/hooks/useStableCallback";
-import { Button } from "~/components/ui/button";
+import { Button } from "~/components/ui/button-clean";
+import { Card, CardFooter } from "~/components/ui/card-clean";
+import { IconButton } from "~/components/ui/icon-button-clean";
 import { isElectron } from "~/env";
 import { m } from "~/i18n/messages";
 import { cn } from "~/lib/utils";
@@ -429,36 +431,43 @@ export function McpAppFrame(props: {
 
   if (closed) {
     return (
-      <div className="flex items-center justify-between gap-2 rounded-lg border border-border px-3 py-2 text-muted-foreground text-xs">
-        <span>
-          <T>
-            The <Var>{app.server}</Var> app was closed
-          </T>
-        </span>
-        <Button
-          size="xs"
-          variant="ghost"
-          onClick={() => {
-            setSrc(null);
-            setDocumentGeneration((value) => value + 1);
-            setClosed(false);
-          }}
-        >
-          <T>Show app</T>
-        </Button>
-      </div>
+      <Card>
+        <CardFooter>
+          <span>
+            <T>
+              The <Var>{app.server}</Var> app was closed
+            </T>
+          </span>
+          <Button
+            size="sm"
+            variant="ghost"
+            className="ms-auto"
+            onClick={() => {
+              setSrc(null);
+              setDocumentGeneration((value) => value + 1);
+              setClosed(false);
+            }}
+          >
+            <T>Show app</T>
+          </Button>
+        </CardFooter>
+      </Card>
     );
   }
 
   // Only a server that binds the app to its document gets a bridge; without one the app cannot run.
   if (bridgeMissing) {
     return (
-      <p className="rounded-lg border border-border px-3 py-2 text-muted-foreground text-xs">
-        <T>
-          The <Var>{app.server}</Var> app needs a newer <Var>{APP_BASE_NAME}</Var> server on this
-          environment. Update the server to use it.
-        </T>
-      </p>
+      <Card>
+        <CardFooter>
+          <p>
+            <T>
+              The <Var>{app.server}</Var> app needs a newer <Var>{APP_BASE_NAME}</Var> server on
+              this environment. Update the server to use it.
+            </T>
+          </p>
+        </CardFooter>
+      </Card>
     );
   }
 
@@ -489,14 +498,11 @@ export function McpAppFrame(props: {
             className="flex h-10 shrink-0 items-center justify-between border-border border-b px-3 text-sm"
           >
             <span className="truncate">{app.server}</span>
-            <Button
-              aria-label={gt("Exit full screen")}
-              size="icon-sm"
-              variant="ghost"
+            <IconButton
+              label={gt("Exit full screen")}
               onClick={() => setDisplayMode("inline")}
-            >
-              <Minimize2Icon className="size-4" />
-            </Button>
+              icon={<Minimize2Icon />}
+            />
           </div>
         ) : null}
         {navigatedAway ? (

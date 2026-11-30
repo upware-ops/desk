@@ -13,11 +13,11 @@ import { useAssetUrlRefresh } from "~/assets/assetUrls";
 import { useLongLivedAssetUrl } from "~/assets/longLivedAssetUrls";
 
 import { HtmlRenderDocument } from "../files/BrowserDocumentFrame";
-import { Button } from "../ui/button";
+import { IconButton } from "../ui/icon-button-clean";
 import { toastManager } from "../ui/toast";
 import { HtmlRenderDialog } from "./HtmlRenderDialog";
 import { observeResize } from "~/lib/observeResize";
-import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { Tooltip } from "../ui/tooltip-clean";
 
 const MIN_URL_LIFE_MS = 5 * 60_000;
 const MAX_MEASURED_CONTENT_HEIGHTS = 200;
@@ -100,36 +100,28 @@ export function HtmlRenderFrame(props: {
             onFullscreenChange={onFullscreenChange}
           />
           <div className="absolute end-2 top-2 flex gap-1 opacity-0 transition-opacity duration-150 focus-within:opacity-100 group-hover/html-render:opacity-100 pointer-coarse:opacity-100">
-            <SharedTooltipTrigger
-              render={
-                <Button
-                  aria-label={gt("Open full screen")}
-                  size="icon-xs"
-                  variant="glass"
-                  onClick={async () => {
-                    const url =
-                      loaded !== null && loaded.expiresAt - Date.now() > MIN_URL_LIFE_MS
-                        ? src
-                        : await refresh().catch(() => null);
-                    if (url !== null) setExpandedSrc(url);
-                    else
-                      toastManager.add({
-                        type: "error",
-                        title: gt("Page unavailable"),
-                        description: gt("Reconnect to the environment and try again."),
-                      });
-                  }}
-                />
-              }
-              label={
-                <>
-                  <T>Open full screen</T>
-                </>
-              }
-              side="left"
-            >
-              <Maximize2Icon className="size-3.5" />
-            </SharedTooltipTrigger>
+            <Tooltip content={gt("Open full screen")} side="left">
+              <IconButton
+                size="sm"
+                variant="secondary"
+                label={gt("Open full screen")}
+                title=""
+                icon={<Maximize2Icon />}
+                onClick={async () => {
+                  const url =
+                    loaded !== null && loaded.expiresAt - Date.now() > MIN_URL_LIFE_MS
+                      ? src
+                      : await refresh().catch(() => null);
+                  if (url !== null) setExpandedSrc(url);
+                  else
+                    toastManager.add({
+                      type: "error",
+                      title: gt("Page unavailable"),
+                      description: gt("Reconnect to the environment and try again."),
+                    });
+                }}
+              />
+            </Tooltip>
           </div>
           {expandedSrc !== null ? (
             <HtmlRenderDialog

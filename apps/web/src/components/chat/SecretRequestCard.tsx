@@ -42,7 +42,10 @@ import { flushSync } from "react-dom";
 import { serverEnvironment } from "../../state/server";
 import { useEnvironmentScope } from "../../state/session";
 import { useAtomCommand } from "../../state/use-atom-command";
-import { Button } from "../ui/button";
+import { Button as DeskButton } from "../ui/button";
+import { Button } from "../ui/button-clean";
+import { Card } from "../ui/card-clean";
+import { IconButton } from "../ui/icon-button-clean";
 import { Input } from "../ui/input";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
 import { SecretSourceSelect } from "../settings/SecretSourceInput";
@@ -186,121 +189,121 @@ function PendingSecretRequestForm(props: {
   );
 
   return (
-    <form
-      data-v2-item-type={item.type}
-      className="flex min-w-0 flex-col gap-3 rounded-xl border border-border/60 bg-card p-4"
-      onSubmit={onSubmit}
-      autoComplete="off"
-      // On click, not pointerdown: the mousedown that follows a pointerdown
-      // moves focus back off the input. A click that ends a text selection
-      // leaves it alone so the reason can still be copied.
-      onClick={(event) => {
-        if (!(event.target instanceof Element)) return;
-        if (event.target.closest("input, button, a")) return;
-        if (window.getSelection()?.isCollapsed === false) return;
-        const empty = inputs.findIndex((input) => !secretRequestValue(values, input.key).trim());
-        document.getElementById(inputId(Math.max(empty, 0)))?.focus();
-      }}
-    >
-      <div className="flex min-w-0 flex-col gap-1">
-        {multiple ? (
-          <p className="text-sm font-medium text-foreground">{item.label}</p>
-        ) : (
-          <label htmlFor={inputId(0)} className="text-sm font-medium text-foreground">
-            {item.label}
-          </label>
-        )}
-        {item.reason.trim() ? (
-          <p className="text-sm wrap-anywhere text-muted-foreground">{item.reason}</p>
-        ) : null}
-      </div>
-      {link !== null ? (
-        <div className="flex min-w-0 flex-col items-start gap-1.5">
-          <Button
-            variant="outline"
-            size="sm"
-            render={<a href={link.href} target="_blank" rel="noopener noreferrer" />}
-          >
-            <T>
-              Open <Var>{link.host}</Var>
-            </T>
-            <ExternalLinkIcon aria-hidden />
-          </Button>
-          {/* A link found in the reason is already shown there. */}
-          {item.url !== undefined ? (
-            <p className="font-mono text-xs wrap-anywhere text-muted-foreground">{item.url}</p>
+    <Card>
+      <form
+        data-v2-item-type={item.type}
+        className="flex min-w-0 flex-col gap-3"
+        onSubmit={onSubmit}
+        autoComplete="off"
+        // On click, not pointerdown: the mousedown that follows a pointerdown
+        // moves focus back off the input. A click that ends a text selection
+        // leaves it alone so the reason can still be copied.
+        onClick={(event) => {
+          if (!(event.target instanceof Element)) return;
+          if (event.target.closest("input, button, a")) return;
+          if (window.getSelection()?.isCollapsed === false) return;
+          const empty = inputs.findIndex((input) => !secretRequestValue(values, input.key).trim());
+          document.getElementById(inputId(Math.max(empty, 0)))?.focus();
+        }}
+      >
+        <div className="flex min-w-0 flex-col gap-1">
+          {multiple ? (
+            <p className="text-sm font-medium text-foreground">{item.label}</p>
+          ) : (
+            <label htmlFor={inputId(0)} className="text-sm font-medium text-foreground">
+              {item.label}
+            </label>
+          )}
+          {item.reason.trim() ? (
+            <p className="text-sm wrap-anywhere text-muted-foreground">{item.reason}</p>
           ) : null}
         </div>
-      ) : null}
-      {multiple ? (
-        <div className="flex min-w-0 flex-col gap-2.5">{inputs.map(field)}</div>
-      ) : (
-        <div className="flex min-w-0 items-center gap-2">
-          {sources.length > 0 ? (
-            <SecretSourceSelect
-              value={source?.id ?? null}
-              sources={sources}
-              label={item.label}
-              disabled={submitting}
-              onValueChange={(next) => {
-                setSourceId(next);
-                setError(null);
-              }}
-            />
-          ) : null}
-          <div className="min-w-0 flex-1">
-            {source === null ? (
-              inputs.map(field)
-            ) : (
-              <Input
-                id={inputId(0)}
-                font="mono"
-                autoComplete="off"
-                autoCorrect="off"
-                autoCapitalize="off"
-                spellCheck={false}
-                placeholder={source.referencePlaceholder}
-                value={reference}
+        {link !== null ? (
+          <div className="flex min-w-0 flex-col items-start gap-1.5">
+            <DeskButton
+              variant="outline"
+              size="sm"
+              render={<a href={link.href} target="_blank" rel="noopener noreferrer" />}
+            >
+              <T>
+                Open <Var>{link.host}</Var>
+              </T>
+              <ExternalLinkIcon aria-hidden />
+            </DeskButton>
+            {/* A link found in the reason is already shown there. */}
+            {item.url !== undefined ? (
+              <p className="font-mono text-xs wrap-anywhere text-muted-foreground">{item.url}</p>
+            ) : null}
+          </div>
+        ) : null}
+        {multiple ? (
+          <div className="flex min-w-0 flex-col gap-2.5">{inputs.map(field)}</div>
+        ) : (
+          <div className="flex min-w-0 items-center gap-2">
+            {sources.length > 0 ? (
+              <SecretSourceSelect
+                value={source?.id ?? null}
+                sources={sources}
+                label={item.label}
                 disabled={submitting}
-                aria-invalid={error !== null || undefined}
-                aria-describedby={describedBy}
-                onChange={(event) => {
-                  setReference(event.currentTarget.value);
+                onValueChange={(next) => {
+                  setSourceId(next);
                   setError(null);
                 }}
               />
-            )}
+            ) : null}
+            <div className="min-w-0 flex-1">
+              {source === null ? (
+                inputs.map(field)
+              ) : (
+                <Input
+                  id={inputId(0)}
+                  font="mono"
+                  autoComplete="off"
+                  autoCorrect="off"
+                  autoCapitalize="off"
+                  spellCheck={false}
+                  placeholder={source.referencePlaceholder}
+                  value={reference}
+                  disabled={submitting}
+                  aria-invalid={error !== null || undefined}
+                  aria-describedby={describedBy}
+                  onChange={(event) => {
+                    setReference(event.currentTarget.value);
+                    setError(null);
+                  }}
+                />
+              )}
+            </div>
+            {saveButton}
           </div>
-          {saveButton}
-        </div>
-      )}
-      {error !== null ? (
-        <p id={errorId} role="alert" className="text-xs text-destructive">
-          {error}
-        </p>
-      ) : null}
-      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-        <p
-          id={privacyId}
-          className="flex min-w-0 grow basis-52 items-center gap-1.5 text-xs text-muted-foreground"
-        >
-          <ShieldCheckIcon className="size-3.5 shrink-0" aria-hidden />
-          {secretRequestPrivacyNote(item, messages)}
-        </p>
-        <div className="ms-auto flex shrink-0 items-center gap-2">
-          <Button
-            type="button"
-            size="xs"
-            variant="ghost-muted"
-            disabled={submitting}
-            onClick={() => void send({ type: "decline" })}
+        )}
+        {error !== null ? (
+          <p id={errorId} role="alert" className="text-xs text-destructive">
+            {error}
+          </p>
+        ) : null}
+        <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+          <p
+            id={privacyId}
+            className="flex min-w-0 grow basis-52 items-center gap-1.5 text-xs text-muted-foreground"
           >
-            <T>Decline</T>
-          </Button>
-          {multiple ? saveButton : null}
+            <ShieldCheckIcon className="size-3.5 shrink-0" aria-hidden />
+            {secretRequestPrivacyNote(item, messages)}
+          </p>
+          <div className="ms-auto flex shrink-0 items-center gap-2">
+            <Button
+              variant="ghost"
+              disabled={submitting}
+              onClick={() => void send({ type: "decline" })}
+            >
+              <T>Decline</T>
+            </Button>
+            {multiple ? saveButton : null}
+          </div>
         </div>
-      </div>
-    </form>
+      </form>
+    </Card>
   );
 }
 
@@ -352,19 +355,16 @@ function SecretRequestField(props: {
       />
       {input.secret ? (
         <InputGroupAddon align="inline-end">
-          <Button
-            type="button"
-            size="icon-xs"
-            variant="ghost"
-            aria-label={gt("Show {label}", { label: input.label })}
-            aria-pressed={revealed}
+          <IconButton
+            size="sm"
+            label={gt("Show {label}", { label: input.label })}
+            pressed={revealed}
             disabled={props.disabled}
             // Keep focus, and the caret, in the input.
             onMouseDown={(event) => event.preventDefault()}
             onClick={toggleRevealed}
-          >
-            {revealed ? <EyeOffIcon aria-hidden /> : <EyeIcon aria-hidden />}
-          </Button>
+            icon={revealed ? <EyeOffIcon /> : <EyeIcon />}
+          />
         </InputGroupAddon>
       ) : null}
     </InputGroup>

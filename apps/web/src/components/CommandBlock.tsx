@@ -4,7 +4,7 @@ import { CheckIcon, CopyIcon } from "lucide-react";
 import { useCopyToClipboard } from "~/hooks/useCopyToClipboard";
 import { cn } from "~/lib/utils";
 
-import { Button } from "./ui/button";
+import { IconButton } from "./ui/icon-button-clean";
 
 export function CommandBlock({
   command,
@@ -36,14 +36,12 @@ export function CommandBlock({
         <span className="mr-2 text-muted-foreground">$</span>
         {command}
       </span>
-      <Button
-        size="icon-xs"
-        variant="ghost"
-        aria-label={gt("Copy command")}
+      <IconButton
+        size="sm"
+        label={gt("Copy command")}
         onClick={() => copyToClipboard(command, undefined)}
-      >
-        {isCopied ? <CheckIcon className="size-3.5" /> : <CopyIcon className="size-3.5" />}
-      </Button>
+        icon={isCopied ? <CheckIcon /> : <CopyIcon />}
+      />
     </div>
   );
 }

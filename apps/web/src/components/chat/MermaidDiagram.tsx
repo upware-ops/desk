@@ -4,7 +4,7 @@ import { T, useGT, Var } from "gt-react";
 import { use, useState } from "react";
 
 import { serializeCodeBlockToMarkdown } from "../../markdown-clipboard";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 
 type Pele = typeof import("pele/lazy");
 type PeleLoad = { readonly status: "loaded"; readonly pele: Pele } | { readonly status: "failed" };
@@ -310,7 +310,7 @@ function DiagramError({
           </T>
         </p>
         {onRetry ? (
-          <Button type="button" variant="ghost" size="xs" onClick={onRetry}>
+          <Button variant="ghost" size="sm" onClick={onRetry}>
             <T>Retry</T>
           </Button>
         ) : null}
