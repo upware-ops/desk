@@ -13,7 +13,7 @@ import { useNowSecond } from "../../hooks/useNowSecond";
 
 import { Button } from "../ui/button-clean";
 import { Dialog } from "../ui/dialog-clean";
-import { TextField } from "../ui/text-field-clean";
+import { Input } from "../ui/input";
 
 function describeSshTarget(request: DesktopSshPasswordPromptRequest): string {
   return request.username ? `${request.username}@${request.destination}` : request.destination;
@@ -210,7 +210,7 @@ function ActiveSshPasswordPrompt({
             </span>
           ) : null}
         </div>
-        <TextField
+        <Input
           ref={inputRef}
           autoComplete="current-password"
           disabled={isResponding || isExpired}
@@ -218,14 +218,19 @@ function ActiveSshPasswordPrompt({
           type="password"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
-          error={visibleResponseError ?? undefined}
-          hint={
+        />
+        {visibleResponseError ? (
+          <p role="alert" className="text-sm text-destructive">
+            {visibleResponseError}
+          </p>
+        ) : (
+          <p className="text-sm text-muted-foreground">
             <T>
               SSH keys may replace a password, but your server can still require a verification
               code.
             </T>
-          }
-        />
+          </p>
+        )}
       </form>
     </Dialog>
   );
