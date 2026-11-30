@@ -4,16 +4,8 @@ import { isModelCostUnknown, type ModelTotals } from "@desk/shared/usageMerge";
 
 import { mergeAnsweredUsage, type EnvironmentUsageStatus } from "../../state/usage";
 import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
-import { Button } from "../ui/button";
-import {
-  Dialog,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogPanel,
-  DialogPopup,
-  DialogTitle,
-} from "../ui/dialog";
+import { Button } from "../ui/button-clean";
+import { Dialog } from "../ui/dialog-clean";
 import { UsageProviderChart, type UsageChartMetric } from "./UsageProviderChart";
 import { UsageShareBar } from "./UsageShareBar";
 import {
@@ -75,75 +67,31 @@ export function UsageModelDialog({
       onOpenChange={(open) => {
         if (!open) onClose();
       }}
-    >
-      <DialogPopup className="max-w-3xl">
-        <DialogHeader>
-          <div className="flex items-center gap-2">
+      width={768}
+      closeLabel={gt("Close")}
+      title={
+        <span className="flex items-center gap-2">
+          <span aria-hidden className="contents">
             <ProviderInstanceIcon
               driverKind={presentation.driverKind}
               displayName={presentation.label}
               iconClassName="size-5"
             />
-            <DialogTitle>{model.model}</DialogTitle>
-          </div>
-          <DialogDescription>
-            {presentation.label}
-            {costUnknown
-              ? ""
-              : ` · ${gt("{share} of cost", { share: formatPercent(model.costShare) })}`}
-          </DialogDescription>
-        </DialogHeader>
-        <DialogPanel>
-          <div className="flex flex-col gap-8">
-            <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
-              {stats.map((stat) => (
-                <div key={stat.label} className="flex min-w-0 flex-col gap-0.5">
-                  <dt className="text-xs text-muted-foreground">{stat.label}</dt>
-                  <dd className="text-2xl font-semibold text-foreground">{stat.value}</dd>
-                </div>
-              ))}
-            </dl>
-
-            {/* Unpriced cost is unknown, not zero, so its trend shows tokens. */}
-            <UsageProviderChart
-              providers={providers}
-              days={chartWindow.days}
-              daily={usage.daily}
-              hours={chartWindow.hours}
-              hourly={usage.hourly}
-              metric={costUnknown ? "tokens" : metric}
-              referenceTime={chartWindow.referenceTime}
-              resolution={chartWindow.resolution}
-              timeZone={chartWindow.timeZone}
-              hour12={chartWindow.hour12}
-            />
-
-            <div className="grid gap-x-10 gap-y-8 sm:grid-cols-2">
-              {costUnknown ? null : (
-                <UsageShareBar
-                  label={gt("Cost by type")}
-                  segments={costTypeSegments(usage.categoryCost)}
-                  format={(value: number) => formatUsd(value, locale)}
-                />
-              )}
-              <UsageShareBar
-                label={gt("Tokens by type")}
-                segments={tokenTypeSegments(model.tokens)}
-                format={formatTokens}
-              />
-              {usage.speedCost.fast + usage.speedCost.ultrafast > 0 ? (
-                <UsageShareBar
-                  label={gt("Cost by speed")}
-                  segments={speedCostSegments(usage.speedCost)}
-                  format={(value: number) => formatUsd(value, locale)}
-                  aside={<SpeedPremium premiumUsd={usage.speedCost.premium} />}
-                />
-              ) : null}
-            </div>
-          </div>
-        </DialogPanel>
-        {model.unpricedTokens > 0 ? (
-          <DialogFooter variant="bare" className="items-center sm:justify-between">
+          </span>
+          {model.model}
+        </span>
+      }
+      description={
+        <>
+          {presentation.label}
+          {costUnknown
+            ? ""
+            : ` · ${gt("{share} of cost", { share: formatPercent(model.costShare) })}`}
+        </>
+      }
+      footer={
+        model.unpricedTokens > 0 ? (
+          <div className="flex w-full items-center justify-between gap-3">
             <span className="text-xs text-muted-foreground">
               {gt("{tokens} tokens have no known price", {
                 tokens: formatTokens(model.unpricedTokens),
@@ -152,9 +100,57 @@ export function UsageModelDialog({
             <Button onClick={onSetPrice}>
               <T>Set price</T>
             </Button>
-          </DialogFooter>
-        ) : null}
-      </DialogPopup>
+          </div>
+        ) : undefined
+      }
+    >
+      <div className="flex flex-col gap-8">
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
+          {stats.map((stat) => (
+            <div key={stat.label} className="flex min-w-0 flex-col gap-0.5">
+              <dt className="text-xs text-muted-foreground">{stat.label}</dt>
+              <dd className="text-2xl font-semibold text-foreground">{stat.value}</dd>
+            </div>
+          ))}
+        </dl>
+
+        {/* Unpriced cost is unknown, not zero, so its trend shows tokens. */}
+        <UsageProviderChart
+          providers={providers}
+          days={chartWindow.days}
+          daily={usage.daily}
+          hours={chartWindow.hours}
+          hourly={usage.hourly}
+          metric={costUnknown ? "tokens" : metric}
+          referenceTime={chartWindow.referenceTime}
+          resolution={chartWindow.resolution}
+          timeZone={chartWindow.timeZone}
+          hour12={chartWindow.hour12}
+        />
+
+        <div className="grid gap-x-10 gap-y-8 sm:grid-cols-2">
+          {costUnknown ? null : (
+            <UsageShareBar
+              label={gt("Cost by type")}
+              segments={costTypeSegments(usage.categoryCost)}
+              format={(value: number) => formatUsd(value, locale)}
+            />
+          )}
+          <UsageShareBar
+            label={gt("Tokens by type")}
+            segments={tokenTypeSegments(model.tokens)}
+            format={formatTokens}
+          />
+          {usage.speedCost.fast + usage.speedCost.ultrafast > 0 ? (
+            <UsageShareBar
+              label={gt("Cost by speed")}
+              segments={speedCostSegments(usage.speedCost)}
+              format={(value: number) => formatUsd(value, locale)}
+              aside={<SpeedPremium premiumUsd={usage.speedCost.premium} />}
+            />
+          ) : null}
+        </div>
+      </div>
     </Dialog>
   );
 }

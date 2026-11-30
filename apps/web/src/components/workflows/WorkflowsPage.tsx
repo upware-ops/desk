@@ -17,8 +17,8 @@ import {
   usePrimaryEnvironmentId,
 } from "../../state/environments";
 import { useWorkflowEnvironmentIds } from "./useWorkflowEnvironmentIds";
-import { Button } from "../ui/button";
-import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
+import { Button } from "../ui/button-clean";
+import { Select } from "../ui/select-clean";
 import { SidebarInset } from "../ui/sidebar";
 import {
   WorkspaceBreadcrumb,
@@ -213,41 +213,34 @@ export function WorkflowsPage() {
             {(connected.length > 1 && environmentId !== null) ||
             ((away !== null || turnedOff) && connected.length > 0) ? (
               <Select
+                size="sm"
+                className="w-48"
+                aria-label={gt("Environment", { $context: "a Desk server to pick" })}
                 value={environmentId ?? asked}
-                onValueChange={(value) => {
-                  if (value !== null) select({ env: value });
-                }}
-              >
-                <SelectTrigger
-                  size="sm"
-                  aria-label={gt("Environment", { $context: "a Desk server to pick" })}
-                >
-                  <SelectValue>
-                    {away ??
-                      (turnedOff
-                        ? environments.find((environment) => environment.environmentId === asked)
-                            ?.label
-                        : undefined) ??
-                      connected.find((environment) => environment.environmentId === environmentId)
-                        ?.label ??
-                      environmentId}
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectPopup>
-                  {connected.map((environment) => (
-                    <SelectItem key={environment.environmentId} value={environment.environmentId}>
-                      {environment.label}
-                    </SelectItem>
-                  ))}
-                </SelectPopup>
-              </Select>
+                onChange={(value) => select({ env: value })}
+                placeholder={
+                  away ??
+                  (turnedOff
+                    ? environments.find((environment) => environment.environmentId === asked)?.label
+                    : undefined) ??
+                  environmentId ??
+                  ""
+                }
+                options={connected.map((environment) => ({
+                  value: environment.environmentId,
+                  label: environment.label,
+                }))}
+              />
             ) : null}
             {search.file === undefined ? null : (
               <div ref={setFileActions} className="flex shrink-0 items-center gap-2" />
             )}
             {environmentId === null || editing ? null : (
-              <Button size="sm" variant="outline" onClick={() => openDefinitions(null)}>
-                <FileCode2Icon />
+              <Button
+                variant="secondary"
+                icon={<FileCode2Icon />}
+                onClick={() => openDefinitions(null)}
+              >
                 <T context="workflow definition files">Definitions</T>
               </Button>
             )}

@@ -7,7 +7,7 @@ import { BotIcon, Maximize2Icon, XIcon } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { useEnvironmentQuery } from "../../state/query";
 import { serverEnvironment } from "../../state/server";
-import { Button } from "../ui/button";
+import { IconButton } from "../ui/icon-button-clean";
 import {
   activeWorkflowPaneIndex,
   closeWorkflowPaneTab,
@@ -119,39 +119,36 @@ export default function WorkflowPane({
                   <ReferenceTabLabel reference={referenceOf(tab)} fallback={tab.kind} />
                 )}
               </button>
-              <Button
-                variant="ghost"
-                size="icon-xs"
-                aria-label={gt("Close tab")}
+              <IconButton
+                title=""
+                size="sm"
+                icon={<XIcon />}
+                label={gt("Close tab")}
                 onClick={() => onChange(closeWorkflowPaneTab(state, index))}
-              >
-                <XIcon />
-              </Button>
+              />
             </div>
           ))}
         </div>
         {openFull === null ? null : (
-          <Button
-            variant="ghost"
-            size="icon-xs"
-            aria-label={
+          <IconButton
+            title=""
+            size="sm"
+            icon={<Maximize2Icon />}
+            label={
               active !== undefined && "thread" in active
                 ? gt("Open as a full thread")
                 : gt("Open on its own page")
             }
             onClick={openFull}
-          >
-            <Maximize2Icon />
-          </Button>
+          />
         )}
-        <Button
-          variant="ghost"
-          size="icon-xs"
-          aria-label={gt("Close the pane")}
+        <IconButton
+          title=""
+          size="sm"
+          icon={<XIcon />}
+          label={gt("Close the pane")}
           onClick={() => onChange({})}
-        >
-          <XIcon />
-        </Button>
+        />
       </div>
       <div role="tabpanel" className="flex min-h-0 flex-1 flex-col overflow-y-auto">
         {active === undefined ? null : "thread" in active ? (

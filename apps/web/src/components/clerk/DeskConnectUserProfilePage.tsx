@@ -18,9 +18,10 @@ import { relayFailureReason } from "../../cloud/relayFailureReason";
 import { relayEnvironmentDiscovery } from "../../state/relay";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { T3CHAT_SUBSCRIPTION_URL, TunnelUsageMeter, tunnelUpgradeCopy } from "../cloud/TunnelUsage";
-import { Button, InlineButton } from "../ui/button";
+import { InlineButton } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "../ui/collapsible";
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "../ui/empty";
+import { EmptyState } from "../ui/empty-state-clean";
 import { toastManager } from "../ui/toast";
 import { stackedThreadToast } from "../ui/toastHelpers";
 import {
@@ -73,7 +74,7 @@ function DeskConnectEnvironmentRow(props: {
           </div>
           <CollapsibleTrigger
             render={
-              <Button size="sm" variant="destructive-outline" disabled={props.mutationPending}>
+              <Button variant="destructive" disabled={props.mutationPending}>
                 <T>Deregister</T>
               </Button>
             }
@@ -106,7 +107,6 @@ function DeskConnectEnvironmentRow(props: {
               </p>
               <div className="mt-4 flex justify-end gap-2">
                 <Button
-                  size="sm"
                   variant="ghost"
                   disabled={props.mutationPending}
                   onClick={() => props.onConfirmationChange(false)}
@@ -114,9 +114,9 @@ function DeskConnectEnvironmentRow(props: {
                   <T>Cancel</T>
                 </Button>
                 <Button
-                  size="sm"
                   variant="destructive"
                   disabled={props.mutationPending}
+                  loading={props.mutationPending}
                   onClick={() => props.onDeregister(environment)}
                 >
                   {props.mutationPending ? gt("Deregistering…") : gt("Deregister")}
@@ -319,22 +319,17 @@ export function DeskConnectUserProfilePage() {
           </ul>
         ) : environmentsState.error ? null : (
           <div className="border-t">
-            <Empty size="compact">
-              <EmptyMedia variant="icon">
-                <ServerIcon />
-              </EmptyMedia>
-              <EmptyHeader>
-                <EmptyTitle>
-                  <T>No Desk Connect environments</T>
-                </EmptyTitle>
-                <EmptyDescription>
-                  <T>
-                    Link an environment from its local Settings to make it available through Desk
-                    Connect.
-                  </T>
-                </EmptyDescription>
-              </EmptyHeader>
-            </Empty>
+            <EmptyState
+              bare
+              icon={<ServerIcon />}
+              title={<T>No Desk Connect environments</T>}
+              text={
+                <T>
+                  Link an environment from its local Settings to make it available through Desk
+                  Connect.
+                </T>
+              }
+            />
           </div>
         )}
       </div>

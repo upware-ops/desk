@@ -1,7 +1,12 @@
-import { Spinner } from "~/components/ui/spinner";
+import { Badge } from "~/components/ui/badge-clean";
+import { EmptyState } from "~/components/ui/empty-state-clean";
+import { IconButton } from "~/components/ui/icon-button-clean";
+import { Spinner } from "~/components/ui/spinner-clean";
+import { Tooltip } from "~/components/ui/tooltip-clean";
 import { AuthFilesystemReadScope, type ProjectContentMatch } from "@desk/contracts";
 
 import { T, useGT, useMessages } from "gt-react";
+import { SearchIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 import { useActiveProjectTarget, type ActiveProjectTarget } from "~/hooks/useActiveProjectTarget";
@@ -13,10 +18,8 @@ import { readEnvironmentScope } from "~/state/session";
 
 import { PierreEntryIcon } from "../chat/PierreEntryIcon";
 import { CommandPaletteContent } from "../CommandPaletteContent";
-import { ScrollArea } from "../ui/scroll-area";
-import { Toggle } from "../ui/toggle";
+import { ScrollArea } from "../ui/scroll-area-clean";
 import { HighlightedSearchLine } from "./HighlightedSearchLine";
-import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
 interface ProjectContentSearchDialogProps {
   readonly onOpenChange: (open: boolean) => void;
@@ -59,21 +62,17 @@ function SearchOptionButton(props: {
   readonly children: ReactNode;
 }) {
   return (
-    <SharedTooltipTrigger
-      render={
-        <Toggle
-          aria-label={props.label}
-          disabled={props.disabled}
-          pressed={props.active}
-          size="segmented"
-          variant="segmented"
-          onClick={props.onClick}
-        />
-      }
-      label={props.label}
-    >
-      <span className="font-mono">{props.children}</span>
-    </SharedTooltipTrigger>
+    <Tooltip content={props.label}>
+      <IconButton
+        size="sm"
+        icon={<span className="font-mono text-xs">{props.children}</span>}
+        label={props.label}
+        title=""
+        pressed={props.active}
+        disabled={props.disabled}
+        onClick={props.onClick}
+      />
+    </Tooltip>
   );
 }
 
@@ -172,7 +171,7 @@ function OpenContentSearchDialog(props: {
       escapeLabel={gt("Back")}
       footerActionLabel={gt("Open file")}
       inputAccessory={
-        <div className="absolute inset-e-2.5 top-1/2 flex shrink-0 -translate-y-1/2 items-center gap-0.5 rounded-lg border bg-muted/30 p-0.5">
+        <div className="absolute inset-e-2.5 top-1/2 flex shrink-0 -translate-y-1/2 items-center gap-0.5">
           <SearchOptionButton
             active={caseSensitive}
             disabled={!search.canReadFiles}
@@ -235,7 +234,7 @@ function OpenContentSearchDialog(props: {
         <div className="flex h-9 shrink-0 items-center border-b px-3 text-xs text-muted-foreground">
           {search.isPending ? (
             <span className="flex items-center gap-2">
-              <Spinner size="sm" /> <T>Searching…</T>
+              <Spinner size={12} /> <T>Searching…</T>
             </span>
           ) : search.error ? (
             <span className="text-destructive">{search.error}</span>
@@ -258,17 +257,24 @@ function OpenContentSearchDialog(props: {
       ) : null}
 
       {matches.length === 0 ? (
-        <div className="flex flex-1 items-center justify-center px-6 text-center text-sm text-muted-foreground">
-          {search.isCheckingAccess
-            ? gt("Checking file access…")
-            : !search.canReadFiles
-              ? search.error
-              : search.hasQuery && !search.isPending && !search.error
+        search.isCheckingAccess || !search.canReadFiles ? (
+          <div className="flex flex-1 items-center justify-center px-6 text-center text-sm text-muted-foreground">
+            {search.isCheckingAccess ? gt("Checking file access…") : search.error}
+          </div>
+        ) : (
+          <EmptyState
+            bare
+            tall
+            icon={<SearchIcon />}
+            title={
+              search.hasQuery && !search.isPending && !search.error
                 ? gt("No results found.")
-                : gt("Type to search across your project.")}
-        </div>
+                : gt("Type to search across your project.")
+            }
+          />
+        )
       ) : (
-        <ScrollArea className="min-h-0 flex-1" scrollFade>
+        <ScrollArea className="min-h-0 flex-1" fade>
           <div className="py-2">
             {groups.map((group) => {
               const path = splitPath(group.path);
@@ -287,9 +293,7 @@ function OpenContentSearchDialog(props: {
                         {path.directory}
                       </span>
                     ) : null}
-                    <span className="ml-auto rounded-full bg-muted px-1.5 py-0.5 tabular-nums text-3xs text-muted-foreground">
-                      {group.matches.length}
-                    </span>
+                    <Badge className="ml-auto" count={group.matches.length} />
                   </div>
                   {group.matches.map((match) => (
                     <button

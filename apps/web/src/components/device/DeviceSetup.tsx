@@ -6,11 +6,11 @@ import { useAtomMount } from "@effect/atom-react";
 import { msg, T, useGT, useMessages, Var } from "gt-react";
 import { useState } from "react";
 
-import { Button } from "~/components/ui/button";
+import { Button } from "~/components/ui/button-clean";
 import { DialogClose } from "~/components/ui/dialog";
 import { WizardHeader, WizardPanel, WizardSteps, WizardFooter } from "~/components/ui/wizard";
-import { Spinner } from "~/components/ui/spinner";
-import { Switch } from "~/components/ui/switch";
+import { Spinner } from "~/components/ui/spinner-clean";
+import { Switch } from "~/components/ui/switch-clean";
 import { deviceEnvironment, deviceHostProbeAtom, NO_DEVICE_PROBE_ATOM } from "~/state/device";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { readEnvironmentScope, useEnvironmentScope } from "~/state/session";
@@ -242,12 +242,13 @@ export function DeviceSetup(props: {
                 checked={enabled}
                 disabled={!canConfigure || busy || pending !== null}
                 aria-label={gt("Enable device hub")}
-                onCheckedChange={(checked) =>
+                onChange={(event) => {
+                  const checked = event.currentTarget.checked;
                   void update("hub", {
-                    enabled: Boolean(checked),
+                    enabled: checked,
                     ...(checked ? {} : { agentAccessEnabled: false }),
-                  })
-                }
+                  });
+                }}
               />
             </div>
             <DeviceHubSetupStatus
@@ -287,8 +288,8 @@ export function DeviceSetup(props: {
                 checked={props.state.agentAccessEnabled}
                 disabled={!canConfigure || !enabled || busy || pending !== null}
                 aria-label={gt("Allow agents to control devices")}
-                onCheckedChange={(checked) =>
-                  void update("agent", { agentAccessEnabled: Boolean(checked) })
+                onChange={(event) =>
+                  void update("agent", { agentAccessEnabled: event.currentTarget.checked })
                 }
               />
             </div>
@@ -307,12 +308,12 @@ export function DeviceSetup(props: {
 
       <WizardFooter>
         {step === 0 ? (
-          <DialogClose render={<Button variant="outline" />}>
+          <DialogClose render={<Button variant="secondary" />}>
             <T>Cancel</T>
           </DialogClose>
         ) : (
           <Button
-            variant="outline"
+            variant="secondary"
             disabled={busy || pending !== null}
             onClick={() => setStep(step - 1)}
           >
@@ -326,6 +327,7 @@ export function DeviceSetup(props: {
         ) : (
           <Button
             disabled={!canConfigure || !ready || pending !== null}
+            loading={pending === "complete"}
             onClick={() => void update("complete", { onboardingCompleted: true })}
           >
             {pending === "complete" ? gt("Saving…") : gt("Done")}
@@ -349,7 +351,7 @@ export function DeviceHubSetupStatus({
   if (!pending && !deviceHubReadiness(state).ready) return null;
   return (
     <p role="status" className="flex items-center gap-2 text-xs text-muted-foreground">
-      {pending ? <Spinner size="xs" /> : <Check className="size-3 text-success" />}
+      {pending ? <Spinner size={12} /> : <Check className="size-3 text-success" />}
       {pending
         ? state.hostStatus === "installing"
           ? compact
@@ -383,8 +385,13 @@ function DevicePlatformSetup(props: {
       <p className="text-xs text-muted-foreground">
         <T>You can use either platform. Fixing a missing platform does not block the other one.</T>
       </p>
-      <Button size="compact" variant="outline" disabled={props.disabled} onClick={props.onCheck}>
-        {props.checking ? <Spinner size="xs" /> : null}
+      <Button
+        size="sm"
+        variant="secondary"
+        icon={props.checking ? <Spinner /> : undefined}
+        disabled={props.disabled}
+        onClick={props.onCheck}
+      >
         {props.checking ? gt("Checking…") : gt("Check again")}
       </Button>
     </div>
@@ -412,7 +419,7 @@ export function AgentDeviceSetupStatus(props: {
             : gt("Updating agent access…");
     return (
       <p role="status" className="flex items-center gap-2 text-xs text-muted-foreground">
-        <Spinner size="xs" />
+        <Spinner size={12} />
         {label}
       </p>
     );
