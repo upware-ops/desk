@@ -92,6 +92,8 @@ its "When not to use".
   its own `--ui-*` variables.
 - Vendored CSS is unlayered, so layout classes on an item's root lose to the item's own CSS; put
   them on a wrapper.
+- `index.css` keeps the items' focus outlines inside the control, as Desk's own are; an item whose
+  `:focus-visible` outline sits outside needs its selector added to that rule.
 - `dialog-clean` is a top-layer modal, so Desk's portaled popups (menus, selects, popovers,
   tooltips, toasts) don't work inside it.
 - Desk's own primitives take the clean look from the `--clean-*` variables and the

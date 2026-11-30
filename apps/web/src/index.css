@@ -1763,6 +1763,23 @@ html[data-theme-id="t3-chat"] [data-app-sidebar] {
   }
 }
 
+/* The items draw focus outlines 2px outside the control, which clipped rows cut off. Unlayered and
+   prefixed with html, so it outranks each item's own focus rule wherever its style tag lands. */
+html .ui-buttonc:focus-visible,
+html .ui-icbc:focus-visible,
+html .ui-selc__trigger:focus-visible,
+html .ui-tglc__item:focus-visible,
+html .ui-bcrc__more:focus-visible,
+html .ui-codec__copy:focus-visible,
+html .ui-dpkc button:focus-visible,
+html .ui-dlgc :is(.ui-dlgc__close, .ui-dlgc__btn):focus-visible,
+html .ui-segc[data-variant="buttons"] .ui-segc__opt:focus-visible,
+html .ui-chkc__input:focus-visible + .ui-chkc__box,
+html .ui-swc__input:focus-visible + .ui-swc__track,
+html .ui-crdc[data-interactive] .ui-crdc__title :is(a, button):focus-visible::after {
+  outline-offset: -2px;
+}
+
 body {
   /* Reference the theme token (not a literal stack) so the Settings ->
      Appearance runtime override of --font-sans reaches all interface text. */
