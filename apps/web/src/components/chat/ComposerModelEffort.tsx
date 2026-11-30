@@ -572,10 +572,13 @@ export function ComposerEffortColumn(props: { traits: TraitsSelectionInput | nul
 }
 
 const FOOTER_SEGMENT =
-  "flex h-6 cursor-pointer items-center justify-center gap-1 px-2 text-muted-foreground text-xs outline-none first:rounded-l-md last:rounded-r-md hover:text-foreground data-checked:bg-input/72 data-checked:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset";
+  "flex h-6 cursor-pointer items-center justify-center gap-1 px-2 text-muted-foreground text-xs outline-none hover:text-foreground data-checked:bg-input/72 data-checked:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset";
 
 function SpeedSegment(props: {
   checked: boolean;
+  /** Rounded by position: an open tooltip mounts its label beside the trigger, which breaks last: */
+  first: boolean;
+  last: boolean;
   label: string;
   /** The untranslated speed name that picks the bolt, when `label` is translated. */
   speed?: string;
@@ -588,7 +591,7 @@ function SpeedSegment(props: {
     role: "radio",
     "aria-checked": props.checked,
     "data-checked": props.checked || undefined,
-    className: FOOTER_SEGMENT,
+    className: cn(FOOTER_SEGMENT, props.first && "rounded-l-md", props.last && "rounded-r-md"),
     onClick: props.onPick,
   } as const;
   const content = (
@@ -622,9 +625,11 @@ function SpeedControl(props: { traits: TraitsSelectionInput }) {
       className="flex rounded-lg bg-input/40 p-0.5"
     >
       {speedSelect
-        ? selectableProviderOptionChoices(speedSelect).map((option) => (
+        ? selectableProviderOptionChoices(speedSelect).map((option, index, options) => (
             <SpeedSegment
               key={option.id}
+              first={index === 0}
+              last={index === options.length - 1}
               checked={option.id === traits.selectValue(speedSelect)}
               label={option.label}
               description={option.description}
@@ -635,6 +640,8 @@ function SpeedControl(props: { traits: TraitsSelectionInput }) {
           ? ([false, true] as const).map((value) => (
               <SpeedSegment
                 key={String(value)}
+                first={!value}
+                last={value}
                 checked={(fastToggle.currentValue === true) === value}
                 speed={value ? "Fast" : "Standard"}
                 label={
@@ -661,7 +668,7 @@ function UltracodeControl(props: { traits: TraitsSelectionInput }) {
         type="button"
         aria-pressed={on}
         data-checked={on || undefined}
-        className={FOOTER_SEGMENT}
+        className={cn(FOOTER_SEGMENT, "rounded-md")}
         onClick={() => traits.changeBoolean(ultracodeToggle.id, !on)}
       >
         <WorkflowIcon aria-hidden="true" className="size-3" />
