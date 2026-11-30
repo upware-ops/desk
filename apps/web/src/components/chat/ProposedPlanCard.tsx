@@ -68,6 +68,8 @@ export const ProposedPlanCard = memo(function ProposedPlanCard({
   const [lastSavePath, setLastSavePath] = useState("");
   const [savePath, setSavePath] = useState("");
   const [isSavingToWorkspace, setIsSavingToWorkspace] = useState(false);
+  const [savePathMissing, setSavePathMissing] = useState(false);
+  const [saveFailure, setSaveFailure] = useState<string | null>(null);
   const writeProjectFile = useAtomCommand(projectEnvironment.writeFile, {
     reportFailure: false,
   });
@@ -123,6 +125,8 @@ export const ProposedPlanCard = memo(function ProposedPlanCard({
       return;
     }
     setSavePath(lastSavePath || downloadFilename);
+    setSavePathMissing(false);
+    setSaveFailure(null);
     setIsSaveDialogOpen(true);
   };
 
@@ -132,13 +136,11 @@ export const ProposedPlanCard = memo(function ProposedPlanCard({
       return;
     }
     if (!relativePath) {
-      toastManager.add({
-        type: "warning",
-        title: gt("Enter a workspace path"),
-      });
+      setSavePathMissing(true);
       return;
     }
 
+    setSaveFailure(null);
     setLastSavePath(savePath);
     setIsSavingToWorkspace(true);
     void (async () => {
@@ -162,13 +164,8 @@ export const ProposedPlanCard = memo(function ProposedPlanCard({
       }
       if (!isAtomCommandInterrupted(result)) {
         const error = squashAtomCommandFailure(result);
-        toastManager.add(
-          stackedThreadToast({
-            type: "error",
-            title: gt("Could not save plan"),
-            description:
-              error instanceof Error ? error.message : gt("An error occurred while saving."),
-          }),
+        setSaveFailure(
+          error instanceof Error ? error.message : gt("An error occurred while saving."),
         );
       }
     })();
@@ -284,14 +281,25 @@ export const ProposedPlanCard = memo(function ProposedPlanCard({
           </>
         }
       >
-        <TextField
-          label={<T>Workspace path</T>}
-          value={savePath}
-          onChange={(event) => setSavePath(event.target.value)}
-          placeholder={downloadFilename}
-          spellCheck={false}
-          disabled={isSavingToWorkspace}
-        />
+        <div className="flex flex-col gap-2">
+          <TextField
+            label={<T>Workspace path</T>}
+            value={savePath}
+            onChange={(event) => {
+              setSavePath(event.target.value);
+              setSavePathMissing(false);
+            }}
+            placeholder={downloadFilename}
+            spellCheck={false}
+            disabled={isSavingToWorkspace}
+            error={savePathMissing ? gt("Enter a workspace path") : null}
+          />
+          {saveFailure === null ? null : (
+            <p role="alert" className="text-xs text-destructive">
+              {saveFailure}
+            </p>
+          )}
+        </div>
       </Dialog>
     </Card>
   );

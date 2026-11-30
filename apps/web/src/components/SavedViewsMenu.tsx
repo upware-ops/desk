@@ -52,7 +52,11 @@ export function SavedViewsMenu<Preferences extends Stored, Stored, Encoded>({
   const messages = useMessages();
   const [views, setViews] = useLocalStorage(kind.storageKey, kind.empty, kind.schema);
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [editor, setEditor] = useState<{ id?: string; name: string } | null>(null);
+  const [editor, setEditor] = useState<{
+    id?: string;
+    name: string;
+    error?: { title: string; description: string };
+  } | null>(null);
   const formId = useId();
   const selectedView =
     views.find((view) => view.id === selectedId) ??
@@ -73,29 +77,35 @@ export function SavedViewsMenu<Preferences extends Stored, Stored, Encoded>({
       written = update(current);
       return written;
     });
-    // The shared hook logs storage failures. Keep the editor open and explain when saving failed.
+    // The shared hook logs storage failures; callers explain them.
     try {
-      if (
-        written &&
+      return (
+        written !== undefined &&
         JSON.stringify(getLocalStorageItem(kind.storageKey, kind.schema)) ===
           JSON.stringify(written)
-      ) {
-        return true;
-      }
+      );
     } catch {
       // A browser policy can deny reads as well as writes.
+      return false;
     }
-    toastManager.add({
-      type: "error",
-      title: gt(
-        "{list, select, pullRequest {Could not save PR views} other {Could not save issue views}}",
-        { list: kind.list },
-      ),
-      description: gt(
-        "Local storage is unavailable or full. Try again after freeing space or allowing storage.",
-      ),
-    });
-    return false;
+  }
+
+  const storageFailure = () => ({
+    title: gt(
+      "{list, select, pullRequest {Could not save PR views} other {Could not save issue views}}",
+      { list: kind.list },
+    ),
+    description: gt(
+      "Local storage is unavailable or full. Try again after freeing space or allowing storage.",
+    ),
+  });
+
+  function persistFromMenu(
+    update: (current: ReadonlyArray<SavedView<Stored>>) => ReadonlyArray<SavedView<Stored>>,
+  ) {
+    const saved = persist(update);
+    if (!saved) toastManager.add({ type: "error", ...storageFailure() });
+    return saved;
   }
 
   function saveName() {
@@ -114,15 +124,23 @@ export function SavedViewsMenu<Preferences extends Stored, Stored, Encoded>({
         : [...current, { id, name, preferences: kind.normalize(preferences) }];
     });
     if (missing) {
-      setEditor((current) => (current ? { name: current.name } : null));
-      toastManager.add({
-        type: "error",
-        title: gt("This saved view was removed"),
-        description: gt("Your name has been kept. Save it as a new view or cancel."),
-      });
+      setEditor((current) =>
+        current
+          ? {
+              name: current.name,
+              error: {
+                title: gt("This saved view was removed"),
+                description: gt("Your name has been kept. Save it as a new view or cancel."),
+              },
+            }
+          : null,
+      );
       return;
     }
-    if (!saved) return;
+    if (!saved) {
+      setEditor((current) => (current ? { ...current, error: storageFailure() } : null));
+      return;
+    }
     setSelectedId(id);
     setEditor(null);
   }
@@ -176,7 +194,7 @@ export function SavedViewsMenu<Preferences extends Stored, Stored, Encoded>({
               {modified ? (
                 <MenuItem
                   onClick={() =>
-                    persist((current) =>
+                    persistFromMenu((current) =>
                       current.map((view) =>
                         view.id === selectedView.id
                           ? { ...view, preferences: kind.normalize(preferences) }
@@ -194,7 +212,11 @@ export function SavedViewsMenu<Preferences extends Stored, Stored, Encoded>({
               <MenuItem
                 variant="destructive"
                 onClick={() => {
-                  if (persist((current) => current.filter((view) => view.id !== selectedView.id)))
+                  if (
+                    persistFromMenu((current) =>
+                      current.filter((view) => view.id !== selectedView.id),
+                    )
+                  )
                     setSelectedId(null);
                 }}
               >
@@ -249,6 +271,12 @@ export function SavedViewsMenu<Preferences extends Stored, Stored, Encoded>({
               setEditor((current) => (current ? { ...current, name: event.target.value } : null))
             }
           />
+          {editor?.error ? (
+            <div role="alert" className="mt-2 text-xs text-destructive">
+              <p className="font-medium">{editor.error.title}</p>
+              <p>{editor.error.description}</p>
+            </div>
+          ) : null}
         </form>
       </Dialog>
     </>
