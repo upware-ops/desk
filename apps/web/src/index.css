@@ -1749,7 +1749,7 @@ html[data-theme-id="t3-chat"] [data-app-sidebar] {
   --aui-muted: var(--contrast-muted-foreground);
   --aui-placeholder: var(--contrast-placeholder);
   --aui-surface: var(--card);
-  --aui-subtle: var(--muted);
+  --aui-subtle: var(--accent);
   --aui-overlay: var(--popover);
   --aui-border: var(--contrast-border);
   --aui-border-strong: var(--contrast-input);
