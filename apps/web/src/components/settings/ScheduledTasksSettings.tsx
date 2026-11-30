@@ -1373,6 +1373,7 @@ function ScheduledTaskDestination({
         <Select
           size="sm"
           id="scheduled-task-destination"
+          aria-label={gt("Destination")}
           value={threadMode}
           options={(Object.keys(THREAD_MODE_LABELS) as ScheduledTaskThreadMode[]).map((mode) => ({
             value: mode,
@@ -1726,6 +1727,7 @@ function ScheduledTaskEditorForm({
             <Select
               size="sm"
               id="scheduled-task-environment"
+              aria-label={gt("Runs on")}
               value={environmentId}
               placeholder={gt("Unavailable environment")}
               disabled={task !== null || saving}
@@ -1807,6 +1809,7 @@ function ScheduledTaskEditorForm({
               <Select
                 size="sm"
                 id="scheduled-task-project"
+                aria-label={gt("Project")}
                 value={selectedProjectId}
                 placeholder={gt("Select a project")}
                 options={projects.map((project) => ({
@@ -1830,6 +1833,7 @@ function ScheduledTaskEditorForm({
               <Select
                 size="sm"
                 id="scheduled-task-workspace"
+                aria-label={gt("Workspace")}
                 value={draft.workspaceMode}
                 options={(Object.keys(WORKSPACE_MODE_LABELS) as WorkspaceMode[]).map((mode) => ({
                   value: mode,
@@ -2154,6 +2158,7 @@ function ScheduledTaskEditorForm({
                       <Select
                         size="sm"
                         id="scheduled-task-signature-encoding"
+                        aria-label={gt("Encoding")}
                         value={draft.signatureEncoding}
                         options={[
                           { value: "hex", label: "hex" },
