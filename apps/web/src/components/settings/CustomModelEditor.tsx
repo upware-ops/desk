@@ -8,6 +8,13 @@ import { Button } from "../ui/button-clean";
 import { IconButton } from "../ui/icon-button-clean";
 import { Input as DeskInput } from "../ui/input";
 import { TextField } from "../ui/text-field-clean";
+import {
+  Select as DeskSelect,
+  SelectItem,
+  SelectPopup,
+  SelectTrigger,
+  SelectValue,
+} from "../ui/select";
 import { Select } from "../ui/select-clean";
 import { Switch } from "../ui/switch-clean";
 import {
@@ -206,21 +213,27 @@ export function CustomModelEditor({
           {gt("Option {number}", { number: index + 1 })}
         </span>
         {presets.length > 0 ? (
-          <Select
-            size="sm"
-            className="w-40"
-            aria-label={gt("Option id")}
+          <DeskSelect
             value={idSelectValue(descriptor)}
-            options={[
-              ...presets.map((preset) => ({
-                value: preset.id,
-                label: preset.id,
-                description: preset.label,
-              })),
-              { value: CUSTOM_ID_VALUE, label: gt("Custom…") },
-            ]}
-            onChange={(value) => applyPresetId(descriptor, value)}
-          />
+            onValueChange={(value) => applyPresetId(descriptor, value)}
+          >
+            <SelectTrigger size="compact" className="w-40" aria-label={gt("Option id")}>
+              <SelectValue>
+                {idSelectValue(descriptor) === CUSTOM_ID_VALUE ? gt("Custom…") : descriptor.id}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectPopup align="start" alignItemWithTrigger={false}>
+              {presets.map((preset) => (
+                <SelectItem key={preset.id} value={preset.id}>
+                  <span className="flex items-baseline gap-2">
+                    <code className="font-mono text-xs">{preset.id}</code>
+                    <span className="text-muted-foreground">{preset.label}</span>
+                  </span>
+                </SelectItem>
+              ))}
+              <SelectItem value={CUSTOM_ID_VALUE}>{gt("Custom…")}</SelectItem>
+            </SelectPopup>
+          </DeskSelect>
         ) : null}
         {idSelectValue(descriptor) === CUSTOM_ID_VALUE ? (
           <DeskInput

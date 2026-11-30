@@ -121,7 +121,7 @@ import {
   MenuTrigger,
 } from "../ui/menu";
 import {
-  Select as GroupedSelect,
+  Select as DeskSelect,
   SelectGroup,
   SelectGroupLabel,
   SelectItem,
@@ -1479,20 +1479,31 @@ export function VoiceSettingsPanel() {
           title={gt("Dictation shortcut")}
           description={`${messages(SHORTCUT_MODES[settings.voiceShortcutMode].hint)}.`}
           control={
-            <Select
-              size="sm"
-              aria-label={gt("Dictation shortcut mode")}
+            <DeskSelect
               value={settings.voiceShortcutMode}
-              options={(Object.keys(SHORTCUT_MODES) as VoiceShortcutMode[]).map((mode) => ({
-                value: mode,
-                label: messages(SHORTCUT_MODES[mode].label),
-                description: messages(SHORTCUT_MODES[mode].hint),
-              }))}
-              onChange={(value) => {
+              onValueChange={(value) => {
                 if (value)
                   void updateClientSettings({ voiceShortcutMode: value as VoiceShortcutMode });
               }}
-            />
+            >
+              <SelectTrigger size="sm" aria-label={gt("Dictation shortcut mode")}>
+                <SelectValue>
+                  {messages(SHORTCUT_MODES[settings.voiceShortcutMode].label)}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectPopup align="end" alignItemWithTrigger={false}>
+                {(Object.keys(SHORTCUT_MODES) as VoiceShortcutMode[]).map((mode) => (
+                  <SelectItem key={mode} value={mode}>
+                    <span className="flex flex-col">
+                      {messages(SHORTCUT_MODES[mode].label)}
+                      <span className="text-xs text-muted-foreground">
+                        {messages(SHORTCUT_MODES[mode].hint)}
+                      </span>
+                    </span>
+                  </SelectItem>
+                ))}
+              </SelectPopup>
+            </DeskSelect>
           }
         />
       </SettingsSection>
@@ -1510,7 +1521,7 @@ export function VoiceSettingsPanel() {
           }
           control={
             <div className="flex w-full min-w-0 items-center gap-1.5 @min-[32rem]/settings-row:w-auto">
-              <GroupedSelect
+              <DeskSelect
                 value={destinationValue}
                 onValueChange={(value) => {
                   if (!value) return;
@@ -1632,7 +1643,7 @@ export function VoiceSettingsPanel() {
                     </SelectItem>
                   ) : null}
                 </SelectPopup>
-              </GroupedSelect>
+              </DeskSelect>
               {destination.cloudProvider &&
                 chosenEnvironment &&
                 (canManageKey || destination.cloudProvider === "openrouter") && (

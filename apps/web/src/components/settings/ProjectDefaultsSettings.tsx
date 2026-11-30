@@ -23,6 +23,13 @@ import { ProviderModelPicker } from "../chat/ProviderModelPicker";
 import { runtimeModeConfig, runtimeModeOptions } from "../chat/runtimeModeConfig";
 import { PULL_REQUEST_MERGE_METHOD_LABELS } from "../pullRequest/pullRequestDetail.logic";
 import { TraitsPicker } from "../chat/TraitsPicker";
+import {
+  Select as DeskSelect,
+  SelectItem,
+  SelectPopup,
+  SelectTrigger,
+  SelectValue,
+} from "../ui/select";
 import { Select } from "../ui/select-clean";
 import { toastManager } from "../ui/toast";
 import { MixedSwitch } from "./ScopedSwitch";
@@ -106,6 +113,7 @@ export function ProjectDefaultsSettings({ category }: { category: ProjectSetting
     fallbackSelection?.model,
   );
   const mixedPermissions = useScopedSettingsMixed(["defaultRuntimeMode"]);
+  const PermissionIcon = runtimeModeConfig[settings.defaultRuntimeMode].icon;
   const mixedWorkspace = useScopedSettingsMixed(["defaultThreadEnvMode"]);
   const mixedAutoPull = useScopedSettingsMixed(["defaultAutoPull"]);
   const mixedAgentCredits = useScopedSettingsMixed(["removeAgentCreditsOnMerge"]);
@@ -382,33 +390,53 @@ export function ProjectDefaultsSettings({ category }: { category: ProjectSetting
               ) : null
             }
             control={
-              <Select
-                size="sm"
-                aria-label={gt("Default permissions")}
+              <DeskSelect
                 value={mixedPermissions ? null : settings.defaultRuntimeMode}
-                placeholder={gt("Mixed", { $context: "values differ across targets" })}
-                options={runtimeModeOptions.map((mode) => {
-                  const option = runtimeModeConfig[mode];
-                  const Icon = option.icon;
-                  const managedReason = firstManagedDenial(
-                    connectedEnvironments.map(
-                      (environment) => environment.serverConfig?.managedPolicy,
-                    ),
-                    (policy) => managedRuntimeModeDenial(policy, mode, m),
-                  );
-                  return {
-                    value: mode,
-                    label: m(option.label),
-                    description: managedReason ?? m(option.description),
-                    icon: <Icon />,
-                    disabled: managedReason !== undefined,
-                  };
-                })}
-                onChange={(value) => {
-                  const mode = runtimeModeOptions.find((candidate) => candidate === value);
-                  if (mode) updateSettings({ defaultRuntimeMode: mode });
+                onValueChange={(value) => {
+                  if (value) updateSettings({ defaultRuntimeMode: value });
                 }}
-              />
+              >
+                <SelectTrigger size="sm" aria-label={gt("Default permissions")}>
+                  {!mixedPermissions && (
+                    <PermissionIcon className="size-3.5 shrink-0 text-muted-foreground" />
+                  )}
+                  <SelectValue>
+                    {mixedPermissions
+                      ? gt("Mixed", { $context: "values differ across targets" })
+                      : m(runtimeModeConfig[settings.defaultRuntimeMode].label)}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectPopup align="end" alignItemWithTrigger={false}>
+                  {runtimeModeOptions.map((mode) => {
+                    const option = runtimeModeConfig[mode];
+                    const Icon = option.icon;
+                    const managedReason = firstManagedDenial(
+                      connectedEnvironments.map(
+                        (environment) => environment.serverConfig?.managedPolicy,
+                      ),
+                      (policy) => managedRuntimeModeDenial(policy, mode, m),
+                    );
+                    return (
+                      <SelectItem
+                        key={mode}
+                        value={mode}
+                        disabled={managedReason !== undefined}
+                        className="min-w-64"
+                      >
+                        <div className="grid gap-0.5">
+                          <span className="inline-flex items-center gap-1.5 font-medium">
+                            <Icon className="size-3.5 shrink-0 text-muted-foreground" />
+                            {m(option.label)}
+                          </span>
+                          <span className="text-xs leading-4 text-muted-foreground">
+                            {managedReason ?? m(option.description)}
+                          </span>
+                        </div>
+                      </SelectItem>
+                    );
+                  })}
+                </SelectPopup>
+              </DeskSelect>
             }
           />
           {workspaceRow}
