@@ -75,6 +75,11 @@ A reinstall overwrites these, so reapply them after every reinstall.
   `var(--aui-focus, rgba(0, 96, 226, 0.7))` in light and `var(--aui-focus, rgba(77, 141, 255, 0.8))` in
   dark (the items' own `--ui-*-focus` fallbacks). Why: the focused edge used the same 13% ink as the
   hover edge, so a focused field was nearly invisible; Desk drew a ring-colored edge.
+- select-clean: the `.ui-selc__option-label` rule `{ overflow: hidden; white-space: nowrap;
+  text-overflow: ellipsis; }` becomes `{ overflow-wrap: anywhere; }`. Why: the list is only as wide as
+  `max(trigger, 180px)`, so user-named workflows and longer device presets were cut to an ellipsis
+  with no way to read them. Option rows have a minimum height, not a fixed one, and the highlight
+  reads each row's own offset and height, so wrapped labels lay out and highlight correctly.
 - switch-clean: add `background: var(--aui-on-primary, #ffffff);` to the
   `.ui-swc__input:checked + .ui-swc__track .ui-swc__thumb` rule, change the dark checked thumb's
   `background: #161618` to `background: var(--aui-on-primary, #161618)`, and set both

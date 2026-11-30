@@ -504,7 +504,7 @@ const css = /* css */ `
 .ui-selc__option[aria-disabled] { color: var(--ui-selc-faint); cursor: default; }
 .ui-selc__option[aria-disabled] .ui-selc__icon { opacity: 0.5; }
 .ui-selc__text { display: grid; flex: 1; min-width: 0; }
-.ui-selc__option-label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ui-selc__option-label { overflow-wrap: anywhere; }
 .ui-selc__option[aria-selected="true"] .ui-selc__option-label { font-weight: 500; }
 .ui-selc__option-hint { overflow: hidden; font-size: 12px; line-height: 16px; white-space: nowrap; text-overflow: ellipsis; color: var(--ui-selc-subtle); }
 .ui-selc__check { display: grid; flex: none; place-items: center; width: 16px; height: 16px; color: var(--ui-selc-ink); }
