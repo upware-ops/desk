@@ -14,17 +14,9 @@ import { useProjects, useThreadShell } from "~/state/entities";
 import { usePullRequestLinking } from "~/hooks/usePullRequestLinking";
 import { appAtomRegistry } from "~/rpc/atomRegistry";
 import { Atom } from "effect/reactivity";
-import { Button } from "../ui/button";
-import {
-  Dialog,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogPanel,
-  DialogPopup,
-  DialogTitle,
-} from "../ui/dialog";
-import { Input } from "../ui/input";
+import { Button } from "../ui/button-clean";
+import { Dialog } from "../ui/dialog-clean";
+import { TextField } from "../ui/text-field-clean";
 
 // Host in chat to survive command palette dismissal.
 const linkPullRequestDialogThreadAtom = Atom.make<ScopedThreadRef | null>(null).pipe(
@@ -128,71 +120,64 @@ function LinkPullRequestDialog({
           : null;
 
   return (
-    <Dialog open={open} onOpenChange={(next) => (pending ? undefined : onOpenChange(next))}>
-      <DialogPopup className="max-w-xl" initialFocus={inputRef}>
-        <DialogHeader>
-          <DialogTitle>
-            <T>Link pull request</T>
-          </DialogTitle>
-          <DialogDescription>
-            <T>
-              Attach a pull request to this thread by its URL, or by its number for this thread's
-              repository.
-            </T>
-          </DialogDescription>
-        </DialogHeader>
-        <DialogPanel>
-          <Input
-            ref={inputRef}
-            placeholder={gt("Pull request URL or #42")}
-            value={reference}
-            readOnly={pending}
-            onChange={(event) => {
-              setDirty(true);
-              setReference(event.target.value);
-            }}
-            onKeyDown={(event) => {
-              if (
-                event.key !== "Enter" ||
-                event.repeat ||
-                event.nativeEvent.isComposing ||
-                event.keyCode === 229
-              ) {
-                return;
-              }
-              event.preventDefault();
-              void submit();
-            }}
-          />
-          {resolved !== null && "link" in resolved ? (
-            <p className="truncate text-muted-foreground text-xs">
-              {resolved.link.host}/{resolved.link.repository} #{resolved.link.number}
-            </p>
-          ) : null}
-          {(validation ?? submitError) ? (
-            <p className="text-destructive text-xs">{validation ?? submitError}</p>
-          ) : null}
-        </DialogPanel>
-        <DialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => onOpenChange(false)}
-            disabled={pending}
-          >
+    <Dialog
+      open={open}
+      onOpenChange={(next) => (pending ? undefined : onOpenChange(next))}
+      title={<T>Link pull request</T>}
+      description={
+        <T>
+          Attach a pull request to this thread by its URL, or by its number for this thread's
+          repository.
+        </T>
+      }
+      closeLabel={gt("Close")}
+      width="36rem"
+      initialFocus={inputRef}
+      footer={
+        <>
+          <Button variant="secondary" onClick={() => onOpenChange(false)} disabled={pending}>
             <T>Cancel</T>
           </Button>
           <Button
-            type="button"
-            size="sm"
+            loading={pending}
             onClick={() => void submit()}
-            disabled={pending || resolved === null || "error" in resolved}
+            disabled={resolved === null || "error" in resolved}
           >
             {pending ? gt("Linking...") : gt("Link", { $context: "verb, button" })}
           </Button>
-        </DialogFooter>
-      </DialogPopup>
+        </>
+      }
+    >
+      <TextField
+        ref={inputRef}
+        placeholder={gt("Pull request URL or #42")}
+        value={reference}
+        readOnly={pending}
+        onChange={(event) => {
+          setDirty(true);
+          setReference(event.target.value);
+        }}
+        onKeyDown={(event) => {
+          if (
+            event.key !== "Enter" ||
+            event.repeat ||
+            event.nativeEvent.isComposing ||
+            event.keyCode === 229
+          ) {
+            return;
+          }
+          event.preventDefault();
+          void submit();
+        }}
+      />
+      {resolved !== null && "link" in resolved ? (
+        <p className="mt-2 truncate text-muted-foreground text-xs">
+          {resolved.link.host}/{resolved.link.repository} #{resolved.link.number}
+        </p>
+      ) : null}
+      {(validation ?? submitError) ? (
+        <p className="mt-2 text-destructive text-xs">{validation ?? submitError}</p>
+      ) : null}
     </Dialog>
   );
 }

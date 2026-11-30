@@ -12,17 +12,9 @@ import { useState } from "react";
 import { m } from "~/i18n/messages";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { pullRequestEnvironment } from "~/state/pullRequests";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { Menu, MenuPopup, MenuTrigger, MenuItem, MenuGroup, MenuSeparator } from "../ui/menu";
-import {
-  Dialog,
-  DialogPopup,
-  DialogTitle,
-  DialogDescription,
-  DialogHeader,
-  DialogPanel,
-  DialogFooter,
-} from "../ui/dialog";
+import { Dialog } from "../ui/dialog-clean";
 import { toastManager } from "../ui/toast";
 import type { ChangeRequestTerminology } from "~/sourceControlPresentation";
 import { PullRequestStackLayers } from "./PullRequestStackLayers";
@@ -226,7 +218,9 @@ export function PullRequestStackMenu({
               render={
                 <Button
                   variant="ghost"
-                  size="xs"
+                  size="sm"
+                  icon={<PullRequestGlyph.stack />}
+                  iconRight={onRetry ? <TriangleAlertIcon className="text-warning" /> : undefined}
                   aria-label={gt("Stack {number}, layer {position} of {size}", {
                     number: stack.number,
                     position,
@@ -235,9 +229,7 @@ export function PullRequestStackMenu({
                 />
               }
             >
-              <PullRequestGlyph.stack aria-hidden className="size-3.5" /> {position}/
-              {stack.layers.length}
-              {onRetry ? <TriangleAlertIcon aria-hidden className="size-3 text-warning" /> : null}
+              {`${position}/${stack.layers.length}`}
             </MenuTrigger>
           }
           label={
@@ -323,8 +315,8 @@ export function PullRequestStackMenu({
           render={
             <span className="inline-flex">
               <Button
-                variant="default"
-                size="xs"
+                size="sm"
+                icon={leadsWithAutoMerge ? <ClockIcon /> : <PullRequestGlyph.merged />}
                 disabled={mergeDisabled && !stale}
                 aria-disabled={mergeDisabled || undefined}
                 aria-description={stale ? staleReason : undefined}
@@ -334,11 +326,6 @@ export function PullRequestStackMenu({
                     : () => setConfirmation(leadsWithAutoMerge ? "enable-auto-merge" : "merge")
                 }
               >
-                {leadsWithAutoMerge ? (
-                  <ClockIcon aria-hidden className="size-3.5" />
-                ) : (
-                  <PullRequestGlyph.merged aria-hidden className="size-3.5" />
-                )}
                 {leadsWithAutoMerge ? <T>Auto-merge stack</T> : <T>Merge stack</T>}
               </Button>
             </span>
@@ -363,75 +350,61 @@ export function PullRequestStackMenu({
         onOpenChange={(value) => {
           if (!value) setConfirmation(null);
         }}
-      >
-        <DialogPopup className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>
-              {confirmation === "merge"
-                ? gt(
-                    "{count, plural, one {Merge {count} {term, select, mr {merge request} cr {change request} other {pull request}}?} other {Merge {count} {term, select, mr {merge requests} cr {change requests} other {pull requests}}?}}",
-                    {
-                      count: mergeLayers.length,
-                      term: changeRequestTermKind(terminology),
-                    },
-                  )
-                : confirmation === "enable-auto-merge"
-                  ? gt(
-                      "{count, plural, one {Auto-merge {count} {term, select, mr {merge request} cr {change request} other {pull request}}?} other {Auto-merge {count} {term, select, mr {merge requests} cr {change requests} other {pull requests}}?}}",
-                      {
-                        count: mergeLayers.length,
-                        term: changeRequestTermKind(terminology),
-                      },
-                    )
-                  : gt(
-                      "{count, plural, one {Rebase {count} {term, select, mr {merge request} cr {change request} other {pull request}}?} other {Rebase {count} {term, select, mr {merge requests} cr {change requests} other {pull requests}}?}}",
-                      {
-                        count: unmerged.length,
-                        term: changeRequestTermKind(terminology),
-                      },
-                    )}
-            </DialogTitle>
-            <DialogDescription>
-              {confirmation === "merge"
-                ? gt(
-                    "Merge #{number} and its unmerged layers below into {base} using {method}. {host} checks their rules before merging or queueing them and rebases the remaining stack after merging.",
-                    {
-                      number: reference.number,
-                      base: stack.base,
-                      method: mergeMethod,
-                      host: hostLabel,
-                    },
-                  )
-                : confirmation === "enable-auto-merge"
-                  ? gt(
-                      "Merge #{number} and its unmerged layers below into {base} using {method} once every one of them meets the requirements on {host}. This may happen immediately.",
-                      {
-                        number: reference.number,
-                        base: stack.base,
-                        method: mergeMethod,
-                        host: hostLabel,
-                      },
-                    )
-                  : gt(
-                      "Rebase the remote branches from bottom to top onto {base}. This rewrites branch history and may restart checks. If a layer fails, earlier updates remain.",
-                      { base: stack.base },
-                    )}
-            </DialogDescription>
-          </DialogHeader>
-          <DialogPanel>
-            <ul className="max-h-48 space-y-1 overflow-y-auto text-sm">
-              {confirmationLayers.map((layer) => (
-                <li
-                  key={layer.number}
-                  className="flex items-center gap-2 rounded-md bg-muted/50 px-3 py-2"
-                >
-                  <PullRequestStackLayerContent layer={layer} compact />
-                </li>
-              ))}
-            </ul>
-          </DialogPanel>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setConfirmation(null)}>
+        title={
+          confirmation === "merge"
+            ? gt(
+                "{count, plural, one {Merge {count} {term, select, mr {merge request} cr {change request} other {pull request}}?} other {Merge {count} {term, select, mr {merge requests} cr {change requests} other {pull requests}}?}}",
+                {
+                  count: mergeLayers.length,
+                  term: changeRequestTermKind(terminology),
+                },
+              )
+            : confirmation === "enable-auto-merge"
+              ? gt(
+                  "{count, plural, one {Auto-merge {count} {term, select, mr {merge request} cr {change request} other {pull request}}?} other {Auto-merge {count} {term, select, mr {merge requests} cr {change requests} other {pull requests}}?}}",
+                  {
+                    count: mergeLayers.length,
+                    term: changeRequestTermKind(terminology),
+                  },
+                )
+              : gt(
+                  "{count, plural, one {Rebase {count} {term, select, mr {merge request} cr {change request} other {pull request}}?} other {Rebase {count} {term, select, mr {merge requests} cr {change requests} other {pull requests}}?}}",
+                  {
+                    count: unmerged.length,
+                    term: changeRequestTermKind(terminology),
+                  },
+                )
+        }
+        description={
+          confirmation === "merge"
+            ? gt(
+                "Merge #{number} and its unmerged layers below into {base} using {method}. {host} checks their rules before merging or queueing them and rebases the remaining stack after merging.",
+                {
+                  number: reference.number,
+                  base: stack.base,
+                  method: mergeMethod,
+                  host: hostLabel,
+                },
+              )
+            : confirmation === "enable-auto-merge"
+              ? gt(
+                  "Merge #{number} and its unmerged layers below into {base} using {method} once every one of them meets the requirements on {host}. This may happen immediately.",
+                  {
+                    number: reference.number,
+                    base: stack.base,
+                    method: mergeMethod,
+                    host: hostLabel,
+                  },
+                )
+              : gt(
+                  "Rebase the remote branches from bottom to top onto {base}. This rewrites branch history and may restart checks. If a layer fails, earlier updates remain.",
+                  { base: stack.base },
+                )
+        }
+        closeLabel={gt("Close")}
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setConfirmation(null)}>
               <T>Cancel</T>
             </Button>
             <Button onClick={() => void run()}>
@@ -441,8 +414,19 @@ export function PullRequestStackMenu({
                   ? gt("Enable auto-merge")
                   : gt("Rebase stack")}
             </Button>
-          </DialogFooter>
-        </DialogPopup>
+          </>
+        }
+      >
+        <ul className="max-h-48 space-y-1 overflow-y-auto text-sm">
+          {confirmationLayers.map((layer) => (
+            <li
+              key={layer.number}
+              className="flex items-center gap-2 rounded-md bg-muted/50 px-3 py-2"
+            >
+              <PullRequestStackLayerContent layer={layer} compact />
+            </li>
+          ))}
+        </ul>
       </Dialog>
     </>
   );

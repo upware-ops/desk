@@ -4,7 +4,7 @@ import { TriangleAlertIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { cn } from "~/lib/utils";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { MiddleTruncate } from "../ui/middle-truncate";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
@@ -74,12 +74,12 @@ function PullRequestBaseFreshnessWarning({
             {freshness.methods.map((method) => (
               <Button
                 key={method}
-                size="xs"
-                variant="outline"
+                size="sm"
+                variant="secondary"
+                icon={<PullRequestGlyph.merged />}
                 disabled={pending}
                 onClick={() => onUpdate(method)}
               >
-                <PullRequestGlyph.merged aria-hidden className="size-3" />
                 {method === "rebase" ? gt("Update with rebase") : gt("Update branch")}
               </Button>
             ))}

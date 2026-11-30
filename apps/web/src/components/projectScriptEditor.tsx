@@ -40,7 +40,8 @@ import {
   AlertDialogPopup,
   AlertDialogTitle,
 } from "./ui/alert-dialog";
-import { Button } from "./ui/button";
+import { Button } from "./ui/button-clean";
+import { Checkbox } from "./ui/checkbox-clean";
 import {
   Dialog,
   DialogDescription,
@@ -50,11 +51,10 @@ import {
   DialogPopup,
   DialogTitle,
 } from "./ui/dialog";
-import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 import { Popover, PopoverPopup, PopoverTrigger } from "./ui/popover";
-import { Switch } from "./ui/switch";
-import { Textarea } from "./ui/textarea";
+import { TextArea } from "./ui/text-area-clean";
+import { TextField } from "./ui/text-field-clean";
 
 const SCRIPT_ICONS: Array<{ id: ProjectScriptIcon; label: string }> = [
   { id: "play", label: msg("Play") },
@@ -229,7 +229,7 @@ export function ProjectScriptEditorDialog({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogClose render={<Button variant="outline" />}>
+            <AlertDialogClose render={<Button variant="secondary" />}>
               <T>Cancel</T>
             </AlertDialogClose>
             <Button
@@ -441,7 +441,7 @@ function ProjectScriptEditorForm({
         <form id={formId} onSubmit={submit}>
           <fieldset className="space-y-4" disabled={isSaving || !canEditActions}>
             <div className="space-y-1.5">
-              <Label htmlFor="script-name">
+              <Label id="script-name-label" htmlFor="script-name">
                 <T>Name</T>
               </Label>
               <div className="flex items-center gap-2">
@@ -449,15 +449,14 @@ function ProjectScriptEditorForm({
                   <PopoverTrigger
                     render={
                       <Button
-                        type="button"
-                        variant="outline"
-                        className="size-9 shrink-0"
+                        size="lg"
+                        variant="secondary"
+                        className="shrink-0"
                         aria-label={gt("Choose icon")}
+                        icon={<ScriptIcon icon={icon} />}
                       />
                     }
-                  >
-                    <ScriptIcon icon={icon} className="size-4.5" />
-                  </PopoverTrigger>
+                  />
                   <PopoverPopup align="start">
                     <div className="grid grid-cols-3 gap-2">
                       {SCRIPT_ICONS.map((entry) => {
@@ -484,8 +483,10 @@ function ProjectScriptEditorForm({
                     </div>
                   </PopoverPopup>
                 </Popover>
-                <Input
+                <TextField
+                  className="min-w-0 flex-1"
                   id="script-name"
+                  aria-labelledby="script-name-label"
                   autoFocus
                   placeholder={gt("Test", { $context: "example action name" })}
                   value={name}
@@ -493,125 +494,88 @@ function ProjectScriptEditorForm({
                 />
               </div>
             </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="script-keybinding">
-                <T>Keybinding</T>
-              </Label>
-              <Input
-                data-keybinding-capture=""
-                disabled={!canWriteSettings}
-                id="script-keybinding"
-                placeholder={gt("Press shortcut")}
-                value={keybinding}
-                readOnly
-                onKeyDown={captureKeybinding}
-              />
-              <p className="text-xs text-muted-foreground">
+            <TextField
+              label={<T>Keybinding</T>}
+              hint={
                 <T>
                   Press a shortcut. Use <code>Backspace</code> to clear. Shortcuts are
                   environment-wide. Projects using the same action share its shortcut.
                 </T>
-              </p>
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="script-command">
-                <T>Command</T>
-              </Label>
-              <Textarea
-                id="script-command"
-                data-script-command-input
-                // oxlint-disable-next-line desk/no-untranslated-copy -- example shell command
-                placeholder="bun test"
-                value={command}
-                onChange={(event) => setCommand(event.target.value)}
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="script-preview-url">
-                <T>Preview URL (optional)</T>
-              </Label>
-              <Input
-                id="script-preview-url"
-                placeholder="http://localhost:5173"
-                value={previewUrl}
-                onChange={(event) => setPreviewUrl(event.target.value)}
-              />
-              <p className="text-xs text-muted-foreground">
-                <T>Open this URL in the in-app preview when this action runs.</T>
-              </p>
-            </div>
-            <label className="flex items-center justify-between gap-3 rounded-md border border-border/70 px-3 py-2 text-sm dark:border-transparent dark:bg-white/[0.035]">
-              <span>
-                <T>Run automatically on worktree creation</T>
-              </span>
-              <Switch
-                checked={runOnWorktreeCreate}
-                onCheckedChange={(checked) => setRunOnWorktreeCreate(Boolean(checked))}
-              />
-            </label>
-            <label
-              className={`flex items-center justify-between gap-3 rounded-md border border-border/70 px-3 py-2 text-sm dark:border-transparent dark:bg-white/[0.035] ${
-                runOnWorktreeCreate ? "" : "opacity-60"
-              }`}
-            >
-              <span>
-                <T>Wait for it to finish before the agent starts</T>
-              </span>
-              <Switch
-                checked={waitForSetup}
-                disabled={!runOnWorktreeCreate}
-                onCheckedChange={(checked) => setWaitForSetup(Boolean(checked))}
-              />
-            </label>
-            <label className="flex items-center justify-between gap-3 rounded-md border border-border/70 px-3 py-2 text-sm dark:border-transparent dark:bg-white/[0.035]">
-              <span>
-                <T>Run in the thread's worktree when the thread settles</T>
-              </span>
-              <Switch
-                checked={runOnSettle}
-                onCheckedChange={(checked) => setRunOnSettle(Boolean(checked))}
-              />
-            </label>
-            <label className="flex items-center justify-between gap-3 rounded-md border border-border/70 px-3 py-2 text-sm dark:border-transparent dark:bg-white/[0.035]">
-              <span>
-                <T>Stop this action when the thread settles</T>
-              </span>
-              <Switch
-                checked={stopOnSettle}
-                onCheckedChange={(checked) => setStopOnSettle(Boolean(checked))}
-              />
-            </label>
-            <label
-              className={`flex items-center justify-between gap-3 rounded-md border border-border/70 px-3 py-2 text-sm dark:border-transparent dark:bg-white/[0.035] ${
-                previewUrl.trim().length === 0 ? "opacity-60" : ""
-              }`}
-            >
-              <span>
-                <T>Open preview automatically when this action runs</T>
-              </span>
-              <Switch
-                checked={autoOpenPreview}
-                disabled={previewUrl.trim().length === 0}
-                onCheckedChange={(checked) => setAutoOpenPreview(Boolean(checked))}
-              />
-            </label>
+              }
+              data-keybinding-capture=""
+              disabled={!canWriteSettings}
+              id="script-keybinding"
+              placeholder={gt("Press shortcut")}
+              value={keybinding}
+              readOnly
+              onKeyDown={captureKeybinding}
+            />
+            <TextArea
+              label={<T>Command</T>}
+              id="script-command"
+              data-script-command-input
+              // oxlint-disable-next-line desk/no-untranslated-copy -- example shell command
+              placeholder="bun test"
+              value={command}
+              onChange={(event) => setCommand(event.target.value)}
+            />
+            <TextField
+              label={<T>Preview URL (optional)</T>}
+              hint={<T>Open this URL in the in-app preview when this action runs.</T>}
+              id="script-preview-url"
+              placeholder="http://localhost:5173"
+              value={previewUrl}
+              onChange={(event) => setPreviewUrl(event.target.value)}
+            />
+            <Checkbox
+              variant="card"
+              label={<T>Run automatically on worktree creation</T>}
+              checked={runOnWorktreeCreate}
+              onChange={(event) => setRunOnWorktreeCreate(event.target.checked)}
+            />
+            <Checkbox
+              variant="card"
+              label={<T>Wait for it to finish before the agent starts</T>}
+              checked={waitForSetup}
+              disabled={!runOnWorktreeCreate}
+              onChange={(event) => setWaitForSetup(event.target.checked)}
+            />
+            <Checkbox
+              variant="card"
+              label={<T>Run in the thread's worktree when the thread settles</T>}
+              checked={runOnSettle}
+              onChange={(event) => setRunOnSettle(event.target.checked)}
+            />
+            <Checkbox
+              variant="card"
+              label={<T>Stop this action when the thread settles</T>}
+              checked={stopOnSettle}
+              onChange={(event) => setStopOnSettle(event.target.checked)}
+            />
+            <Checkbox
+              variant="card"
+              label={<T>Open preview automatically when this action runs</T>}
+              checked={autoOpenPreview}
+              disabled={previewUrl.trim().length === 0}
+              onChange={(event) => setAutoOpenPreview(event.target.checked)}
+            />
             {validationError && <p className="text-sm text-destructive">{validationError}</p>}
           </fieldset>
         </form>
       </DialogPanel>
       <DialogFooter variant="bare">
         {isEditing && (
-          <Button
-            type="button"
-            variant="destructive-outline"
-            className="mr-auto"
-            disabled={isSaving || !canEditActions}
-            onClick={() => onRequestDelete(name)}
-          >
-            <T context="verb, delete the action">Delete</T>
-          </Button>
+          <span className="mr-auto">
+            <Button
+              variant="destructive"
+              disabled={isSaving || !canEditActions}
+              onClick={() => onRequestDelete(name)}
+            >
+              <T context="verb, delete the action">Delete</T>
+            </Button>
+          </span>
         )}
-        <Button type="button" variant="outline" onClick={close}>
+        <Button variant="secondary" onClick={close}>
           <T>Cancel</T>
         </Button>
         <Button form={formId} type="submit" disabled={isSaving || !canEditActions}>

@@ -9,9 +9,8 @@ import { Branch, T, useGT } from "gt-react";
 import type { ReactNode } from "react";
 
 import { AnimatedWidth } from "~/components/AnimatedWidth";
-import { cn } from "~/lib/utils";
 import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
-import { Badge } from "../ui/badge";
+import { Badge as CleanBadge } from "../ui/badge-clean";
 import { Button } from "../ui/button";
 import {
   Menu,
@@ -236,10 +235,15 @@ export function PullRequestPrimaryAction({
       {autoMergeArmed && primaryAction !== "auto-merge-armed" ? (
         <SharedTooltipTrigger
           render={
-            <Badge size="control" variant="info" role="img" aria-label={armedAutoMergeLabel}>
-              <PullRequestGlyph.merged aria-hidden className="size-3.5" />
+            <CleanBadge
+              size="md"
+              tone="info"
+              icon={<PullRequestGlyph.merged />}
+              role="img"
+              aria-label={armedAutoMergeLabel}
+            >
               <span className="@max-[30rem]/pr-header:hidden">{armedAutoMergeLabel}</span>
-            </Badge>
+            </CleanBadge>
           }
           label={gt("{label}: the host will merge this on its own once its requirements are met", {
             label: armedAutoMergeLabel,
@@ -330,10 +334,15 @@ export function PullRequestPrimaryAction({
       ) : primaryAction === "auto-merge-armed" ? (
         <SharedTooltipTrigger
           render={
-            <Badge size="control" variant="info" role="img" aria-label={armedAutoMergeLabel}>
-              <PullRequestGlyph.merged aria-hidden className="size-3.5" />
+            <CleanBadge
+              size="md"
+              tone="info"
+              icon={<PullRequestGlyph.merged />}
+              role="img"
+              aria-label={armedAutoMergeLabel}
+            >
               <span className="@max-[30rem]/pr-header:hidden">{armedAutoMergeLabel}</span>
-            </Badge>
+            </CleanBadge>
           }
           label={gt("{label}: the host will merge this on its own once its requirements are met", {
             label: armedAutoMergeLabel,
@@ -393,12 +402,13 @@ export function PullRequestPrimaryAction({
         />
       ) : (primaryAction === "merged" || primaryAction === "closed") &&
         statePresentation !== null ? (
-        <Badge size="control" variant="outline">
-          <span className={cn("flex items-center gap-1", statePresentation.toneClassName)}>
-            <statePresentation.Icon className="size-3.5" />
-            {statePresentation.label}
-          </span>
-        </Badge>
+        <CleanBadge
+          size="md"
+          tone={primaryAction === "merged" ? "purple" : "danger"}
+          icon={<statePresentation.Icon />}
+        >
+          {statePresentation.label}
+        </CleanBadge>
       ) : null}
     </>
   );

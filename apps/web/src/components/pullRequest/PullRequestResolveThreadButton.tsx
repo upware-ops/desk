@@ -13,7 +13,7 @@ import { m } from "~/i18n/messages";
 import { pullRequestEnvironment } from "~/state/pullRequests";
 import { useAtomCommand } from "~/state/use-atom-command";
 
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { toastManager } from "../ui/toast";
 
 /**
@@ -58,10 +58,10 @@ export function PullRequestResolveThreadButton({
 
   return (
     <Button
-      size="xs"
+      size="sm"
       variant="ghost"
       className="shrink-0"
-      disabled={pending}
+      loading={pending}
       onClick={() => void toggle()}
     >
       {thread.isResolved ? gt("Unresolve") : gt("Resolve")}

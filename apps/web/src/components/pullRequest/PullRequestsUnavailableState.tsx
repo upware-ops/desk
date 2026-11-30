@@ -1,10 +1,10 @@
 import type { ScopedThreadRef } from "@desk/contracts";
 import { useOpenLink } from "~/browser/useOpenLink";
-import { RefreshIcon } from "~/components/ui/refresh-icon";
 import { T, useGT } from "gt-react";
-import { ExternalLinkIcon } from "lucide-react";
+import { ExternalLinkIcon, RefreshCwIcon } from "lucide-react";
 
 import { Button } from "../ui/button";
+import { Button as CleanButton } from "../ui/button-clean";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "../ui/empty";
 import { PullRequestGlyph } from "./pullRequestIcons";
 
@@ -39,16 +39,14 @@ export function PullRequestsUnavailableState({
       {onRetry || host ? (
         <div className="flex flex-wrap justify-center gap-2">
           {onRetry ? (
-            <Button
-              size="sm"
-              variant="outline"
+            <CleanButton
+              variant="secondary"
+              icon={<RefreshCwIcon />}
+              loading={refreshing}
               onClick={onRetry}
-              disabled={refreshing}
-              aria-busy={refreshing}
             >
-              <RefreshIcon size="sm" refreshing={refreshing} />
               <T>Retry</T>
-            </Button>
+            </CleanButton>
           ) : null}
           {host ? (
             <Button

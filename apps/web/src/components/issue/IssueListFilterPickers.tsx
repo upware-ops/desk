@@ -4,7 +4,8 @@ import { FolderGit2Icon, LayersIcon, ListFilterIcon, TagIcon, UserIcon } from "l
 import { T, useGT } from "gt-react";
 import { useState } from "react";
 
-import { Button } from "~/components/ui/button";
+import { Badge } from "~/components/ui/badge-clean";
+import { Button as CleanButton } from "~/components/ui/button-clean";
 import {
   Menu,
   MenuCheckboxItem,
@@ -65,16 +66,9 @@ export function IssueFiltersMenu(props: {
   const scopes = open ? props.scopes : [];
   return (
     <Menu onOpenChange={setOpen}>
-      <MenuTrigger render={<Button variant="outline" />}>
-        <ListFilterIcon className="size-4" />
-        <span>
-          <T>Filters</T>
-        </span>
-        {count > 0 ? (
-          <span className="rounded-full bg-muted px-1.5 text-xs text-muted-foreground tabular-nums">
-            {count}
-          </span>
-        ) : null}
+      <MenuTrigger render={<CleanButton size="lg" variant="secondary" icon={<ListFilterIcon />} />}>
+        <T>Filters</T>
+        {count > 0 ? <Badge className="ms-1.5" count={count} /> : null}
       </MenuTrigger>
       <MenuPopup align="end" side="bottom">
         <PullRequestFilterRadioSubmenu

@@ -27,6 +27,7 @@ import {
 } from "./PullRequestListRow";
 import { PullRequestPrivateMark } from "./PullRequestDetailLayout";
 import { PullRequestLabelChip, PullRequestReviewDecisionGlyph } from "./pullRequestPresentation";
+import { Badge as CleanBadge } from "../ui/badge-clean";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
 const LABEL_SLOTS = [
@@ -218,9 +219,7 @@ function PullRequestRowImpl({
             <>
               {matchedElsewhere ? (
                 <SharedTooltipTrigger
-                  render={
-                    <span className="flex min-w-6 items-center gap-1 overflow-hidden rounded-full border border-border/60 px-1 text-3xs" />
-                  }
+                  render={<CleanBadge icon={<SearchIcon />} />}
                   label={
                     <>
                       <T>Matched in the description</T>
@@ -230,7 +229,6 @@ function PullRequestRowImpl({
                   <span className="sr-only">
                     <T>matched in the description</T>
                   </span>
-                  <SearchIcon aria-hidden className="size-3 shrink-0" />
                   <span aria-hidden className="hidden truncate @xs/pr-row-meta:block">
                     <T>matched in the description</T>
                   </span>

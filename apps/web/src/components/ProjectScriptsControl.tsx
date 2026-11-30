@@ -32,6 +32,7 @@ import {
   type ProjectScriptEditorRequest,
 } from "./projectScriptEditor";
 import { Button } from "./ui/button";
+import { IconButton } from "./ui/icon-button-clean";
 import { Group, GroupSeparator } from "./ui/group";
 import {
   Menu,
@@ -237,12 +238,10 @@ export default function ProjectScriptsControl({
               <span
                 className={`absolute right-0 top-1/2 flex -translate-y-1/2 ${presentation === "menu" ? "" : "opacity-0 pointer-events-none transition-opacity group-hover:opacity-100 group-hover:pointer-events-auto group-focus-visible:opacity-100 group-focus-visible:pointer-events-auto"}`}
               >
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-xs"
-                  className="size-6"
-                  aria-label={gt("Edit {name}", { name: script.name })}
+                <IconButton
+                  size="sm"
+                  label={gt("Edit {name}", { name: script.name })}
+                  icon={<SettingsIcon />}
                   onPointerDown={(event) => {
                     event.preventDefault();
                     event.stopPropagation();
@@ -252,9 +251,7 @@ export default function ProjectScriptsControl({
                     event.stopPropagation();
                     openEditDialog(script);
                   }}
-                >
-                  <SettingsIcon className="size-3.5" />
-                </Button>
+                />
               </span>
             </span>
           </MenuItem>

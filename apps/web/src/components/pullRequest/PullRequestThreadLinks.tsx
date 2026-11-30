@@ -26,7 +26,7 @@ import { environmentThreadShells } from "~/state/threads";
 import { useEnvironmentQuery } from "~/state/query";
 import { appAtomRegistry } from "~/rpc/atomRegistry";
 import { openCommandPalette } from "~/commandPaletteBus";
-import { Button } from "../ui/button";
+import { Button as CleanButton } from "../ui/button-clean";
 import { ThreadLinkPicker } from "../ThreadLinkPicker";
 import { Dialog, DialogPopup, DialogTitle } from "../ui/dialog";
 import { MenuItem } from "../ui/menu";
@@ -155,9 +155,10 @@ function EnabledPullRequestThreadLinks({
       {display === "count" && (linkedThreads.length > 0 || relations.error !== null) ? (
         <SharedTooltipTrigger
           render={
-            <Button
-              size="xs"
+            <CleanButton
+              size="sm"
               variant="ghost"
+              icon={<MessageSquareIcon />}
               aria-label={linkedThreadsLabel}
               onClick={() =>
                 openCommandPalette({
@@ -168,9 +169,8 @@ function EnabledPullRequestThreadLinks({
                 })
               }
             >
-              <MessageSquareIcon aria-hidden className="size-3.5" />
-              <span aria-hidden>{linkedThreads.length || "?"}</span>
-            </Button>
+              {String(linkedThreads.length || "?")}
+            </CleanButton>
           }
           label={gt("{label}. Search in the command palette.", { label: linkedThreadsLabel })}
         />

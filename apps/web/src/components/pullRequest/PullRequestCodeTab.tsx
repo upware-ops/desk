@@ -48,6 +48,7 @@ import {
   TriangleAlertIcon,
   ChevronsDownUpIcon,
   ChevronsUpDownIcon,
+  FileDiffIcon,
 } from "lucide-react";
 import { RegistryContext, useAtomRefresh, useAtomValue } from "@effect/atom-react";
 import { AsyncResult, Atom } from "effect/reactivity";
@@ -121,21 +122,25 @@ import { useCodeViewFileReveal } from "../diffs/useCodeViewFileReveal";
 import { useHideTestFiles } from "../diffs/useHideTestFiles";
 import { diffFileTreeEntries } from "../diffs/diffFileTree.logic";
 import { StyledDiffCodeView } from "../diffs/StyledDiffCodeView";
-import { Button, InlineButton } from "../ui/button";
+import { Button } from "../ui/button";
+import { Button as CleanButton } from "../ui/button-clean";
 import { Checkbox } from "../ui/checkbox";
+import { DropdownMenu as CleanDropdownMenu } from "../ui/dropdown-menu-clean";
+import { EmptyState } from "../ui/empty-state-clean";
+import { IconButton } from "../ui/icon-button-clean";
+import { SegmentedControl } from "../ui/segmented-control-clean";
+import { Tooltip } from "../ui/tooltip-clean";
+import { cleanMenuTrigger } from "../cleanMenuTrigger";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "../ui/collapsible";
 import {
   DropdownMenu,
-  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "../ui/menu";
 import { toastManager } from "../ui/toast";
-import { Toggle, ToggleGroup } from "../ui/toggle-group";
 import {
   getReviewPositionAnchor,
   InlineReviewThreads,
@@ -1186,9 +1191,9 @@ function PullRequestCodeTab({
             <span>
               <T>The rest of this diff could not be loaded.</T>
             </span>
-            <Button size="xs" variant="outline" onClick={() => diffQuery.refresh()}>
+            <CleanButton size="sm" variant="secondary" onClick={() => diffQuery.refresh()}>
               <T>Retry</T>
-            </Button>
+            </CleanButton>
           </>
         ) : diffQuery.isPending ? (
           gt("Loading more files...")
@@ -1199,23 +1204,18 @@ function PullRequestCodeTab({
   const renderHeaderPrefix = (item: CodeViewItem<ReviewAnnotationGroup>) => {
     const collapsed = item.collapsed === true;
     return (
-      <Button
-        size="icon-micro"
-        variant="ghost-muted"
-        aria-expanded={!collapsed}
-        aria-label={collapsed ? gt("Expand diff") : gt("Collapse diff")}
-        className="mr-1"
-        onClick={(event) => {
-          event.stopPropagation();
-          toggleFile(item.id);
-        }}
-      >
-        {collapsed ? (
-          <ChevronRightIcon className="size-4" />
-        ) : (
-          <ChevronDownIcon className="size-4" />
-        )}
-      </Button>
+      <span className="mr-1 flex">
+        <IconButton
+          size="sm"
+          aria-expanded={!collapsed}
+          label={collapsed ? gt("Expand diff") : gt("Collapse diff")}
+          icon={collapsed ? <ChevronRightIcon /> : <ChevronDownIcon />}
+          onClick={(event) => {
+            event.stopPropagation();
+            toggleFile(item.id);
+          }}
+        />
+      </span>
     );
   };
 
@@ -1469,21 +1469,19 @@ function PullRequestCodeTab({
       <div className="flex min-w-0 flex-1 items-center gap-3 overflow-x-clip">
         {orderedCommits.length > 0 ? (
           <DropdownMenu>
-            <DropdownMenuTrigger
-              render={<Button size="xs" variant="secondary" />}
-              className="min-w-0 max-w-64 shrink-[999]"
-              aria-label={gt("Diff scope: {scope}", { scope: scopeLabel })}
-            >
-              <span className={cn("truncate", selectedCommit && "hidden @xl:inline")}>
-                {scopeLabel}
-              </span>
-              {selectedCommit ? (
-                <span className="truncate font-mono @xl:hidden">
-                  {selectedCommit.oid.slice(0, 7)}
-                </span>
-              ) : null}
-              <ChevronDownIcon className="size-3.5 shrink-0 opacity-70" />
-            </DropdownMenuTrigger>
+            <span className="flex min-w-0 max-w-64 shrink-[999]">
+              <DropdownMenuTrigger
+                render={
+                  <CleanButton size="sm" variant="secondary" iconRight={<ChevronDownIcon />} />
+                }
+                aria-label={gt("Diff scope: {scope}", { scope: scopeLabel })}
+              >
+                <span className={cn(selectedCommit && "hidden @xl:inline")}>{scopeLabel}</span>
+                {selectedCommit ? (
+                  <span className="font-mono @xl:hidden">{selectedCommit.oid.slice(0, 7)}</span>
+                ) : null}
+              </DropdownMenuTrigger>
+            </span>
             <DropdownMenuContent align="start" className="max-w-[min(28rem,calc(100vw-2rem))]">
               <DropdownMenuRadioGroup
                 value={commit ?? "all"}
@@ -1659,160 +1657,117 @@ function PullRequestCodeTab({
         </PullRequestMetaLine>
       </div>
       <div className="flex shrink-0 items-center gap-1">
-        <DropdownMenu>
-          <SharedTooltipTrigger
-            render={
-              <DropdownMenuTrigger
-                render={<Button size="icon-sm" variant="ghost" />}
-                className="@lg:hidden"
-                aria-label={gt("Diff options")}
-              />
-            }
-            label={
-              <>
-                <T>Diff options</T>
-              </>
-            }
-          >
-            <Settings2Icon className="size-3.5" />
-          </SharedTooltipTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuCheckboxItem
-              checked={ignoreWhitespace}
-              onCheckedChange={(checked) => changeIgnoreWhitespace(checked)}
-            >
-              <T>Hide whitespace changes</T>
-            </DropdownMenuCheckboxItem>
-            <DropdownMenuCheckboxItem
-              checked={wordWrap}
-              onCheckedChange={(checked) => setWordWrapOverride(checked)}
-            >
-              <T>Wrap lines</T>
-            </DropdownMenuCheckboxItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuRadioGroup
-              value={diffLayout}
-              onValueChange={(value) => {
-                if (value === "stacked" || value === "split") {
-                  updateClientSettings({ diffLayout: value });
-                }
-              }}
-            >
-              <DropdownMenuRadioItem value="stacked" closeOnClick>
-                <T context="diff layout">Stacked</T>
-              </DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value="split" closeOnClick>
-                <T context="diff layout">Split</T>
-              </DropdownMenuRadioItem>
-            </DropdownMenuRadioGroup>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <span className="@lg:hidden">
+          <CleanDropdownMenu
+            align="end"
+            items={[
+              {
+                label: gt("Hide whitespace changes"),
+                type: "checkbox",
+                checked: ignoreWhitespace,
+                keepOpen: true,
+                onSelect: () => changeIgnoreWhitespace(!ignoreWhitespace),
+              },
+              {
+                label: gt("Wrap lines"),
+                type: "checkbox",
+                checked: wordWrap,
+                keepOpen: true,
+                onSelect: () => setWordWrapOverride(!wordWrap),
+              },
+              {
+                label: gt("Stacked", { $context: "diff layout" }),
+                checked: diffLayout === "stacked",
+                divider: true,
+                onSelect: () => updateClientSettings({ diffLayout: "stacked" }),
+              },
+              {
+                label: gt("Split", { $context: "diff layout" }),
+                checked: diffLayout === "split",
+                onSelect: () => updateClientSettings({ diffLayout: "split" }),
+              },
+            ]}
+            trigger={cleanMenuTrigger({
+              variant: "ghost",
+              icon: <Settings2Icon />,
+              "aria-label": gt("Diff options"),
+              title: gt("Diff options"),
+            })}
+          />
+        </span>
         <div className="hidden items-center gap-1 @lg:flex">
-          <SharedTooltipTrigger
-            render={
-              <Toggle
-                aria-label={
-                  ignoreWhitespace ? gt("Show whitespace changes") : gt("Hide whitespace changes")
-                }
-                variant="ghost"
-                size="sm"
-                pressed={ignoreWhitespace}
-                onPressedChange={(pressed) => changeIgnoreWhitespace(Boolean(pressed))}
-              />
+          <Tooltip
+            content={
+              ignoreWhitespace ? gt("Show whitespace changes") : gt("Hide whitespace changes")
             }
-            label={ignoreWhitespace ? gt("Show whitespace changes") : gt("Hide whitespace changes")}
           >
-            <PilcrowIcon className="size-3.5" />
-          </SharedTooltipTrigger>
-          <ToggleGroup
+            <IconButton
+              label={
+                ignoreWhitespace ? gt("Show whitespace changes") : gt("Hide whitespace changes")
+              }
+              title=""
+              icon={<PilcrowIcon />}
+              pressed={ignoreWhitespace}
+              onClick={() => changeIgnoreWhitespace(!ignoreWhitespace)}
+            />
+          </Tooltip>
+          <SegmentedControl
             aria-label={gt("Diff layout")}
             className="shrink-0"
-            variant="segmented"
-            value={[diffLayout]}
-            onValueChange={(value) => {
-              const next = value[0];
+            size="sm"
+            variant="tray"
+            value={diffLayout}
+            onChange={(next) => {
               if (next === "stacked" || next === "split") {
                 updateClientSettings({ diffLayout: next });
               }
             }}
-          >
-            <Toggle aria-label={gt("Stacked diff view")} value="stacked">
-              <Rows3Icon className="size-3.5" />
-            </Toggle>
-            <Toggle aria-label={gt("Split diff view")} value="split">
-              <Columns2Icon className="size-3.5" />
-            </Toggle>
-          </ToggleGroup>
-          <SharedTooltipTrigger
-            render={
-              <Toggle
-                aria-label={
-                  wordWrap ? gt("Disable diff line wrapping") : gt("Enable diff line wrapping")
-                }
-                variant="ghost"
-                size="sm"
-                pressed={wordWrap}
-                onPressedChange={(pressed) => {
-                  setWordWrapOverride(Boolean(pressed));
-                }}
-              />
-            }
-            label={wordWrap ? gt("Disable line wrapping") : gt("Enable line wrapping")}
-          >
-            <TextWrapIcon className="size-3.5" />
-          </SharedTooltipTrigger>
+            options={[
+              { value: "stacked", icon: <Rows3Icon />, ariaLabel: gt("Stacked diff view") },
+              { value: "split", icon: <Columns2Icon />, ariaLabel: gt("Split diff view") },
+            ]}
+          />
+          <Tooltip content={wordWrap ? gt("Disable line wrapping") : gt("Enable line wrapping")}>
+            <IconButton
+              label={wordWrap ? gt("Disable diff line wrapping") : gt("Enable diff line wrapping")}
+              title=""
+              icon={<TextWrapIcon />}
+              pressed={wordWrap}
+              onClick={() => setWordWrapOverride(!wordWrap)}
+            />
+          </Tooltip>
         </div>
         {fileKeys.length > 0 ? (
-          <SharedTooltipTrigger
-            render={
-              <Button
-                type="button"
-                size="icon-sm"
-                variant="ghost"
-                aria-label={allFilesCollapsed ? gt("Expand all files") : gt("Collapse all files")}
-                onClick={toggleAllFiles}
-              />
-            }
-            label={allFilesCollapsed ? gt("Expand all files") : gt("Collapse all files")}
-          >
-            {allFilesCollapsed ? (
-              <ChevronsUpDownIcon className="size-3.5" />
-            ) : (
-              <ChevronsDownUpIcon className="size-3.5" />
-            )}
-          </SharedTooltipTrigger>
+          <Tooltip content={allFilesCollapsed ? gt("Expand all files") : gt("Collapse all files")}>
+            <IconButton
+              label={allFilesCollapsed ? gt("Expand all files") : gt("Collapse all files")}
+              title=""
+              icon={allFilesCollapsed ? <ChevronsUpDownIcon /> : <ChevronsDownUpIcon />}
+              onClick={toggleAllFiles}
+            />
+          </Tooltip>
         ) : null}
         {testFileCount > 0 ? (
-          <SharedTooltipTrigger
-            render={
-              <Toggle
-                aria-label={gt("Hide test files")}
-                variant="ghost"
-                size="sm"
-                pressed={hideTestFiles}
-                onPressedChange={(pressed) => setHideTestFiles(Boolean(pressed))}
-              />
-            }
-            label={hideTestFiles ? gt("Show test files") : gt("Hide test files")}
-          >
-            <FlaskConicalOffIcon className="size-3.5" />
-          </SharedTooltipTrigger>
+          <Tooltip content={hideTestFiles ? gt("Show test files") : gt("Hide test files")}>
+            <IconButton
+              label={gt("Hide test files")}
+              title=""
+              icon={<FlaskConicalOffIcon />}
+              pressed={hideTestFiles}
+              onClick={() => setHideTestFiles(!hideTestFiles)}
+            />
+          </Tooltip>
         ) : null}
         {fileKeys.length > 0 ? (
-          <SharedTooltipTrigger
-            render={
-              <Toggle
-                aria-label={fileTreeOpen ? gt("Hide file tree") : gt("Show file tree")}
-                variant="ghost"
-                size="sm"
-                pressed={fileTreeOpen}
-                onPressedChange={(pressed) => setFileTreeOpen(Boolean(pressed))}
-              />
-            }
-            label={fileTreeOpen ? gt("Hide file tree") : gt("Show file tree")}
-          >
-            <FolderTreeIcon className="size-3.5" />
-          </SharedTooltipTrigger>
+          <Tooltip content={fileTreeOpen ? gt("Hide file tree") : gt("Show file tree")}>
+            <IconButton
+              label={fileTreeOpen ? gt("Hide file tree") : gt("Show file tree")}
+              title=""
+              icon={<FolderTreeIcon />}
+              pressed={fileTreeOpen}
+              onClick={() => setFileTreeOpen(!fileTreeOpen)}
+            />
+          </Tooltip>
         ) : null}
       </div>
     </div>
@@ -1934,23 +1889,35 @@ function PullRequestCodeTab({
   if (items.length === 0 && nextCursor === null) {
     if (hiddenTestFilesLabel !== null && files.length === 0) {
       return withToolbar(
-        <div className="flex flex-wrap items-center gap-2 px-4 py-5 text-sm text-muted-foreground">
-          <p>{hiddenTestFilesLabel}</p>
-          <InlineButton onClick={() => setHideTestFiles(false)}>
-            {gt("Show test files")}
-          </InlineButton>
+        <div className="flex flex-1 items-center justify-center">
+          <EmptyState
+            bare
+            icon={<FlaskConicalOffIcon />}
+            title={hiddenTestFilesLabel}
+            action={
+              <CleanButton size="sm" variant="secondary" onClick={() => setHideTestFiles(false)}>
+                {gt("Show test files")}
+              </CleanButton>
+            }
+          />
         </div>,
       );
     }
     return withToolbar(
-      <p className="px-4 py-5 text-sm text-muted-foreground">
-        {commit === null
-          ? gt(
-              "This {term, select, mr {merge request} cr {change request} other {pull request}} has no file changes.",
-              { term },
-            )
-          : gt("This commit has no file changes.")}
-      </p>,
+      <div className="flex flex-1 items-center justify-center">
+        <EmptyState
+          bare
+          icon={<FileDiffIcon />}
+          title={
+            commit === null
+              ? gt(
+                  "This {term, select, mr {merge request} cr {change request} other {pull request}} has no file changes.",
+                  { term },
+                )
+              : gt("This commit has no file changes.")
+          }
+        />
+      </div>,
     );
   }
 
@@ -2095,10 +2062,9 @@ function PullRequestCodeTab({
               footer={
                 nextCursor === null ? null : (
                   <div className="shrink-0 border-t border-border/60 p-2">
-                    <Button
-                      type="button"
-                      size="xs"
-                      variant="outline"
+                    <CleanButton
+                      size="sm"
+                      variant="secondary"
                       className="w-full"
                       disabled={diffQuery.isPending}
                       onClick={diffQuery.error !== null ? () => diffQuery.refresh() : loadNextSlice}
@@ -2108,7 +2074,7 @@ function PullRequestCodeTab({
                         : diffQuery.isPending
                           ? gt("Loading more files...")
                           : gt("Load more files")}
-                    </Button>
+                    </CleanButton>
                   </div>
                 )
               }

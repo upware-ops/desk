@@ -9,8 +9,8 @@ import {
 import { cn } from "~/lib/utils";
 import { readEnvironmentScope, useEnvironmentScope } from "~/state/session";
 
-import { Button } from "../ui/button";
-import { Toggle, ToggleGroup } from "../ui/toggle-group";
+import { Button } from "../ui/button-clean";
+import { SegmentedControl } from "../ui/segmented-control-clean";
 import { PullRequestMarkdown } from "./PullRequestMarkdown";
 import {
   PullRequestMarkdownTextarea,
@@ -83,23 +83,18 @@ export function PullRequestMarkdownEditor({
         onCancel();
       }}
     >
-      <ToggleGroup
+      <SegmentedControl
         aria-label={gt("Markdown editor mode")}
-        variant="segmented"
-        value={[preview ? "preview" : "write"]}
+        size="sm"
+        variant="tray"
+        value={preview ? "preview" : "write"}
         disabled={saving}
-        onValueChange={(next) => {
-          const mode = next[0];
-          if (mode === "write" || mode === "preview") setPreview(mode === "preview");
-        }}
-      >
-        <Toggle value="write">
-          <T context="verb, markdown editor mode">Write</T>
-        </Toggle>
-        <Toggle value="preview">
-          <T context="markdown editor mode">Preview</T>
-        </Toggle>
-      </ToggleGroup>
+        onChange={(mode) => setPreview(mode === "preview")}
+        options={[
+          { value: "write", label: <T context="verb, markdown editor mode">Write</T> },
+          { value: "preview", label: <T context="markdown editor mode">Preview</T> },
+        ]}
+      />
       {preview ? (
         <div className="rounded-lg border border-border/60 px-3 py-2">
           {empty ? (
@@ -121,19 +116,19 @@ export function PullRequestMarkdownEditor({
           disabled={saving}
           completionScope={completionScope}
           value={draft}
-          rows={6}
+          minRows={6}
           placeholder={placeholder}
           aria-label={label}
           onValueChange={setDraft}
         />
       )}
       <div className="flex justify-end gap-2">
-        <Button size="xs" variant="ghost" disabled={saving} onClick={onCancel}>
+        <Button size="sm" variant="ghost" disabled={saving} onClick={onCancel}>
           <T>Cancel</T>
         </Button>
         <Button
-          size="xs"
-          variant="outline"
+          size="sm"
+          variant="secondary"
           disabled={!canWriteSourceControl || saving || (empty && !allowEmpty)}
           onClick={() => {
             if (

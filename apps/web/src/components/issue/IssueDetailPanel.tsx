@@ -31,6 +31,7 @@ import {
   CheckIcon,
   ChevronDownIcon,
   ExternalLinkIcon,
+  RefreshCwIcon,
   TagIcon,
   UserPlusIcon,
   UsersIcon,
@@ -38,7 +39,6 @@ import {
 import { msg, T, useGT, useMessages, Var } from "gt-react";
 import { useContext, useState, type ReactNode } from "react";
 
-import { RefreshIcon } from "~/components/ui/refresh-icon";
 import { m } from "~/i18n/messages";
 import { issueEnvironment, refreshIssueLists } from "~/state/issues";
 import { useProjects } from "~/state/entities";
@@ -48,9 +48,11 @@ import { useAtomCommand } from "~/state/use-atom-command";
 import { formatRelativeTimeLabel } from "~/timestampFormat";
 
 import { Alert, AlertDescription, AlertTitle } from "../ui/alert";
-import { Button, InlineButton } from "../ui/button";
-import { Input } from "../ui/input";
-import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../ui/menu";
+import { InlineButton } from "../ui/button";
+import { Button as CleanButton } from "../ui/button-clean";
+import { DropdownMenu } from "../ui/dropdown-menu-clean";
+import { TextField } from "../ui/text-field-clean";
+import { cleanMenuTrigger } from "../cleanMenuTrigger";
 import { cn } from "~/lib/utils";
 import { PullRequestMetaRow, PullRequestSection } from "../pullRequest/PullRequestSummaryTab";
 import { toastManager } from "../ui/toast";
@@ -562,36 +564,26 @@ export function IssueDetailPanel({
   );
   const stateControl: ReactNode =
     otherStates.length > 0 ? (
-      <Menu>
-        <MenuTrigger
-          render={
-            <Button
-              size="xs"
-              variant="outline"
-              aria-label={gt("Issue state, {state}", { state: currentState.label })}
-              disabled={changingState}
-            />
-          }
-        >
-          {currentStateIcon}
-          {currentState.label}
-          <ChevronDownIcon aria-hidden className="size-3" />
-        </MenuTrigger>
-        <MenuPopup align="end">
-          {otherStates.map((state) => {
-            const presentation = issueStatePresentation(state);
-            return (
-              <MenuItem key={state.name} onClick={() => void moveTo(state.name)}>
-                <presentation.Icon
-                  aria-hidden
-                  className={cn("size-3.5 shrink-0", presentation.toneClassName)}
-                />
-                {state.name}
-              </MenuItem>
-            );
-          })}
-        </MenuPopup>
-      </Menu>
+      <DropdownMenu
+        align="end"
+        items={otherStates.map((state) => {
+          const presentation = issueStatePresentation(state);
+          return {
+            label: state.name,
+            icon: <presentation.Icon className={presentation.toneClassName} />,
+            onSelect: () => void moveTo(state.name),
+          };
+        })}
+        trigger={cleanMenuTrigger({
+          size: "sm",
+          variant: "secondary",
+          icon: currentStateIcon,
+          iconRight: <ChevronDownIcon />,
+          "aria-label": gt("Issue state, {state}", { state: currentState.label }),
+          disabled: changingState,
+          children: currentState.label,
+        })}
+      />
     ) : (
       <span className="flex shrink-0 items-center gap-1 font-medium">
         {currentStateIcon}
@@ -638,11 +630,12 @@ export function IssueDetailPanel({
               issue={detail}
               threadRef={threadRef}
             />
-            <Button
-              size="icon-xs"
+            <CleanButton
+              size="sm"
               variant="ghost"
               aria-label={gt("Refresh issue")}
-              disabled={detailQuery.isPending}
+              icon={<RefreshCwIcon />}
+              loading={detailQuery.isPending}
               onClick={() =>
                 void pager.refresh(registry, () => {
                   issueEnvironment.oweDetailRefresh(registry, detailAtom);
@@ -652,9 +645,7 @@ export function IssueDetailPanel({
                   });
                 })
               }
-            >
-              <RefreshIcon size="sm" refreshing={detailQuery.isPending} />
-            </Button>
+            />
           </PullRequestDetailTitleRow>
 
           {detailQuery.error !== null && !detailQuery.isPending ? (
@@ -676,7 +667,8 @@ export function IssueDetailPanel({
                 else setEditing(null);
               }}
             >
-              <Input
+              <TextField
+                className="min-w-0 flex-1"
                 autoFocus
                 aria-label={gt("Issue title")}
                 value={titleDraft}
@@ -689,18 +681,12 @@ export function IssueDetailPanel({
                   setEditing(null);
                 }}
               />
-              <Button type="submit" size="sm" disabled={saving}>
+              <CleanButton type="submit" loading={saving}>
                 <T>Save</T>
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                disabled={saving}
-                onClick={() => setEditing(null)}
-              >
+              </CleanButton>
+              <CleanButton variant="secondary" disabled={saving} onClick={() => setEditing(null)}>
                 <T>Cancel</T>
-              </Button>
+              </CleanButton>
             </form>
           ) : (
             <PullRequestDetailTitleRow className="group mt-1 gap-1">
@@ -888,15 +874,14 @@ export function IssueDetailPanel({
         >
           <div className="flex flex-col gap-3">
             {nextCursor !== null ? (
-              <Button
-                size="sm"
-                variant="outline"
+              <CleanButton
+                variant="secondary"
                 className="self-start"
                 disabled={!canLoadOlder}
                 onClick={() => void loadOlder()}
               >
                 {loadingOlder ? <T>Loading…</T> : <T>Load older comments</T>}
-              </Button>
+              </CleanButton>
             ) : null}
             {timeline.length === 0 ? (
               <p className="text-sm text-muted-foreground">
