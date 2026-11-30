@@ -1205,15 +1205,21 @@ function PullRequestCodeTab({
     const collapsed = item.collapsed === true;
     return (
       <span className="mr-1 flex">
-        <IconButton
-          size="sm"
-          aria-expanded={!collapsed}
+        <SharedTooltipTrigger
+          render={
+            <IconButton
+              size="sm"
+              aria-expanded={!collapsed}
+              label={collapsed ? gt("Expand diff") : gt("Collapse diff")}
+              title=""
+              icon={collapsed ? <ChevronRightIcon /> : <ChevronDownIcon />}
+              onClick={(event) => {
+                event.stopPropagation();
+                toggleFile(item.id);
+              }}
+            />
+          }
           label={collapsed ? gt("Expand diff") : gt("Collapse diff")}
-          icon={collapsed ? <ChevronRightIcon /> : <ChevronDownIcon />}
-          onClick={(event) => {
-            event.stopPropagation();
-            toggleFile(item.id);
-          }}
         />
       </span>
     );

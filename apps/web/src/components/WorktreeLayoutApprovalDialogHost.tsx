@@ -50,15 +50,18 @@ export function WorktreeLayoutApprovalDialogHost() {
     >
       <div className="flex flex-col gap-3">
         {request?.commands.map((command) => (
-          <CodeBlock
-            key={command.kind}
-            code={command.command}
-            language="bash"
-            filename={m(WORKTREE_LAYOUT_COMMAND_LABELS[command.kind])}
-            wrap
-            maxHeight={192}
-            copyable={false}
-          />
+          <div key={command.kind} className="flex min-w-0 flex-col gap-1">
+            <span className="text-xs text-muted-foreground">
+              {m(WORKTREE_LAYOUT_COMMAND_LABELS[command.kind])}
+            </span>
+            <CodeBlock
+              code={command.command}
+              language="bash"
+              wrap
+              maxHeight={192}
+              copyable={false}
+            />
+          </div>
         ))}
       </div>
     </AlertDialog>
