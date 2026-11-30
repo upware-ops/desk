@@ -46,6 +46,7 @@ export function ScrollToEndButton(props: {
         <T>Scroll to end</T>
         {props.summary === null ? null : (
           <span className="text-muted-foreground">
+            {" "}
             <span aria-hidden>· </span>
             {props.summary}
           </span>
