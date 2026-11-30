@@ -198,23 +198,24 @@ function AddToChatButton({
   const gt = useGT();
   const onAddToChat = reactions.onAddToChat;
   return onAddToChat === undefined ? null : (
-    <SharedTooltipTrigger
-      render={
-        <IconButton
-          size="sm"
-          className="-mt-1 shrink-0"
-          label={gt("Add to chat")}
-          title=""
-          icon={<MessageSquarePlusIcon />}
-          onClick={() => onAddToChat(comment)}
-        />
-      }
-      label={
-        <>
-          <T>Add to chat</T>
-        </>
-      }
-    />
+    <span className="-mt-1 flex shrink-0">
+      <SharedTooltipTrigger
+        render={
+          <IconButton
+            size="sm"
+            label={gt("Add to chat")}
+            title=""
+            icon={<MessageSquarePlusIcon />}
+            onClick={() => onAddToChat(comment)}
+          />
+        }
+        label={
+          <>
+            <T>Add to chat</T>
+          </>
+        }
+      />
+    </span>
   );
 }
 
@@ -226,13 +227,14 @@ type OpenOnHost = (
 function OpenOnHostButton({ url, onOpen }: { url: string | null; onOpen: OpenOnHost }) {
   const gt = useGT();
   return url === null ? null : (
-    <IconButton
-      size="sm"
-      className="-mr-1 shrink-0"
-      label={gt("Open activity on host")}
-      icon={<ExternalLinkIcon />}
-      onClick={(event) => onOpen(url, event)}
-    />
+    <span className="-mr-1 flex shrink-0">
+      <IconButton
+        size="sm"
+        label={gt("Open activity on host")}
+        icon={<ExternalLinkIcon />}
+        onClick={(event) => onOpen(url, event)}
+      />
+    </span>
   );
 }
 

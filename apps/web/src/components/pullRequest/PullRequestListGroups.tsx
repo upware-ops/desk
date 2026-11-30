@@ -51,7 +51,9 @@ function PullRequestGroupHeader({
       <Icon aria-hidden className="size-3.5 shrink-0" />
       <h2 className="shrink-0">{resolve(group.label)}</h2>
       <span className="shrink-0 tabular-nums text-muted-foreground/50">{count}</span>
-      <Separator className="min-w-2 flex-1" />
+      <span className="min-w-2 flex-1">
+        <Separator />
+      </span>
     </div>
   );
 }

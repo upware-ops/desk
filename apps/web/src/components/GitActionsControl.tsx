@@ -1966,13 +1966,11 @@ function CheckoutGitActionsControl({
         width="36rem"
         footer={
           <>
-            <CleanButton
-              className="sm:mr-auto"
-              variant="secondary"
-              onClick={() => setPendingDefaultBranchAction(null)}
-            >
-              <T>Abort</T>
-            </CleanButton>
+            <span className="sm:mr-auto">
+              <CleanButton variant="secondary" onClick={() => setPendingDefaultBranchAction(null)}>
+                <T>Abort</T>
+              </CleanButton>
+            </span>
             <CleanButton
               variant="secondary"
               onClick={() => continuePendingDefaultBranchAction(false)}

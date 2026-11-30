@@ -347,7 +347,6 @@ function LinkRowImpl({
               <IconButton
                 size="sm"
                 label={gt("Actions for #{number}", { number: link.number })}
-                className="relative"
                 icon={<MoreHorizontalIcon />}
               />
             }

@@ -1204,17 +1204,18 @@ function PullRequestCodeTab({
   const renderHeaderPrefix = (item: CodeViewItem<ReviewAnnotationGroup>) => {
     const collapsed = item.collapsed === true;
     return (
-      <IconButton
-        size="sm"
-        aria-expanded={!collapsed}
-        label={collapsed ? gt("Expand diff") : gt("Collapse diff")}
-        className="mr-1"
-        icon={collapsed ? <ChevronRightIcon /> : <ChevronDownIcon />}
-        onClick={(event) => {
-          event.stopPropagation();
-          toggleFile(item.id);
-        }}
-      />
+      <span className="mr-1 flex">
+        <IconButton
+          size="sm"
+          aria-expanded={!collapsed}
+          label={collapsed ? gt("Expand diff") : gt("Collapse diff")}
+          icon={collapsed ? <ChevronRightIcon /> : <ChevronDownIcon />}
+          onClick={(event) => {
+            event.stopPropagation();
+            toggleFile(item.id);
+          }}
+        />
+      </span>
     );
   };
 
@@ -1468,16 +1469,19 @@ function PullRequestCodeTab({
       <div className="flex min-w-0 flex-1 items-center gap-3 overflow-x-clip">
         {orderedCommits.length > 0 ? (
           <DropdownMenu>
-            <DropdownMenuTrigger
-              render={<CleanButton size="sm" variant="secondary" iconRight={<ChevronDownIcon />} />}
-              className="min-w-0 max-w-64 shrink-[999]"
-              aria-label={gt("Diff scope: {scope}", { scope: scopeLabel })}
-            >
-              <span className={cn(selectedCommit && "hidden @xl:inline")}>{scopeLabel}</span>
-              {selectedCommit ? (
-                <span className="font-mono @xl:hidden">{selectedCommit.oid.slice(0, 7)}</span>
-              ) : null}
-            </DropdownMenuTrigger>
+            <span className="flex min-w-0 max-w-64 shrink-[999]">
+              <DropdownMenuTrigger
+                render={
+                  <CleanButton size="sm" variant="secondary" iconRight={<ChevronDownIcon />} />
+                }
+                aria-label={gt("Diff scope: {scope}", { scope: scopeLabel })}
+              >
+                <span className={cn(selectedCommit && "hidden @xl:inline")}>{scopeLabel}</span>
+                {selectedCommit ? (
+                  <span className="font-mono @xl:hidden">{selectedCommit.oid.slice(0, 7)}</span>
+                ) : null}
+              </DropdownMenuTrigger>
+            </span>
             <DropdownMenuContent align="start" className="max-w-[min(28rem,calc(100vw-2rem))]">
               <DropdownMenuRadioGroup
                 value={commit ?? "all"}
@@ -1653,43 +1657,44 @@ function PullRequestCodeTab({
         </PullRequestMetaLine>
       </div>
       <div className="flex shrink-0 items-center gap-1">
-        <CleanDropdownMenu
-          align="end"
-          className="@lg:hidden"
-          items={[
-            {
-              label: gt("Hide whitespace changes"),
-              type: "checkbox",
-              checked: ignoreWhitespace,
-              keepOpen: true,
-              onSelect: () => changeIgnoreWhitespace(!ignoreWhitespace),
-            },
-            {
-              label: gt("Wrap lines"),
-              type: "checkbox",
-              checked: wordWrap,
-              keepOpen: true,
-              onSelect: () => setWordWrapOverride(!wordWrap),
-            },
-            {
-              label: gt("Stacked", { $context: "diff layout" }),
-              checked: diffLayout === "stacked",
-              divider: true,
-              onSelect: () => updateClientSettings({ diffLayout: "stacked" }),
-            },
-            {
-              label: gt("Split", { $context: "diff layout" }),
-              checked: diffLayout === "split",
-              onSelect: () => updateClientSettings({ diffLayout: "split" }),
-            },
-          ]}
-          trigger={cleanMenuTrigger({
-            variant: "ghost",
-            icon: <Settings2Icon />,
-            "aria-label": gt("Diff options"),
-            title: gt("Diff options"),
-          })}
-        />
+        <span className="@lg:hidden">
+          <CleanDropdownMenu
+            align="end"
+            items={[
+              {
+                label: gt("Hide whitespace changes"),
+                type: "checkbox",
+                checked: ignoreWhitespace,
+                keepOpen: true,
+                onSelect: () => changeIgnoreWhitespace(!ignoreWhitespace),
+              },
+              {
+                label: gt("Wrap lines"),
+                type: "checkbox",
+                checked: wordWrap,
+                keepOpen: true,
+                onSelect: () => setWordWrapOverride(!wordWrap),
+              },
+              {
+                label: gt("Stacked", { $context: "diff layout" }),
+                checked: diffLayout === "stacked",
+                divider: true,
+                onSelect: () => updateClientSettings({ diffLayout: "stacked" }),
+              },
+              {
+                label: gt("Split", { $context: "diff layout" }),
+                checked: diffLayout === "split",
+                onSelect: () => updateClientSettings({ diffLayout: "split" }),
+              },
+            ]}
+            trigger={cleanMenuTrigger({
+              variant: "ghost",
+              icon: <Settings2Icon />,
+              "aria-label": gt("Diff options"),
+              title: gt("Diff options"),
+            })}
+          />
+        </span>
         <div className="hidden items-center gap-1 @lg:flex">
           <Tooltip
             content={

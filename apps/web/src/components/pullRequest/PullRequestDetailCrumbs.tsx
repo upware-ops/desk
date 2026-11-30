@@ -38,24 +38,25 @@ const ROW_CLASS_NAME =
 function BackButton({ onBack, focusable }: { onBack: () => void; focusable: boolean }) {
   const gt = useGT();
   return (
-    <SharedTooltipTrigger
-      render={
-        <IconButton
-          size="sm"
-          {...(focusable ? {} : { tabIndex: -1 })}
-          onClick={onBack}
-          className="-ml-1.5"
-          label={gt("Back to this thread's pull requests")}
-          title=""
-          icon={<ArrowLeftIcon />}
-        />
-      }
-      label={
-        <>
-          <T>Back to pull requests</T>
-        </>
-      }
-    />
+    <span className="-ml-1.5 flex">
+      <SharedTooltipTrigger
+        render={
+          <IconButton
+            size="sm"
+            {...(focusable ? {} : { tabIndex: -1 })}
+            onClick={onBack}
+            label={gt("Back to this thread's pull requests")}
+            title=""
+            icon={<ArrowLeftIcon />}
+          />
+        }
+        label={
+          <>
+            <T>Back to pull requests</T>
+          </>
+        }
+      />
+    </span>
   );
 }
 

@@ -42,19 +42,20 @@ export function PullRequestCommentBody({
         ) : null}
       </div>
       {overflowing ? (
-        <Button
-          size="sm"
-          variant="ghost"
-          className="mt-2"
-          aria-expanded={expanded}
-          aria-controls={id}
-          onClick={() => {
-            if (expanded) clip.current?.scrollIntoView({ block: "nearest" });
-            setExpanded(!expanded);
-          }}
-        >
-          {expanded ? gt("Show less") : gt("Show full comment")}
-        </Button>
+        <div className="mt-2">
+          <Button
+            size="sm"
+            variant="ghost"
+            aria-expanded={expanded}
+            aria-controls={id}
+            onClick={() => {
+              if (expanded) clip.current?.scrollIntoView({ block: "nearest" });
+              setExpanded(!expanded);
+            }}
+          >
+            {expanded ? gt("Show less") : gt("Show full comment")}
+          </Button>
+        </div>
       ) : null}
     </div>
   );

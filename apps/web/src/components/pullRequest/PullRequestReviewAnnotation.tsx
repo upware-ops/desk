@@ -112,13 +112,14 @@ export function PendingReviewCommentCard({
         <span>
           <T>Pending. Sent when you submit the review</T>
         </span>
-        <IconButton
-          size="sm"
-          className="ml-auto"
-          label={gt("Discard this comment")}
-          icon={<Trash2Icon />}
-          onClick={onRemove}
-        />
+        <span className="ml-auto flex">
+          <IconButton
+            size="sm"
+            label={gt("Discard this comment")}
+            icon={<Trash2Icon />}
+            onClick={onRemove}
+          />
+        </span>
       </div>
       <p className="mt-2 whitespace-pre-wrap leading-relaxed">{comment.body}</p>
     </div>
@@ -334,41 +335,35 @@ export function ReviewThreadCard({
           })}
         </button>
         {thread.isOutdated ? <span>outdated</span> : null}
-        {onFix ? (
-          <Button
-            size="sm"
-            variant="ghost"
-            className="ml-auto"
-            icon={<HammerIcon />}
-            loading={fixPending === true}
-            disabled={pending || fixPending}
-            onClick={onFix}
-          >
-            {fixPending ? gt("Preparing...") : (fixLabel ?? gt("Fix in a thread"))}
-          </Button>
-        ) : null}
-        {onAddToChat && comments.some((comment) => visibleBody(comment.body) !== null) ? (
-          <Button
-            size="sm"
-            variant="ghost"
-            className={onFix ? undefined : "ml-auto"}
-            icon={<MessageSquarePlusIcon />}
-            onClick={() => onAddToChat({ ...thread, comments })}
-          >
-            <T>Add to chat</T>
-          </Button>
-        ) : null}
-        {canResolve ? (
-          <Button
-            size="sm"
-            variant="ghost"
-            className={onFix || onAddToChat ? undefined : "ml-auto"}
-            loading={pending}
-            onClick={onToggleResolved}
-          >
-            {thread.isResolved ? gt("Unresolve") : gt("Resolve")}
-          </Button>
-        ) : null}
+        <span className="ml-auto flex items-center gap-2 empty:hidden">
+          {onFix ? (
+            <Button
+              size="sm"
+              variant="ghost"
+              icon={<HammerIcon />}
+              loading={fixPending === true}
+              disabled={pending || fixPending}
+              onClick={onFix}
+            >
+              {fixPending ? gt("Preparing...") : (fixLabel ?? gt("Fix in a thread"))}
+            </Button>
+          ) : null}
+          {onAddToChat && comments.some((comment) => visibleBody(comment.body) !== null) ? (
+            <Button
+              size="sm"
+              variant="ghost"
+              icon={<MessageSquarePlusIcon />}
+              onClick={() => onAddToChat({ ...thread, comments })}
+            >
+              <T>Add to chat</T>
+            </Button>
+          ) : null}
+          {canResolve ? (
+            <Button size="sm" variant="ghost" loading={pending} onClick={onToggleResolved}>
+              {thread.isResolved ? gt("Unresolve") : gt("Resolve")}
+            </Button>
+          ) : null}
+        </span>
       </div>
 
       {expanded ? (
@@ -488,9 +483,11 @@ export function ReviewThreadCard({
                 )}
               </SpeechTextField>
             ) : (
-              <Button size="sm" variant="ghost" className="mt-2" onClick={() => setReplying(true)}>
-                <T context="verb, button">Reply</T>
-              </Button>
+              <div className="mt-2">
+                <Button size="sm" variant="ghost" onClick={() => setReplying(true)}>
+                  <T context="verb, button">Reply</T>
+                </Button>
+              </div>
             )
           ) : null}
         </>

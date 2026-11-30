@@ -162,38 +162,39 @@ function DiffFileCollapseToggle({
 }) {
   const gt = useGT();
   return (
-    <SharedTooltipTrigger
-      render={
-        <IconButton
-          size="sm"
-          className="-ms-0.5"
-          label={
-            collapsed
-              ? gt("Expand {path}", { path: filePath })
-              : gt("Collapse {path}", { path: filePath })
-          }
-          title=""
-          icon={collapsed ? <ChevronRightIcon /> : <ChevronDownIcon />}
-          aria-expanded={!collapsed}
-          ref={(node) => {
-            if (!node || !load) return;
-            return observeIntersection(
-              node,
-              (entry) => {
-                if (entry.isIntersecting) load();
-              },
-              { rootMargin: "600px" },
-            );
-          }}
-          data-diff-file-key={fileKey}
-          onClick={(event) => {
-            event.stopPropagation();
-            onToggle(fileKey);
-          }}
-        />
-      }
-      label={collapsed ? gt("Expand diff") : gt("Collapse diff")}
-    />
+    <span className="-ms-0.5 flex">
+      <SharedTooltipTrigger
+        render={
+          <IconButton
+            size="sm"
+            label={
+              collapsed
+                ? gt("Expand {path}", { path: filePath })
+                : gt("Collapse {path}", { path: filePath })
+            }
+            title=""
+            icon={collapsed ? <ChevronRightIcon /> : <ChevronDownIcon />}
+            aria-expanded={!collapsed}
+            ref={(node) => {
+              if (!node || !load) return;
+              return observeIntersection(
+                node,
+                (entry) => {
+                  if (entry.isIntersecting) load();
+                },
+                { rootMargin: "600px" },
+              );
+            }}
+            data-diff-file-key={fileKey}
+            onClick={(event) => {
+              event.stopPropagation();
+              onToggle(fileKey);
+            }}
+          />
+        }
+        label={collapsed ? gt("Expand diff") : gt("Collapse diff")}
+      />
+    </span>
   );
 }
 
@@ -982,18 +983,21 @@ export default function DiffPanel({
     <>
       <div className="@container/diff-refs flex min-w-0 flex-1 items-center gap-3 [-webkit-app-region:no-drag]">
         <DropdownMenu>
-          <DropdownMenuTrigger
-            render={<CleanButton size="sm" variant="secondary" iconRight={<ChevronDownIcon />} />}
+          <span
             className={cn(
-              "max-w-full",
+              "flex max-w-full",
               headerCommitSha !== null && "min-w-0 shrink",
               repositorySections.length > 0 && "min-w-14 shrink",
             )}
-            aria-label={gt("Diff scope: {scope}", { scope: selectedScopeLabel })}
-            data-workspace-focus-default
           >
-            {selectedScopeLabel}
-          </DropdownMenuTrigger>
+            <DropdownMenuTrigger
+              render={<CleanButton size="sm" variant="secondary" iconRight={<ChevronDownIcon />} />}
+              aria-label={gt("Diff scope: {scope}", { scope: selectedScopeLabel })}
+              data-workspace-focus-default
+            >
+              {selectedScopeLabel}
+            </DropdownMenuTrigger>
+          </span>
           {headerCommitSha !== null ? (
             selectedCommitUrl ? (
               <SharedTooltipTrigger
@@ -1172,64 +1176,66 @@ export default function DiffPanel({
           </DropdownMenuContent>
         </DropdownMenu>
         {isGitSelection && gitRepositories.length > 0 && (
-          <CleanDropdownMenu
-            align="start"
-            className="min-w-14 max-w-48 shrink"
-            items={[
-              ...(threadFolderIsRepo ? [{ path: THREAD_FOLDER, name: threadFolderName }] : []),
-              ...gitRepositories.map((repository) => ({
-                path: repository.repositoryPath,
-                name: repository.name,
-              })),
-            ].map(({ path, name }) => ({
-              label: name,
-              checked: (gitRepository?.repositoryPath ?? THREAD_FOLDER) === path,
-              onSelect: () => selectGitRepository(path),
-            }))}
-            trigger={cleanMenuTrigger({
-              size: "sm",
-              variant: "ghost",
-              iconRight: <ChevronDownIcon />,
-              "aria-label": gt("Repository: {name}", {
-                name: gitRepository?.name ?? threadFolderName,
-              }),
-              children: gitRepository?.name ?? threadFolderName,
-            })}
-          />
+          <span className="flex min-w-14 max-w-48 shrink">
+            <CleanDropdownMenu
+              align="start"
+              items={[
+                ...(threadFolderIsRepo ? [{ path: THREAD_FOLDER, name: threadFolderName }] : []),
+                ...gitRepositories.map((repository) => ({
+                  path: repository.repositoryPath,
+                  name: repository.name,
+                })),
+              ].map(({ path, name }) => ({
+                label: name,
+                checked: (gitRepository?.repositoryPath ?? THREAD_FOLDER) === path,
+                onSelect: () => selectGitRepository(path),
+              }))}
+              trigger={cleanMenuTrigger({
+                size: "sm",
+                variant: "ghost",
+                iconRight: <ChevronDownIcon />,
+                "aria-label": gt("Repository: {name}", {
+                  name: gitRepository?.name ?? threadFolderName,
+                }),
+                children: gitRepository?.name ?? threadFolderName,
+              })}
+            />
+          </span>
         )}
         {repositorySections.length > 0 && (
-          <CleanDropdownMenu
-            align="start"
-            className="min-w-14 max-w-48 shrink"
-            items={[
-              {
-                label: gt("All repositories"),
-                checked: selectedSection === null,
-                onSelect: () => {
-                  if (selectedSection !== null) selectRepository(ALL_REPOSITORIES);
+          <span className="flex min-w-14 max-w-48 shrink">
+            <CleanDropdownMenu
+              align="start"
+              items={[
+                {
+                  label: gt("All repositories"),
+                  checked: selectedSection === null,
+                  onSelect: () => {
+                    if (selectedSection !== null) selectRepository(ALL_REPOSITORIES);
+                  },
                 },
-              },
-              ...repositorySections.map((section) => ({
-                label: section.name,
-                ...(section.relativePath !== "" && section.relativePath !== section.name
-                  ? { description: section.relativePath }
-                  : {}),
-                checked: selectedSection?.key === section.key,
-                onSelect: () => {
-                  if (selectedSection?.key !== section.key) selectRepository(section.key);
-                },
-              })),
-            ]}
-            trigger={cleanMenuTrigger({
-              size: "sm",
-              variant: "ghost",
-              iconRight: <ChevronDownIcon />,
-              "aria-label": gt("Repository: {name}", {
-                name: selectedSection?.name ?? gt("All repositories"),
-              }),
-              children: selectedSection?.name ?? gt("All repositories"),
-            })}
-          />
+                ...repositorySections.map((section) => ({
+                  label: section.name,
+                  ...(section.relativePath !== "" && section.relativePath !== section.name
+                    ? { description: section.relativePath }
+                    : {}),
+                  checked: selectedSection?.key === section.key,
+                  onSelect: () => {
+                    if (selectedSection?.key !== section.key) selectRepository(section.key);
+                  },
+                })),
+              ]}
+              trigger={cleanMenuTrigger({
+                size: "sm",
+                variant: "ghost",
+                iconRight: <ChevronDownIcon />,
+                "aria-label": gt("Repository: {name}", {
+                  name: selectedSection?.name ?? gt("All repositories"),
+                }),
+                children: selectedSection?.name ?? gt("All repositories"),
+              })}
+            />
+          </span>
         )}
         {canSelectBranchBase && (
           <div
@@ -1265,15 +1271,16 @@ export default function DiffPanel({
                 selectBranchBaseRef(value === AUTOMATIC_BASE_REF ? null : value);
               }}
             >
-              <ComboboxTrigger
-                render={<CleanButton size="sm" variant="ghost" iconRight={<ChevronDownIcon />} />}
-                className="min-w-9 max-w-48 shrink-0"
-                aria-label={gt("Change comparison target. Currently {base}", {
-                  base: comparisonBaseRef,
-                })}
-              >
-                {comparisonBaseRef}
-              </ComboboxTrigger>
+              <span className="flex min-w-9 max-w-48 shrink-0">
+                <ComboboxTrigger
+                  render={<CleanButton size="sm" variant="ghost" iconRight={<ChevronDownIcon />} />}
+                  aria-label={gt("Change comparison target. Currently {base}", {
+                    base: comparisonBaseRef,
+                  })}
+                >
+                  {comparisonBaseRef}
+                </ComboboxTrigger>
+              </span>
               <ComboboxPopup
                 align="start"
                 className="w-72 min-w-0 max-w-[calc(100vw-1rem)] overflow-hidden"

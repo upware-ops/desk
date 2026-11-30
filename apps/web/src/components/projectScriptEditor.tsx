@@ -565,14 +565,15 @@ function ProjectScriptEditorForm({
       </DialogPanel>
       <DialogFooter variant="bare">
         {isEditing && (
-          <Button
-            variant="destructive"
-            className="mr-auto"
-            disabled={isSaving || !canEditActions}
-            onClick={() => onRequestDelete(name)}
-          >
-            <T context="verb, delete the action">Delete</T>
-          </Button>
+          <span className="mr-auto">
+            <Button
+              variant="destructive"
+              disabled={isSaving || !canEditActions}
+              onClick={() => onRequestDelete(name)}
+            >
+              <T context="verb, delete the action">Delete</T>
+            </Button>
+          </span>
         )}
         <Button variant="secondary" onClick={close}>
           <T>Cancel</T>

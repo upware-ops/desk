@@ -148,13 +148,14 @@ export function PullRequestDetailGhost({
         <div className="pl-4 grid h-7 min-w-0 items-center overflow-hidden">
           <div className="flex min-w-0 items-center gap-1 text-sm text-muted-foreground sm:text-xs">
             {onBack ? (
-              <IconButton
-                size="sm"
-                className="-ml-1.5"
-                onClick={onBack}
-                label={gt("Back to this thread's pull requests")}
-                icon={<ArrowLeftIcon />}
-              />
+              <span className="-ml-1.5 flex">
+                <IconButton
+                  size="sm"
+                  onClick={onBack}
+                  label={gt("Back to this thread's pull requests")}
+                  icon={<ArrowLeftIcon />}
+                />
+              </span>
             ) : null}
             {seed ? (
               <>
@@ -220,7 +221,7 @@ export function PullRequestDetailGhost({
                   {seed ? (
                     <h1 className="truncate text-base font-semibold leading-snug">{seed.title}</h1>
                   ) : (
-                    <Skeleton width="80%" height={20} className="max-w-md" />
+                    <Skeleton width="min(80%, 28rem)" height={20} />
                   )}
                 </PullRequestDetailTitleRow>
               }
@@ -303,7 +304,7 @@ export function PullRequestDetailGhost({
                     className="min-w-0 font-mono"
                   />
                 ) : (
-                  <Skeleton width={128} height={12} className="flex-1" />
+                  <Skeleton width={128} height={12} />
                 )
               }
               files={
