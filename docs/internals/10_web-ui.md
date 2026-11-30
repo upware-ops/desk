@@ -96,6 +96,11 @@ its "When not to use".
   `:focus-visible` outline sits outside needs its selector added to that rule.
 - `dialog-clean` is a top-layer modal, so Desk's portaled popups (menus, selects, popovers,
   tooltips, toasts) don't work inside it.
+- The items' overlays carry none of Base UI's `data-slot` or `role` markers, so any guard that asks
+  whether an overlay is open (type-to-focus, shortcuts, swipe, F6) also matches
+  `TOP_LAYER_OVERLAY_SELECTOR` from `lib/topLayerOverlay.ts`.
+- The `--aui-*` tokens follow the canvas, not the sidebar palette, so controls drawn on the sidebar
+  surface use the sidebar's Desk primitives; overlays the sidebar opens can be items.
 - Desk's own primitives take the clean look from the `--clean-*` variables and the
   `clean-popup-glass`, `clean-dialog-glass` and `clean-tooltip-ink` utilities in the marked block at
   the end of `index.css`.
@@ -109,5 +114,4 @@ its "When not to use".
 - Live activity stays on Desk's `LiveActivityRow`, which steps its shimmer, pauses it offscreen and
   leaves announcements to `ThreadActivityAnnouncer`. `thinking-loader-clean` repaints on every frame
   and is its own live region, so it is not installed.
-- Blocks, illustrations and motion effects other than `shimmer-loader` belong on marketing pages,
-  not in the product.
+- Blocks, illustrations and motion effects belong on marketing pages, not in the product.
