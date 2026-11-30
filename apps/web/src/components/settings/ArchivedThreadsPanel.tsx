@@ -19,6 +19,8 @@ import { readLocalApi } from "../../localApi";
 import { useArchivedThreadSnapshots } from "../../lib/archivedThreadsState";
 import { RelativeTime } from "../RelativeTime";
 import { Button as DeskButton } from "../ui/button";
+import { EmptyState } from "../ui/empty-state-clean";
+import { IconButton } from "../ui/icon-button-clean";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { SettingsPageContainer, SettingsRow, SettingsSection } from "./settingsLayout";
 import { useSearchableSetting } from "./settingsSearch";
@@ -288,24 +290,42 @@ export function ArchivedThreadsPanel() {
         }
         control={
           <div className="flex shrink-0 items-center gap-2">
-            {ARCHIVE_ACTIONS.map(({ action, label, threadLabel, Icon }) => (
-              <SharedTooltipTrigger
-                key={action}
-                render={
-                  <DeskButton
-                    type="button"
-                    variant={action === "delete" ? "destructive-outline" : "outline"}
-                    size="icon-sm"
-                    aria-label={m(threadLabel, { title: thread.title })}
-                    disabled={pendingKeys.has(threadKey)}
-                    onClick={() => void handleThreadAction(action, thread)}
-                  />
-                }
-                label={m(label)}
-              >
-                <Icon className="size-3.5" />
-              </SharedTooltipTrigger>
-            ))}
+            {ARCHIVE_ACTIONS.map(({ action, label, threadLabel, Icon }) =>
+              // icon-button-clean has no destructive tone, so Delete keeps Desk's red outline button.
+              action === "delete" ? (
+                <SharedTooltipTrigger
+                  key={action}
+                  render={
+                    <DeskButton
+                      type="button"
+                      variant="destructive-outline"
+                      size="icon-sm"
+                      aria-label={m(threadLabel, { title: thread.title })}
+                      disabled={pendingKeys.has(threadKey)}
+                      onClick={() => void handleThreadAction(action, thread)}
+                    />
+                  }
+                  label={m(label)}
+                >
+                  <Icon className="size-3.5" />
+                </SharedTooltipTrigger>
+              ) : (
+                <SharedTooltipTrigger
+                  key={action}
+                  render={
+                    <IconButton
+                      variant="secondary"
+                      label={m(threadLabel, { title: thread.title })}
+                      title=""
+                      icon={<Icon />}
+                      disabled={pendingKeys.has(threadKey)}
+                      onClick={() => void handleThreadAction(action, thread)}
+                    />
+                  }
+                  label={m(label)}
+                />
+              ),
+            )}
           </div>
         }
       />
@@ -319,27 +339,24 @@ export function ArchivedThreadsPanel() {
           id={isLoadingArchive ? undefined : searchableSetting("archive").id}
           title={searchableSetting("archive").title}
         >
-          <SettingsRow
-            title={
-              <span className="inline-flex items-center gap-2">
-                {isLoadingArchive ? (
-                  <Spinner size="sm" tone="muted" />
-                ) : (
-                  <ArchiveIcon className="size-3.5 text-muted-foreground" />
-                )}
-                {isLoadingArchive
+          <div className="p-6">
+            <EmptyState
+              bare
+              icon={isLoadingArchive ? <Spinner /> : <ArchiveIcon />}
+              title={
+                isLoadingArchive
                   ? gt("Loading archived threads")
                   : archiveError
                     ? gt("Could not load archived threads")
-                    : gt("No archived threads")}
-              </span>
-            }
-            description={
-              isLoadingArchive
-                ? gt("Checking connected environments.")
-                : (archiveError ?? gt("Archived threads will appear here."))
-            }
-          />
+                    : gt("No archived threads")
+              }
+              text={
+                isLoadingArchive
+                  ? gt("Checking connected environments.")
+                  : (archiveError ?? gt("Archived threads will appear here."))
+              }
+            />
+          </div>
         </SettingsSection>
       ) : (
         archivedGroups.map(({ key, project, title, firstRow, threads: projectThreads }, index) => (
