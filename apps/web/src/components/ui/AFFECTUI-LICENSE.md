@@ -28,6 +28,19 @@ A reinstall overwrites these, so reapply them after every reinstall.
   keeps its other declarations. Why: the always-present copy of the label makes Playwright's
   accessible-name code, and older Safari and Firefox, read a plain-string label twice ("Save Save");
   the loading sweep is the only thing that needs the copy.
+- button-clean: delete `const [ready, setReady] = useState(false);`, its
+  `useEffect(() => setReady(true), []);`, the `useEffect` import and `data-ready={ready || undefined}`
+  on the `<button>`. After `const iconRightKey = …` add
+  `const [first] = useState(() => ({ label: labelKey, icon: iconKey, iconRight: iconRightKey }));`
+  and give the three part spans `data-enter={iconKey !== first.icon || undefined}`,
+  `data-enter={labelKey !== first.label || undefined}` and
+  `data-enter={iconRightKey !== first.iconRight || undefined}`. In the CSS, the two enter rules and
+  their reduced-motion selectors become `.ui-buttonc__label[data-enter]` and
+  `.ui-buttonc__icon[data-enter]` instead of `.ui-buttonc[data-ready] .ui-buttonc__label` and
+  `.ui-buttonc[data-ready] .ui-buttonc__icon`. Why: `data-ready` landed in an effect after the first
+  commit, so every button's label and icon blurred in from invisible on every mount, on every page,
+  dialog and list row. Now only a part that remounts with a new key animates. Known limit: a label
+  that returns to its first text (Copy, then Copied, then Copy) snaps back without the blur.
 - dialog-clean: in `Layer`, delete the `if (e.key === "Escape") { … }` branch from the native `key`
   listener on the `<dialog>` (the Tab trap stays there) and handle Escape in a React `onKeyDown` on
   the `<dialog>`, added after `onClick={onBackdrop}`: it calls `rest.onKeyDown?.(e)`, returns unless

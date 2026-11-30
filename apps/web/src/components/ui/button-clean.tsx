@@ -2,7 +2,6 @@
 
 import {
   isValidElement,
-  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -57,11 +56,10 @@ export function Button({
   // Nothing animates on the first render.
   const inner = useRef<HTMLButtonElement | null>(null);
   const lastWidth = useRef(0);
-  const [ready, setReady] = useState(false);
-  useEffect(() => setReady(true), []);
   const labelKey = text ?? "label";
   const iconKey = loading && icon ? "spinner" : contentKey(icon);
   const iconRightKey = contentKey(iconRight);
+  const [first] = useState(() => ({ label: labelKey, icon: iconKey, iconRight: iconRightKey }));
 
   const content = `${labelKey}|${iconKey}|${iconRightKey}`;
   const lastContent = useRef(content);
@@ -98,7 +96,6 @@ export function Button({
         data-icon-only={iconOnly || undefined}
         data-icon-left={(!iconOnly && Boolean(icon)) || undefined}
         data-icon-right={(!iconOnly && Boolean(iconRight)) || undefined}
-        data-ready={ready || undefined}
         ref={(el) => {
           inner.current = el;
           if (typeof ref === "function") ref(el);
@@ -124,17 +121,17 @@ export function Button({
       >
         {/* New keys remount the parts that changed, which replays their enter animation */}
         {icon && (
-          <span className="ui-buttonc__icon" aria-hidden="true" key={`icon-${iconKey}`} onErrorCapture={hideBroken}>
+          <span className="ui-buttonc__icon" aria-hidden="true" key={`icon-${iconKey}`} data-enter={iconKey !== first.icon || undefined} onErrorCapture={hideBroken}>
             {loading ? <Spinner /> : icon}
           </span>
         )}
         {hasLabel && (
-          <span className="ui-buttonc__label" data-text={text} dir="auto" key={`label-${labelKey}`}>
+          <span className="ui-buttonc__label" data-text={text} dir="auto" key={`label-${labelKey}`} data-enter={labelKey !== first.label || undefined}>
             {children}
           </span>
         )}
         {iconRight && (
-          <span className="ui-buttonc__icon" aria-hidden="true" key={`icon-right-${iconRightKey}`} onErrorCapture={hideBroken}>
+          <span className="ui-buttonc__icon" aria-hidden="true" key={`icon-right-${iconRightKey}`} data-enter={iconRightKey !== first.iconRight || undefined} onErrorCapture={hideBroken}>
             {iconRight}
           </span>
         )}
@@ -366,10 +363,10 @@ const css = /* css */ `
 .ui-buttonc {
   overflow: clip;
 }
-.ui-buttonc[data-ready] .ui-buttonc__label {
+.ui-buttonc__label[data-enter] {
   animation: ui-buttonc-label-in 480ms cubic-bezier(0.25, 1, 0.5, 1) both;
 }
-.ui-buttonc[data-ready] .ui-buttonc__icon {
+.ui-buttonc__icon[data-enter] {
   animation: ui-buttonc-icon-in 520ms cubic-bezier(0.25, 1, 0.5, 1) both;
 }
 
@@ -440,8 +437,8 @@ const css = /* css */ `
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ui-buttonc[data-ready] .ui-buttonc__label,
-  .ui-buttonc[data-ready] .ui-buttonc__icon {
+  .ui-buttonc__label[data-enter],
+  .ui-buttonc__icon[data-enter] {
     animation: none;
   }
   .ui-buttonc {
