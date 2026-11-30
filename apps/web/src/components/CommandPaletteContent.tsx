@@ -1,9 +1,8 @@
 import { T } from "gt-react";
-import { ArrowDownIcon, ArrowUpIcon } from "lucide-react";
 import { type ComponentProps, type ReactNode, type RefObject } from "react";
 
 import { Command, CommandFooter, CommandInput, CommandPanel } from "./ui/command";
-import { Kbd, KbdGroup } from "./ui/kbd";
+import { Kbd } from "./ui/kbd-clean";
 
 /**
  * A view replacing another inside an open dialog mounts with focus on the body,
@@ -93,35 +92,31 @@ export function CommandPaletteContent({
         </CommandPanel>
         <CommandFooter className="max-sm:flex-col max-sm:items-start">
           <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5">
-            <KbdGroup>
-              <Kbd>
-                <ArrowUpIcon />
-              </Kbd>
-              <Kbd>
-                <ArrowDownIcon />
-              </Kbd>
+            <span className="inline-flex items-center gap-1">
+              <Kbd keys="up" />
+              <Kbd keys="down" />
               <span>
                 <T>Navigate</T>
               </span>
-            </KbdGroup>
+            </span>
             {footerActionLabel !== undefined ? (
-              <KbdGroup>
-                <Kbd>Enter</Kbd>
+              <span className="inline-flex items-center gap-1">
+                <Kbd keys="enter" />
                 <span>{footerActionLabel}</span>
-              </KbdGroup>
+              </span>
             ) : null}
             {showBackHint ? (
-              <KbdGroup>
-                <Kbd>Backspace</Kbd>
+              <span className="inline-flex items-center gap-1">
+                <Kbd keys="backspace" />
                 <span>
                   <T>Back</T>
                 </span>
-              </KbdGroup>
+              </span>
             ) : null}
-            <KbdGroup>
-              <Kbd>Esc</Kbd>
+            <span className="inline-flex items-center gap-1">
+              <Kbd keys="esc" />
               <span>{escapeLabel ?? <T>Close</T>}</span>
-            </KbdGroup>
+            </span>
           </div>
           {footerTrailing}
         </CommandFooter>

@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useState } from "react";
 import { T, useGT } from "gt-react";
 import { useNavigate } from "@tanstack/react-router";
 import { create } from "zustand";
@@ -8,33 +8,24 @@ import {
   resolveCustomSnooze,
   type CustomSnoozeInput,
 } from "@desk/client-runtime/state/thread-settled";
-import { Button } from "./ui/button";
-import { CalendarIcon, Settings2Icon } from "lucide-react";
-import { Calendar } from "./ui/calendar";
+import { Settings2Icon } from "lucide-react";
 import { weekStartsOn } from "../timestampFormat";
 import { useNowMinute } from "../hooks/useNowMinute";
 import { useFormattingLocale } from "../i18n/I18nProvider";
-import { Popover, PopoverTrigger, PopoverPopup } from "./ui/popover";
-import { Input } from "./ui/input";
-import { Label } from "./ui/label";
-import { Toggle, ToggleGroup } from "./ui/toggle-group";
-import { Select, SelectTrigger, SelectValue, SelectPopup, SelectItem } from "./ui/select";
-import {
-  NumberField,
-  NumberFieldGroup,
-  NumberFieldInput,
-  NumberFieldDecrement,
-  NumberFieldIncrement,
-} from "./ui/number-field";
+import { Button } from "./ui/button-clean";
+import { DatePicker } from "./ui/date-picker-clean";
 import {
   Dialog,
-  DialogPopup,
-  DialogHeader,
-  DialogTitle,
   DialogDescription,
-  DialogPanel,
   DialogFooter,
+  DialogHeader,
+  DialogPanel,
+  DialogPopup,
+  DialogTitle,
 } from "./ui/dialog";
+import { NumberInput } from "./ui/number-input-clean";
+import { SegmentedControl } from "./ui/segmented-control-clean";
+import { TimePicker } from "./ui/time-picker-clean";
 
 type SnoozeChoice = { readonly snoozedUntil: string };
 type Request = { readonly resolve: (choice: SnoozeChoice | null) => void };
@@ -67,7 +58,6 @@ export function CustomSnoozeDialogHost() {
 function CustomSnoozeDialog() {
   const gt = useGT();
   const locale = useFormattingLocale();
-  const id = useId();
   const navigate = useNavigate();
   const [initial] = useState(() => new Date(Date.now() + 3_600_000));
   const nowMinute = useNowMinute();
@@ -75,13 +65,13 @@ function CustomSnoozeDialog() {
   const today = startOfLocalDay(Date.parse(`${nowMinute}Z`));
   const [mode, setMode] = useState<CustomSnoozeInput["mode"]>("date");
   const [date, setDate] = useState(initial);
-  const [calendarOpen, setCalendarOpen] = useState(false);
   const [time, setTime] = useState(localSnoozeTime(initial));
   const [amount, setAmount] = useState("2");
   const [unit, setUnit] = useState<"minutes" | "hours" | "days">("hours");
   const [error, setError] = useState<string | null>(null);
   const input: CustomSnoozeInput =
     mode === "date" ? { mode, date: localSnoozeDate(date), time } : { mode, amount, unit };
+
   return (
     <Dialog
       open
@@ -116,142 +106,81 @@ function CustomSnoozeDialog() {
           </DialogHeader>
           <DialogPanel>
             <div className="flex flex-col gap-4">
-              <ToggleGroup
+              <SegmentedControl
                 aria-label={gt("Schedule type")}
-                className="w-full *:flex-1"
-                value={[mode]}
-                onValueChange={(next) => {
-                  const value = next[0];
-                  if (value === "date" || value === "duration") setMode(value);
+                fullWidth
+                value={mode}
+                onChange={(value) => {
+                  setMode(value);
                   setError(null);
                 }}
-              >
-                <Toggle value="date">
-                  <T>Date and time</T>
-                </Toggle>
-                <Toggle value="duration">
-                  <T>Duration</T>
-                </Toggle>
-              </ToggleGroup>
-              <div className="flex flex-col gap-4">
-                {mode === "date" ? (
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <div className="flex min-w-0 flex-col gap-2">
-                      <Label htmlFor={`${id}-date`}>
-                        <T context="calendar date">Date</T>
-                      </Label>
-                      <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
-                        <PopoverTrigger
-                          render={
-                            <Button
-                              id={`${id}-date`}
-                              variant="outline"
-                              className="w-full justify-between"
-                            />
-                          }
-                        >
-                          {date.toLocaleDateString(locale, {
-                            month: "short",
-                            day: "numeric",
-                            year: "numeric",
-                          })}
-                          <CalendarIcon className="size-4 text-muted-foreground" />
-                        </PopoverTrigger>
-                        <PopoverPopup align="start" aria-label={gt("Choose snooze date")}>
-                          <Calendar
-                            mode="single"
-                            required
-                            selected={date}
-                            defaultMonth={date}
-                            {...(weekStartsOn === undefined ? {} : { weekStartsOn })}
-                            disabled={{ before: today }}
-                            onSelect={(selected) => {
-                              setDate(selected);
-                              setCalendarOpen(false);
-                              setError(null);
-                            }}
-                          />
-                        </PopoverPopup>
-                      </Popover>
-                    </div>
-                    <Label className="flex min-w-0 flex-col items-stretch" htmlFor={`${id}-time`}>
-                      <T context="time of day">Time</T>
-                      <Input
-                        nativeInput
-                        id={`${id}-time`}
-                        className="h-9 sm:h-8"
-                        type="time"
-                        required
-                        value={time}
-                        onChange={(event) => {
-                          setTime(event.target.value);
-                          setError(null);
-                        }}
-                      />
-                    </Label>
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <NumberField
-                      id={`${id}-amount`}
-                      min={0}
-                      step="any"
-                      value={amount === "" ? null : Number(amount)}
-                      onValueChange={(value) => {
-                        setAmount(value === null ? "" : String(value));
-                        setError(null);
-                      }}
-                    >
-                      <Label htmlFor={`${id}-amount`}>
-                        <T>Snooze for</T>
-                      </Label>
-                      <NumberFieldGroup>
-                        <NumberFieldDecrement aria-label={gt("Decrease duration")} />
-                        <NumberFieldInput required />
-                        <NumberFieldIncrement aria-label={gt("Increase duration")} />
-                      </NumberFieldGroup>
-                    </NumberField>
-                    <Label className="flex min-w-0 flex-col items-stretch" htmlFor={`${id}-unit`}>
-                      <T context="unit of time">Unit</T>
-                      <Select
-                        value={unit}
-                        items={{ minutes: gt("Minutes"), hours: gt("Hours"), days: gt("Days") }}
-                        onValueChange={(value) => {
-                          if (value === "minutes" || value === "hours" || value === "days")
-                            setUnit(value);
-                          setError(null);
-                        }}
-                      >
-                        <SelectTrigger id={`${id}-unit`} className="min-w-0">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectPopup>
-                          <SelectItem value="minutes">
-                            <T>Minutes</T>
-                          </SelectItem>
-                          <SelectItem value="hours">
-                            <T>Hours</T>
-                          </SelectItem>
-                          <SelectItem value="days">
-                            <T>Days</T>
-                          </SelectItem>
-                        </SelectPopup>
-                      </Select>
-                    </Label>
-                  </div>
-                )}
-              </div>
+                options={[
+                  { value: "date", label: <T>Date and time</T> },
+                  { value: "duration", label: <T>Duration</T> },
+                ]}
+              />
+              {mode === "date" ? (
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <DatePicker
+                    label={<T context="calendar date">Date</T>}
+                    required
+                    value={date}
+                    min={today}
+                    today={today}
+                    {...(locale === undefined ? {} : { locale })}
+                    {...(weekStartsOn === undefined ? {} : { weekStartsOn })}
+                    onChange={(selected) => {
+                      setDate(selected);
+                      setError(null);
+                    }}
+                  />
+                  <TimePicker
+                    label={<T context="time of day">Time</T>}
+                    required
+                    value={time}
+                    {...(locale === undefined ? {} : { locale })}
+                    error={error}
+                    onChange={(value) => {
+                      setTime(value ?? "");
+                      setError(null);
+                    }}
+                  />
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-2">
+                  <NumberInput
+                    label={<T>Snooze for</T>}
+                    required
+                    min={0}
+                    value={amount === "" ? null : Number(amount)}
+                    error={error}
+                    onValueChange={(value) => {
+                      setAmount(value === null ? "" : String(value));
+                      setError(null);
+                    }}
+                  />
+                  <SegmentedControl
+                    aria-label={gt("Unit", { $context: "unit of time" })}
+                    fullWidth
+                    value={unit}
+                    onChange={(value) => {
+                      setUnit(value);
+                      setError(null);
+                    }}
+                    options={[
+                      { value: "minutes", label: <T>Minutes</T> },
+                      { value: "hours", label: <T>Hours</T> },
+                      { value: "days", label: <T>Days</T> },
+                    ]}
+                  />
+                </div>
+              )}
             </div>
-            {error && (
-              <p role="alert" className="text-destructive">
-                {error}
-              </p>
-            )}
           </DialogPanel>
           <DialogFooter>
             <Button
-              type="button"
-              variant="ghost-muted"
+              variant="ghost"
+              icon={<Settings2Icon />}
               className="sm:mr-auto"
               onClick={() => {
                 finish(null);
@@ -261,10 +190,9 @@ function CustomSnoozeDialog() {
                 });
               }}
             >
-              <Settings2Icon />
               <T>Edit snooze options</T>
             </Button>
-            <Button type="button" variant="outline" onClick={() => finish(null)}>
+            <Button variant="secondary" onClick={() => finish(null)}>
               <T>Cancel</T>
             </Button>
             <Button type="submit">

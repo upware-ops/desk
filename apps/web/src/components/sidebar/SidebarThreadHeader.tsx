@@ -10,8 +10,9 @@ import {
 
 import { cn } from "~/lib/utils";
 import { Button } from "../ui/button";
-import { SidebarInput, SidebarMenuButton } from "../ui/sidebar";
-import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { IconButton } from "../ui/icon-button-clean";
+import { SidebarInput } from "../ui/sidebar";
+import { Tooltip } from "../ui/tooltip-clean";
 
 export interface SidebarThreadHeaderProps {
   hasProjects: boolean;
@@ -52,9 +53,7 @@ export function SidebarThreadHeader({
   const resultsVisible = isSearching && searchResultCount > 0;
   // Shrinking results can remove the active option; never leave aria-activedescendant pointing at it.
   const activeResultExists = resultsVisible && activeSearchResultIndex < searchResultCount;
-  const newThreadLabel = newThreadShortcutLabel
-    ? gt("New thread ({shortcut})", { shortcut: newThreadShortcutLabel })
-    : gt("New thread");
+  const newThreadLabel = gt("New thread");
 
   return (
     <div className="flex items-center gap-1">
@@ -99,12 +98,13 @@ export function SidebarThreadHeader({
       <div className="flex shrink-0 items-center">
         {hasProjects ? projectScope : null}
         <SidebarHeaderIconButton
-          label={gt("New thread")}
+          label={newThreadLabel}
+          shortcut={newThreadShortcutLabel ?? undefined}
           tooltip={
             showNewThreadInProjectHint ? (
               <span className="flex flex-col gap-0.5">
                 <span>{newThreadLabel}</span>
-                <span className="text-muted-foreground">
+                <span className="opacity-70">
                   {newThreadInProjectShortcutLabel
                     ? gt("New thread in current project: Shift+click ({shortcut})", {
                         shortcut: newThreadInProjectShortcutLabel,
@@ -129,36 +129,26 @@ export function SidebarThreadHeader({
 export function SidebarHeaderIconButton({
   label,
   tooltip = label,
+  shortcut,
   className,
   children,
   ...rest
 }: {
   label: string;
   tooltip?: ReactNode;
+  shortcut?: string | undefined;
   className?: string | undefined;
   children?: ReactNode;
-} & Omit<
-  ComponentProps<typeof SidebarMenuButton>,
-  "children" | "className" | "tooltip" | "isActive" | "aria-label"
->) {
+} & Omit<ComponentProps<"button">, "children" | "className" | "aria-label" | "title">) {
   return (
-    <SharedTooltipTrigger
-      render={
-        <SidebarMenuButton
-          size="icon"
-          type="button"
-          aria-label={label}
-          {...rest}
-          className={cn("relative size-7 shrink-0", className)}
-        />
-      }
-      label={tooltip}
-    >
-      {children}
-      <span
-        aria-hidden
-        className="pointer-events-none absolute left-1/2 top-1/2 size-[max(100%,3rem)] -translate-1/2 pointer-fine:hidden"
+    <Tooltip content={tooltip} {...(shortcut ? { shortcut } : {})}>
+      <IconButton
+        {...rest}
+        icon={children}
+        label={label}
+        title=""
+        className={cn("shrink-0", className)}
       />
-    </SharedTooltipTrigger>
+    </Tooltip>
   );
 }
