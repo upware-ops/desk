@@ -1900,6 +1900,12 @@ code {
   -webkit-app-region: no-drag;
 }
 
+/* Electron's drag hit-testing ignores z-index, so top-layer overlays opt out like Desk's popups. */
+dialog[open],
+[popover]:popover-open {
+  -webkit-app-region: no-drag;
+}
+
 /* Keep parent scrollbar styles off iframe owners to avoid WebKit resize loops: https://webkit.org/b/324485 */
 :where(:not(iframe))::-webkit-scrollbar {
   width: var(--app-scrollbar-width);
