@@ -488,15 +488,17 @@ export function ProviderEnvironmentSection(props: {
               />
             );
             const removeButton = (
-              <IconButton
+              <DeskButton
                 type="button"
+                size="icon-micro"
+                variant="ghost-destructive"
                 onClick={() => removeVariable(variable.id)}
-                size="sm"
-                label={gt("Remove environment variable {name}", {
+                aria-label={gt("Remove environment variable {name}", {
                   name: variable.name || index + 1,
                 })}
-                icon={<XIcon className="size-3" />}
-              />
+              >
+                <XIcon className="size-3" />
+              </DeskButton>
             );
             const sensitiveToggle =
               typeof variable.value === "string" ? (

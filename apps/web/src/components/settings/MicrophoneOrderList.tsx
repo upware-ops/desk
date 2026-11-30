@@ -163,7 +163,7 @@ function MicrophoneRow(props: {
             icon={<XIcon />}
           />
         ) : (
-          <span aria-hidden className="size-7 sm:size-6" />
+          <span aria-hidden className="size-6" />
         )}
       </span>
     </li>
