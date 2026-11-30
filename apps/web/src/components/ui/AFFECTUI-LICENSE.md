@@ -54,6 +54,14 @@ A reinstall overwrites these, so reapply them after every reinstall.
   has focus`. Why: the capture listener took every Escape while a tooltip was open, even one opened by
   a resting pointer, so nothing else saw that press: Settings needed two presses and the terminal lost
   one. A keyboard user dismissing a focused tooltip inside a dialog still leaves the dialog open.
+- dropdown-menu-clean: in `DropdownMenu`'s `close`, after the `focusBack === "now"` line, add
+  `else if (focusBack === true && panel.current?.contains(document.activeElement)) trig()?.focus({ preventScroll: true });`
+  under the comment `// A pick that left the focus in the menu hands it back now, so a dialog the pick
+  opens returns it to the trigger`. The deferred `refocus` after `setOpen(false)` stays. Why: `activate`
+  runs the item's `onSelect` and then closes the menu in the same event, so the focused item unmounts
+  in the commit that mounts the dialog the pick opened, and the dialog recorded `document.body` as the
+  element to return focus to. Submenus render inside the root panel, so this covers every level; a pick
+  that moved the focus itself, such as into a rename field, keeps it.
 
 ## License
 

@@ -133,6 +133,8 @@ export function DropdownMenu({
   /** focusBack: after the pick (unless the pick moved the focus) · "now": Escape and Tab – Tab then moves on from the trigger */
   const close = (focusBack: boolean | "now") => {
     if (focusBack === "now") trig()?.focus({ preventScroll: true });
+    // A pick that left the focus in the menu hands it back now, so a dialog the pick opens returns it to the trigger
+    else if (focusBack === true && panel.current?.contains(document.activeElement)) trig()?.focus({ preventScroll: true });
     setOpen(false);
     if (focusBack === true) refocus(trig());
   };
