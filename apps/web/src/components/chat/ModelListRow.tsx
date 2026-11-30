@@ -4,9 +4,9 @@ import { memo } from "react";
 import { CheckIcon, StarIcon } from "lucide-react";
 import { getDisplayModelName } from "./providerIconUtils";
 import { ComboboxItem } from "../ui/combobox";
-import { Button } from "../ui/button";
-import { Badge } from "../ui/badge";
-import { Kbd } from "../ui/kbd";
+import { IconButton } from "~/components/ui/icon-button-clean";
+import { Badge } from "~/components/ui/badge-clean";
+import { Kbd } from "~/components/ui/kbd-clean";
 import { cn } from "~/lib/utils";
 import { modelPickerModelKey } from "./modelPickerKeys";
 import { ProviderInstanceIcon } from "./ProviderInstanceIcon";
@@ -88,15 +88,12 @@ export const ModelListRow = memo(function ModelListRow(props: {
           </span>
         ) : null}
         {props.showNewBadge ? (
-          <span
-            className="shrink-0 rounded border border-update/35 bg-update/15 px-0.5 py-px text-3xs font-bold uppercase leading-none tracking-wide text-update-foreground"
-            aria-label={gt("New model")}
-          >
+          <Badge tone="info" aria-label={gt("New model")}>
             {gt("New", { $context: "badge on a newly added model" })}
-          </span>
+          </Badge>
         ) : null}
         {props.unavailable ? (
-          <Badge variant="outline" size="sm">
+          <Badge>
             <T context="badge on a model that cannot be selected">Unavailable</T>
           </Badge>
         ) : null}
@@ -105,9 +102,19 @@ export const ModelListRow = memo(function ModelListRow(props: {
       <div className="flex shrink-0 items-center gap-1.5">
         <SharedTooltipTrigger
           render={
-            <Button
-              size="icon-xs"
-              variant="ghost-muted"
+            <IconButton
+              size="sm"
+              label={props.isFavorite ? gt("Remove from favorites") : gt("Add to favorites")}
+              title=""
+              icon={
+                <StarIcon
+                  className={cn(
+                    props.isFavorite && "fill-current text-warning",
+                    (!props.isFavorite || props.favoriteStarOnHover) &&
+                      "opacity-0 group-hover:opacity-100 group-data-highlighted:opacity-100 in-focus-visible:opacity-100 pointer-coarse:opacity-100",
+                  )}
+                />
+              }
               onClick={(event) => {
                 event.stopPropagation();
                 props.onToggleFavorite(props.instanceId, props.slug);
@@ -116,17 +123,7 @@ export const ModelListRow = memo(function ModelListRow(props: {
                 event.stopPropagation();
               }}
               disabled={Boolean(props.disabledReason)}
-              aria-label={props.isFavorite ? gt("Remove from favorites") : gt("Add to favorites")}
-            >
-              <StarIcon
-                className={cn(
-                  "size-3.5 sm:size-3",
-                  props.isFavorite && "fill-current text-warning",
-                  (!props.isFavorite || props.favoriteStarOnHover) &&
-                    "opacity-0 group-hover:opacity-100 group-data-highlighted:opacity-100 in-focus-visible:opacity-100 pointer-coarse:opacity-100",
-                )}
-              />
-            </Button>
+            />
           }
           label={props.isFavorite ? gt("Remove from favorites") : gt("Add to favorites")}
           align="center"

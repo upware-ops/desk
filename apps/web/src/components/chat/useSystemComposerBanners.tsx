@@ -25,7 +25,7 @@ import { type EnvironmentPresentation } from "../../state/environments";
 import type { ComposerBannerStackItem } from "./ComposerBannerStack";
 import { ENVIRONMENT_RECONNECT_WARNING_GRACE_MS } from "../ChatView.logic";
 import { useAtomCommand } from "../../state/use-atom-command";
-import { Button } from "../ui/button";
+import { Button } from "~/components/ui/button-clean";
 import { ServerUpdateAction, serverUpdateStageLabel } from "../ServerUpdateAction";
 import { useAutoBalanceUpdateBanner } from "./useAutoBalanceUpdateBanner";
 import { ComposerServerUpdateIcon } from "./ComposerServerUpdateStatus";
@@ -169,8 +169,8 @@ export function useSystemComposerBanners(input: SystemComposerBannersInput) {
     const disconnectAction =
       canDisconnectActiveEnvironment && activeEnvironmentUnavailableState ? (
         <Button
-          size="xs"
           variant="ghost"
+          size="sm"
           disabled={disconnectingEnvironment}
           title={gt("Hide this server's threads. Switch it on again in Environments.")}
           onClick={() =>
@@ -221,8 +221,8 @@ export function useSystemComposerBanners(input: SystemComposerBannersInput) {
           <>
             {unavailableConnection.phase !== "connecting" ? (
               <Button
-                size="xs"
                 variant="ghost"
+                size="sm"
                 onClick={() =>
                   void handleReconnectActiveEnvironmentStable(
                     activeEnvironmentUnavailableState.environmentId,

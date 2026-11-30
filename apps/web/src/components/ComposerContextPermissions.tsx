@@ -1,7 +1,7 @@
 import type { EnvironmentId, ProviderInstanceId, RuntimeMode } from "@desk/contracts";
 import { useAtomValue } from "@effect/atom-react";
 import { use } from "react";
-import { T, useGT, useMessages } from "gt-react";
+import { useGT, useMessages } from "gt-react";
 
 import { shortcutLabelForCommand } from "../keybindings";
 import { useManagedPolicy } from "../state/managedPolicy";
@@ -23,7 +23,7 @@ import {
 } from "./chat/runtimeModeConfig";
 import { ComposerContextLabel } from "./ComposerContextLabel";
 import { Menu, MenuPopup, MenuTrigger } from "./ui/menu";
-import { SharedTooltipTrigger } from "./ui/shared-tooltip";
+import { Tooltip } from "~/components/ui/tooltip-clean";
 
 export function ComposerContextPermissions(props: {
   environmentId: EnvironmentId | null;
@@ -57,29 +57,21 @@ export function ComposerContextPermissions(props: {
   const label = messages(runtimeModeConfig[mode].label);
   return (
     <Menu open={open} onOpenChange={setOpen}>
-      <SharedTooltipTrigger
-        render={
-          <MenuTrigger
-            render={
-              <ComposerControl
-                size="xs"
-                className="ms-auto min-w-0 shrink-0"
-                aria-label={gt("Permissions: {label}", { label })}
-                data-composer-context-control
-              />
-            }
-          />
-        }
-        label={
-          <>
-            <T>Permissions</T>
-            {shortcutLabel ? ` · ${shortcutLabel}` : null}
-          </>
-        }
-      >
-        <Icon aria-hidden="true" className="size-3" />
-        <ComposerContextLabel>{label}</ComposerContextLabel>
-      </SharedTooltipTrigger>
+      <Tooltip content={gt("Permissions")} {...(shortcutLabel ? { shortcut: shortcutLabel } : {})}>
+        <MenuTrigger
+          render={
+            <ComposerControl
+              size="xs"
+              className="ms-auto min-w-0 shrink-0"
+              aria-label={gt("Permissions: {label}", { label })}
+              data-composer-context-control
+            />
+          }
+        >
+          <Icon aria-hidden="true" className="size-3" />
+          <ComposerContextLabel>{label}</ComposerContextLabel>
+        </MenuTrigger>
+      </Tooltip>
       <MenuPopup side="top" align="end" {...composerMenuProps}>
         <RuntimeModeLimitsTargetContext value={limitsFor}>
           <ComposerPermissionsSection

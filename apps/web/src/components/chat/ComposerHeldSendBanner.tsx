@@ -2,8 +2,8 @@ import { msg, useGT } from "gt-react";
 
 import { composerTargetKey, type ComposerThreadTarget } from "../../composerDraftStore";
 import { m, type MessageResolver } from "../../i18n/messages";
-import { Button } from "../ui/button";
-import { Spinner } from "../ui/spinner";
+import { Button } from "~/components/ui/button-clean";
+import { Spinner } from "~/components/ui/spinner-clean";
 import type { ComposerBannerStackItem } from "./ComposerBannerStack";
 import { usePreparingComposerImages } from "./preparingComposerImages";
 
@@ -33,13 +33,13 @@ export function heldComposerSendBannerItem(
   return {
     id: HELD_COMPOSER_SEND_BANNER_ID,
     variant: "info",
-    icon: <Spinner size="xs" aria-hidden="true" />,
+    icon: <Spinner size={12} />,
     title: <HeldComposerSendStatus draftTarget={input.draftTarget} />,
     description: resolve(msg("Edit or press Esc to cancel")),
     actions: (
       <Button
-        size="xs"
         variant="ghost"
+        size="sm"
         onPointerDown={(event) => event.preventDefault()}
         onClick={input.onCancel}
       >

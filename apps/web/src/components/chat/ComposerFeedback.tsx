@@ -7,7 +7,7 @@ import { MessageSquareIcon } from "lucide-react";
 
 import { writeTextToClipboard } from "../../hooks/useCopyToClipboard";
 import { m, type MessageResolver } from "../../i18n/messages";
-import { Button } from "../ui/button";
+import { Button } from "~/components/ui/button-clean";
 import { toastManager } from "../ui/toast";
 import type { ComposerBannerStackItem } from "./ComposerBannerStack";
 
@@ -27,8 +27,8 @@ export function feedbackBannerItem(
     actions:
       submission.status === "sent" ? (
         <Button
-          size="xs"
           variant="ghost"
+          size="sm"
           onClick={() => {
             void writeTextToClipboard(submission.feedbackId, {
               target: "Codex feedback thread ID",

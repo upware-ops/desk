@@ -6,8 +6,11 @@ import {
 import { msg, useGT, useMessages } from "gt-react";
 import { memo } from "react";
 import { EllipsisIcon, TriangleAlertIcon } from "lucide-react";
-import { Button, InlineButton } from "../ui/button";
+import { Button as CleanButton } from "~/components/ui/button-clean";
+import { IconButton } from "~/components/ui/icon-button-clean";
+import { Button } from "../ui/button";
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../ui/menu";
+import { Tooltip } from "~/components/ui/tooltip-clean";
 import { composerFloatingLayerProps } from "./composerEventScope";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
@@ -72,23 +75,17 @@ export const ComposerPendingApprovalActions = memo(function ComposerPendingAppro
             }
           },
         };
-        const content = (
-          <>
-            {option.warning ? <TriangleAlertIcon className="size-3 shrink-0" /> : null}
-            <span className={presentation === "inline" ? "whitespace-normal" : "max-w-40 truncate"}>
-              {optionLabel(option.label)}
-            </span>
-          </>
-        );
         const button =
           presentation === "inline" ? (
-            <InlineButton
+            <CleanButton
               key={option.decision}
               {...buttonProps}
-              tone={option.decision === "accept" ? "default" : "muted"}
+              variant={option.decision === "accept" ? "primary" : "ghost"}
+              size="sm"
+              icon={option.warning ? <TriangleAlertIcon /> : undefined}
             >
-              {content}
-            </InlineButton>
+              {optionLabel(option.label)}
+            </CleanButton>
           ) : (
             <Button
               key={option.decision}
@@ -96,11 +93,14 @@ export const ComposerPendingApprovalActions = memo(function ComposerPendingAppro
               size="xs"
               variant={option.decision === "accept" ? "default" : "outline"}
             >
-              {content}
+              {option.warning ? <TriangleAlertIcon className="size-3 shrink-0" /> : null}
+              <span className="max-w-40 truncate">{optionLabel(option.label)}</span>
             </Button>
           );
         return option.warning ? (
-          <SharedTooltipTrigger key={option.decision} render={button} label={option.warning} />
+          <Tooltip key={option.decision} content={option.warning}>
+            {button}
+          </Tooltip>
         ) : (
           button
         );
@@ -111,17 +111,13 @@ export const ComposerPendingApprovalActions = memo(function ComposerPendingAppro
             disabled={disabled || isResponding || !canRespond}
             render={
               presentation === "inline" ? (
-                <InlineButton tone="muted" aria-label={gt("More approval options")} />
+                <IconButton size="sm" icon={<EllipsisIcon />} label={gt("More approval options")} />
               ) : (
                 <Button size="icon-xs" variant="outline" aria-label={gt("More approval options")} />
               )
             }
           >
-            {presentation === "inline" ? (
-              gt("More", { $context: "button that opens more approval options" })
-            ) : (
-              <EllipsisIcon />
-            )}
+            {presentation === "inline" ? null : <EllipsisIcon />}
           </MenuTrigger>
           <MenuPopup {...composerFloatingLayerProps} side="top" align="end" width="content">
             {moreOptions.map((option) => {

@@ -4,7 +4,9 @@ import { msg, T, useGT, useMessages } from "gt-react";
 import { memo, useRef, useState, useSyncExternalStore } from "react";
 import { InfoIcon, XIcon } from "lucide-react";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "../ui/alert";
-import { Button, InlineButton } from "../ui/button";
+import { Button } from "~/components/ui/button-clean";
+import { IconButton } from "~/components/ui/icon-button-clean";
+import { InlineButton } from "../ui/button";
 import { m, type MessageResolver } from "../../i18n/messages";
 import { formatProviderDriverKindLabel } from "../../providerModels";
 import { serverEnvironment } from "../../state/server";
@@ -217,18 +219,18 @@ export const ProviderStatusBanner = memo(function ProviderStatusBanner({
                 aria-label={gt("Refresh {provider} provider status", { provider: providerName })}
                 disabled={!canRefresh || isRefreshing}
                 onClick={() => void refresh()}
-                size="xs"
-                variant="outline"
+                variant="secondary"
+                size="sm"
+                icon={<RefreshIcon />}
               >
-                <RefreshIcon />
                 {isRefreshing ? gt("Refreshing...") : gt("Refresh")}
               </Button>
             </div>
           </div>
         </AlertDescription>
         <AlertAction>
-          <Button
-            aria-label={
+          <IconButton
+            label={
               status.status === "error"
                 ? gt("Dismiss {provider} provider error", { provider: providerName })
                 : status.status === "warning"
@@ -238,11 +240,9 @@ export const ProviderStatusBanner = memo(function ProviderStatusBanner({
                     : gt("Dismiss {provider} provider disabled", { provider: providerName })
             }
             onClick={onDismiss}
-            size="icon-xs"
-            variant="ghost-muted"
-          >
-            <XIcon />
-          </Button>
+            size="sm"
+            icon={<XIcon />}
+          />
         </AlertAction>
       </Alert>
     </div>
