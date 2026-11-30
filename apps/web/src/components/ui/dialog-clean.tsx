@@ -319,7 +319,7 @@ function Layer({
       if (modal) el.showModal();
       else el.show();
     };
-    // On the document, so React's handlers inside (delegated to the root, above the dialog) take Escape first
+    // On the body: React's handlers inside (delegated to the root, below it) take Escape first, the document's never see it
     const escape = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || !el.contains(e.target as Node)) return;
       // Keeps a page's own Escape (closing a detail view) from firing as well
@@ -332,12 +332,12 @@ function Layer({
     el.addEventListener("cancel", cancel);
     el.addEventListener("close", closed);
     el.addEventListener("keydown", key);
-    document.addEventListener("keydown", escape);
+    document.body.addEventListener("keydown", escape);
     return () => {
       el.removeEventListener("cancel", cancel);
       el.removeEventListener("close", closed);
       el.removeEventListener("keydown", key);
-      document.removeEventListener("keydown", escape);
+      document.body.removeEventListener("keydown", escape);
       const inside = el.contains(document.activeElement);
       if (el.open) el.close();
       if (modal) unlockScroll();
