@@ -67,6 +67,11 @@ A reinstall overwrites these, so reapply them after every reinstall.
   has focus`. Why: the capture listener took every Escape while a tooltip was open, even one opened by
   a resting pointer, so nothing else saw that press: Settings needed two presses and the terminal lost
   one. A keyboard user dismissing a focused tooltip inside a dialog still leaves the dialog open.
+- tooltip-clean: in the trigger's `onFocus`, test `(e.target as HTMLElement).matches(":focus-visible")`
+  instead of `e.currentTarget`. Why: focus events bubble in React, so a tooltip wrapped around a
+  span (as the panel layout toggles are) gets the button's focus with the span as `currentTarget`,
+  which never matches `:focus-visible`, and the tooltip never showed on Tab. The focused element is
+  `e.target`, as in Desk's own shared tooltip.
 - dropdown-menu-clean: in `DropdownMenu`'s `close`, after the `focusBack === "now"` line, add
   `else if (focusBack === true && panel.current?.contains(document.activeElement)) trig()?.focus({ preventScroll: true });`
   under the comment `// A pick that left the focus in the menu hands it back now, so a dialog the pick

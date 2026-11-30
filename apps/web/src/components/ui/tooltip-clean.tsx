@@ -214,7 +214,7 @@ export function Tooltip({
     onFocus: wrap("onFocus", (e: ReactFocusEvent) => {
       let visible = true;
       try {
-        visible = (e.currentTarget as HTMLElement).matches(":focus-visible");
+        visible = (e.target as HTMLElement).matches(":focus-visible");
       } catch {}
       if (visible) show(true);
     }),
