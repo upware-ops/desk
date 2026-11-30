@@ -39,6 +39,14 @@ A reinstall overwrites these, so reapply them after every reinstall.
   closed the whole dialog. As a React handler it runs after the handlers inside, so their
   `preventDefault` cancels the close request, and its `stopPropagation` still keeps Escape from the
   dialog's React ancestors (a Base UI overlay it renders in) and from document and window listeners.
+- dialog-clean: add `busy?: boolean` to `DialogProps`, after `closeLabel`, with the doc comment
+  `/** Work runs – Escape and the backdrop leave it open, and it shows again if the browser closes it */`;
+  in `Dialog`, destructure `busy` after `closeLabel = "Close"` and pass `busy={busy}` to `Layer`, after
+  `closeOnBackdrop={closeOnBackdrop}`. Why: an owner that refuses `onOpenChange(false)` while work runs
+  could not hold the dialog open. A native dialog vetoes only one close request without a new user
+  activation, so a second Escape closed the `<dialog>` while `open` stayed true, and it stayed hidden
+  until reload. `Layer` already blocks Escape and the backdrop while busy and calls `showModal()` again
+  after the browser's close, which only `AlertDialog` used.
 
 ## License
 

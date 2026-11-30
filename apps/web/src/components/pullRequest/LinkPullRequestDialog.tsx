@@ -123,6 +123,7 @@ function LinkPullRequestDialog({
     <Dialog
       open={open}
       onOpenChange={(next) => (pending ? undefined : onOpenChange(next))}
+      busy={pending}
       title={<T>Link pull request</T>}
       description={
         <T>

@@ -245,6 +245,7 @@ export const ProposedPlanCard = memo(function ProposedPlanCard({
             setIsSaveDialogOpen(open);
           }
         }}
+        busy={isSavingToWorkspace}
         width="36rem"
         closeLabel={gt("Close")}
         title={<T>Save plan to workspace</T>}

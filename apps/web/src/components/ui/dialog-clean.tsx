@@ -69,6 +69,8 @@ export type DialogProps = Shared & {
   closeButton?: boolean;
   /** The ×'s accessible name and tooltip */
   closeLabel?: string;
+  /** Work runs – Escape and the backdrop leave it open, and it shows again if the browser closes it */
+  busy?: boolean;
 };
 
 export function Dialog({
@@ -87,6 +89,7 @@ export function Dialog({
   closeOnBackdrop = true,
   closeButton = true,
   closeLabel = "Close",
+  busy,
   ...rest
 }: DialogProps) {
   const [isOpen, setOpen, opener] = useOpenState(open, defaultOpen, onOpenChange);
@@ -104,6 +107,7 @@ export function Dialog({
         initialFocus={initialFocus}
         contained={contained}
         closeOnBackdrop={closeOnBackdrop}
+        busy={busy}
         opener={opener}
         close={closeButton ? { label: closeLabel, onClick: () => setOpen(false) } : undefined}
         footer={footer}

@@ -157,6 +157,7 @@ function ActiveSshPasswordPrompt({
           cancelPrompt();
         }
       }}
+      busy={isResponding}
       width={448}
       initialFocus={inputRef}
       closeButton={false}

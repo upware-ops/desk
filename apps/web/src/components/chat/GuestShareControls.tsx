@@ -107,6 +107,7 @@ function GuestShareDialog({
       onOpenChange={(open) => {
         if (!open && state.status !== "creating") onClose();
       }}
+      busy={state.status === "creating"}
       title={<T>Share with guest</T>}
       description={
         <T>
