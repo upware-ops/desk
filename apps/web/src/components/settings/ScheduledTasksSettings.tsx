@@ -114,7 +114,7 @@ import {
 } from "./scheduledTasksSettings.logic";
 import { Label } from "../ui/label";
 import { DropdownMenu } from "../ui/dropdown-menu-clean";
-import { ToggleGroup, Toggle } from "../ui/toggle-group";
+import { ToggleGroup } from "../ui/toggle-group-clean";
 import { SegmentedControl } from "../ui/segmented-control-clean";
 import { EmptyState } from "../ui/empty-state-clean";
 import { Skeleton } from "../ui/skeleton";
@@ -2241,29 +2241,23 @@ function ScheduledTaskEditorForm({
                   </span>
                 </div>
                 <ToggleGroup
-                  multiple
-                  variant="outline"
+                  type="multiple"
                   size="sm"
                   aria-label={gt("Days to run")}
                   value={[...draft.weekdays].map(String)}
-                  onValueChange={(values) => {
+                  onChange={(values) => {
                     if (values.length === 0) return;
                     setDraft((current) => ({
                       ...current,
                       weekdays: new Set(values.map(Number)),
                     }));
                   }}
-                >
-                  {WEEKDAY_ORDER.map((day) => (
-                    <Toggle
-                      key={day}
-                      value={String(day)}
-                      aria-label={weekdayShortLabel(day, locale)}
-                    >
-                      {messages(WEEKDAY_SHORT[day])}
-                    </Toggle>
-                  ))}
-                </ToggleGroup>
+                  items={WEEKDAY_ORDER.map((day) => ({
+                    value: String(day),
+                    label: messages(WEEKDAY_SHORT[day]),
+                    ariaLabel: weekdayShortLabel(day, locale),
+                  }))}
+                />
               </div>
             ) : (
               <div className="flex items-center gap-2">
