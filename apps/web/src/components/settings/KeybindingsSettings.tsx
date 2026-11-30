@@ -45,7 +45,6 @@ import {
 
 import { isElectron } from "../../env";
 import { useOpenInPreferredEditor } from "../../editorPreferences";
-import { isMacPlatform } from "@desk/shared/keybindings";
 import { formatShortcutKeyParts, formatShortcutLabel } from "../../keybindings";
 import { cn } from "../../lib/utils";
 import { serverEnvironment } from "../../state/server";
@@ -58,6 +57,7 @@ import { Button } from "../ui/button-clean";
 import { IconButton } from "../ui/icon-button-clean";
 import { Input as DeskInput } from "../ui/input";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
+import { KbdGroup } from "../ui/kbd";
 import { Kbd } from "../ui/kbd-clean";
 import { DropdownMenu } from "../ui/dropdown-menu-clean";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
@@ -108,12 +108,15 @@ import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { useAtomCommand } from "../../state/use-atom-command";
 
 function KeybindingPill({ shortcut }: { shortcut: KeybindingShortcut }) {
+  const parts = formatShortcutKeyParts(shortcut);
   return (
-    <Kbd
-      size="md"
-      platform={isMacPlatform(navigator.platform) ? "mac" : "other"}
-      keys={[...formatShortcutKeyParts(shortcut)]}
-    />
+    <KbdGroup>
+      {parts.map((part, index) => (
+        <Kbd key={index === parts.length - 1 ? "key" : part} size="md">
+          {part}
+        </Kbd>
+      ))}
+    </KbdGroup>
   );
 }
 
