@@ -319,25 +319,16 @@ function Layer({
       if (modal) el.showModal();
       else el.show();
     };
-    // On the body: React's handlers inside (delegated to the root, below it) take Escape first, the document's never see it
-    const escape = (e: KeyboardEvent) => {
-      if (e.key !== "Escape" || !el.contains(e.target as Node)) return;
-      // Keeps a page's own Escape (closing a detail view) from firing as well
-      e.stopPropagation();
-      if (!modal && !e.defaultPrevented) cancel(e);
-    };
     const key = (e: KeyboardEvent) => {
       if (e.key === "Tab" && !modal) trapTab(e, el);
     };
     el.addEventListener("cancel", cancel);
     el.addEventListener("close", closed);
     el.addEventListener("keydown", key);
-    document.body.addEventListener("keydown", escape);
     return () => {
       el.removeEventListener("cancel", cancel);
       el.removeEventListener("close", closed);
       el.removeEventListener("keydown", key);
-      document.body.removeEventListener("keydown", escape);
       const inside = el.contains(document.activeElement);
       if (el.open) el.close();
       if (modal) unlockScroll();
@@ -374,6 +365,17 @@ function Layer({
       data-leaving={leaving || undefined}
       onPointerDown={(e) => (downOnBackdrop.current = e.target === e.currentTarget)}
       onClick={onBackdrop}
+      onKeyDown={(e) => {
+        rest.onKeyDown?.(e);
+        if (e.key !== "Escape") return;
+        // In React, so the handlers inside (date and time pickers, selects) take Escape first
+        // Keeps a page's own Escape (closing a detail view) from firing as well
+        e.stopPropagation();
+        if (contained && !e.defaultPrevented) {
+          e.preventDefault();
+          if (!blocked.current) dismiss.current();
+        }
+      }}
     >
       {/* React 19 hoists this into <head> once, no matter how many dialogs render */}
       <style href="ui-dialog-clean" precedence="default">
