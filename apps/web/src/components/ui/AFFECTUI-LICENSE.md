@@ -36,6 +36,16 @@ A reinstall overwrites these, so reapply them after every reinstall.
   keeps its other declarations. Why: the always-present copy of the label makes Playwright's
   accessible-name code, and older Safari and Firefox, read a plain-string label twice ("Save Save");
   the loading sweep is the only thing that needs the copy.
+- dialog-clean: in `Layer`'s layout effect, take the `if (e.key === "Escape") { … }` branch out of
+  the `key` listener on the `<dialog>` and put it in its own listener, `escape`, that the effect adds
+  with `document.addEventListener("keydown", escape)` next to the others and removes in its cleanup.
+  `escape` first returns unless `e.key === "Escape" && el.contains(e.target as Node)`, then runs the
+  old branch unchanged (`e.stopPropagation()`, and the contained cancel). The Tab trap stays in
+  `key` on the element. Why: React 19 delegates its handlers to the root, above the dialog, so the
+  stop on the element kept every React onKeyDown Escape inside it (date-picker-clean,
+  time-picker-clean, select-clean, text-field-clean's clear, app code) from running, and Escape
+  closed the whole dialog. On the document it runs after them; a handler's `preventDefault` then
+  cancels the close request.
 
 ## License
 

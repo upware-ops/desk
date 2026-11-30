@@ -319,21 +319,25 @@ function Layer({
       if (modal) el.showModal();
       else el.show();
     };
+    // On the document, so React's handlers inside (delegated to the root, above the dialog) take Escape first
+    const escape = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || !el.contains(e.target as Node)) return;
+      // Keeps a page's own Escape (closing a detail view) from firing as well
+      e.stopPropagation();
+      if (!modal && !e.defaultPrevented) cancel(e);
+    };
     const key = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        // Keeps a page's own Escape (closing a detail view) from firing as well
-        e.stopPropagation();
-        if (!modal && !e.defaultPrevented) cancel(e);
-      }
       if (e.key === "Tab" && !modal) trapTab(e, el);
     };
     el.addEventListener("cancel", cancel);
     el.addEventListener("close", closed);
     el.addEventListener("keydown", key);
+    document.addEventListener("keydown", escape);
     return () => {
       el.removeEventListener("cancel", cancel);
       el.removeEventListener("close", closed);
       el.removeEventListener("keydown", key);
+      document.removeEventListener("keydown", escape);
       const inside = el.contains(document.activeElement);
       if (el.open) el.close();
       if (modal) unlockScroll();
