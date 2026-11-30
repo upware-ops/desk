@@ -6,12 +6,12 @@ items Desk uses are kept; add another with the same command.
 
 - Source: https://github.com/flohoeller/affectui, registry https://www.affectui.com/r/{name}.json
 - Installed: 2026-11-29, from `apps/web` with `npx shadcn@latest add @affectui/<item>`
-- Items (28): avatar-clean, badge-clean, breadcrumb-clean, button-clean, card-clean, checkbox-clean,
+- Items (27): avatar-clean, badge-clean, breadcrumb-clean, button-clean, card-clean, checkbox-clean,
   code-block-clean, date-picker-clean, dialog-clean, dropdown-menu-clean, empty-state-clean,
   icon-button-clean, kbd-clean, number-input-clean, popover-clean, scroll-area-clean,
   segmented-control-clean, select-clean, separator-clean, skeleton-clean, spinner-clean,
-  switch-clean, text-area-clean, text-field-clean, thinking-loader-clean, time-picker-clean,
-  toggle-group-clean, tooltip-clean
+  switch-clean, text-area-clean, text-field-clean, time-picker-clean, toggle-group-clean,
+  tooltip-clean
 
 ## Patches
 

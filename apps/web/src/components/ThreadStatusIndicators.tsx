@@ -886,7 +886,7 @@ function ThreadStatusLabel({
   }
 
   return (
-    <Badge tone={status.tone} dot live={status.pulse} role="img" aria-label={label}>
+    <Badge tone={status.tone} dot role="img" aria-label={label}>
       {label}
     </Badge>
   );

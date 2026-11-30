@@ -104,5 +104,8 @@ its "When not to use".
 - One animated item per area (a message, a card, a panel, the composer). Keep colors quiet, keep
   items the same size across states, keep decisions visible after they are made, and don't repeat
   what an item already shows.
+- Live activity stays on Desk's `LiveActivityRow`, which steps its shimmer, pauses it offscreen and
+  leaves announcements to `ThreadActivityAnnouncer`. `thinking-loader-clean` repaints on every frame
+  and is its own live region, so it is not installed.
 - Blocks, illustrations and motion effects other than `shimmer-loader` belong on marketing pages,
   not in the product.

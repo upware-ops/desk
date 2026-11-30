@@ -30,7 +30,6 @@ import {
 } from "./MessagesTimeline.logic";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
 import { Spinner } from "../ui/spinner-clean";
-import { ThinkingLoader } from "../ui/thinking-loader-clean";
 import { WorktreeSetupCard } from "./WorktreeSetupCard";
 import { cn } from "~/lib/utils";
 import { type TimestampFormat } from "@desk/contracts/settings";
@@ -457,32 +456,28 @@ export function ThinkingTimelineRow({ row }: { row: Extract<TimelineRow, { kind:
   if (isPreparingWorktree || isCompacting) return <WorkLogRow label="" />;
   // A failed group keeps this disclosure while an approval waits, but nothing is thinking then.
   const live = ctx.pendingApprovals.size === 0;
-  const phaseLabel =
-    (providerStartingLabel === null ? null : m(providerStartingLabel)) ?? row.label ?? null;
-  const label = phaseLabel ?? liveAnswerPreview ?? gt("Thinking");
-  // The zen answer preview changes with the streamed text, so it stays a plain row.
-  const activity =
-    live && (phaseLabel !== null || liveAnswerPreview === null) ? (
-      <div className="flex min-h-6 min-w-0 items-center ps-1">
-        <ThinkingLoader phases={[label]} variant="plain" />
-      </div>
-    ) : (
-      <LiveActivityRow
-        label={label}
-        iconName="brain"
-        iconNode={
-          providerStarting === null ? undefined : (
-            <ProviderStartingIcon
-              environmentId={ctx.activeThreadEnvironmentId ?? null}
-              instanceId={providerStarting.instanceId}
-              driver={providerStarting.driver}
-            />
-          )
-        }
-        active={live}
-        shimmer={live}
-      />
-    );
+  const activity = (
+    <LiveActivityRow
+      label={
+        (providerStartingLabel === null ? null : m(providerStartingLabel)) ??
+        row.label ??
+        liveAnswerPreview ??
+        gt("Thinking")
+      }
+      iconName="brain"
+      iconNode={
+        providerStarting === null ? undefined : (
+          <ProviderStartingIcon
+            environmentId={ctx.activeThreadEnvironmentId ?? null}
+            instanceId={providerStarting.instanceId}
+            driver={providerStarting.driver}
+          />
+        )
+      }
+      active={live}
+      shimmer={live}
+    />
+  );
   const { groupId } = row;
   if (groupId === undefined) return activity;
   return (
