@@ -41,7 +41,6 @@ import {
   AlertDialogTitle,
 } from "./ui/alert-dialog";
 import { Button } from "./ui/button-clean";
-import { Checkbox } from "./ui/checkbox-clean";
 import {
   Dialog,
   DialogDescription,
@@ -53,6 +52,7 @@ import {
 } from "./ui/dialog";
 import { Label } from "./ui/label";
 import { Popover, PopoverPopup, PopoverTrigger } from "./ui/popover";
+import { Switch } from "./ui/switch-clean";
 import { TextArea } from "./ui/text-area-clean";
 import { TextField } from "./ui/text-field-clean";
 
@@ -527,33 +527,33 @@ function ProjectScriptEditorForm({
               value={previewUrl}
               onChange={(event) => setPreviewUrl(event.target.value)}
             />
-            <Checkbox
-              variant="card"
+            <Switch
+              placement="end"
               label={<T>Run automatically on worktree creation</T>}
               checked={runOnWorktreeCreate}
               onChange={(event) => setRunOnWorktreeCreate(event.target.checked)}
             />
-            <Checkbox
-              variant="card"
+            <Switch
+              placement="end"
               label={<T>Wait for it to finish before the agent starts</T>}
               checked={waitForSetup}
               disabled={!runOnWorktreeCreate}
               onChange={(event) => setWaitForSetup(event.target.checked)}
             />
-            <Checkbox
-              variant="card"
+            <Switch
+              placement="end"
               label={<T>Run in the thread's worktree when the thread settles</T>}
               checked={runOnSettle}
               onChange={(event) => setRunOnSettle(event.target.checked)}
             />
-            <Checkbox
-              variant="card"
+            <Switch
+              placement="end"
               label={<T>Stop this action when the thread settles</T>}
               checked={stopOnSettle}
               onChange={(event) => setStopOnSettle(event.target.checked)}
             />
-            <Checkbox
-              variant="card"
+            <Switch
+              placement="end"
               label={<T>Open preview automatically when this action runs</T>}
               checked={autoOpenPreview}
               disabled={previewUrl.trim().length === 0}
