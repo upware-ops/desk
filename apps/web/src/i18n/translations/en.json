@@ -4028,9 +4028,7 @@
   "5469bba2f5569925": "Proposed plan",
   "aa008ea6bf164d63": "Workspace path is unavailable",
   "b1c1e4712776088c": "This thread does not have a workspace path to save into.",
-  "d201af23193100b9": "Enter a workspace path",
   "042c9c88de8cd95c": "Plan saved to workspace",
-  "979cece449deec58": "Could not save plan",
   "6f04fb17a308322d": "An error occurred while saving.",
   "f2c5bb584187afc0": "Plan",
   "efd9775f35548e44": "Copied!",
@@ -4042,6 +4040,7 @@
   "8e11a9c7b61add92": "Expand plan",
   "3414b088dde8621b": "Saving...",
   "762fcce45b65eea9": "Save",
+  "d201af23193100b9": "Enter a workspace path",
   "2e6574ee1fa81515": "Save plan to workspace",
   "730433ae490bb9ae": [
     "Enter a path relative to",
@@ -12116,8 +12115,17 @@
   "18fc8976ddb6783d": ", failed",
   "10ae251c9435642b": ", done",
   "ef436cc0f1cee213": ", working",
+  "cd8fd5a47060164b": [
+    "New thread in ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    }
+  ],
   "2c3bb8ccf6c38078": "Dismiss provider update notice",
   "3cef7762c22f5fb1": "Dismiss until provider status changes",
+  "0f90824868d6c3af": "New thread ({shortcut})",
   "201317aac48d4d9f": "Clear thread search",
   "bcda2ccaa871dc46": "New thread in current project: Shift+click ({shortcut})",
   "aa5c379423baace1": "New thread in current project: Shift+click",

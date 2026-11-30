@@ -4026,9 +4026,7 @@
   "5469bba2f5569925": "Plan propuesto",
   "aa008ea6bf164d63": "La ruta del espacio de trabajo no está disponible",
   "b1c1e4712776088c": "Este hilo no tiene una ruta de espacio de trabajo en la que guardar.",
-  "d201af23193100b9": "Introduce una ruta del espacio de trabajo",
   "042c9c88de8cd95c": "Plan guardado en el espacio de trabajo",
-  "979cece449deec58": "No se pudo guardar el plan",
   "6f04fb17a308322d": "Se produjo un error al guardar.",
   "f2c5bb584187afc0": "Plan",
   "efd9775f35548e44": "¡Copiado!",
@@ -4040,6 +4038,7 @@
   "8e11a9c7b61add92": "Expandir el plan",
   "3414b088dde8621b": "Guardando...",
   "762fcce45b65eea9": "Guardar",
+  "d201af23193100b9": "Introduce una ruta del espacio de trabajo",
   "2e6574ee1fa81515": "Guardar el plan en el espacio de trabajo",
   "730433ae490bb9ae": [
     "Introduce una ruta relativa a",
@@ -12102,8 +12101,17 @@
   "18fc8976ddb6783d": ", con errores",
   "10ae251c9435642b": ", terminado",
   "ef436cc0f1cee213": ", en curso",
+  "cd8fd5a47060164b": [
+    "Nuevo hilo en ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    }
+  ],
   "2c3bb8ccf6c38078": "Descartar aviso de actualización del proveedor",
   "3cef7762c22f5fb1": "Descartar hasta que cambie el estado del proveedor",
+  "0f90824868d6c3af": "Nuevo hilo ({shortcut})",
   "201317aac48d4d9f": "Borrar búsqueda de hilos",
   "bcda2ccaa871dc46": "Nuevo hilo en el proyecto actual: Shift+clic ({shortcut})",
   "aa5c379423baace1": "Nuevo hilo en el proyecto actual: Shift+clic",

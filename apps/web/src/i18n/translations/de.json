@@ -4030,9 +4030,7 @@
   "5469bba2f5569925": "Vorgeschlagener Plan",
   "aa008ea6bf164d63": "Arbeitsbereichspfad ist nicht verfügbar",
   "b1c1e4712776088c": "Dieser Thread hat keinen Arbeitsbereichspfad zum Speichern.",
-  "d201af23193100b9": "Gib einen Arbeitsbereichspfad ein",
   "042c9c88de8cd95c": "Plan im Arbeitsbereich gespeichert",
-  "979cece449deec58": "Plan konnte nicht gespeichert werden",
   "6f04fb17a308322d": "Beim Speichern ist ein Fehler aufgetreten.",
   "f2c5bb584187afc0": "Plan",
   "efd9775f35548e44": "Kopiert!",
@@ -4044,6 +4042,7 @@
   "8e11a9c7b61add92": "Plan ausklappen",
   "3414b088dde8621b": "Wird gespeichert...",
   "762fcce45b65eea9": "Speichern",
+  "d201af23193100b9": "Gib einen Arbeitsbereichspfad ein",
   "2e6574ee1fa81515": "Plan im Arbeitsbereich speichern",
   "730433ae490bb9ae": [
     "Gib einen Pfad relativ zu",
@@ -12109,8 +12108,17 @@
   "18fc8976ddb6783d": ", fehlgeschlagen",
   "10ae251c9435642b": ", fertig",
   "ef436cc0f1cee213": ", arbeitet",
+  "cd8fd5a47060164b": [
+    "Neuer Thread in ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    }
+  ],
   "2c3bb8ccf6c38078": "Hinweis zum Anbieter-Update schließen",
   "3cef7762c22f5fb1": "Ausblenden, bis sich der Anbieterstatus ändert",
+  "0f90824868d6c3af": "Neuer Thread ({shortcut})",
   "201317aac48d4d9f": "Thread-Suche leeren",
   "bcda2ccaa871dc46": "Neuer Thread im aktuellen Projekt: Shift+Klick ({shortcut})",
   "aa5c379423baace1": "Neuer Thread im aktuellen Projekt: Shift+Klick",

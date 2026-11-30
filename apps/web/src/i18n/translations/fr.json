@@ -4027,9 +4027,7 @@
   "5469bba2f5569925": "Plan proposé",
   "aa008ea6bf164d63": "Le chemin de l’espace de travail est indisponible",
   "b1c1e4712776088c": "Ce fil n’a pas de chemin d’espace de travail où enregistrer.",
-  "d201af23193100b9": "Saisissez un chemin d’espace de travail",
   "042c9c88de8cd95c": "Plan enregistré dans l’espace de travail",
-  "979cece449deec58": "Impossible d’enregistrer le plan",
   "6f04fb17a308322d": "Une erreur s’est produite lors de l’enregistrement.",
   "f2c5bb584187afc0": "Plan",
   "efd9775f35548e44": "Copié !",
@@ -4041,6 +4039,7 @@
   "8e11a9c7b61add92": "Développer le plan",
   "3414b088dde8621b": "Enregistrement...",
   "762fcce45b65eea9": "Enregistrer",
+  "d201af23193100b9": "Saisissez un chemin d’espace de travail",
   "2e6574ee1fa81515": "Enregistrer le plan dans l’espace de travail",
   "730433ae490bb9ae": [
     "Saisissez un chemin relatif à",
@@ -12107,8 +12106,17 @@
   "18fc8976ddb6783d": ", en échec",
   "10ae251c9435642b": ", terminé",
   "ef436cc0f1cee213": ", en cours",
+  "cd8fd5a47060164b": [
+    "Nouveau fil dans ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    }
+  ],
   "2c3bb8ccf6c38078": "Ignorer l’avis de mise à jour du fournisseur",
   "3cef7762c22f5fb1": "Ignorer jusqu’au prochain changement de statut du fournisseur",
+  "0f90824868d6c3af": "Nouveau fil ({shortcut})",
   "201317aac48d4d9f": "Effacer la recherche de fils",
   "bcda2ccaa871dc46": "Nouveau fil dans le projet actuel : Shift+clic ({shortcut})",
   "aa5c379423baace1": "Nouveau fil dans le projet actuel : Shift+clic",
