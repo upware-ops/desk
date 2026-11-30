@@ -567,9 +567,17 @@ export function DeviceSourcesSettings(props: {
 
   const addMenu = (
     <Menu>
-      <MenuTrigger render={<Button disabled={disabled || editing !== null} variant="secondary" />}>
-        <PlusIcon className="size-3.5" /> <T>Add source</T>
-        <ChevronDownIcon className="size-3.5" />
+      <MenuTrigger
+        render={
+          <Button
+            disabled={disabled || editing !== null}
+            variant="secondary"
+            icon={<PlusIcon />}
+            iconRight={<ChevronDownIcon />}
+          />
+        }
+      >
+        <T>Add source</T>
       </MenuTrigger>
       <MenuPopup align="end">
         <MenuItem

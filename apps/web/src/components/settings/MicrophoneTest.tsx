@@ -215,8 +215,11 @@ export function MicrophoneTest({
         <T>Stop</T>
       </Button>
     ) : (
-      <Button onClick={() => void start()} variant="secondary">
-        {phase === "ready" ? <RotateCcwIcon /> : <MicIcon />}
+      <Button
+        onClick={() => void start()}
+        variant="secondary"
+        icon={phase === "ready" ? <RotateCcwIcon /> : <MicIcon />}
+      >
         {phase === "ready" ? gt("Record again") : gt("Record")}
       </Button>
     );

@@ -517,8 +517,13 @@ function TextGeneratorWizard({
               <Button onClick={onClose} variant="secondary" size="lg">
                 <T>Cancel</T>
               </Button>
-              <Button type="submit" form={formId} disabled={!canConnect || checking} size="lg">
-                {checking ? <Spinner /> : null}
+              <Button
+                type="submit"
+                form={formId}
+                disabled={!canConnect || checking}
+                size="lg"
+                icon={checking ? <Spinner /> : undefined}
+              >
                 {checking ? gt("Connecting") : existing ? gt("Save and continue") : gt("Connect")}
               </Button>
             </>
@@ -632,7 +637,7 @@ function TextGenerationTaskPicker({
               </span>
               {testing ? (
                 <span className="absolute inset-0 flex items-center justify-center">
-                  <Spinner />
+                  <Spinner size="sm" />
                 </span>
               ) : null}
             </span>

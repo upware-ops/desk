@@ -35,8 +35,7 @@ export function MobileAppSettingsRow() {
         <div className="flex items-center gap-2">
           {stores.map(({ label, store, url, Icon }) => (
             <Popover key={store}>
-              <PopoverTrigger render={<Button variant="secondary" />}>
-                <Icon />
+              <PopoverTrigger render={<Button variant="secondary" icon={<Icon />} />}>
                 {m(label)}
               </PopoverTrigger>
               <PopoverPopup align="end">

@@ -235,8 +235,9 @@ function DeviceHostEditorForm({
                 if (Option.isSome(input)) void testConnection(input.value);
               }}
               variant="secondary"
+              icon={checking ? <Spinner size="xs" /> : undefined}
             >
-              {checking ? <Spinner size="xs" /> : null} <T>Test connection</T>
+              <T>Test connection</T>
             </Button>
           </div>
           {results ? (
@@ -303,8 +304,9 @@ function DeviceHostEditorForm({
           type="submit"
           disabled={busy || checking || !valid || !draft.label.trim()}
           size="lg"
+          icon={busy ? <Spinner size="xs" /> : undefined}
         >
-          {busy ? <Spinner size="xs" /> : null} <T>Save host</T>
+          <T>Save host</T>
         </Button>
       </DialogFooter>
     </form>

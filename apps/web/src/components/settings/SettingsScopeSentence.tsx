@@ -8,7 +8,7 @@ import type { SidebarProjectSnapshot } from "../../sidebarProjectGrouping";
 import { useEnvironments, type EnvironmentPresentation } from "../../state/environments";
 import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
 import { ProjectFavicon } from "../ProjectFavicon";
-import { Button } from "../ui/button-clean";
+import { Button } from "../ui/button";
 import {
   Combobox,
   ComboboxEmpty,
@@ -196,7 +196,7 @@ function ScopeMenu({
   const trigger = (
     <Trigger
       aria-label={`${ariaLabel}: ${label}`}
-      render={<Button variant="secondary" />}
+      render={<Button variant="outline" size="sm" />}
       className="min-w-0 max-w-72"
     >
       {icon}

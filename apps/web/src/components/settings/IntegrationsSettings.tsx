@@ -1365,10 +1365,13 @@ function BrowserProfilesSetting({ disabled }: { readonly disabled: boolean }) {
         <Menu onOpenChange={(open) => open && loadSources()}>
           <MenuTrigger
             render={
-              <Button disabled={profileWritesDisabled || importInFlight} variant="secondary" />
+              <Button
+                disabled={profileWritesDisabled || importInFlight}
+                variant="secondary"
+                icon={<PlusIcon />}
+              />
             }
           >
-            <PlusIcon />
             <T>Add profile</T>
           </MenuTrigger>
           <MenuPopup align="end">

@@ -1523,8 +1523,8 @@ function ConnectionsSettingsContent({
                     isUpdatingDesktopServerExposure
                   }
                   size="lg"
+                  icon={isUpdatingDesktopServerExposure ? <Spinner size="sm" /> : undefined}
                 >
-                  {isUpdatingDesktopServerExposure && <Spinner size="sm" />}
                   <span className="[text-box:trim-both_cap_alphabetic]">
                     {isUpdatingDesktopServerExposure
                       ? gt("Restarting…")
@@ -1598,29 +1598,17 @@ function ConnectionsSettingsContent({
                       disabled={isUpdatingWslBackend || !canManageLocalBackend}
                       variant="secondary"
                       size="lg"
+                      icon={isUpdatingWslBackend ? <Spinner size="sm" /> : undefined}
                     >
-                      {isUpdatingWslBackend ? (
-                        <>
-                          <Spinner size="sm" />
-                          <T>Applying…</T>
-                        </>
-                      ) : (
-                        gt("Use only WSL")
-                      )}
+                      {isUpdatingWslBackend ? <T>Applying…</T> : gt("Use only WSL")}
                     </Button>
                     <Button
                       onClick={() => handleConfirmEnableWsl("both")}
                       disabled={isUpdatingWslBackend || !canManageLocalBackend}
                       size="lg"
+                      icon={isUpdatingWslBackend ? <Spinner size="sm" /> : undefined}
                     >
-                      {isUpdatingWslBackend ? (
-                        <>
-                          <Spinner size="sm" />
-                          <T>Applying…</T>
-                        </>
-                      ) : (
-                        gt("Run both backends")
-                      )}
+                      {isUpdatingWslBackend ? <T>Applying…</T> : gt("Run both backends")}
                     </Button>
                   </>
                 ) : (
@@ -1634,12 +1622,10 @@ function ConnectionsSettingsContent({
                     }
                     onClick={handleConfirmWslChange}
                     disabled={isUpdatingWslBackend || !canManageLocalBackend}
+                    icon={isUpdatingWslBackend ? <Spinner size="sm" /> : undefined}
                   >
                     {isUpdatingWslBackend ? (
-                      <>
-                        <Spinner size="sm" />
-                        <T>Applying…</T>
-                      </>
+                      <T>Applying…</T>
                     ) : pendingWslChange?.kind === "disable" ? (
                       pendingWslChange.wasWslOnly ? (
                         gt("Switch to Windows")
@@ -1688,15 +1674,9 @@ function ConnectionsSettingsContent({
                   disabled={isUpdatingTailscaleServe || !canManageLocalBackend}
                   variant="destructive"
                   size="lg"
+                  icon={isUpdatingTailscaleServe ? <Spinner size="sm" /> : undefined}
                 >
-                  {isUpdatingTailscaleServe ? (
-                    <>
-                      <Spinner size="sm" />
-                      <T>Restarting…</T>
-                    </>
-                  ) : (
-                    gt("Restart and disable")
-                  )}
+                  {isUpdatingTailscaleServe ? <T>Restarting…</T> : gt("Restart and disable")}
                 </Button>
               </AlertDialogFooter>
             </AlertDialogPopup>
@@ -1773,15 +1753,9 @@ function ConnectionsSettingsContent({
                   onClick={() => void handleConfirmTailscaleServeSetup()}
                   disabled={isUpdatingTailscaleServe || !isTailscaleServePortValid}
                   size="lg"
+                  icon={isUpdatingTailscaleServe ? <Spinner size="sm" /> : undefined}
                 >
-                  {isUpdatingTailscaleServe ? (
-                    <>
-                      <Spinner size="sm" />
-                      <T>Restarting…</T>
-                    </>
-                  ) : (
-                    gt("Enable")
-                  )}
+                  {isUpdatingTailscaleServe ? <T>Restarting…</T> : gt("Enable")}
                 </Button>
               </DialogFooter>
             </DialogPopup>

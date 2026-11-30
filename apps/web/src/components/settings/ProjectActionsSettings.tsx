@@ -137,11 +137,11 @@ export function ProjectActionsSettings() {
                       type="button"
                       variant="ghost"
                       size="sm"
+                      iconRight={<ChevronDownIcon />}
                     />
                   }
                 >
                   <T>Import scripts</T>
-                  <ChevronDownIcon className="size-3.5" />
                 </MenuTrigger>
                 <MenuPopup align="end">
                   <MenuGroup>

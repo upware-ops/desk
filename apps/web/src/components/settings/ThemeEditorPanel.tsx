@@ -1292,8 +1292,8 @@ export function ThemeEditorPanel({
                 onClick={() => setCssOpen(!cssOpen)}
                 variant="ghost"
                 size="sm"
+                icon={cssOpen ? <ChevronDownIcon /> : <ChevronRightIcon />}
               >
-                {cssOpen ? <ChevronDownIcon /> : <ChevronRightIcon />}
                 <T>Custom CSS</T>
               </Button>
               {cssOpen ? (
@@ -1313,7 +1313,11 @@ export function ThemeEditorPanel({
             <Button onClick={() => onOpenChange(false)} variant="ghost">
               <T>Cancel</T>
             </Button>
-            <Button disabled={!name.trim()} onClick={handleSubmit}>
+            <Button
+              disabled={!name.trim()}
+              onClick={handleSubmit}
+              icon={isEditing ? undefined : mergeTarget ? <PlusIcon /> : <PaintbrushIcon />}
+            >
               {isEditing ? (
                 mergeTarget ? (
                   gt("Merge into “{label}”", { label: mergeTarget.label })
@@ -1321,15 +1325,13 @@ export function ThemeEditorPanel({
                   gt("Save changes")
                 )
               ) : mergeTarget ? (
-                <>
-                  <PlusIcon />
-                  {activeAppearance === "light" ? gt("Add light palette") : gt("Add dark palette")}
-                </>
+                activeAppearance === "light" ? (
+                  gt("Add light palette")
+                ) : (
+                  gt("Add dark palette")
+                )
               ) : (
-                <>
-                  <PaintbrushIcon />
-                  <T>Create theme</T>
-                </>
+                <T>Create theme</T>
               )}
             </Button>
           </div>

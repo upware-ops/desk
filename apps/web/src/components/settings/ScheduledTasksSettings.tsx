@@ -122,6 +122,7 @@ import { ProviderModelPicker } from "../chat/ProviderModelPicker";
 import { TraitsPicker } from "../chat/TraitsPicker";
 import { createModelSelection } from "@desk/shared/model";
 import { Badge, type BadgeTone } from "../ui/badge-clean";
+import { Button as DeskButton } from "../ui/button";
 import { Button } from "../ui/button-clean";
 import { IconButton } from "../ui/icon-button-clean";
 import {
@@ -1408,7 +1409,7 @@ function ScheduledTaskDestination({
             }
             aria-label={onThreadModeChange ? gt("Destination thread") : undefined}
             disabled={disabled}
-            render={<Button variant="secondary" />}
+            render={<DeskButton variant="outline" size="sm" />}
             className="w-full justify-between"
           >
             <MessageSquareIcon className="size-3.5 shrink-0 text-muted-foreground" />

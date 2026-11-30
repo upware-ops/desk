@@ -97,12 +97,10 @@ export function LocalEnvironmentSetting() {
               variant={enabled ? "destructive" : "primary"}
               disabled={isUpdating}
               onClick={() => void applyChange()}
+              icon={isUpdating ? <Spinner size="sm" /> : undefined}
             >
               {isUpdating ? (
-                <>
-                  <Spinner size="sm" />
-                  <T>Restarting…</T>
-                </>
+                <T>Restarting…</T>
               ) : enabled ? (
                 gt("Restart and turn off")
               ) : (

@@ -217,8 +217,7 @@ type ModelCardProps = {
 
 function ModelBadge(props: { icon: ReactNode; label: string; tooltip: string }) {
   return (
-    <SharedTooltipTrigger render={<Badge />} label={props.tooltip}>
-      {props.icon}
+    <SharedTooltipTrigger render={<Badge icon={props.icon} />} label={props.tooltip}>
       {props.label}
     </SharedTooltipTrigger>
   );
@@ -244,7 +243,7 @@ function ModelCard(props: ModelCardProps) {
             <span className="text-sm font-medium leading-5">{model.name}</span>
             {props.recommendation ? (
               <ModelBadge
-                icon={<StarIcon className="mr-1 size-3" />}
+                icon={<StarIcon />}
                 label={
                   props.recommendation === "recommended"
                     ? gt("Recommended")
@@ -267,7 +266,7 @@ function ModelCard(props: ModelCardProps) {
             ) : null}
             {model.supportsStreaming ? (
               <ModelBadge
-                icon={<AudioLinesIcon className="mr-1 size-3" />}
+                icon={<AudioLinesIcon />}
                 label={gt("Live preview")}
                 tooltip={gt(
                   "Shows words in your draft as you speak, before the recording finishes.",
@@ -276,7 +275,7 @@ function ModelCard(props: ModelCardProps) {
             ) : null}
             {model.supportsTranslation ? (
               <ModelBadge
-                icon={<LanguagesIcon className="mr-1 size-3" />}
+                icon={<LanguagesIcon />}
                 label={gt("Translate")}
                 tooltip={gt(
                   "Can write English text from speech in another language. Turn on Translate to English to use it.",
@@ -1020,10 +1019,9 @@ function SpeechModelBrowser(props: {
         </InputGroup>
         <Menu onOpenChange={(open) => (open ? undefined : setLanguageSearch(""))}>
           <MenuTrigger
-            render={<Button variant="secondary" size="lg" />}
+            render={<Button variant="secondary" size="lg" icon={<LanguagesIcon />} />}
             aria-label={gt("Filter by language: {languagesLabel}", { languagesLabel })}
           >
-            <LanguagesIcon />
             <span className="hidden max-w-44 truncate @min-[34rem]/voice-models:inline">
               {languagesLabel}
             </span>
@@ -1074,14 +1072,13 @@ function SpeechModelBrowser(props: {
         </Menu>
         <Menu>
           <MenuTrigger
-            render={<Button variant="secondary" size="lg" />}
+            render={<Button variant="secondary" size="lg" icon={<ArrowDownUpIcon />} />}
             aria-label={
               downloadedOnly
                 ? gt("Sort and filter models: {sort}, downloaded only", { sort: sortLabels[sort] })
                 : gt("Sort and filter models: {sort}", { sort: sortLabels[sort] })
             }
           >
-            <ArrowDownUpIcon />
             <span className="hidden @min-[34rem]/voice-models:inline">{sortLabels[sort]}</span>
           </MenuTrigger>
           <MenuPopup align="end">

@@ -102,8 +102,13 @@ function RevokeConnectDeviceDialogPopup({
         >
           <T>Cancel</T>
         </AlertDialogClose>
-        <Button disabled={busy} onClick={() => void confirm()} variant="destructive" size="lg">
-          {busy && <Spinner size="sm" />}
+        <Button
+          disabled={busy}
+          onClick={() => void confirm()}
+          variant="destructive"
+          size="lg"
+          icon={busy ? <Spinner size="sm" /> : undefined}
+        >
           <T>Revoke</T>
         </Button>
       </AlertDialogFooter>

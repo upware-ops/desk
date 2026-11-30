@@ -322,14 +322,19 @@ export function UsagePriceOverrides({
               </Label>
               <Menu>
                 <MenuTrigger
-                  render={<Button variant="secondary" className="min-w-0" />}
+                  render={
+                    <Button
+                      variant="secondary"
+                      className="min-w-0"
+                      iconRight={<ChevronDownIcon aria-hidden />}
+                    />
+                  }
                   aria-labelledby="usage-prices-apply-label usage-prices-selection"
                   disabled={pending || hasChanges}
                 >
                   <span id="usage-prices-selection" className="truncate">
                     {selectionLabel}
                   </span>
-                  <ChevronDownIcon className="size-3.5 shrink-0" aria-hidden />
                 </MenuTrigger>
                 <MenuPopup align="start">
                   <MenuCheckboxItem

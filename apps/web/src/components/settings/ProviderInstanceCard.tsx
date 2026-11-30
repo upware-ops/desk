@@ -1098,8 +1098,8 @@ export function ProviderInstanceCard({
               onClick={onRunVersionAction}
               variant="secondary"
               size="sm"
+              icon={isUpdating ? <Spinner /> : <DownloadIcon />}
             >
-              {isUpdating ? <Spinner /> : <DownloadIcon />}
               {isUpdating
                 ? gt("Updating")
                 : versionAdvisory.targetVersion

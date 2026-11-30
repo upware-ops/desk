@@ -210,8 +210,8 @@ export function SourceControlAppSignInSettings({
         disabled={!canSignIn || state.status === "starting"}
         onClick={() => void signIn()}
         size="sm"
+        icon={state.status === "starting" ? <Spinner /> : undefined}
       >
-        {state.status === "starting" ? <Spinner /> : null}
         {state.status === "failed" ? gt("Try again") : gt("Sign in with GitHub")}
       </Button>
     );

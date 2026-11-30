@@ -477,14 +477,16 @@ export function ThemeSearchSection({
                       onClick={() => void handleInstall(extension, false)}
                       variant="secondary"
                       size="sm"
+                      icon={
+                        isInstalling ? (
+                          <Spinner />
+                        ) : isInstalled ? (
+                          <RefreshIcon />
+                        ) : (
+                          <PackagePlusIcon />
+                        )
+                      }
                     >
-                      {isInstalling ? (
-                        <Spinner />
-                      ) : isInstalled ? (
-                        <RefreshIcon />
-                      ) : (
-                        <PackagePlusIcon />
-                      )}
                       {isInstalling
                         ? isInstalled
                           ? gt("Updating...")

@@ -507,12 +507,24 @@ export function AddProviderInstanceDialog({
               {wizardStep === 0 && (moreDriverOptions.length > 0 || acpRegistryAllowed) ? (
                 <Collapsible open={showMoreProviders} onOpenChange={setShowMoreProviders}>
                   <div className="flex pt-2">
-                    <CollapsibleTrigger render={<Button variant="ghost" size="sm" />}>
+                    <CollapsibleTrigger
+                      render={
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          iconRight={
+                            <ChevronDownIcon
+                              aria-hidden
+                              className={cn(
+                                "transition-transform",
+                                showMoreProviders && "rotate-180",
+                              )}
+                            />
+                          }
+                        />
+                      }
+                    >
                       {showMoreProviders ? gt("Show less") : gt("Show more")}
-                      <ChevronDownIcon
-                        aria-hidden
-                        className={cn("transition-transform", showMoreProviders && "rotate-180")}
-                      />
                     </CollapsibleTrigger>
                   </div>
                   {/* WizardPanel already animates its height, so the fold opens without its own. */}
