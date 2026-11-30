@@ -84,12 +84,19 @@ own CSS. The [affectUI skill](../../.agents/skills/affectui/SKILL.md) says which
 Read the item's `references/items/<slug>-clean.md` there before using it, and follow its "When not
 to use".
 
-- Never edit a vendored file. Reinstall it from `apps/web` with
-  `npx shadcn@latest add @affectui/<slug>-clean`, then reapply the patches listed in
-  [AFFECTUI-LICENSE.md](../../apps/web/src/components/ui/AFFECTUI-LICENSE.md).
+- Never edit a vendored file. Patched vendored files are listed under PATCHES in
+  [AFFECTUI-LICENSE.md](../../apps/web/src/components/ui/AFFECTUI-LICENSE.md). Reinstall an item
+  from `apps/web` with `npx shadcn@latest add @affectui/<slug>-clean`, then reapply its patches.
 - Restyle only through the `--aui-*` tokens in `index.css`, which read Desk's theme variables, so
   themes and appearance settings reach every item. Never restyle an item with classes, styles or
-  its own `--ui-*` variables; layout classes go on the parent.
+  its own `--ui-*` variables.
+- Vendored CSS is unlayered, so layout classes on an item's root lose to the item's own CSS; put
+  them on a wrapper.
+- `dialog-clean` is a top-layer modal, so Desk's portaled popups (menus, selects, popovers,
+  tooltips, toasts) don't work inside it.
+- Desk's own primitives take the clean look from the `--clean-*` variables and the
+  `clean-popup-glass`, `clean-dialog-glass` and `clean-tooltip-ink` utilities in the marked block at
+  the end of `index.css`.
 - Clean style only. Pro items are not available: never copy or rebuild one; use the closest free
   item. Keep a Desk primitive only where no free item fits.
 - Use documented props only. Wire statuses, timers and steps to real state, with labels that say
