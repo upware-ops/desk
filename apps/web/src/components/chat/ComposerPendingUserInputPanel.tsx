@@ -12,6 +12,7 @@ import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "../ui/collaps
 import { Kbd } from "~/components/ui/kbd-clean";
 import { cn } from "~/lib/utils";
 import { isInSideChatPane } from "~/lib/sideChatPane";
+import { TOP_LAYER_OVERLAY_SELECTOR } from "~/lib/topLayerOverlay";
 import { ComposerBanner } from "./ComposerBanner";
 import ChatMarkdown from "../ChatMarkdown";
 
@@ -162,7 +163,7 @@ const ComposerPendingUserInputCard = memo(function ComposerPendingUserInputCard(
       if (
         target instanceof HTMLElement &&
         target.closest(
-          'select, [contenteditable]:not([contenteditable="false"]), [role="dialog"], [aria-modal="true"], [role="menu"], [role="combobox"], [data-slot$="popup"]',
+          `select, [contenteditable]:not([contenteditable="false"]), [role="dialog"], [role="alertdialog"], [aria-modal="true"], [role="menu"], [role="combobox"], [data-slot$="popup"], ${TOP_LAYER_OVERLAY_SELECTOR}`,
         )
       ) {
         return;

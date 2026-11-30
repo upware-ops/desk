@@ -1,6 +1,7 @@
 import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import { TOP_LAYER_OVERLAY_SELECTOR } from "../lib/topLayerOverlay";
 import { cn, isMacPlatform } from "../lib/utils";
 import { canNavigateHistory, navigateHistory, type HistoryDirection } from "../navigationHistory";
 
@@ -73,7 +74,7 @@ function lockSwipeAxis(
       (node) =>
         node instanceof Element &&
         node.matches(
-          '[role="dialog"], [role="alertdialog"], [data-preview-panel-mode], [data-preview-viewport], [data-server-browser-surface]',
+          `[role="dialog"], [role="alertdialog"], ${TOP_LAYER_OVERLAY_SELECTOR}, [data-preview-panel-mode], [data-preview-viewport], [data-server-browser-surface]`,
         ),
     )
   ) {
