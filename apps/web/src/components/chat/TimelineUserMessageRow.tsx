@@ -1216,16 +1216,17 @@ const CollapsibleUserMessageBody = memo(function CollapsibleUserMessageBody(prop
       {showCollapseControl ? (
         <div className="mt-1.5 flex items-center justify-end gap-2" data-user-message-footer="true">
           {showCollapseControl ? (
-            <CleanButton
-              size="sm"
-              variant="ghost"
-              aria-expanded={expanded}
-              data-scroll-anchor-ignore
-              onClick={() => setExpanded((value) => !value)}
-              className="-ml-1"
-            >
-              {expanded ? <T>Show less</T> : <T>Show full message</T>}
-            </CleanButton>
+            <span className="-ml-1 flex">
+              <CleanButton
+                size="sm"
+                variant="ghost"
+                aria-expanded={expanded}
+                data-scroll-anchor-ignore
+                onClick={() => setExpanded((value) => !value)}
+              >
+                {expanded ? <T>Show less</T> : <T>Show full message</T>}
+              </CleanButton>
+            </span>
           ) : null}
         </div>
       ) : null}

@@ -62,7 +62,9 @@ export function CommandPaletteSubmitButton(props: {
       label={props.tooltip}
     >
       <span>{props.label}</span>
-      <Kbd className="pointer-events-none -me-0.5">{props.shortcutLabel}</Kbd>
+      <span className="pointer-events-none -me-0.5 flex">
+        <Kbd>{props.shortcutLabel}</Kbd>
+      </span>
     </SharedTooltipTrigger>
   );
 }

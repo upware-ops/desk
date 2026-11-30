@@ -438,18 +438,19 @@ export function McpAppFrame(props: {
               The <Var>{app.server}</Var> app was closed
             </T>
           </span>
-          <Button
-            size="sm"
-            variant="ghost"
-            className="ms-auto"
-            onClick={() => {
-              setSrc(null);
-              setDocumentGeneration((value) => value + 1);
-              setClosed(false);
-            }}
-          >
-            <T>Show app</T>
-          </Button>
+          <span className="ms-auto flex">
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => {
+                setSrc(null);
+                setDocumentGeneration((value) => value + 1);
+                setClosed(false);
+              }}
+            >
+              <T>Show app</T>
+            </Button>
+          </span>
         </CardFooter>
       </Card>
     );

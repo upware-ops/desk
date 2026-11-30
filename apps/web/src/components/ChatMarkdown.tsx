@@ -312,35 +312,36 @@ function CodexArtifactTemplateCard(props: {
   );
 
   return (
-    <Card
-      role="group"
-      aria-label={gt("{name} template", { name: props.template.displayName })}
-      dir={textDirection(props.template.displayName)}
-      data-chat-markdown-artifact-template
-      className="my-[0.65rem]"
-      data-artifact-kind={props.template.artifactKind}
-      data-markdown-copy={`${props.template.displayName} (${presentationLabel})\n\n`}
-      data-skill-name={props.template.skillName}
-    >
-      <CardHeader
-        titleAs="p"
-        icon={<Icon aria-hidden />}
-        title={props.template.displayName}
-        description={presentationLabel}
-        action={
-          props.onUse ? (
-            <Button
-              data-thread-find-ignore
-              size="sm"
-              variant="secondary"
-              onClick={() => props.onUse?.(props.template)}
-            >
-              <T>Use template</T>
-            </Button>
-          ) : null
-        }
-      />
-    </Card>
+    <div className="my-[0.65rem]">
+      <Card
+        role="group"
+        aria-label={gt("{name} template", { name: props.template.displayName })}
+        dir={textDirection(props.template.displayName)}
+        data-chat-markdown-artifact-template
+        data-artifact-kind={props.template.artifactKind}
+        data-markdown-copy={`${props.template.displayName} (${presentationLabel})\n\n`}
+        data-skill-name={props.template.skillName}
+      >
+        <CardHeader
+          titleAs="p"
+          icon={<Icon aria-hidden />}
+          title={props.template.displayName}
+          description={presentationLabel}
+          action={
+            props.onUse ? (
+              <Button
+                data-thread-find-ignore
+                size="sm"
+                variant="secondary"
+                onClick={() => props.onUse?.(props.template)}
+              >
+                <T>Use template</T>
+              </Button>
+            ) : null
+          }
+        />
+      </Card>
+    </div>
   );
 }
 

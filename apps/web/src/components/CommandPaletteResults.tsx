@@ -334,7 +334,11 @@ function CommandPaletteResultRow(props: {
           {props.item.timestamp}
         </span>
       ) : null}
-      {shortcutLabel ? <Kbd className="ms-auto">{shortcutLabel}</Kbd> : null}
+      {shortcutLabel ? (
+        <span className="ms-auto flex">
+          <Kbd>{shortcutLabel}</Kbd>
+        </span>
+      ) : null}
       {props.item.kind === "submenu" ? (
         <ChevronRightIcon className="-me-0.5 ms-auto size-4 shrink-0 text-muted-foreground/70" />
       ) : null}

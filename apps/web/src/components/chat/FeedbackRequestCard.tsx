@@ -153,14 +153,11 @@ function PendingFeedbackRequest(props: {
             <T>Only someone who can run agents on this machine can send or decline it.</T>
           </p>
         ) : null}
-        <Button
-          variant="ghost"
-          className="ms-auto"
-          disabled={disabled}
-          onClick={() => void send("decline")}
-        >
-          <T>Don't send</T>
-        </Button>
+        <span className="ms-auto flex">
+          <Button variant="ghost" disabled={disabled} onClick={() => void send("decline")}>
+            <T>Don't send</T>
+          </Button>
+        </span>
         <Button disabled={disabled} onClick={() => void send("send")}>
           <T>Send</T>
         </Button>

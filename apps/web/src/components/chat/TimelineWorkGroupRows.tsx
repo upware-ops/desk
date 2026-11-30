@@ -393,24 +393,26 @@ function BackgroundWorktreeSetupChip({ snapshot }: { snapshot: WorktreeSetupSnap
   const scriptName = snapshot.setupScript?.name ?? gt("Setup script");
   return (
     <Popover>
-      <PopoverTrigger
-        render={
-          <Button
-            variant="ghost"
-            size="sm"
-            icon={<Spinner size={12} />}
-            className="ml-auto min-w-0 shrink-0"
-            aria-label={gt(
-              "Background setup is still running: {scriptName}. Show setup progress.",
-              { scriptName },
-            )}
-          />
-        }
-      >
-        <span className="truncate">
-          <T>Background setup</T>
-        </span>
-      </PopoverTrigger>
+      <span className="ml-auto flex shrink-0">
+        <PopoverTrigger
+          render={
+            <Button
+              variant="ghost"
+              size="sm"
+              icon={<Spinner size={12} />}
+              className="min-w-0 shrink-0"
+              aria-label={gt(
+                "Background setup is still running: {scriptName}. Show setup progress.",
+                { scriptName },
+              )}
+            />
+          }
+        >
+          <span className="truncate">
+            <T>Background setup</T>
+          </span>
+        </PopoverTrigger>
+      </span>
       <PopoverPopup side="bottom" align="end" width="lg" padding="compact">
         <WorktreeSetupCard
           snapshot={snapshot}

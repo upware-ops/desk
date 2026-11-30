@@ -143,14 +143,11 @@ function PendingLinkRequest(props: {
         ) : null}
         {canAnswer ? (
           <>
-            <Button
-              variant="ghost"
-              className="ms-auto"
-              disabled={declining}
-              onClick={() => void decline()}
-            >
-              <T>Decline</T>
-            </Button>
+            <span className="ms-auto flex">
+              <Button variant="ghost" disabled={declining} onClick={() => void decline()}>
+                <T>Decline</T>
+              </Button>
+            </span>
             <Button disabled={declining} onClick={() => setOpen(true)}>
               {picksMachine(item) ? gt("Choose machine…") : gt("Review link…")}
             </Button>

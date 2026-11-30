@@ -178,20 +178,21 @@ function CustomSnoozeDialog() {
             </div>
           </DialogPanel>
           <DialogFooter>
-            <Button
-              variant="ghost"
-              icon={<Settings2Icon />}
-              className="sm:mr-auto"
-              onClick={() => {
-                finish(null);
-                void navigate({
-                  to: "/settings/threads",
-                  hash: "snooze-options",
-                });
-              }}
-            >
-              <T>Edit snooze options</T>
-            </Button>
+            <span className="grid sm:mr-auto">
+              <Button
+                variant="ghost"
+                icon={<Settings2Icon />}
+                onClick={() => {
+                  finish(null);
+                  void navigate({
+                    to: "/settings/threads",
+                    hash: "snooze-options",
+                  });
+                }}
+              >
+                <T>Edit snooze options</T>
+              </Button>
+            </span>
             <Button variant="secondary" onClick={() => finish(null)}>
               <T>Cancel</T>
             </Button>
