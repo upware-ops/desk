@@ -101,7 +101,6 @@ import { ProviderPackageIcon } from "../chat/ProviderPackageIcon";
 import { TraitsPicker } from "../chat/TraitsPicker";
 import { VoiceInputSetup } from "../chat/VoiceInputSetup";
 import { Badge } from "../ui/badge-clean";
-import { Button as DeskButton } from "../ui/button";
 import { Button } from "../ui/button-clean";
 import { IconButton } from "../ui/icon-button-clean";
 import { Skeleton } from "../ui/skeleton";
@@ -364,19 +363,17 @@ function ModelCard(props: ModelCardProps) {
             </Button>
           )}
           {model.state === "installed" ? (
-            <DeskButton
-              size="icon-sm"
-              variant="outline"
+            <IconButton
+              variant="secondary"
               disabled={props.busy}
-              aria-label={
+              label={
                 model.linkedFrom
                   ? gt("Stop using your {name} file; the file stays on disk", { name: model.name })
                   : gt("Delete {name}", { name: model.name })
               }
+              icon={model.linkedFrom ? <UnlinkIcon /> : <Trash2Icon />}
               onClick={props.onDelete}
-            >
-              {model.linkedFrom ? <UnlinkIcon /> : <Trash2Icon />}
-            </DeskButton>
+            />
           ) : null}
         </div>
       </div>

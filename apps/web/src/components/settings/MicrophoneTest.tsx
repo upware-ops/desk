@@ -10,7 +10,6 @@ import { requestMicrophone } from "../../speech/requestMicrophone";
 import workletUrl from "../../speech/pcmWorklet.ts?worker&url";
 import { VoiceWaveform } from "../chat/VoiceInputPill";
 import { cn } from "../../lib/utils";
-import { Button as DeskButton } from "../ui/button";
 import { Button } from "../ui/button-clean";
 import { IconButton } from "../ui/icon-button-clean";
 import { SettingsRow } from "./settingsLayout";
@@ -317,14 +316,12 @@ function MicrophonePlayback({ src, duration }: { src: string; duration: number }
         onTimeUpdate={() => setPosition(audio.current?.currentTime ?? 0)}
         onError={() => setFailed(true)}
       />
-      <DeskButton
-        size="icon-sm-pill"
-        variant="outline"
-        aria-label={playing ? gt("Pause recording") : gt("Play recording")}
+      <IconButton
+        variant="secondary"
+        label={playing ? gt("Pause recording") : gt("Play recording")}
+        icon={playing ? <PauseIcon /> : <PlayIcon />}
         onClick={() => void togglePlayback()}
-      >
-        {playing ? <PauseIcon /> : <PlayIcon />}
-      </DeskButton>
+      />
       {failed ? (
         <p role="alert" className="min-w-0 flex-1 text-xs text-destructive">
           <T>Could not play this recording. Try recording again.</T>
