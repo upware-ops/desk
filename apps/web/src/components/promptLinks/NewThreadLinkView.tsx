@@ -468,15 +468,17 @@ function LinkPage({
   return (
     <SidebarInset className="h-dvh min-h-0 overflow-hidden overscroll-y-none">
       {isElectron ? <WorkspacePageHeader electron /> : null}
-      <EmptyState
-        bare
-        tall
-        className="flex-1"
-        icon={null}
-        title={title}
-        text={description}
-        action={children}
-      />
+      <div className="flex min-h-0 flex-1 flex-col p-6 md:p-12">
+        <EmptyState
+          bare
+          tall
+          className="flex-1"
+          icon={null}
+          title={title}
+          text={description}
+          action={children}
+        />
+      </div>
     </SidebarInset>
   );
 }

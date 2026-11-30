@@ -515,7 +515,7 @@ export function IssuesPage() {
       refreshing={list.isPending}
     />
   ) : everyProjectHidden ? (
-    <div className="flex min-w-0 flex-1 flex-col items-center justify-center">
+    <div className="flex min-w-0 flex-1 flex-col items-center justify-center p-6 md:p-12">
       <EmptyState
         bare
         icon={<IssueGlyph.issue />}
@@ -532,7 +532,7 @@ export function IssuesPage() {
       />
     </div>
   ) : groups.length === 0 ? (
-    <div className="flex min-w-0 flex-1 flex-col items-center justify-center">
+    <div className="flex min-w-0 flex-1 flex-col items-center justify-center p-6 md:p-12">
       <EmptyState
         bare
         icon={<IssueGlyph.issue />}

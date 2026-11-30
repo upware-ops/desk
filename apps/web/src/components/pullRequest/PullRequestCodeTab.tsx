@@ -1889,7 +1889,7 @@ function PullRequestCodeTab({
   if (items.length === 0 && nextCursor === null) {
     if (hiddenTestFilesLabel !== null && files.length === 0) {
       return withToolbar(
-        <div className="flex flex-1 items-center justify-center">
+        <div className="flex flex-1 items-center justify-center px-4 py-5">
           <EmptyState
             bare
             icon={<FlaskConicalOffIcon />}
@@ -1904,7 +1904,7 @@ function PullRequestCodeTab({
       );
     }
     return withToolbar(
-      <div className="flex flex-1 items-center justify-center">
+      <div className="flex flex-1 items-center justify-center px-4 py-5">
         <EmptyState
           bare
           icon={<FileDiffIcon />}

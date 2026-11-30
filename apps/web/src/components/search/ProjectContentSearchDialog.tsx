@@ -262,16 +262,18 @@ function OpenContentSearchDialog(props: {
             {search.isCheckingAccess ? gt("Checking file access…") : search.error}
           </div>
         ) : (
-          <EmptyState
-            bare
-            tall
-            icon={<SearchIcon />}
-            title={
-              search.hasQuery && !search.isPending && !search.error
-                ? gt("No results found.")
-                : gt("Type to search across your project.")
-            }
-          />
+          <div className="flex min-h-0 flex-1 flex-col px-6">
+            <EmptyState
+              bare
+              tall
+              icon={<SearchIcon />}
+              title={
+                search.hasQuery && !search.isPending && !search.error
+                  ? gt("No results found.")
+                  : gt("Type to search across your project.")
+              }
+            />
+          </div>
         )
       ) : (
         <ScrollArea className="min-h-0 flex-1" fade>

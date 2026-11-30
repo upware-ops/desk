@@ -701,13 +701,15 @@ export default function FileBrowserPanel({
       )}
       {hasNoSearchMatches ? (
         ready && !isPending && !pathSearch.isPending && !error && !pathSearch.error ? (
-          <EmptyState
-            bare
-            role="status"
-            icon={<SearchIcon />}
-            title={gt("No matching files.")}
-            text={gt("Try another name or part of the path.")}
-          />
+          <div className="px-3 py-4">
+            <EmptyState
+              bare
+              role="status"
+              icon={<SearchIcon />}
+              title={gt("No matching files.")}
+              text={gt("Try another name or part of the path.")}
+            />
+          </div>
         ) : null
       ) : (
         <FileTree

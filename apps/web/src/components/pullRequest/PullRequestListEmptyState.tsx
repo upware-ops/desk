@@ -36,7 +36,7 @@ export function PullRequestListEmptyState({
     query.length > 48 ? `${query.slice(0, splitsSurrogatePair(query, 48) ? 47 : 48)}…` : query;
   if (!hasProjects) {
     return (
-      <div className="flex min-w-0 flex-1 flex-col items-center justify-center">
+      <div className="flex min-w-0 flex-1 flex-col items-center justify-center p-6 md:p-12">
         <EmptyState
           bare
           icon={<PullRequestGlyph.pullRequest />}
@@ -67,7 +67,7 @@ export function PullRequestListEmptyState({
 
   if (query.length > 0) {
     return (
-      <div className="flex min-w-0 flex-1 flex-col items-center justify-center">
+      <div className="flex min-w-0 flex-1 flex-col items-center justify-center p-6 md:p-12">
         <EmptyState
           bare
           icon={<SearchIcon />}
@@ -104,7 +104,7 @@ export function PullRequestListEmptyState({
   }
 
   return (
-    <div className="flex min-w-0 flex-1 flex-col items-center justify-center">
+    <div className="flex min-w-0 flex-1 flex-col items-center justify-center p-6 md:p-12">
       <EmptyState
         bare
         icon={<PullRequestGlyph.pullRequest />}

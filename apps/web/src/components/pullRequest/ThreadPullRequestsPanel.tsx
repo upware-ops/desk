@@ -513,9 +513,10 @@ function EnabledThreadPullRequestsPanel({ threadRef }: { threadRef: ScopedThread
 
   if (linkCount === 0 && issues.length === 0) {
     return (
-      <div className="flex h-full flex-col items-center justify-center">
+      <div className="flex h-full flex-col items-center justify-center p-6">
         <EmptyState
           bare
+          className="max-w-60"
           icon={<PullRequestGlyph.link />}
           title={<T>No linked pull requests</T>}
           text={

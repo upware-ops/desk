@@ -318,7 +318,7 @@ export function DeskConnectUserProfilePage() {
             ))}
           </ul>
         ) : environmentsState.error ? null : (
-          <div className="border-t">
+          <div className="border-t p-6 md:p-10">
             <EmptyState
               bare
               icon={<ServerIcon />}

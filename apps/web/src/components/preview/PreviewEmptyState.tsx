@@ -37,18 +37,20 @@ export function PreviewEmptyState({
 
   if (servers.length === 0 && recents.length === 0) {
     return (
-      <EmptyState
-        bare
-        tall
-        icon={<Globe />}
-        title={gt("No preview yet")}
-        text={
-          <T>
-            Type a URL above, or run a dev script. Local servers this thread starts will show up
-            here automatically.
-          </T>
-        }
-      />
+      <div className="flex h-full min-h-0 flex-col p-6 md:p-12">
+        <EmptyState
+          bare
+          tall
+          icon={<Globe />}
+          title={gt("No preview yet")}
+          text={
+            <T>
+              Type a URL above, or run a dev script. Local servers this thread starts will show up
+              here automatically.
+            </T>
+          }
+        />
+      </div>
     );
   }
 
