@@ -8,7 +8,7 @@ import {
   NOTIFICATION_MODE_LABELS,
   unlockNotificationAudio,
 } from "../../threadNotifications";
-import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
+import { Select } from "../ui/select-clean";
 import { SettingsRow } from "./settingsLayout";
 import { useSearchableSetting } from "./settingsSearch";
 import { useScopedSettings, useUpdateScopedSettings } from "./useScopedSettings";
@@ -33,9 +33,16 @@ export function NotificationSettings() {
       }
       control={
         <Select
+          size="sm"
+          className="w-full sm:w-56"
+          aria-label={gt("Thread notifications")}
           value={mode}
           disabled={requesting}
-          onValueChange={async (value) => {
+          options={Object.entries(NOTIFICATION_MODE_LABELS).map(([value, label]) => ({
+            value,
+            label: m(label),
+          }))}
+          onChange={async (value) => {
             if (
               value !== "off" &&
               value !== "notifications" &&
@@ -76,22 +83,7 @@ export function NotificationSettings() {
             }
             updateSettings({ notificationMode: value });
           }}
-        >
-          <SelectTrigger
-            size="sm"
-            className="w-full sm:w-56"
-            aria-label={gt("Thread notifications")}
-          >
-            <SelectValue>{m(NOTIFICATION_MODE_LABELS[mode])}</SelectValue>
-          </SelectTrigger>
-          <SelectPopup align="end" alignItemWithTrigger={false}>
-            {Object.entries(NOTIFICATION_MODE_LABELS).map(([value, label]) => (
-              <SelectItem key={value} hideIndicator value={value}>
-                {m(label)}
-              </SelectItem>
-            ))}
-          </SelectPopup>
-        </Select>
+        />
       }
     />
   );

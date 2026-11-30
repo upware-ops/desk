@@ -24,8 +24,9 @@ import { useEnvironmentQuery } from "~/state/query";
 import { useEnvironmentsWithScope } from "~/state/session";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
-import { Button } from "../ui/button";
-import { Checkbox } from "../ui/checkbox";
+import { Button } from "../ui/button-clean";
+import { Checkbox as DeskCheckbox } from "../ui/checkbox";
+import { Checkbox } from "../ui/checkbox-clean";
 import {
   Dialog,
   DialogClose,
@@ -49,7 +50,7 @@ export function LinkSeveralEnvironmentsAction({
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button size="xs" variant="outline" onClick={() => setOpen(true)}>
+      <Button onClick={() => setOpen(true)} variant="secondary" size="sm">
         <T>Link several…</T>
       </Button>
       <LinkSeveralEnvironmentsDialog
@@ -248,8 +249,6 @@ export function LinkSeveralEnvironmentsDialog({
                   </span>
                   <Button
                     type="button"
-                    size="xs"
-                    variant="ghost-muted"
                     disabled={busy || selectable.length === 0}
                     onClick={() =>
                       setSelected(
@@ -258,6 +257,8 @@ export function LinkSeveralEnvironmentsDialog({
                           : new Set(selectable.map((machine) => machine.environmentId)),
                       )
                     }
+                    variant="ghost"
+                    size="sm"
                   >
                     {chosen.length === selectable.length && selectable.length > 0
                       ? gt("Select none")
@@ -281,10 +282,10 @@ export function LinkSeveralEnvironmentsDialog({
                         </span>
                         <Button
                           type="button"
-                          size="xs"
-                          variant="outline"
                           disabled={links.isPending}
                           onClick={links.refresh}
+                          variant="secondary"
+                          size="sm"
                         >
                           <T>Retry</T>
                         </Button>
@@ -320,7 +321,7 @@ export function LinkSeveralEnvironmentsDialog({
                     return (
                       <li key={id}>
                         <label className="flex cursor-pointer items-center gap-2.5 px-3 py-2 text-sm has-data-disabled:cursor-default">
-                          <Checkbox
+                          <DeskCheckbox
                             checked={available && selected.has(id)}
                             disabled={busy || !available}
                             onCheckedChange={(checked) => toggle(id, checked)}
@@ -390,17 +391,10 @@ export function LinkSeveralEnvironmentsDialog({
             ) : null}
             <LinkAccessPicker value={access} onChange={setAccess} disabled={busy} />
             {backOffered && sourceLabel !== undefined ? (
-              <label className="flex cursor-pointer items-start gap-2.5 text-sm has-data-disabled:cursor-default">
-                <Checkbox
-                  checked={alsoLinkBack}
-                  disabled={busy}
-                  onCheckedChange={setAlsoLinkBack}
-                />
-                <span className="min-w-0 space-y-0.5">
-                  <span className="block font-medium text-foreground">
-                    {gt("Also link each machine back to {source}", { source: sourceLabel })}
-                  </span>
-                  <span className="block text-xs text-muted-foreground">
+              <Checkbox
+                label={gt("Also link each machine back to {source}", { source: sourceLabel })}
+                description={
+                  <>
                     {gt("Agents there can then work on {source} too.", { source: sourceLabel })}
                     {alsoLinkBack && oneWayOnly > 0
                       ? ` ${gt(
@@ -408,18 +402,24 @@ export function LinkSeveralEnvironmentsDialog({
                           { count: oneWayOnly },
                         )}`
                       : null}
-                  </span>
-                </span>
-              </label>
+                  </>
+                }
+                checked={alsoLinkBack}
+                disabled={busy}
+                onChange={(event) => setAlsoLinkBack(event.target.checked)}
+              />
             ) : null}
           </form>
         </DialogPanel>
         <DialogFooter variant="bare">
-          <DialogClose disabled={busy} render={<Button variant="outline" type="button" />}>
+          <DialogClose
+            disabled={busy}
+            render={<Button type="button" variant="secondary" size="lg" />}
+          >
             {outcomes.size > 0 ? gt("Done") : gt("Cancel")}
           </DialogClose>
           {outcomes.size > 0 && !busy && chosen.length === 0 ? null : (
-            <Button form={formId} type="submit" disabled={busy || chosen.length === 0}>
+            <Button form={formId} type="submit" disabled={busy || chosen.length === 0} size="lg">
               {busy
                 ? gt("Linking…")
                 : gt("{count, plural, one {Link # machine} other {Link # machines}}", {

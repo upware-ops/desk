@@ -41,7 +41,7 @@ import {
   AlertDialogPopup,
   AlertDialogTitle,
 } from "../ui/alert-dialog";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { RefreshIcon } from "../ui/refresh-icon";
 import { toastManager } from "../ui/toast";
 import {
@@ -53,11 +53,12 @@ import {
   DialogPopup,
   DialogTitle,
 } from "../ui/dialog";
-import { Input } from "../ui/input";
-import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../ui/menu";
+import { TextField } from "../ui/text-field-clean";
+import { DropdownMenu } from "../ui/dropdown-menu-clean";
+import { IconButton } from "../ui/icon-button-clean";
 import { Label } from "../ui/label";
 import { Spinner } from "../ui/spinner";
-import { Switch } from "../ui/switch";
+import { Switch } from "../ui/switch-clean";
 import { WizardFooter, WizardHeader, WizardPanel, WizardPopup, WizardSteps } from "../ui/wizard";
 import { SecretSourceInput, useSecretSources } from "./SecretSourceInput";
 import { useSearchableSetting } from "./settingsSearch";
@@ -99,8 +100,12 @@ export function TextGeneratorsSettings({
         {...setting("text-generators")}
         headerAction={
           !readOnly ? (
-            <Button size="xs" variant="outline" onClick={() => setEditing("new")}>
-              <PlusIcon className="size-3" aria-hidden />
+            <Button
+              onClick={() => setEditing("new")}
+              variant="secondary"
+              size="sm"
+              icon={<PlusIcon className="size-3" aria-hidden />}
+            >
               <T>Add generator</T>
             </Button>
           ) : null
@@ -139,36 +144,29 @@ export function TextGeneratorsSettings({
               control={
                 readOnly ? null : (
                   <div className="flex items-center gap-2">
-                    <Menu>
-                      <MenuTrigger
-                        render={
-                          <Button
-                            size="icon-sm"
-                            variant="ghost-muted"
-                            aria-label={gt("More actions for {name}", { name })}
-                          />
-                        }
-                      >
-                        <MoreVertical />
-                      </MenuTrigger>
-                      <MenuPopup align="end">
-                        <MenuItem onClick={() => setEditing({ id, config })}>
-                          <T>Edit</T>
-                        </MenuItem>
-                        <MenuItem
-                          disabled={!config.enabled}
-                          onClick={() => setViewing({ id, config })}
-                        >
-                          <T>Show models</T>
-                        </MenuItem>
-                        <MenuItem variant="destructive" onClick={() => setRemoving(id)}>
-                          <T>Remove</T>
-                        </MenuItem>
-                      </MenuPopup>
-                    </Menu>
+                    <DropdownMenu
+                      align="end"
+                      items={[
+                        { label: gt("Edit"), onSelect: () => setEditing({ id, config }) },
+                        {
+                          label: gt("Show models"),
+                          disabled: !config.enabled,
+                          onSelect: () => setViewing({ id, config }),
+                        },
+                        { label: gt("Remove"), danger: true, onSelect: () => setRemoving(id) },
+                      ]}
+                      // oxlint-disable-next-line react/no-unstable-nested-components -- DropdownMenu calls trigger as a render function.
+                      trigger={({ triggerProps }) => (
+                        <IconButton
+                          {...triggerProps}
+                          label={gt("More actions for {name}", { name })}
+                          icon={<MoreVertical />}
+                        />
+                      )}
+                    />
                     <Switch
                       checked={config.enabled}
-                      onCheckedChange={(enabled) =>
+                      onChange={({ target: { checked: enabled } }) =>
                         updateSettings({ textGenerators: { [id]: { ...config, enabled } } })
                       }
                       aria-label={gt("Enable {name}", { name })}
@@ -227,15 +225,16 @@ export function TextGeneratorsSettings({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogClose render={<Button variant="outline" />}>
+            <AlertDialogClose render={<Button variant="secondary" size="lg" />}>
               <T>Cancel</T>
             </AlertDialogClose>
             <Button
-              variant="destructive"
               onClick={() => {
                 if (removing !== null) updateSettings({ textGenerators: { [removing]: null } });
                 setRemoving(null);
               }}
+              variant="destructive"
+              size="lg"
             >
               <T>Remove</T>
             </Button>
@@ -421,22 +420,22 @@ function TextGeneratorWizard({
                   </div>
                 ) : null}
                 {showBaseUrl ? (
-                  <div className="grid gap-1.5">
-                    <Label htmlFor="text-generator-url">
-                      <T>Base URL</T>
-                    </Label>
-                    <Input
-                      id="text-generator-url"
-                      placeholder="http://localhost:11434/v1"
-                      value={baseUrl}
-                      onChange={(event) => {
-                        setBaseUrl(event.target.value);
-                        setCheckError(null);
-                      }}
-                      spellCheck={false}
-                      autoFocus={existing === null && preset.id === "custom"}
-                    />
-                  </div>
+                  <TextField
+                    id="text-generator-url"
+                    placeholder="http://localhost:11434/v1"
+                    value={baseUrl}
+                    onChange={(event) => {
+                      setBaseUrl(event.target.value);
+                      setCheckError(null);
+                    }}
+                    spellCheck={false}
+                    autoFocus={existing === null && preset.id === "custom"}
+                    label={
+                      <>
+                        <T>Base URL</T>
+                      </>
+                    }
+                  />
                 ) : null}
                 <div className="grid gap-1.5">
                   <Label htmlFor="text-generator-key">
@@ -457,23 +456,23 @@ function TextGeneratorWizard({
                     onValidityChange={setKeyValid}
                   />
                 </div>
-                <div className="grid gap-1.5">
-                  <Label htmlFor="text-generator-label">
-                    <T>Name (optional)</T>
-                  </Label>
-                  <Input
-                    id="text-generator-label"
-                    placeholder={
-                      existing !== null
-                        ? textGeneratorDisplayName(existing, messages)
-                        : preset.id === "custom"
-                          ? gt("e.g. My local model")
-                          : messages(preset.label)
-                    }
-                    value={label}
-                    onChange={(event) => setLabel(event.target.value)}
-                  />
-                </div>
+                <TextField
+                  id="text-generator-label"
+                  placeholder={
+                    existing !== null
+                      ? textGeneratorDisplayName(existing, messages)
+                      : preset.id === "custom"
+                        ? gt("e.g. My local model")
+                        : messages(preset.label)
+                  }
+                  value={label}
+                  onChange={(event) => setLabel(event.target.value)}
+                  label={
+                    <>
+                      <T>Name (optional)</T>
+                    </>
+                  }
+                />
                 {checkError ? (
                   <p role="alert" className="text-sm text-destructive">
                     {checkError}
@@ -507,7 +506,7 @@ function TextGeneratorWizard({
         <WizardFooter
           leading={
             step > 0 ? (
-              <Button variant="ghost" onClick={() => setStep(0)}>
+              <Button onClick={() => setStep(0)} variant="ghost" size="lg">
                 <T>Back</T>
               </Button>
             ) : null
@@ -515,17 +514,17 @@ function TextGeneratorWizard({
         >
           {step === 0 ? (
             <>
-              <Button variant="outline" onClick={onClose}>
+              <Button onClick={onClose} variant="secondary" size="lg">
                 <T>Cancel</T>
               </Button>
-              <Button type="submit" form={formId} disabled={!canConnect || checking}>
+              <Button type="submit" form={formId} disabled={!canConnect || checking} size="lg">
                 {checking ? <Spinner /> : null}
                 {checking ? gt("Connecting") : existing ? gt("Save and continue") : gt("Connect")}
               </Button>
             </>
           ) : (
             // Connect's button unmounts here; without this, focus lands on the step list.
-            <Button autoFocus onClick={onClose}>
+            <Button autoFocus onClick={onClose} size="lg">
               <T>Done</T>
             </Button>
           )}
@@ -620,11 +619,11 @@ function TextGenerationTaskPicker({
       <div className="justify-self-end">
         {testable ? (
           <Button
-            size="xs"
-            variant="outline"
             aria-busy={testing}
             disabled={testing}
             onClick={() => void test()}
+            variant="secondary"
+            size="sm"
           >
             {/* Keeps the label's width while testing, so the row never reflows. */}
             <span className="relative">
@@ -667,7 +666,7 @@ function TextGeneratorModelList({
     <div className="grid gap-2">
       {models.length > 8 ? (
         // Native search inputs clear on Escape even during IME composition.
-        <Input
+        <TextField
           type="text"
           role="searchbox"
           enterKeyHint="search"
@@ -798,15 +797,16 @@ function TextGeneratorModelsDialog({
         </DialogPanel>
         <DialogFooter variant="bare">
           <Button
-            variant="outline"
             aria-busy={refreshing}
             disabled={refreshing}
             onClick={() => void refresh()}
+            variant="secondary"
+            size="lg"
+            icon={<RefreshIcon refreshing={refreshing} />}
           >
-            <RefreshIcon refreshing={refreshing} />
             <T>Refresh</T>
           </Button>
-          <Button onClick={onClose}>
+          <Button onClick={onClose} size="lg">
             <T>Done</T>
           </Button>
         </DialogFooter>

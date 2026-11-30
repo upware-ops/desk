@@ -44,7 +44,7 @@ import {
 } from "../../speech/voiceConsent";
 import type { EnvironmentPresentation } from "../../state/environments";
 import { useEnvironmentScope, usePreparedConnection } from "../../state/session";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import {
   Combobox,
   ComboboxEmpty,
@@ -63,7 +63,7 @@ import {
   DialogPopup,
   DialogTitle,
 } from "../ui/dialog";
-import { Input } from "../ui/input";
+import { TextField } from "../ui/text-field-clean";
 import { Label } from "../ui/label";
 import { SecretInput } from "./SecretInput";
 import { SecretSourceSelect } from "./SecretSourceInput";
@@ -283,7 +283,7 @@ export function CloudVoiceConfiguration({
         )}
         <div className="min-w-0 flex-1">
           {sourceId !== null ? (
-            <Input
+            <TextField
               key={sourceId}
               id="voice-cloud-key"
               name="reference"
@@ -367,7 +367,7 @@ export function CloudVoiceConfiguration({
                 </T>
               </p>
             ) : AsyncResult.isFailure(presence) && saved === undefined ? (
-              <Button size="sm" variant="outline" onClick={refresh}>
+              <Button onClick={refresh} variant="secondary">
                 <T>Retry loading API key</T>
               </Button>
             ) : routed &&
@@ -405,7 +405,7 @@ export function CloudVoiceConfiguration({
                       current={currentModel}
                     />
                   ) : AsyncResult.isFailure(models) ? (
-                    <Button size="sm" variant="outline" type="button" onClick={refreshModels}>
+                    <Button type="button" onClick={refreshModels} variant="secondary">
                       <T>Retry loading models</T>
                     </Button>
                   ) : (
@@ -463,45 +463,37 @@ export function CloudVoiceConfiguration({
         <DialogFooter>
           {connected && canManage && saved && (active || routed) && !remove && (
             <div className="sm:mr-auto">
-              <Button
-                type="button"
-                size="sm"
-                variant="ghost"
-                disabled={busy}
-                onClick={() => setRemove(true)}
-              >
+              <Button type="button" disabled={busy} onClick={() => setRemove(true)} variant="ghost">
                 <T>Remove key…</T>
               </Button>
             </div>
           )}
-          <Button type="button" size="sm" variant="outline" disabled={busy} onClick={close}>
+          <Button type="button" disabled={busy} onClick={close} variant="secondary">
             <T>Cancel</T>
           </Button>
           {connected &&
             (remove ? (
               <Button
                 type="button"
-                size="sm"
-                variant="destructive"
                 disabled={busy}
                 onClick={() => void saveKey(null, false)}
+                variant="destructive"
               >
                 <T>Remove key</T>
               </Button>
             ) : routed ? (
               saved !== undefined && (saved || canManage) ? (
-                <Button type="submit" form={formId} size="sm" disabled={busy || !canSubmit}>
+                <Button type="submit" form={formId} disabled={busy || !canSubmit}>
                   {active ? gt("Save", { $context: "verb" }) : gt("Save and enable")}
                 </Button>
               ) : null
             ) : editingKey ? (
-              <Button type="submit" form={formId} size="sm" disabled={busy || !credential}>
+              <Button type="submit" form={formId} disabled={busy || !credential}>
                 {active ? gt("Save key") : gt("Save and enable")}
               </Button>
             ) : saved && !active ? (
               <Button
                 type="button"
-                size="sm"
                 onClick={() => {
                   enable();
                   close();

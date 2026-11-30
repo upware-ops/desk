@@ -38,8 +38,8 @@ import { useEnvironmentScope, usePreparedConnection } from "~/state/session";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { accessConfig } from "../auth/ConnectAgentSurface";
 import { ConnectionStatusDot } from "../ConnectionStatusDot";
-import { Button } from "../ui/button";
-import { Checkbox } from "../ui/checkbox";
+import { Button } from "../ui/button-clean";
+import { Checkbox } from "../ui/checkbox-clean";
 import {
   Dialog,
   DialogClose,
@@ -51,7 +51,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "../ui/dialog";
-import { Input } from "../ui/input";
+import { Input as DeskInput } from "../ui/input";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { ITEM_ROW_CLASSNAME, ITEM_ROW_INNER_CLASSNAME } from "./itemRows";
 import { LinkAccessPicker } from "./LinkAccessPicker";
@@ -182,12 +182,7 @@ function LinkedEnvironmentRow({
         </div>
         {canUnlink ? (
           <div className="flex w-full shrink-0 items-center gap-2 sm:w-auto sm:justify-end">
-            <Button
-              size="xs"
-              variant="destructive-outline"
-              disabled={busy}
-              onClick={() => void forget()}
-            >
+            <Button disabled={busy} onClick={() => void forget()} variant="destructive" size="sm">
               {busy ? gt("Forgetting…") : gt("Forget")}
             </Button>
           </div>
@@ -208,8 +203,7 @@ function LinkEnvironmentAction({ environmentId }: { readonly environmentId: Envi
       trigger={
         <DialogTrigger
           render={
-            <Button size="xs" variant="default">
-              <PlusIcon className="size-3" />
+            <Button size="sm" icon={<PlusIcon className="size-3" />}>
               {gt("Link", { $context: "verb, links an environment" })}
             </Button>
           }
@@ -546,7 +540,7 @@ export function LinkEnvironmentDialog({
                 <span className="block text-xs font-medium text-foreground">
                   <T>Address</T>
                 </span>
-                <Input
+                <DeskInput
                   value={address}
                   onChange={(event) => {
                     setAddress(event.target.value);
@@ -577,7 +571,7 @@ export function LinkEnvironmentDialog({
                 <span className="block text-xs font-medium text-foreground">
                   <T>Pairing code</T>
                 </span>
-                <Input
+                <DeskInput
                   value={pairingCode}
                   onChange={(event) => setPairingCode(event.target.value)}
                   placeholder={
@@ -602,27 +596,19 @@ export function LinkEnvironmentDialog({
             )}
             <LinkAccessPicker value={access} onChange={setAccess} disabled={busy} />
             {machine === null || source === null ? null : backOffer.kind === "offered" ? (
-              <label className="flex cursor-pointer items-start gap-2.5 text-sm has-data-disabled:cursor-default">
-                <Checkbox
-                  checked={alsoLinkBack}
-                  disabled={busy}
-                  onCheckedChange={setAlsoLinkBack}
-                />
-                <span className="min-w-0 space-y-0.5">
-                  <span className="block font-medium text-foreground">
-                    {gt("Also link {target} back to {source}", {
-                      source: source.label,
-                      target: machine.label,
-                    })}
-                  </span>
-                  <span className="block text-xs text-muted-foreground">
-                    {gt("Agents on {target} can then work on {source} too.", {
-                      source: source.label,
-                      target: machine.label,
-                    })}
-                  </span>
-                </span>
-              </label>
+              <Checkbox
+                label={gt("Also link {target} back to {source}", {
+                  source: source.label,
+                  target: machine.label,
+                })}
+                description={gt("Agents on {target} can then work on {source} too.", {
+                  source: source.label,
+                  target: machine.label,
+                })}
+                checked={alsoLinkBack}
+                disabled={busy}
+                onChange={(event) => setAlsoLinkBack(event.target.checked)}
+              />
             ) : backOffer.kind === "blocked" ? (
               <p className="text-xs text-muted-foreground">
                 {linkBackBlockLabel(
@@ -635,10 +621,13 @@ export function LinkEnvironmentDialog({
           </form>
         </DialogPanel>
         <DialogFooter variant="bare">
-          <DialogClose disabled={busy} render={<Button variant="outline" type="button" />}>
+          <DialogClose
+            disabled={busy}
+            render={<Button type="button" variant="secondary" size="lg" />}
+          >
             <T>Cancel</T>
           </DialogClose>
-          <Button form={formId} type="submit" disabled={busy || !ready}>
+          <Button form={formId} type="submit" disabled={busy || !ready} size="lg">
             {busy ? gt("Linking…") : gt("Link", { $context: "verb, links an environment" })}
           </Button>
         </DialogFooter>

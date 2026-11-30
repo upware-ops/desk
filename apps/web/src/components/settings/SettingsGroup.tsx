@@ -17,8 +17,9 @@ export function SettingsGroup({
       {...props}
       className={cn(
         "relative overflow-visible text-foreground",
+        // card-clean's look; the item itself pads 16px, so it can't hold these full-bleed rows.
         variant === "grouped"
-          ? "rounded-xl border border-border/60 bg-card/40 shadow-xs/5"
+          ? "rounded-xl border border-border bg-card shadow-xs/5"
           : "space-y-1",
         variant === "grouped" &&
           divided &&

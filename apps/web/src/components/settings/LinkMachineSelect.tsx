@@ -8,7 +8,7 @@ import { useId } from "react";
 
 import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
 import { Alert, AlertDescription, AlertTitle } from "../ui/alert";
-import { Badge } from "../ui/badge";
+import { Badge } from "../ui/badge-clean";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
 
 const DESK_CONNECT_NAME = "Desk Connect";
@@ -39,17 +39,13 @@ export function LinkMachineBadge({ machine }: { readonly machine: LinkableMachin
   const gt = useGT();
   if (machine.linked) {
     return (
-      <Badge variant="success" size="sm">
+      <Badge tone="success">
         <T>Linked</T>
       </Badge>
     );
   }
   if (machine.connected) return null;
-  return (
-    <Badge variant="outline" size="sm">
-      {machine.connectOnly ? DESK_CONNECT_NAME : gt("Not connected")}
-    </Badge>
-  );
+  return <Badge>{machine.connectOnly ? DESK_CONNECT_NAME : gt("Not connected")}</Badge>;
 }
 
 function MachineName({ machine }: { readonly machine: LinkableMachine }) {

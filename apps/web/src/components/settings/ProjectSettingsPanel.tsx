@@ -36,10 +36,10 @@ import { refreshProjectFaviconUrl } from "../../state/assets";
 import { projectEnvironment } from "../../state/projects";
 import { ProjectFavicon } from "../ProjectFavicon";
 import { Alert, AlertDescription } from "../ui/alert";
-import { Button } from "../ui/button";
-import { Input } from "../ui/input";
-import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
-import { Switch } from "../ui/switch";
+import { Button } from "../ui/button-clean";
+import { TextField } from "../ui/text-field-clean";
+import { Select } from "../ui/select-clean";
+import { Switch } from "../ui/switch-clean";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import {
   SettingResetButton,
@@ -93,8 +93,25 @@ function CheckoutGroupingSelect({ member }: { member: SidebarProjectGroupMember 
   );
   return (
     <Select
+      size="sm"
+      aria-label={gt("Grouping rule for {path} on {environment}", {
+        path: member.workspaceRoot,
+        environment: member.environmentLabel
+          ? `${member.environmentLabel} (${member.environmentId})`
+          : member.environmentId,
+      })}
       value={selection}
-      onValueChange={(value) => {
+      options={[
+        {
+          value: "inherit",
+          label: gt("Default ({mode})", { mode: m(PROJECT_GROUPING_MODE_LABELS[globalMode]) }),
+          description: gt("Use global default"),
+        },
+        { value: "repository", label: m(PROJECT_GROUPING_MODE_LABELS.repository) },
+        { value: "repository_path", label: m(PROJECT_GROUPING_MODE_LABELS.repository_path) },
+        { value: "separate", label: m(PROJECT_GROUPING_MODE_LABELS.separate) },
+      ]}
+      onChange={(value) => {
         if (!isGroupingSelection(value)) return;
         persistClientSettingsUpdate((current) => ({
           ...current,
@@ -117,37 +134,7 @@ function CheckoutGroupingSelect({ member }: { member: SidebarProjectGroupMember 
           );
         });
       }}
-    >
-      <SelectTrigger
-        size="sm"
-        aria-label={gt("Grouping rule for {path} on {environment}", {
-          path: member.workspaceRoot,
-          environment: member.environmentLabel
-            ? `${member.environmentLabel} (${member.environmentId})`
-            : member.environmentId,
-        })}
-      >
-        <SelectValue>
-          {selection === "inherit"
-            ? gt("Default ({mode})", { mode: m(PROJECT_GROUPING_MODE_LABELS[globalMode]) })
-            : m(PROJECT_GROUPING_MODE_LABELS[selection])}
-        </SelectValue>
-      </SelectTrigger>
-      <SelectPopup align="end" alignItemWithTrigger={false}>
-        <SelectItem hideIndicator value="inherit">
-          <T>Use global default</T>
-        </SelectItem>
-        <SelectItem hideIndicator value="repository">
-          {m(PROJECT_GROUPING_MODE_LABELS.repository)}
-        </SelectItem>
-        <SelectItem hideIndicator value="repository_path">
-          {m(PROJECT_GROUPING_MODE_LABELS.repository_path)}
-        </SelectItem>
-        <SelectItem hideIndicator value="separate">
-          {m(PROJECT_GROUPING_MODE_LABELS.separate)}
-        </SelectItem>
-      </SelectPopup>
-    </Select>
+    />
   );
 }
 
@@ -448,11 +435,10 @@ function ProjectDetail({
       </div>
       {hasMultipleCheckouts ? (
         <Button
-          size="sm"
-          variant="outline"
           disabled={!editableIds.has(member.environmentId)}
           onClick={() => void removeMembers([member])}
           aria-label={gt("Remove checkout {path}", { path: member.workspaceRoot })}
+          variant="secondary"
         >
           {gt("Remove", { $context: "verb, removes a checkout" })}
         </Button>
@@ -574,10 +560,8 @@ function ProjectDetail({
               ) : null
             }
             control={
-              <Input
+              <TextField
                 key={`${group.projectKey}:${group.displayName}`}
-                size="sm"
-                className="w-full sm:w-64"
                 aria-label={gt("Project name")}
                 disabled={!canEditGroup}
                 defaultValue={group.displayName}
@@ -593,6 +577,8 @@ function ProjectDetail({
                   if (event.nativeEvent.isComposing || event.keyCode === 229) return;
                   if (event.key === "Enter") event.currentTarget.blur();
                 }}
+                size="sm"
+                className="w-full sm:w-64"
               />
             }
           />
@@ -620,22 +606,20 @@ function ProjectDetail({
               <div className="flex items-center gap-2">
                 <ProjectFavicon project={group} className="size-6" />
                 <Button
-                  size="sm"
-                  variant="outline"
                   type="button"
                   aria-label={gt("Choose a project icon")}
                   disabled={isSavingFavicon || !canEditGroup}
                   onClick={() => setIconPickerOpen(true)}
+                  variant="secondary"
                 >
                   <T>Choose icon</T>
                 </Button>
                 <Button
-                  size="sm"
-                  variant="outline"
                   type="button"
                   aria-label={gt("Choose a project icon file")}
                   disabled={isSavingFavicon || !canEditGroup}
                   onClick={() => setFaviconPickerOpen(true)}
+                  variant="secondary"
                 >
                   <T>Choose file</T>
                 </Button>
@@ -651,7 +635,7 @@ function ProjectDetail({
                   <Switch
                     checked={group.pinned}
                     disabled={isOrganizing}
-                    onCheckedChange={(checked) =>
+                    onChange={({ target: { checked } }) =>
                       void organize(
                         { pinned: Boolean(checked) },
                         checked ? gt("Failed to pin project") : gt("Failed to unpin project"),
@@ -670,8 +654,6 @@ function ProjectDetail({
                 }
                 control={
                   <Button
-                    size="sm"
-                    variant="outline"
                     disabled={isOrganizing}
                     onClick={() =>
                       void organize(
@@ -681,6 +663,7 @@ function ProjectDetail({
                           : gt("Failed to archive project"),
                       )
                     }
+                    variant="secondary"
                   >
                     {group.archived
                       ? gt("Unarchive")
@@ -719,12 +702,11 @@ function ProjectDetail({
             }
             control={
               <Button
-                size="sm"
-                variant="destructive-outline"
                 disabled={!canEditGroup}
                 onClick={() => void removeMembers(group.memberProjects)}
+                variant="destructive"
+                icon={<Trash2Icon />}
               >
-                <Trash2Icon />
                 {hasOtherMembers
                   ? gt("Remove checkout")
                   : group.memberProjects.length > 1

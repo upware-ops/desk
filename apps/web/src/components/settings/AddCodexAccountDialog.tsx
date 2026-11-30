@@ -15,9 +15,9 @@ import { useEnvironmentSettings } from "../../hooks/useSettings";
 import { randomUUID } from "../../lib/utils";
 import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { Dialog } from "../ui/dialog";
-import { Input } from "../ui/input";
+import { TextField } from "../ui/text-field-clean";
 import { WizardFooter, WizardHeader, WizardPanel, WizardPopup } from "../ui/wizard";
 import { MultipleAccountsNote } from "./MultipleAccountsNote";
 import { SettingsRow } from "./settingsLayout";
@@ -122,7 +122,7 @@ export function AddCodexAccountDialog({
                 title={gt("Account name")}
                 description={gt("Shown in the provider list and model picker.")}
                 control={
-                  <Input
+                  <TextField
                     aria-label={gt("Account name")}
                     value={name}
                     disabled={pending}
@@ -137,18 +137,19 @@ export function AddCodexAccountDialog({
         </WizardPanel>
         <WizardFooter>
           {instanceId ? (
-            <Button variant="outline" onClick={onClose}>
+            <Button onClick={onClose} variant="secondary" size="lg">
               <T>Finish later</T>
             </Button>
           ) : (
             <>
-              <Button variant="outline" disabled={pending} onClick={onClose}>
+              <Button disabled={pending} onClick={onClose} variant="secondary" size="lg">
                 <T>Cancel</T>
               </Button>
               <Button
                 type="submit"
                 form="add-codex-account"
                 disabled={pending || !name.trim() || !canManageProviders}
+                size="lg"
               >
                 {pending ? gt("Adding account…") : gt("Continue")}
               </Button>

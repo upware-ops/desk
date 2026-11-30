@@ -16,7 +16,8 @@ import { XIcon } from "lucide-react";
 
 import { deviceEasAccountCheck, deviceEnvironment } from "../../state/device";
 import { useAtomCommand } from "../../state/use-atom-command";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
+import { IconButton } from "../ui/icon-button-clean";
 import {
   Dialog,
   DialogDescription,
@@ -26,8 +27,8 @@ import {
   DialogPopup,
   DialogTitle,
 } from "../ui/dialog";
-import { Input } from "../ui/input";
-import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
+import { TextField } from "../ui/text-field-clean";
+import { Select } from "../ui/select-clean";
 import { Spinner } from "../ui/spinner";
 import { parseEasDeviceHostDraft } from "./easDeviceHostsSettings.logic";
 import { SecretSourceInput, useSecretSources } from "./SecretSourceInput";
@@ -149,20 +150,18 @@ export function EasDeviceHostEditor(props: {
     label: string,
     max: number,
   ) => (
-    <label className="block space-y-1.5">
-      <span>{label}</span>
-      <Input
-        type="number"
-        min={1}
-        max={max}
-        value={Number.isNaN(draft[field]) ? "" : draft[field]}
-        disabled={props.busy}
-        onChange={(event) => {
-          const value = event.target.valueAsNumber;
-          setDraft((current) => ({ ...current, [field]: value }));
-        }}
-      />
-    </label>
+    <TextField
+      type="number"
+      min={1}
+      max={max}
+      value={Number.isNaN(draft[field]) ? "" : draft[field]}
+      disabled={props.busy}
+      onChange={(event) => {
+        const value = event.target.valueAsNumber;
+        setDraft((current) => ({ ...current, [field]: value }));
+      }}
+      label={<>{label}</>}
+    />
   );
 
   return (
@@ -190,21 +189,21 @@ export function EasDeviceHostEditor(props: {
             </DialogDescription>
           </DialogHeader>
           <DialogPanel>
-            <label className="block space-y-1.5 text-sm">
-              <span>
-                <T>Name</T>
-              </span>
-              <Input
-                autoFocus
-                required
-                value={draft.label}
-                disabled={props.busy}
-                onChange={(event) => {
-                  const label = event.target.value;
-                  setDraft((current) => ({ ...current, label }));
-                }}
-              />
-            </label>
+            <TextField
+              autoFocus
+              required
+              value={draft.label}
+              disabled={props.busy}
+              onChange={(event) => {
+                const label = event.target.value;
+                setDraft((current) => ({ ...current, label }));
+              }}
+              label={
+                <>
+                  <T>Name</T>
+                </>
+              }
+            />
             <div className="space-y-1.5 text-sm">
               <label htmlFor={tokenId} className="block">
                 <T>Expo access token</T>
@@ -250,20 +249,17 @@ export function EasDeviceHostEditor(props: {
                   }}
                 />
                 {token.kind !== "cleared" ? (
-                  <Button
+                  <IconButton
                     type="button"
-                    size="icon-sm"
-                    variant="ghost-destructive"
-                    aria-label={gt("Clear access token")}
                     onClick={() => {
                       setToken({ kind: "cleared" });
                       setTokenValid(true);
                       setTokenInputKey((key) => key + 1);
                       resetAccount();
                     }}
-                  >
-                    <XIcon className="size-3.5" />
-                  </Button>
+                    label={gt("Clear access token")}
+                    icon={<XIcon className="size-3.5" />}
+                  />
                 ) : null}
               </div>
             </div>
@@ -281,10 +277,9 @@ export function EasDeviceHostEditor(props: {
               </p>
               <Button
                 type="button"
-                size="sm"
-                variant="outline"
                 disabled={props.busy || !tokenValid || account.status === "checking"}
                 onClick={() => void checkAccount()}
+                variant="secondary"
               >
                 {account.status === "checking" ? <Spinner size="xs" /> : null} <T>Check account</T>
               </Button>
@@ -294,39 +289,24 @@ export function EasDeviceHostEditor(props: {
                 <T>Expo project</T>
               </span>
               <Select
+                size="sm"
+                aria-label={gt("Expo project")}
                 value={draft.appId ?? FROM_THREAD_PROJECT}
                 disabled={props.busy}
-                onValueChange={(value) => {
-                  if (typeof value !== "string") return;
+                options={[
+                  { value: FROM_THREAD_PROJECT, label: gt("From the thread's project") },
+                  ...(draft.appId && !apps.some((app) => app.id === draft.appId)
+                    ? [{ value: draft.appId, label: draft.appId }]
+                    : []),
+                  ...apps.map((app) => ({ value: app.id, label: app.fullName })),
+                ]}
+                onChange={(value) => {
                   setDraft((current) => {
                     const { appId: _, ...rest } = current;
                     return value === FROM_THREAD_PROJECT ? rest : { ...rest, appId: value };
                   });
                 }}
-              >
-                <SelectTrigger size="sm" aria-label={gt("Expo project")}>
-                  <SelectValue>
-                    {(value: string) =>
-                      value === FROM_THREAD_PROJECT
-                        ? gt("From the thread's project")
-                        : (apps.find((app) => app.id === value)?.fullName ?? value)
-                    }
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectPopup>
-                  <SelectItem value={FROM_THREAD_PROJECT}>
-                    <T>From the thread's project</T>
-                  </SelectItem>
-                  {draft.appId && !apps.some((app) => app.id === draft.appId) ? (
-                    <SelectItem value={draft.appId}>{draft.appId}</SelectItem>
-                  ) : null}
-                  {apps.map((app) => (
-                    <SelectItem key={app.id} value={app.id}>
-                      {app.fullName}
-                    </SelectItem>
-                  ))}
-                </SelectPopup>
-              </Select>
+              />
               <p className="text-xs text-muted-foreground">
                 <T>
                   Sessions bill the project's Expo account. "From the thread's project" reads
@@ -359,10 +339,16 @@ export function EasDeviceHostEditor(props: {
             )}
           </DialogPanel>
           <DialogFooter>
-            <Button type="button" variant="ghost" disabled={props.busy} onClick={props.onClose}>
+            <Button
+              type="button"
+              disabled={props.busy}
+              onClick={props.onClose}
+              variant="ghost"
+              size="lg"
+            >
               <T>Cancel</T>
             </Button>
-            <Button type="submit" disabled={props.busy || !valid}>
+            <Button type="submit" disabled={props.busy || !valid} size="lg">
               {props.busy ? <Spinner size="xs" /> : null} <T>Save host</T>
             </Button>
           </DialogFooter>

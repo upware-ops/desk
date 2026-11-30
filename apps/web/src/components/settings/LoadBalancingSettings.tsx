@@ -8,8 +8,8 @@ import {
 } from "~/hooks/useSettings";
 import type { MessageResolver } from "~/i18n/messages";
 import type { EnvironmentPresentation } from "~/state/environments";
-import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
-import { Switch } from "../ui/switch";
+import { Select } from "../ui/select-clean";
+import { Switch } from "../ui/switch-clean";
 import { EnvironmentRow, EnvironmentTransportLabel } from "./EnvironmentRow";
 import { FoldedSettingsSection } from "./FoldedSettingsSection";
 import { useSearchableSetting } from "./settingsSearch";
@@ -81,7 +81,9 @@ export function LoadBalancingSettings({
           aria-label={gt("Automatically balance load")}
           checked={settings.loadBalancingEnabled}
           disabled={!settingsHydrated}
-          onCheckedChange={(loadBalancingEnabled) => updateClientSettings({ loadBalancingEnabled })}
+          onChange={({ target: { checked: loadBalancingEnabled } }) =>
+            updateClientSettings({ loadBalancingEnabled })
+          }
         />
       }
     >
@@ -99,13 +101,17 @@ export function LoadBalancingSettings({
           subtitle={<EnvironmentTransportLabel environment={environment} />}
         >
           <Select
-            items={items}
-            value={loadPreferenceForWeight(
-              settings.loadBalancingWeights[environment.environmentId],
+            size="sm"
+            className="w-32"
+            aria-label={gt("{environment} load preference", { environment: environment.label })}
+            options={items.map(({ value, label }) => ({ value: String(value), label }))}
+            value={String(
+              loadPreferenceForWeight(settings.loadBalancingWeights[environment.environmentId]),
             )}
             disabled={!settingsHydrated || !settings.loadBalancingEnabled}
-            onValueChange={(value) => {
-              if (value === null) return;
+            onChange={(chosen) => {
+              const value = items.find((item) => String(item.value) === chosen)?.value;
+              if (value === undefined) return;
               updateClientSettings({
                 loadBalancingWeights: {
                   ...settings.loadBalancingWeights,
@@ -113,22 +119,7 @@ export function LoadBalancingSettings({
                 },
               });
             }}
-          >
-            <SelectTrigger
-              size="xs"
-              className="w-32"
-              aria-label={gt("{environment} load preference", { environment: environment.label })}
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectPopup align="end" alignItemWithTrigger={false}>
-              {items.map(({ value, label }) => (
-                <SelectItem key={value} value={value}>
-                  {label}
-                </SelectItem>
-              ))}
-            </SelectPopup>
-          </Select>
+          />
         </EnvironmentRow>
       ))}
     </FoldedSettingsSection>

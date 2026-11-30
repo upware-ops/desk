@@ -33,10 +33,10 @@ import { cn } from "../../lib/utils";
 import { normalizeProviderAccentColor } from "../../providerInstances";
 import { managedInstanceLocks, useManagedPolicy } from "../../state/managedPolicy";
 import { readEnvironmentScope, useEnvironmentScope } from "../../state/session";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { ChatGptConnectionButton } from "./ChatGptConnectionButton";
 import { Dialog } from "../ui/dialog";
-import { Badge } from "../ui/badge";
+import { Badge } from "../ui/badge-clean";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "../ui/collapsible";
 import { Input } from "../ui/input";
 import { RadioGroup } from "../ui/radio-group";
@@ -134,11 +134,7 @@ function ProviderOptionGrid({
           >
             <CheckIcon className="size-3.5 shrink-0" />
           </RadioPrimitive.Indicator>
-          {option.badgeLabel ? (
-            <Badge variant="warning" size="sm">
-              {option.badgeLabel}
-            </Badge>
-          ) : null}
+          {option.badgeLabel ? <Badge tone="warning">{option.badgeLabel}</Badge> : null}
         </RadioPrimitive.Root>
       ))}
     </RadioGroup>
@@ -511,7 +507,7 @@ export function AddProviderInstanceDialog({
               {wizardStep === 0 && (moreDriverOptions.length > 0 || acpRegistryAllowed) ? (
                 <Collapsible open={showMoreProviders} onOpenChange={setShowMoreProviders}>
                   <div className="flex pt-2">
-                    <CollapsibleTrigger render={<Button variant="ghost-muted" size="xs" />}>
+                    <CollapsibleTrigger render={<Button variant="ghost" size="sm" />}>
                       {showMoreProviders ? gt("Show less") : gt("Show more")}
                       <ChevronDownIcon
                         aria-hidden
@@ -560,8 +556,8 @@ export function AddProviderInstanceDialog({
                                 setIsManualAcpConfiguration(false);
                                 setHasAttemptedSubmit(false);
                               }}
-                              size="xs"
                               variant="ghost"
+                              size="sm"
                             >
                               <T>Search registry</T>
                             </Button>
@@ -758,8 +754,7 @@ export function AddProviderInstanceDialog({
 
             <WizardFooter>
               <Button
-                variant={wizardStep === 0 ? "ghost-muted" : "outline"}
-                size="sm"
+                variant={wizardStep === 0 ? "ghost" : "secondary"}
                 disabled={isSaving || isPreparingRegistryAgent}
                 onClick={() => {
                   if (wizardStep === 0) {
@@ -773,7 +768,7 @@ export function AddProviderInstanceDialog({
               </Button>
               {wizardStep === 0 && driver === "codex" ? (
                 <>
-                  <Button variant="outline" size="sm" onClick={() => navigateToStep(1)}>
+                  <Button onClick={() => navigateToStep(1)} variant="secondary">
                     <T>Configure manually</T>
                   </Button>
                   {driverLocks?.configKeys.has("setupMode") ? null : (
@@ -785,7 +780,6 @@ export function AddProviderInstanceDialog({
                 </>
               ) : wizardStep < (isAcpRegistry ? 1 : 2) ? (
                 <Button
-                  size="sm"
                   disabled={isPreparingRegistryAgent}
                   onClick={() => navigateToStep(wizardStep + 1)}
                 >
@@ -793,7 +787,6 @@ export function AddProviderInstanceDialog({
                 </Button>
               ) : (
                 <Button
-                  size="sm"
                   disabled={isSaving || !canManageProviders}
                   onClick={() => void handleSave()}
                 >

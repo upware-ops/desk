@@ -14,9 +14,11 @@ import type { MessageResolver } from "../../i18n/messages";
 import { cn } from "../../lib/utils";
 import { sortModelsForProviderInstance } from "../../modelOrdering";
 import { MAX_CUSTOM_MODEL_LENGTH } from "../../modelSelection";
-import { Button } from "../ui/button";
-import { Input } from "../ui/input";
-import { Switch } from "../ui/switch";
+import { IconButton } from "../ui/icon-button-clean";
+import { Button } from "../ui/button-clean";
+import { Input as DeskInput } from "../ui/input";
+import { TextField } from "../ui/text-field-clean";
+import { Switch } from "../ui/switch-clean";
 import { CustomModelEditor } from "./CustomModelEditor";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
@@ -352,7 +354,7 @@ export function ProviderModelsSection({
     <div className="lg:flex lg:h-full lg:min-h-0 lg:flex-col">
       <div className="flex flex-wrap items-center justify-between gap-2">
         {showFilter ? (
-          <Input
+          <TextField
             value={filter}
             onChange={(event) => setFilter(event.target.value)}
             onKeyDown={(event) => {
@@ -363,18 +365,16 @@ export function ProviderModelsSection({
               setFilter("");
             }}
             placeholder={gt("Filter models")}
-            size="sm"
-            className="w-56 max-w-full"
             spellCheck={false}
             aria-label={gt("Filter models")}
+            size="sm"
+            className="w-56 max-w-full"
           />
         ) : null}
         <div className="flex items-center gap-2">
           {builtInModels.length > 0 ? (
             <Button
               type="button"
-              size="xs"
-              variant="ghost-muted"
               onClick={() => {
                 setHeldPlacements(new Map());
                 onHiddenModelsChange(
@@ -382,6 +382,8 @@ export function ProviderModelsSection({
                   builtInModels.map((model) => model.slug),
                 );
               }}
+              variant="ghost"
+              size="sm"
             >
               {allBuiltInModelsHidden ? gt("Enable all") : gt("Disable all")}
             </Button>
@@ -401,17 +403,18 @@ export function ProviderModelsSection({
           </span>
         </div>
         {driverKind !== "antigravity" && !isAdding ? (
-          <Button
-            type="button"
-            size="xs"
-            variant="ghost-muted"
-            // The ghost padding would inset the label from the column edge the toggles align to.
-            className="-me-2 ml-auto"
-            onClick={() => setIsAdding(true)}
-          >
-            <PlusIcon className="size-3" />
-            <T>Add custom model</T>
-          </Button>
+          // The ghost padding would inset the label from the column edge the toggles align to.
+          <span className="-me-2 ml-auto">
+            <Button
+              type="button"
+              onClick={() => setIsAdding(true)}
+              variant="ghost"
+              size="sm"
+              icon={<PlusIcon className="size-3" />}
+            >
+              <T>Add custom model</T>
+            </Button>
+          </span>
         ) : null}
       </div>
       <div
@@ -467,7 +470,7 @@ export function ProviderModelsSection({
 
       {driverKind === "antigravity" || !canManageCustomModels ? null : isAdding ? (
         <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-          <Input
+          <DeskInput
             id={`provider-instance-${instanceId}-custom-model`}
             size="sm"
             autoFocus
@@ -493,10 +496,10 @@ export function ProviderModelsSection({
             spellCheck={false}
           />
           <div className="flex shrink-0 gap-2">
-            <Button size="sm" variant="outline" disabled={isSaving} onClick={handleAdd}>
+            <Button disabled={isSaving} onClick={handleAdd} variant="secondary">
               {gt("Add", { $context: "verb, adds a custom model" })}
             </Button>
-            <Button size="sm" variant="ghost" onClick={cancelAdd}>
+            <Button onClick={cancelAdd} variant="ghost">
               <T>Cancel</T>
             </Button>
           </div>
@@ -561,22 +564,21 @@ const ProviderModelRow = memo(function ProviderModelRow({
     >
       <SharedTooltipTrigger
         render={
-          <Button
-            size="icon-micro"
-            variant="ghost-muted"
+          <IconButton
             disabled={!canWritePreferences}
             onClick={() => onToggleFavorite(model.slug)}
-            aria-label={
+            size="sm"
+            label={
               isFavorite
                 ? gt("Remove {name} from favorites", { name: model.name })
                 : gt("Add {name} to favorites", { name: model.name })
             }
+            icon={<StarIcon className={cn("size-3", isFavorite && "fill-current text-warning")} />}
+            title=""
           />
         }
         label={isFavorite ? gt("Remove from favorites") : gt("Add to favorites")}
-      >
-        <StarIcon className={cn("size-3", isFavorite && "fill-current text-warning")} />
-      </SharedTooltipTrigger>
+      />
       <span className="flex min-w-0 items-baseline gap-2">
         <SharedTooltipTrigger
           render={
@@ -615,12 +617,13 @@ const ProviderModelRow = memo(function ProviderModelRow({
           <>
             <SharedTooltipTrigger
               render={
-                <Button
-                  size="icon-micro"
-                  variant="ghost-muted"
+                <IconButton
                   disabled={!canWritePreferences || !canMoveUp}
                   onClick={() => onMove(model.slug, -1)}
-                  aria-label={gt("Move {name} up", { name: model.name })}
+                  size="sm"
+                  label={gt("Move {name} up", { name: model.name })}
+                  icon={<ArrowUpIcon className="size-3" />}
+                  title=""
                 />
               }
               label={
@@ -628,17 +631,16 @@ const ProviderModelRow = memo(function ProviderModelRow({
                   <T>Move up</T>
                 </>
               }
-            >
-              <ArrowUpIcon className="size-3" />
-            </SharedTooltipTrigger>
+            />
             <SharedTooltipTrigger
               render={
-                <Button
-                  size="icon-micro"
-                  variant="ghost-muted"
+                <IconButton
                   disabled={!canWritePreferences || !canMoveDown}
                   onClick={() => onMove(model.slug, 1)}
-                  aria-label={gt("Move {name} down", { name: model.name })}
+                  size="sm"
+                  label={gt("Move {name} down", { name: model.name })}
+                  icon={<ArrowDownIcon className="size-3" />}
+                  title=""
                 />
               }
               label={
@@ -646,21 +648,20 @@ const ProviderModelRow = memo(function ProviderModelRow({
                   <T>Move down</T>
                 </>
               }
-            >
-              <ArrowDownIcon className="size-3" />
-            </SharedTooltipTrigger>
+            />
           </>
         ) : null}
         {model.isCustom ? (
           <>
             <SharedTooltipTrigger
               render={
-                <Button
-                  size="icon-micro"
-                  variant="ghost-muted"
+                <IconButton
                   disabled={!canManageCustomModels}
-                  aria-label={gt("Edit {name}", { name: model.slug })}
                   onClick={() => onToggleEdit(model.slug)}
+                  size="sm"
+                  label={gt("Edit {name}", { name: model.slug })}
+                  icon={<PencilIcon className="size-3" />}
+                  title=""
                 />
               }
               label={
@@ -668,17 +669,16 @@ const ProviderModelRow = memo(function ProviderModelRow({
                   <T>Edit name and options</T>
                 </>
               }
-            >
-              <PencilIcon className="size-3" />
-            </SharedTooltipTrigger>
+            />
             <SharedTooltipTrigger
               render={
-                <Button
-                  size="icon-micro"
-                  variant="ghost-muted"
+                <IconButton
                   disabled={!canManageCustomModels}
-                  aria-label={gt("Remove {name}", { name: model.slug })}
                   onClick={() => onRemove(model.slug)}
+                  size="sm"
+                  label={gt("Remove {name}", { name: model.slug })}
+                  icon={<XIcon className="size-3" />}
+                  title=""
                 />
               }
               label={
@@ -686,9 +686,7 @@ const ProviderModelRow = memo(function ProviderModelRow({
                   <T>Remove custom model</T>
                 </>
               }
-            >
-              <XIcon className="size-3" />
-            </SharedTooltipTrigger>
+            />
           </>
         ) : null}
       </span>
@@ -701,7 +699,7 @@ const ProviderModelRow = memo(function ProviderModelRow({
           size="sm"
           checked={!isHidden}
           disabled={!canWritePreferences || model.isCustom}
-          onCheckedChange={(checked) => onSetHidden(model.slug, !checked)}
+          onChange={({ target: { checked } }) => onSetHidden(model.slug, !checked)}
           aria-label={gt("Show {name} in the model picker", { name: model.name })}
         />
       </SharedTooltipTrigger>

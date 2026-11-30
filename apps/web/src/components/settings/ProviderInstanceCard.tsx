@@ -42,12 +42,14 @@ import { cn } from "../../lib/utils";
 import { useCopyToClipboard } from "../../hooks/useCopyToClipboard";
 import { useStableCallback } from "../../hooks/useStableCallback";
 import { normalizeProviderAccentColor } from "../../providerInstances";
-import { Badge } from "../ui/badge";
-import { Button } from "../ui/button";
+import { Badge } from "../ui/badge-clean";
+import { Button as DeskButton } from "../ui/button";
+import { Button } from "../ui/button-clean";
+import { IconButton } from "../ui/icon-button-clean";
 import { DraftInput } from "../ui/draft-input";
 import { SecretSourceInput, type SecretSource } from "./SecretSourceInput";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
-import { Switch } from "../ui/switch";
+import { Switch } from "../ui/switch-clean";
 import { ManagedControl, ManagedNotice } from "../ManagedPolicy";
 import { managedInstanceLocks, useManagedPolicy } from "../../state/managedPolicy";
 import { disallowedProviderMessage, isManagedDriverAllowed } from "@desk/contracts";
@@ -332,15 +334,12 @@ function ProviderEnvironmentFieldRow(props: {
             />
           )}
           {props.variable ? (
-            <Button
+            <IconButton
               type="button"
-              size="icon-sm"
-              variant="ghost-destructive"
               onClick={() => props.onRemove(props.field)}
-              aria-label={gt("Clear {field}", { field: props.field.label })}
-            >
-              <XIcon className="size-3.5" />
-            </Button>
+              label={gt("Clear {field}", { field: props.field.label })}
+              icon={<XIcon className="size-3.5" />}
+            />
           ) : null}
         </div>
       }
@@ -452,8 +451,12 @@ export function ProviderEnvironmentSection(props: {
       title={gt("Variables")}
       description={gt("API keys, base URLs, and other per-instance CLI settings.")}
       control={
-        <Button type="button" size="sm" variant="outline" onClick={addVariable}>
-          <PlusIcon className="size-3" />
+        <Button
+          type="button"
+          onClick={addVariable}
+          variant="secondary"
+          icon={<PlusIcon className="size-3" />}
+        >
           <T>Add variable</T>
         </Button>
       }
@@ -485,23 +488,21 @@ export function ProviderEnvironmentSection(props: {
               />
             );
             const removeButton = (
-              <Button
+              <IconButton
                 type="button"
-                size="icon-micro"
-                variant="ghost-destructive"
                 onClick={() => removeVariable(variable.id)}
-                aria-label={gt("Remove environment variable {name}", {
+                size="sm"
+                label={gt("Remove environment variable {name}", {
                   name: variable.name || index + 1,
                 })}
-              >
-                <XIcon className="size-3" />
-              </Button>
+                icon={<XIcon className="size-3" />}
+              />
             );
             const sensitiveToggle =
               typeof variable.value === "string" ? (
                 <SharedTooltipTrigger
                   render={
-                    <Button
+                    <DeskButton
                       type="button"
                       size="icon-micro"
                       variant="ghost-muted"
@@ -525,7 +526,7 @@ export function ProviderEnvironmentSection(props: {
                       ) : (
                         <LockOpenIcon className="size-3" />
                       )}
-                    </Button>
+                    </DeskButton>
                   }
                   label={variable.sensitive ? gt("Sensitive, stored separately") : gt("Plain text")}
                 />
@@ -630,7 +631,7 @@ function ProjectOverrideInheritance({
         render={
           <PopoverTrigger
             render={
-              <Button
+              <DeskButton
                 size="icon-micro"
                 variant="ghost-muted"
                 aria-label={gt("Overridden for this project. Show where this value comes from")}
@@ -1049,7 +1050,7 @@ export function ProviderInstanceCard({
         render={
           <PopoverTrigger
             render={
-              <Button
+              <DeskButton
                 type="button"
                 size={mode === "list" ? "icon-micro" : "icon-xs"}
                 variant="ghost-muted"
@@ -1068,7 +1069,7 @@ export function ProviderInstanceCard({
                     )}
                   />
                 )}
-              </Button>
+              </DeskButton>
             }
           />
         }
@@ -1092,11 +1093,11 @@ export function ProviderInstanceCard({
           {onRunVersionAction ? (
             <Button
               type="button"
-              size="xs"
-              variant="outline"
               className="w-full"
               disabled={isUpdating}
               onClick={onRunVersionAction}
+              variant="secondary"
+              size="sm"
             >
               {isUpdating ? <Spinner /> : <DownloadIcon />}
               {isUpdating
@@ -1133,16 +1134,15 @@ export function ProviderInstanceCard({
               </code>
               <SharedTooltipTrigger
                 render={
-                  <Button
+                  <IconButton
                     type="button"
-                    size="icon-xs"
-                    variant="ghost-muted"
                     className="shrink-0"
                     onClick={() => copyToClipboard(updateCommand, { providerName: displayName })}
-                    aria-label={gt("Copy update command")}
-                  >
-                    <CopyIcon className="size-3" />
-                  </Button>
+                    size="sm"
+                    label={gt("Copy update command")}
+                    icon={<CopyIcon className="size-3" />}
+                    title=""
+                  />
                 }
                 label={
                   <>
@@ -1233,7 +1233,7 @@ export function ProviderInstanceCard({
             <Switch
               checked={enabled}
               disabled={readOnly || (projectOverride !== undefined && !canWriteSettings)}
-              onCheckedChange={(checked) => updateEnabled(Boolean(checked))}
+              onChange={({ target: { checked } }) => updateEnabled(Boolean(checked))}
               aria-label={gt("Enable {provider}", { provider: displayName })}
             />
           </ManagedControl>
@@ -1245,7 +1245,7 @@ export function ProviderInstanceCard({
   const editorHeaderAction = (
     <div className="flex shrink-0 items-center gap-1.5">
       {driverOption?.badgeLabel ? (
-        <Badge variant="warning" size="sm" className="shrink-0">
+        <Badge tone="warning" className="shrink-0">
           {driverOption.badgeLabel}
         </Badge>
       ) : null}
@@ -1259,16 +1259,14 @@ export function ProviderInstanceCard({
       >
         {titleTailNode}
         {onDelete ? (
-          <Button
+          <IconButton
             type="button"
-            size="icon-xs"
-            variant="ghost-destructive"
             disabled={readOnly}
             onClick={onDelete}
-            aria-label={gt("Delete instance {instanceId}", { instanceId })}
-          >
-            <Trash2Icon />
-          </Button>
+            size="sm"
+            label={gt("Delete instance {instanceId}", { instanceId })}
+            icon={<Trash2Icon />}
+          />
         ) : null}
       </span>
     </div>
@@ -1294,7 +1292,7 @@ export function ProviderInstanceCard({
         <div className="grid max-w-xl gap-1.5 pt-1 text-xs">
           <p>{urlAuthAction.message}</p>
           <code className="break-all text-2xs">{urlAuthAction.url}</code>
-          <Button
+          <DeskButton
             render={
               <a
                 href={urlAuthAction.url}
@@ -1310,7 +1308,7 @@ export function ProviderInstanceCard({
           >
             <ExternalLinkIcon />
             <T>Continue authentication</T>
-          </Button>
+          </DeskButton>
         </div>
       ) : null}
     </>

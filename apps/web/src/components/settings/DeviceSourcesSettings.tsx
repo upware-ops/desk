@@ -26,7 +26,8 @@ import { serverEnvironment } from "../../state/server";
 import { readEnvironmentScope } from "../../state/session";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { AndroidIcon, AppleIcon } from "../Icons";
-import { Button, InlineButton } from "../ui/button";
+import { Button as DeskButton, InlineButton } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../ui/menu";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
 import { Spinner } from "../ui/spinner";
@@ -363,13 +364,13 @@ export function DeviceSourcesSettings(props: {
 
   const rowActions = (onEdit: () => void, onRemove: () => void, extra?: ReactNode) => (
     <>
-      <Button size="sm" variant="outline" disabled={disabled} onClick={onEdit}>
+      <Button disabled={disabled} onClick={onEdit} variant="secondary">
         <T>Edit</T>
       </Button>
       <Menu>
         <MenuTrigger
           render={
-            <Button
+            <DeskButton
               size="icon-sm"
               variant="ghost-muted"
               disabled={disabled}
@@ -566,9 +567,7 @@ export function DeviceSourcesSettings(props: {
 
   const addMenu = (
     <Menu>
-      <MenuTrigger
-        render={<Button size="sm" variant="outline" disabled={disabled || editing !== null} />}
-      >
+      <MenuTrigger render={<Button disabled={disabled || editing !== null} variant="secondary" />}>
         <PlusIcon className="size-3.5" /> <T>Add source</T>
         <ChevronDownIcon className="size-3.5" />
       </MenuTrigger>

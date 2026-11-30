@@ -1,7 +1,8 @@
 import { msg, T, useGT, useMessages, Var } from "gt-react";
 
 import { AndroidIcon, AppleIcon } from "../Icons";
-import { Button } from "../ui/button";
+import { Button as DeskButton } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { Popover, PopoverPopup, PopoverTitle, PopoverTrigger } from "../ui/popover";
 import { QRCodeSvg } from "../ui/qr-code";
 import { SettingsRow } from "./settingsLayout";
@@ -34,7 +35,7 @@ export function MobileAppSettingsRow() {
         <div className="flex items-center gap-2">
           {stores.map(({ label, store, url, Icon }) => (
             <Popover key={store}>
-              <PopoverTrigger render={<Button size="sm" variant="outline" />}>
+              <PopoverTrigger render={<Button variant="secondary" />}>
                 <Icon />
                 {m(label)}
               </PopoverTrigger>
@@ -53,7 +54,7 @@ export function MobileAppSettingsRow() {
                       title={gt("{store} link", { store })}
                     />
                   </div>
-                  <Button
+                  <DeskButton
                     size="sm"
                     variant="outline"
                     render={<a href={url} target="_blank" rel="noreferrer noopener" />}
@@ -61,7 +62,7 @@ export function MobileAppSettingsRow() {
                     <T>
                       Open <Var>{store}</Var>
                     </T>
-                  </Button>
+                  </DeskButton>
                 </div>
               </PopoverPopup>
             </Popover>

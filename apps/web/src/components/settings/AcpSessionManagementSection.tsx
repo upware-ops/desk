@@ -25,9 +25,9 @@ import { m } from "../../i18n/messages";
 import { ensureLocalApi } from "../../localApi";
 import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
-import { Button } from "../ui/button";
-import { Input } from "../ui/input";
-import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
+import { Button } from "../ui/button-clean";
+import { Input as DeskInput } from "../ui/input";
+import { Select } from "../ui/select-clean";
 import { toastManager } from "../ui/toast";
 import { SettingsRow } from "./settingsLayout";
 
@@ -426,10 +426,9 @@ function InstanceSessionManagement(
             {canLogout ? (
               <Button
                 type="button"
-                size="sm"
-                variant="outline"
                 disabled={props.readOnly || loggingOut}
                 onClick={() => void logoutProvider()}
+                variant="secondary"
               >
                 {loggingOut ? gt("Logging out") : gt("Log out")}
               </Button>
@@ -437,36 +436,23 @@ function InstanceSessionManagement(
             {canList && props.projects.length > 0 ? (
               <>
                 <Select
+                  aria-label={gt("Project for ACP sessions")}
+                  className="w-40"
+                  size="sm"
                   value={projectId ?? ""}
+                  placeholder=""
                   disabled={!canRead || projectOperationPending}
-                  onValueChange={(value) => {
-                    if (value === null) return;
-                    props.onProjectChange(value as ProjectId);
-                  }}
-                >
-                  <SelectTrigger
-                    aria-label={gt("Project for ACP sessions")}
-                    className="w-40"
-                    size="sm"
-                  >
-                    <SelectValue>
-                      {props.projects.find((project) => project.id === projectId)?.title}
-                    </SelectValue>
-                  </SelectTrigger>
-                  <SelectPopup>
-                    {props.projects.map((project) => (
-                      <SelectItem key={project.id} value={project.id}>
-                        {project.title}
-                      </SelectItem>
-                    ))}
-                  </SelectPopup>
-                </Select>
+                  options={props.projects.map((project) => ({
+                    value: project.id,
+                    label: project.title,
+                  }))}
+                  onChange={(value) => props.onProjectChange(value as ProjectId)}
+                />
                 <Button
                   type="button"
-                  size="sm"
-                  variant="outline"
                   disabled={!canRead || loading || projectId === null}
                   onClick={() => void loadSessions()}
+                  variant="secondary"
                 >
                   {loading
                     ? gt("Loading")
@@ -499,8 +485,6 @@ function InstanceSessionManagement(
                     <div className="flex shrink-0 items-center gap-1">
                       <Button
                         type="button"
-                        size="xs"
-                        variant="ghost-muted"
                         disabled={
                           !canOperate ||
                           !canImport ||
@@ -508,6 +492,8 @@ function InstanceSessionManagement(
                           importingSessionId !== null
                         }
                         onClick={() => void importNativeSession(session)}
+                        variant="ghost"
+                        size="sm"
                       >
                         {!needsImport(session)
                           ? gt("Imported")
@@ -518,14 +504,14 @@ function InstanceSessionManagement(
                       {canDelete ? (
                         <Button
                           type="button"
-                          size="xs"
-                          variant="ghost-muted"
                           disabled={
                             !canOperate ||
                             session.importedThreadId !== null ||
                             deletingSessionId !== null
                           }
                           onClick={() => void deleteNativeSession(session)}
+                          variant="ghost"
+                          size="sm"
                         >
                           {deletingSessionId === session.sessionId
                             ? gt("Deleting")
@@ -541,11 +527,11 @@ function InstanceSessionManagement(
             {nextCursor !== null ? (
               <Button
                 type="button"
-                size="xs"
-                variant="ghost-muted"
                 className="w-fit"
                 disabled={!canRead || loading}
                 onClick={() => void loadSessions(nextCursor)}
+                variant="ghost"
+                size="sm"
               >
                 {loading ? gt("Loading") : gt("Load more")}
               </Button>
@@ -567,12 +553,12 @@ function InstanceSessionManagement(
             </div>
             <Button
               type="button"
-              size="xs"
-              variant="outline"
               disabled={
                 !canRead || loadingProviders || savingProviderId !== null || projectId === null
               }
               onClick={() => void loadProviders()}
+              variant="secondary"
+              size="sm"
             >
               {loadingProviders
                 ? gt("Loading")
@@ -583,31 +569,20 @@ function InstanceSessionManagement(
           </div>
 
           {!canList && props.projects.length > 1 ? (
-            <Select
-              value={projectId ?? ""}
-              disabled={!canRead || projectOperationPending}
-              onValueChange={(value) => {
-                if (value === null) return;
-                props.onProjectChange(value as ProjectId);
-              }}
-            >
-              <SelectTrigger
+            <div className="min-w-48">
+              <Select
                 aria-label={gt("Project for ACP providers")}
-                className="min-w-48"
-                size="xs"
-              >
-                <SelectValue>
-                  {props.projects.find((project) => project.id === projectId)?.title}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectPopup>
-                {props.projects.map((project) => (
-                  <SelectItem key={project.id} value={project.id}>
-                    {project.title}
-                  </SelectItem>
-                ))}
-              </SelectPopup>
-            </Select>
+                size="sm"
+                value={projectId ?? ""}
+                placeholder=""
+                disabled={!canRead || projectOperationPending}
+                options={props.projects.map((project) => ({
+                  value: project.id,
+                  label: project.title,
+                }))}
+                onChange={(value) => props.onProjectChange(value as ProjectId)}
+              />
+            </div>
           ) : null}
 
           {providers.length > 0 ? (
@@ -640,8 +615,6 @@ function InstanceSessionManagement(
                       <div className="flex items-center gap-1">
                         <Button
                           type="button"
-                          size="xs"
-                          variant="outline"
                           disabled={
                             props.readOnly ||
                             savingProviderId !== null ||
@@ -650,6 +623,8 @@ function InstanceSessionManagement(
                             draft.baseUrl.length === 0
                           }
                           onClick={() => void saveProvider(provider)}
+                          variant="secondary"
+                          size="sm"
                         >
                           {savingProviderId === provider.providerId
                             ? gt("Saving")
@@ -658,12 +633,12 @@ function InstanceSessionManagement(
                         {!provider.required && provider.current !== null ? (
                           <Button
                             type="button"
-                            size="xs"
-                            variant="ghost-muted"
                             disabled={
                               props.readOnly || savingProviderId !== null || loadingProviders
                             }
                             onClick={() => void disableConfiguredProvider(provider)}
+                            variant="ghost"
+                            size="sm"
                           >
                             <T>Disable</T>
                           </Button>
@@ -672,27 +647,18 @@ function InstanceSessionManagement(
                     </div>
                     <div className="grid gap-2 sm:grid-cols-[9rem_minmax(0,1fr)]">
                       <Select
+                        aria-label={gt("{provider} protocol", { provider: provider.providerId })}
+                        size="sm"
                         value={draft.apiType}
+                        placeholder={draft.apiType}
                         disabled={props.readOnly || savingProviderId !== null}
-                        onValueChange={(value) => {
-                          if (value !== null) updateDraft({ apiType: value });
-                        }}
-                      >
-                        <SelectTrigger
-                          aria-label={gt("{provider} protocol", { provider: provider.providerId })}
-                          size="sm"
-                        >
-                          <SelectValue>{draft.apiType}</SelectValue>
-                        </SelectTrigger>
-                        <SelectPopup>
-                          {provider.supported.map((protocol) => (
-                            <SelectItem key={protocol} value={protocol}>
-                              {protocol}
-                            </SelectItem>
-                          ))}
-                        </SelectPopup>
-                      </Select>
-                      <Input
+                        options={provider.supported.map((protocol) => ({
+                          value: protocol,
+                          label: protocol,
+                        }))}
+                        onChange={(value) => updateDraft({ apiType: value })}
+                      />
+                      <DeskInput
                         size="sm"
                         type="url"
                         aria-label={gt("{provider} base URL", { provider: provider.providerId })}
@@ -702,7 +668,7 @@ function InstanceSessionManagement(
                         onValueChange={(value) => updateDraft({ baseUrl: value })}
                       />
                     </div>
-                    <Input
+                    <DeskInput
                       size="sm"
                       type="password"
                       aria-label={gt("{provider} write-only headers JSON", {

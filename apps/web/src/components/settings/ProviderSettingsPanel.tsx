@@ -83,15 +83,9 @@ import {
   type ProviderSettingsUpdateCandidate,
 } from "../ProviderUpdateLaunchNotification.logic";
 import { ProviderUpdatesAction } from "../ProviderUpdatesAction";
-import { Button } from "../ui/button";
-import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "../ui/empty";
+import { Button } from "../ui/button-clean";
+import { IconButton } from "../ui/icon-button-clean";
+import { EmptyState } from "../ui/empty-state-clean";
 import { ScrollArea } from "../ui/scroll-area";
 import { Toggle, ToggleGroup } from "../ui/toggle-group";
 import { stackedThreadToast, toastManager } from "../ui/toast";
@@ -265,14 +259,9 @@ function ProviderSettingsPlaceholder({
           "scrollbar-gutter-both flex overflow-x-hidden overflow-y-auto",
         )}
       >
-        <Empty>
-          <EmptyMedia variant="icon">{icon}</EmptyMedia>
-          <EmptyHeader>
-            <EmptyTitle>{title}</EmptyTitle>
-            <EmptyDescription>{description}</EmptyDescription>
-          </EmptyHeader>
-          {children ? <EmptyContent className="max-w-xl">{children}</EmptyContent> : null}
-        </Empty>
+        <div className="flex flex-1 flex-col justify-center p-6">
+          <EmptyState bare icon={icon} title={title} text={description} action={children} />
+        </div>
       </SettingsGroup>
     </SettingsSection>
   );
@@ -1032,14 +1021,13 @@ export function EnvironmentProviderSettings({
           canAddProvider ? (
             <SharedTooltipTrigger
               render={
-                <Button
-                  size="icon-xs"
-                  variant="ghost-muted"
+                <IconButton
                   onClick={() => setIsAddInstanceDialogOpen(true)}
-                  aria-label={gt("Add provider")}
-                >
-                  <PlusIcon />
-                </Button>
+                  size="sm"
+                  label={gt("Add provider")}
+                  icon={<PlusIcon />}
+                  title=""
+                />
               }
               label={
                 <>
@@ -1056,13 +1044,13 @@ export function EnvironmentProviderSettings({
             <SharedTooltipTrigger
               render={
                 <Button
-                  size="xs"
-                  variant="ghost-muted"
                   disabled={isRefreshingProviders || !canRefreshProviders}
                   aria-busy={isRefreshingProviders}
                   onClick={() => void refreshProviders()}
+                  variant="ghost"
+                  size="sm"
+                  icon={<RefreshIcon refreshing={isRefreshingProviders} />}
                 >
-                  <RefreshIcon refreshing={isRefreshingProviders} />
                   <span className="sr-only">
                     <T>Refresh provider status</T>
                   </span>

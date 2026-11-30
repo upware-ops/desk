@@ -19,7 +19,9 @@ import {
 } from "@desk/shared/thirdPartyLicenses";
 
 import { m } from "../../i18n/messages";
-import { Button } from "../ui/button";
+import { Button as DeskButton } from "../ui/button";
+import { Button } from "../ui/button-clean";
+import { IconButton } from "../ui/icon-button-clean";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "../ui/collapsible";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
 import { SettingsPageContainer, SettingsSection } from "./settingsLayout";
@@ -106,7 +108,7 @@ function LicenseNoticeRow({
             </span>
           </CollapsibleTrigger>
           {entry.sourceUrl ? (
-            <Button
+            <DeskButton
               aria-label={gt("View project source for {name}", { name: entry.name })}
               className="me-3 shrink-0 sm:me-4"
               render={<a href={entry.sourceUrl} rel="noreferrer noopener" target="_blank" />}
@@ -115,7 +117,7 @@ function LicenseNoticeRow({
               variant="ghost-muted"
             >
               <ExternalLinkIcon aria-hidden className="size-3" />
-            </Button>
+            </DeskButton>
           ) : null}
         </div>
         <CollapsiblePanel>
@@ -176,15 +178,14 @@ function LicenseHeaderAction({
         <LicenseCount filteredCount={filteredCount} totalCount={totalCount} />
         <SharedTooltipTrigger
           render={
-            <Button
-              aria-label={gt("Search open-source licenses")}
+            <IconButton
               onClick={() => onSearchOpenChange(true)}
-              size="icon-micro"
               type="button"
-              variant="ghost-muted"
-            >
-              <SearchIcon className="size-3" />
-            </Button>
+              size="sm"
+              label={gt("Search open-source licenses")}
+              icon={<SearchIcon className="size-3" />}
+              title=""
+            />
           }
           label={
             <>
@@ -243,7 +244,7 @@ function LicenseManifestError({ message, onRetry }: { message: string; onRetry: 
           {message}
         </p>
       </div>
-      <Button type="button" size="xs" variant="outline" onClick={onRetry}>
+      <Button type="button" onClick={onRetry} variant="secondary" size="sm">
         <T>Try again</T>
       </Button>
     </div>

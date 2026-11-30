@@ -64,7 +64,7 @@ import {
 } from "~/components/device/DeviceSetup";
 import { isElectron } from "../../env";
 
-import { Badge } from "../ui/badge";
+import { Badge } from "../ui/badge-clean";
 import {
   Menu,
   MenuGroup,
@@ -74,6 +74,7 @@ import {
   MenuSeparator,
   MenuTrigger,
 } from "../ui/menu";
+import { DropdownMenu } from "../ui/dropdown-menu-clean";
 import { readLocalApi } from "~/localApi";
 
 import { toastManager } from "../ui/toast";
@@ -86,11 +87,12 @@ import {
   AlertDialogPopup,
   AlertDialogTitle,
 } from "../ui/alert-dialog";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
+import { IconButton } from "../ui/icon-button-clean";
 import { DraftInput } from "../ui/draft-input";
 import { NumberField, NumberFieldGroup, NumberFieldInput } from "../ui/number-field";
 import {
-  Select,
+  Select as GroupedSelect,
   SelectGroup,
   SelectGroupLabel,
   SelectItem,
@@ -98,7 +100,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../ui/select";
-import { Switch } from "../ui/switch";
+import { Select } from "../ui/select-clean";
+import { Switch } from "../ui/switch-clean";
 import {
   getClientSettings,
   persistClientSettingsUpdate,
@@ -395,7 +398,7 @@ function BrowserViewportSetting({ disabled }: { readonly disabled: boolean }) {
       }
       control={
         <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
-          <Select
+          <GroupedSelect
             value={viewportSelectValue(viewport)}
             onValueChange={selectViewport}
             disabled={disabled}
@@ -430,7 +433,7 @@ function BrowserViewportSetting({ disabled }: { readonly disabled: boolean }) {
                 ))}
               </SelectGroup>
             </SelectPopup>
-          </Select>
+          </GroupedSelect>
 
           {sized ? (
             <div className="flex min-w-0 items-center gap-1">
@@ -471,21 +474,19 @@ function BrowserViewportSetting({ disabled }: { readonly disabled: boolean }) {
               </NumberField>
               <SharedTooltipTrigger
                 render={
-                  <Button
-                    size="icon-sm"
-                    variant="ghost-muted"
+                  <IconButton
                     disabled={disabled}
-                    aria-label={
+                    onClick={() =>
+                      updateSettings({ browserDefaultViewport: rotateViewport(sized) })
+                    }
+                    label={
                       presentedSize.height >= presentedSize.width
                         ? gt("Rotate to landscape")
                         : gt("Rotate to portrait")
                     }
-                    onClick={() =>
-                      updateSettings({ browserDefaultViewport: rotateViewport(sized) })
-                    }
-                  >
-                    <ScreenRotationIcon />
-                  </Button>
+                    icon={<ScreenRotationIcon />}
+                    title=""
+                  />
                 }
                 label={
                   <>
@@ -524,28 +525,21 @@ function BrowserZoomSetting({ disabled }: { readonly disabled: boolean }) {
       }
       control={
         <Select
+          size="sm"
+          className="w-full sm:w-40"
+          aria-label={gt("Default browser zoom")}
           disabled={disabled}
           value={String(zoomFactor)}
-          onValueChange={(value) => {
+          placeholder={zoomLabel(zoomFactor)}
+          options={PREVIEW_ZOOM_LEVELS.map((level) => ({
+            value: String(level),
+            label: zoomLabel(level),
+          }))}
+          onChange={(value) => {
             const next = PREVIEW_ZOOM_LEVELS.find((level) => String(level) === value);
             if (next !== undefined) updateSettings({ browserDefaultZoomFactor: next });
           }}
-        >
-          <SelectTrigger
-            size="sm"
-            className="w-full sm:w-40"
-            aria-label={gt("Default browser zoom")}
-          >
-            <SelectValue>{zoomLabel(zoomFactor)}</SelectValue>
-          </SelectTrigger>
-          <SelectPopup align="end" alignItemWithTrigger={false}>
-            {PREVIEW_ZOOM_LEVELS.map((level) => (
-              <SelectItem hideIndicator key={level} value={String(level)}>
-                {zoomLabel(level)}
-              </SelectItem>
-            ))}
-          </SelectPopup>
-        </Select>
+        />
       }
     />
   );
@@ -573,29 +567,21 @@ function BrowserAppearanceSetting({ disabled }: { readonly disabled: boolean }) 
       }
       control={
         <Select
+          size="sm"
+          className="w-full sm:w-40"
+          aria-label={gt("Default browser appearance")}
           disabled={disabled}
           value={appearance}
-          onValueChange={(value) => {
+          options={Object.entries(APPEARANCE_LABELS).map(([value, label]) => ({
+            value,
+            label: m(label),
+          }))}
+          onChange={(value) => {
             if (value === "system" || value === "light" || value === "dark") {
               updateSettings({ browserDefaultAppearance: value });
             }
           }}
-        >
-          <SelectTrigger
-            size="sm"
-            className="w-full sm:w-40"
-            aria-label={gt("Default browser appearance")}
-          >
-            <SelectValue>{m(APPEARANCE_LABELS[appearance])}</SelectValue>
-          </SelectTrigger>
-          <SelectPopup align="end" alignItemWithTrigger={false}>
-            {Object.entries(APPEARANCE_LABELS).map(([value, label]) => (
-              <SelectItem hideIndicator key={value} value={value}>
-                {m(label)}
-              </SelectItem>
-            ))}
-          </SelectPopup>
-        </Select>
+        />
       }
     />
   );
@@ -620,7 +606,7 @@ function BrowserRecordingInputSettings({ disabled }: { readonly disabled: boolea
             disabled={disabled}
             checked={showKeys}
             aria-label={gt("Show key presses in recordings")}
-            onCheckedChange={(checked) =>
+            onChange={({ target: { checked } }) =>
               updateSettings({ browserRecordingShowKeyPresses: Boolean(checked) })
             }
           />
@@ -635,7 +621,7 @@ function BrowserRecordingInputSettings({ disabled }: { readonly disabled: boolea
             disabled={disabled}
             checked={showMouse}
             aria-label={gt("Show mouse presses in recordings")}
-            onCheckedChange={(checked) =>
+            onChange={({ target: { checked } }) =>
               updateSettings({ browserRecordingShowMousePresses: Boolean(checked) })
             }
           />
@@ -668,30 +654,23 @@ function BrowserRecordingFrameRateSetting({ disabled }: { readonly disabled: boo
       }
       control={
         <Select
+          size="sm"
+          className="w-full sm:w-40"
+          aria-label={gt("Browser recording frame rate")}
           disabled={disabled}
           value={String(frameRate)}
-          onValueChange={(value) => {
+          placeholder={`${frameRate} fps`}
+          options={BROWSER_RECORDING_FRAME_RATES.map((rate) => ({
+            value: String(rate),
+            label: `${rate} fps`,
+          }))}
+          onChange={(value) => {
             const next = BROWSER_RECORDING_FRAME_RATES.find((rate) => String(rate) === value);
             if (next !== undefined) {
               updateSettings({ browserRecordingFrameRate: next });
             }
           }}
-        >
-          <SelectTrigger
-            size="sm"
-            className="w-full sm:w-40"
-            aria-label={gt("Browser recording frame rate")}
-          >
-            <SelectValue>{frameRate} fps</SelectValue>
-          </SelectTrigger>
-          <SelectPopup align="end" alignItemWithTrigger={false}>
-            {BROWSER_RECORDING_FRAME_RATES.map((rate) => (
-              <SelectItem hideIndicator key={rate} value={String(rate)}>
-                {rate} fps
-              </SelectItem>
-            ))}
-          </SelectPopup>
-        </Select>
+        />
       }
     />
   );
@@ -726,25 +705,20 @@ function BrowserLinkTargetSetting({ disabled }: { readonly disabled: boolean }) 
       }
       control={
         <Select
+          size="sm"
+          className="w-full sm:w-40"
+          aria-label={gt("Open links in")}
           disabled={disabled}
           value={linkTarget}
-          onValueChange={(value) => {
+          options={(Object.keys(LINK_TARGET_LABELS) as ReadonlyArray<BrowserLinkTarget>).map(
+            (target) => ({ value: target, label: m(LINK_TARGET_LABELS[target]) }),
+          )}
+          onChange={(value) => {
             if (value === "system" || value === "app") {
               updateSettings({ browserLinkTarget: value });
             }
           }}
-        >
-          <SelectTrigger size="sm" className="w-full sm:w-40" aria-label={gt("Open links in")}>
-            <SelectValue>{m(LINK_TARGET_LABELS[linkTarget])}</SelectValue>
-          </SelectTrigger>
-          <SelectPopup align="end" alignItemWithTrigger={false}>
-            {(Object.keys(LINK_TARGET_LABELS) as ReadonlyArray<BrowserLinkTarget>).map((target) => (
-              <SelectItem hideIndicator key={target} value={target}>
-                {m(LINK_TARGET_LABELS[target])}
-              </SelectItem>
-            ))}
-          </SelectPopup>
-        </Select>
+        />
       }
     />
   );
@@ -789,25 +763,21 @@ function BrowserSearchEngineSetting() {
         }
         control={
           <Select
+            size="sm"
+            className="w-full sm:w-40"
+            aria-label={gt("Search engine")}
             value={engine}
-            onValueChange={(value) => {
+            options={BrowserSearchEngine.literals.map((literal) => ({
+              value: literal,
+              label: m(SEARCH_ENGINE_LABELS[literal]),
+            }))}
+            onChange={(value) => {
               const next = BrowserSearchEngine.literals.find((literal) => literal === value);
               if (next !== undefined) {
                 updateSettings({ browserSearchEngine: next });
               }
             }}
-          >
-            <SelectTrigger size="sm" className="w-full sm:w-40" aria-label={gt("Search engine")}>
-              <SelectValue>{m(SEARCH_ENGINE_LABELS[engine])}</SelectValue>
-            </SelectTrigger>
-            <SelectPopup align="end" alignItemWithTrigger={false}>
-              {BrowserSearchEngine.literals.map((literal) => (
-                <SelectItem hideIndicator key={literal} value={literal}>
-                  {m(SEARCH_ENGINE_LABELS[literal])}
-                </SelectItem>
-              ))}
-            </SelectPopup>
-          </Select>
+          />
         }
       />
       {engine === "custom" ? (
@@ -863,7 +833,7 @@ export function PullRequestLinksOpenInAppSetting() {
       control={
         <Switch
           checked={openInApp}
-          onCheckedChange={(checked) =>
+          onChange={({ target: { checked } }) =>
             updateSettings({ pullRequestLinksOpenInApp: Boolean(checked) })
           }
           aria-label={gt("Open pull requests in Desk")}
@@ -974,7 +944,6 @@ function DeviceIntegrationControls({
         <div className="flex flex-wrap gap-2">
           {state.supportsToolUpdate && needsUpdate ? (
             <Button
-              size="sm"
               disabled={!environmentId || pending !== null || busy}
               onClick={() => {
                 if (!environmentId) return;
@@ -993,8 +962,6 @@ function DeviceIntegrationControls({
           ) : null}
           {state.supportsToolInspection ? (
             <Button
-              size="sm"
-              variant="outline"
               disabled={!environmentId || pending !== null || busy}
               onClick={() => {
                 if (!environmentId) return;
@@ -1003,6 +970,7 @@ function DeviceIntegrationControls({
                   setPending(null),
                 );
               }}
+              variant="secondary"
             >
               {pending === "check" ? gt("Checking…") : gt("Check versions")}
             </Button>
@@ -1177,7 +1145,7 @@ function BrowserAutoShowFloatingPreviewSetting({ disabled }: { readonly disabled
         <Switch
           disabled={disabled}
           checked={autoShow}
-          onCheckedChange={(checked) =>
+          onChange={({ target: { checked } }) =>
             updateSettings({ browserAutoShowFloatingPreview: Boolean(checked) })
           }
           aria-label={gt("Auto-show floating preview")}
@@ -1397,11 +1365,7 @@ function BrowserProfilesSetting({ disabled }: { readonly disabled: boolean }) {
         <Menu onOpenChange={(open) => open && loadSources()}>
           <MenuTrigger
             render={
-              <Button
-                size="sm"
-                variant="outline"
-                disabled={profileWritesDisabled || importInFlight}
-              />
+              <Button disabled={profileWritesDisabled || importInFlight} variant="secondary" />
             }
           >
             <PlusIcon />
@@ -1508,63 +1472,62 @@ function BrowserProfilesSetting({ disabled }: { readonly disabled: boolean }) {
                   </span>
                 ) : null}
               </span>
-              <Menu>
-                <MenuTrigger
-                  render={
-                    <Button
-                      size="icon-xs"
-                      variant="ghost-muted"
-                      disabled={profileWritesDisabled || importInFlight}
-                      aria-label={gt("{name} options", { name: profile.name })}
-                    />
-                  }
-                >
-                  <MoreVertical />
-                </MenuTrigger>
-                <MenuPopup align="end">
-                  <MenuItem
-                    disabled={!settingsHydrated || isDefault || defaultProfileReadOnly}
-                    onClick={() => {
+              <DropdownMenu
+                align="end"
+                items={[
+                  {
+                    label: gt("Set as default"),
+                    disabled: !settingsHydrated || isDefault || defaultProfileReadOnly,
+                    onSelect: () => {
                       if (settingsHydrated) {
                         updateDefaultProfile({ browserDefaultProfileId: profile.id });
                       }
-                    }}
-                  >
-                    <T>Set as default</T>
-                  </MenuItem>
-                  <MenuItem
-                    disabled={!settingsHydrated || !removalAvailable}
-                    onClick={() => {
+                    },
+                  },
+                  {
+                    label: gt("Clear cookies and cache"),
+                    disabled: !settingsHydrated || !removalAvailable,
+                    onSelect: () => {
                       if (serverProfileData.environmentIds.length > 0) {
                         setProfilePendingClear(profile);
                       } else clearProfileData(profile.id, profile.name);
-                    }}
-                  >
-                    <T>Clear cookies and cache</T>
-                  </MenuItem>
-                  {builtIn ? null : (
-                    <MenuItem
-                      variant="destructive"
-                      disabled={!settingsHydrated || !removalAvailable}
-                      onClick={() => {
-                        if (settingsHydrated) setProfilePendingRemoval(profile);
-                      }}
-                    >
-                      <T>Remove profile and data</T>
-                    </MenuItem>
-                  )}
-                  {!removalAvailable ? (
-                    <>
-                      <MenuSeparator />
-                      <MenuItem disabled>
-                        {environmentsReady
-                          ? gt("Connect to an environment to clear profile data")
-                          : gt("Checking environments…")}
-                      </MenuItem>
-                    </>
-                  ) : null}
-                </MenuPopup>
-              </Menu>
+                    },
+                  },
+                  ...(builtIn
+                    ? []
+                    : [
+                        {
+                          label: gt("Remove profile and data"),
+                          danger: true,
+                          disabled: !settingsHydrated || !removalAvailable,
+                          onSelect: () => {
+                            if (settingsHydrated) setProfilePendingRemoval(profile);
+                          },
+                        },
+                      ]),
+                  ...(removalAvailable
+                    ? []
+                    : [
+                        {
+                          label: environmentsReady
+                            ? gt("Connect to an environment to clear profile data")
+                            : gt("Checking environments…"),
+                          divider: true,
+                          disabled: true,
+                        },
+                      ]),
+                ]}
+                // oxlint-disable-next-line react/no-unstable-nested-components -- DropdownMenu calls trigger as a render function.
+                trigger={({ triggerProps }) => (
+                  <IconButton
+                    {...triggerProps}
+                    size="sm"
+                    disabled={profileWritesDisabled || importInFlight}
+                    label={gt("{name} options", { name: profile.name })}
+                    icon={<MoreVertical />}
+                  />
+                )}
+              />
             </div>
           );
         })}
@@ -1605,18 +1568,19 @@ function BrowserProfilesSetting({ disabled }: { readonly disabled: boolean }) {
           <AlertDialogFooter>
             <AlertDialogClose
               disabled={profileRemovalInFlight}
-              render={<Button variant="outline" disabled={profileRemovalInFlight} />}
+              render={<Button disabled={profileRemovalInFlight} variant="secondary" size="lg" />}
             >
               <T>Cancel</T>
             </AlertDialogClose>
             <Button
-              variant="destructive"
               disabled={profileRemovalInFlight || !settingsHydrated || !removalAvailable}
               onClick={() => {
                 if (profilePendingRemoval && settingsHydrated && removalAvailable) {
                   void removeProfile(profilePendingRemoval.id);
                 }
               }}
+              variant="destructive"
+              size="lg"
             >
               {profileRemovalInFlight ? gt("Removing…") : gt("Remove profile")}
             </Button>
@@ -1643,16 +1607,17 @@ function BrowserProfilesSetting({ disabled }: { readonly disabled: boolean }) {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogClose render={<Button variant="outline" />}>
+            <AlertDialogClose render={<Button variant="secondary" size="lg" />}>
               <T>Cancel</T>
             </AlertDialogClose>
             <Button
-              variant="destructive"
               onClick={() => {
                 if (profilePendingClear)
                   clearProfileData(profilePendingClear.id, profilePendingClear.name);
                 setProfilePendingClear(null);
               }}
+              variant="destructive"
+              size="lg"
             >
               <T>Clear data</T>
             </Button>

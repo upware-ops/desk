@@ -21,7 +21,8 @@ import { ensureLocalApi } from "../../localApi";
 import { useEnvironmentQuery } from "../../state/query";
 import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
-import { Button } from "../ui/button";
+import { IconButton } from "../ui/icon-button-clean";
+import { Button } from "../ui/button-clean";
 import { SettingsRow } from "./settingsLayout";
 import { ProviderAuthenticationSection } from "./ProviderAuthenticationSection";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
@@ -65,7 +66,7 @@ export function ProviderSetupSection(props: ProviderSetupSectionProps) {
               {props.environmentLabel}
             </span>
             {!props.enabled && !props.readOnly ? (
-              <Button size="sm" variant="outline" onClick={props.onEnable}>
+              <Button onClick={props.onEnable} variant="secondary">
                 <T>Enable Antigravity</T>
               </Button>
             ) : null}
@@ -271,8 +272,6 @@ function ProviderSetupActions({
               <div className="col-start-2 row-start-1 grid">
                 {installActive && installation.operationId ? (
                   <Button
-                    size="sm"
-                    variant="outline"
                     disabled={actionsDisabled}
                     onClick={() => {
                       const operationId = installation.operationId;
@@ -281,17 +280,17 @@ function ProviderSetupActions({
                         cancelInstall({ environmentId, input: { instanceId, operationId } }),
                       );
                     }}
+                    variant="secondary"
                   >
                     <T>Cancel installation</T>
                   </Button>
                 ) : !installActive && provider.setup?.canInstall ? (
                   <Button
-                    size="sm"
-                    variant="outline"
                     disabled={actionsDisabled || authActive}
                     onClick={() =>
                       void runCommand(gt("Starting installation"), () => startInstall(target))
                     }
+                    variant="secondary"
                   >
                     {installation?.installedVersion
                       ? installation.version &&
@@ -309,13 +308,13 @@ function ProviderSetupActions({
               {installation?.canRemove && !installActive ? (
                 <SharedTooltipTrigger
                   render={
-                    <Button
-                      size="icon-sm"
-                      variant="ghost"
+                    <IconButton
                       className="col-start-1 row-start-1"
-                      aria-label={gt("Remove downloaded runtime")}
                       disabled={actionsDisabled || authActive}
                       onClick={() => void removeRuntime()}
+                      label={gt("Remove downloaded runtime")}
+                      icon={<Trash2Icon className="size-3.5" />}
+                      title=""
                     />
                   }
                   label={
@@ -323,9 +322,7 @@ function ProviderSetupActions({
                       <T>Remove downloaded runtime</T>
                     </>
                   }
-                >
-                  <Trash2Icon className="size-3.5" />
-                </SharedTooltipTrigger>
+                />
               ) : null}
             </div>
           </div>
@@ -347,13 +344,12 @@ function ProviderSetupActions({
           </p>
           {queryError ? (
             <Button
-              size="sm"
-              variant="outline"
               className="w-fit"
               onClick={() => {
                 authQuery.refresh();
                 installQuery.refresh();
               }}
+              variant="secondary"
             >
               <T>Retry setup status</T>
             </Button>

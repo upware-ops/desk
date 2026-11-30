@@ -14,7 +14,7 @@ import {
   parseDesktopSnapShotShortcut,
 } from "../../lib/snapShotShortcut";
 import { SnapShotShortcutKeys } from "../desktop/SnapShotShortcutKeys";
-import { Button } from "../ui/button";
+import { Button as DeskButton } from "../ui/button";
 import { keybindingFromKeyboardEvent } from "./KeybindingsSettings.logic";
 import { createRecordingRequestTracker } from "./SnapShotSettings.logic";
 
@@ -128,7 +128,7 @@ export function useSnapShotShortcutRecorder({
     recording,
     stopRecording,
     input: (
-      <Button
+      <DeskButton
         type="button"
         size="xs"
         variant={recording ? "secondary" : "outline"}
@@ -156,7 +156,7 @@ export function useSnapShotShortcutRecorder({
         ) : (
           <SnapShotShortcutKeys shortcut={displayShortcut} />
         )}
-      </Button>
+      </DeskButton>
     ),
   };
 }
