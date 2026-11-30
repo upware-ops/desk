@@ -40,7 +40,7 @@ import { serverEnvironment } from "../../state/server";
 import { useCopyToClipboard } from "../../hooks/useCopyToClipboard";
 import { IconButton } from "../ui/icon-button-clean";
 import { ScrollArea } from "../ui/scroll-area";
-import { SegmentedControl } from "../ui/segmented-control-clean";
+import { ToggleGroup } from "../ui/toggle-group-clean";
 import { toastManager } from "../ui/toast";
 import {
   formatDiagnosticsDuration,
@@ -542,11 +542,12 @@ function ResourceHistoryWindowSelector({
 }) {
   const gt = useGT();
   return (
-    <SegmentedControl
+    <ToggleGroup
+      type="single"
       aria-label={gt("Process history period")}
       variant="tray"
       value={String(selectedWindowMs)}
-      options={RESOURCE_HISTORY_WINDOWS.map((option) => ({
+      items={RESOURCE_HISTORY_WINDOWS.map((option) => ({
         value: String(option.windowMs),
         label: option.label,
       }))}

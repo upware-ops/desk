@@ -54,7 +54,7 @@ import { Button as DeskButton } from "../ui/button";
 import { Button } from "../ui/button-clean";
 import { IconButton } from "../ui/icon-button-clean";
 import { ScrollArea } from "../ui/scroll-area";
-import { SegmentedControl } from "../ui/segmented-control-clean";
+import { ToggleGroup } from "../ui/toggle-group-clean";
 import { toastManager } from "../ui/toast";
 import {
   formatCpuTime,
@@ -379,11 +379,12 @@ function HistoryWindowSelector({
 }) {
   const gt = useGT();
   return (
-    <SegmentedControl
+    <ToggleGroup
+      type="single"
       aria-label={gt("Resource history period")}
       variant="tray"
       value={String(selectedWindowMs)}
-      options={HISTORY_WINDOWS.map((option) => ({
+      items={HISTORY_WINDOWS.map((option) => ({
         value: String(option.windowMs),
         label: option.label,
       }))}
