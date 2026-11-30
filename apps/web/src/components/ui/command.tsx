@@ -225,7 +225,7 @@ function CommandFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       className={cn(
-        "relative flex min-h-8 items-center justify-between gap-3 rounded-b-[calc(var(--radius-2xl)-1px)] border-t-[0.5px] border-(--aui-border) px-[var(--command-content-inset)] py-1.5 text-xs text-muted-foreground [&_[data-slot=kbd-group]]:font-sans [&_[data-slot=kbd]]:bg-foreground/[0.08] [&_[data-slot=kbd]]:text-foreground [&_[data-slot=kbd]]:ring-0",
+        "relative flex min-h-8 items-center justify-between gap-3 rounded-b-[calc(var(--radius-2xl)-1px)] border-t-[0.5px] border-(--aui-border) px-[var(--command-content-inset)] py-1.5 text-xs text-muted-foreground",
         className,
       )}
       data-slot="command-footer"
