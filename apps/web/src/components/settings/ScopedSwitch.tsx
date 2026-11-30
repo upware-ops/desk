@@ -3,6 +3,7 @@ import type { ComponentProps } from "react";
 
 import { Switch as DeskSwitch } from "../ui/switch";
 import { Switch, type SwitchProps } from "../ui/switch-clean";
+import { useSettingsScope } from "./SettingsScopeContext";
 import { useScopedSettingsMixed } from "./useScopedSettings";
 
 export function MixedSwitch({
@@ -15,12 +16,14 @@ export function MixedSwitch({
   checked: boolean;
   onCheckedChange: (checked: boolean) => void;
 }) {
-  // affectUI's switch has no mixed state, so a value that differs across environments keeps Desk's.
-  if (mixed) {
+  const { targets } = useSettingsScope();
+  // affectUI's switch has no mixed state. Only a scope over several targets can turn mixed, and it
+  // keeps Desk's switch either way, since swapping the element on a toggle would drop focus.
+  if (targets.length > 1) {
     return (
       <DeskSwitch
-        mixed
-        checked={false}
+        mixed={mixed}
+        checked={mixed ? false : checked}
         aria-label={props["aria-label"]}
         disabled={props.disabled}
         onCheckedChange={onCheckedChange}
