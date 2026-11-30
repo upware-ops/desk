@@ -5,10 +5,15 @@ import type * as React from "react";
 import { cn } from "~/lib/utils";
 import { buttonVariants } from "./button";
 import { renderClosingPositioner } from "./closing-positioner";
+import { keepOpenOnHandledEscape } from "./handled-escape";
 import { Input, type InputProps } from "./input";
 import { Spinner } from "./spinner";
 
-const Menu = MenuPrimitive.Root;
+function Menu<Payload>(props: MenuPrimitive.Root.Props<Payload>) {
+  return (
+    <MenuPrimitive.Root {...props} onOpenChange={keepOpenOnHandledEscape(props.onOpenChange)} />
+  );
+}
 
 function MenuTrigger({ className, children, ...props }: MenuPrimitive.Trigger.Props) {
   return (

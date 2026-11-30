@@ -13,11 +13,15 @@ import {
   renderRetainedPopup,
   useDialogActionInitialFocus,
 } from "~/components/ui/dialog";
+import { keepOpenOnHandledEscape } from "~/components/ui/handled-escape";
 
 function AlertDialog<Payload>(props: AlertDialogPrimitive.Root.Props<Payload>) {
   return (
     <ControlledOpenContext value={props.open}>
-      <AlertDialogPrimitive.Root {...props} />
+      <AlertDialogPrimitive.Root
+        {...props}
+        onOpenChange={keepOpenOnHandledEscape(props.onOpenChange)}
+      />
     </ControlledOpenContext>
   );
 }

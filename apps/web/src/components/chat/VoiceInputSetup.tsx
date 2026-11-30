@@ -192,13 +192,7 @@ export function VoiceInputSetup(props: {
             </section>
           ) : (
             <section className="space-y-2 text-sm">
-              <div
-                className="flex items-center gap-2"
-                // Base UI's dialog closes on any Escape that reaches it, even one the open list used.
-                onKeyDown={(event) => {
-                  if (event.key === "Escape" && event.defaultPrevented) event.stopPropagation();
-                }}
-              >
+              <div className="flex items-center gap-2">
                 <Select
                   aria-label={gt("Microphone")}
                   size="sm"

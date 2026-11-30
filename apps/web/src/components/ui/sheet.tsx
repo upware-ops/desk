@@ -5,11 +5,12 @@ import type { CSSProperties } from "react";
 import { cn } from "~/lib/utils";
 import { IconButton } from "~/components/ui/icon-button-clean";
 import { ControlledOpenContext, renderRetainedPopup } from "~/components/ui/dialog";
+import { keepOpenOnHandledEscape } from "~/components/ui/handled-escape";
 
 function Sheet<Payload>(props: SheetPrimitive.Root.Props<Payload>) {
   return (
     <ControlledOpenContext value={props.open}>
-      <SheetPrimitive.Root {...props} />
+      <SheetPrimitive.Root {...props} onOpenChange={keepOpenOnHandledEscape(props.onOpenChange)} />
     </ControlledOpenContext>
   );
 }
