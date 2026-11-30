@@ -2758,7 +2758,7 @@ code {
     0 0 0 0.5px var(--aui-border-strong), 0 1px 1px -1px --alpha(var(--color-black) / 12%),
     0 1px 3px 0 --alpha(var(--color-black) / 7%);
   --clean-shadow-field-focus:
-    0 0 0 1px var(--aui-border-strong), 0 1px 2px 0 --alpha(var(--color-black) / 6%);
+    0 0 0 1px var(--aui-focus), 0 1px 2px 0 --alpha(var(--color-black) / 6%);
   --clean-shadow-field-invalid:
     0 0 0 1px color-mix(in srgb, var(--aui-red) 55%, transparent),
     0 1px 2px 0 --alpha(var(--color-black) / 5%);
@@ -2779,7 +2779,7 @@ code {
     --clean-shadow-control-hover:
       0 0 0 0.5px var(--aui-border-strong), 0 1px 2px 0 --alpha(var(--color-black) / 40%);
     --clean-shadow-field-focus:
-      0 0 0 1px var(--aui-border-strong), 0 1px 2px 0 --alpha(var(--color-black) / 40%);
+      0 0 0 1px var(--aui-focus), 0 1px 2px 0 --alpha(var(--color-black) / 40%);
     --clean-shadow-field-invalid:
       0 0 0 1px color-mix(in srgb, var(--aui-red) 50%, transparent),
       0 1px 2px 0 --alpha(var(--color-black) / 40%);

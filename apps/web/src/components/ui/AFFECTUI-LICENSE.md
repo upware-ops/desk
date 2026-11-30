@@ -60,6 +60,11 @@ A reinstall overwrites these, so reapply them after every reinstall.
   activation, so a second Escape closed the `<dialog>` while `open` stayed true, and it stayed hidden
   until reload. `Layer` already blocks Escape and the backdrop while busy and calls `showModal()` again
   after the browser's close, which only `AlertDialog` used.
+- text-field-clean and text-area-clean: in `--ui-tfc-shadow-focus` and `--ui-tac-shadow-focus`, light
+  and dark, the first shadow's color `var(--aui-border-strong, …)` becomes
+  `var(--aui-focus, rgba(0, 96, 226, 0.7))` in light and `var(--aui-focus, rgba(77, 141, 255, 0.8))` in
+  dark (the items' own `--ui-*-focus` fallbacks). Why: the focused edge used the same 13% ink as the
+  hover edge, so a focused field was nearly invisible; Desk drew a ring-colored edge.
 - tooltip-clean: in the window `keydown` listener of the Escape effect, keep the early return and the
   close (`blocked.current = true; change.current(false);`), but wrap `e.preventDefault();
   e.stopPropagation();` in `if (trigger.current?.contains(document.activeElement)) { … }`, under the
