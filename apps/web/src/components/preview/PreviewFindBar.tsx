@@ -85,9 +85,10 @@ export function PreviewFindBar({ tabId, focusRequestId, onClose }: PreviewFindBa
     <div
       role="search"
       aria-label={gt("Find in page")}
-      className="pointer-events-auto absolute top-3 right-3 z-40 w-[min(22rem,calc(100%-1.5rem))]"
+      className="pointer-events-auto absolute top-3 right-3 z-40 flex w-[min(22rem,calc(100%-1.5rem))] items-center gap-1"
     >
       <TextField
+        className="min-w-0 flex-1"
         ref={inputRef}
         type="search"
         value={query}
@@ -99,41 +100,42 @@ export function PreviewFindBar({ tabId, focusRequestId, onClose }: PreviewFindBa
         onChange={(event) => handleQueryChange(event.target.value)}
         onKeyDown={handleKeyDown}
         suffix={
-          <span className="flex items-center gap-0.5">
-            <span
-              aria-live="polite"
-              className={cn(
-                "min-w-10 text-center text-xs tabular-nums",
-                noResults ? "text-destructive" : "text-muted-foreground",
-              )}
-            >
-              {label}
-            </span>
-            <IconButton
-              title=""
-              size="sm"
-              icon={<ChevronUpIcon />}
-              label={gt("Previous match")}
-              disabled={navigationDisabled}
-              onClick={() => step(false)}
-            />
-            <IconButton
-              title=""
-              size="sm"
-              icon={<ChevronDownIcon />}
-              label={gt("Next match")}
-              disabled={navigationDisabled}
-              onClick={() => step(true)}
-            />
-            <IconButton
-              title=""
-              size="sm"
-              icon={<XIcon />}
-              label={gt("Close find")}
-              onClick={onClose}
-            />
+          <span
+            aria-live="polite"
+            className={cn(
+              "min-w-10 text-center text-xs tabular-nums",
+              noResults ? "text-destructive" : "text-muted-foreground",
+            )}
+          >
+            {label}
           </span>
         }
+      />
+      <IconButton
+        title=""
+        size="sm"
+        variant="secondary"
+        icon={<ChevronUpIcon />}
+        label={gt("Previous match")}
+        disabled={navigationDisabled}
+        onClick={() => step(false)}
+      />
+      <IconButton
+        title=""
+        size="sm"
+        variant="secondary"
+        icon={<ChevronDownIcon />}
+        label={gt("Next match")}
+        disabled={navigationDisabled}
+        onClick={() => step(true)}
+      />
+      <IconButton
+        title=""
+        size="sm"
+        variant="secondary"
+        icon={<XIcon />}
+        label={gt("Close find")}
+        onClick={onClose}
       />
     </div>
   );
