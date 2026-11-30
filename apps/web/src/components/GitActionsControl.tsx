@@ -73,7 +73,15 @@ import { StartTruncatedPath } from "./StartTruncatedPath";
 import { Button } from "~/components/ui/button";
 import { Button as CleanButton } from "~/components/ui/button-clean";
 import { Checkbox as CleanCheckbox } from "~/components/ui/checkbox-clean";
-import { Dialog } from "~/components/ui/dialog";
+import {
+  Dialog,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogPanel,
+  DialogPopup,
+  DialogTitle,
+} from "~/components/ui/dialog";
 import { Dialog as CleanDialog } from "~/components/ui/dialog-clean";
 import { ScrollArea as CleanScrollArea } from "~/components/ui/scroll-area-clean";
 import { SegmentedControl } from "~/components/ui/segmented-control-clean";
@@ -1739,7 +1747,8 @@ function CheckoutGitActionsControl({
         </Tooltip>
       ) : null}
 
-      <CleanDialog
+      {/* Desk's dialog: the file paths' tooltips portal to the body, under a top-layer dialog. */}
+      <Dialog
         open={isCommitDialogOpen}
         onOpenChange={(open) => {
           if (!open) {
@@ -1749,11 +1758,163 @@ function CheckoutGitActionsControl({
             setIsEditingFiles(false);
           }
         }}
-        title={messages(COMMIT_DIALOG_TITLE)}
-        description={messages(COMMIT_DIALOG_DESCRIPTION)}
-        closeLabel={gt("Close")}
-        footer={
-          <>
+      >
+        <DialogPopup>
+          <DialogHeader>
+            <DialogTitle>{messages(COMMIT_DIALOG_TITLE)}</DialogTitle>
+            <DialogDescription>{messages(COMMIT_DIALOG_DESCRIPTION)}</DialogDescription>
+          </DialogHeader>
+          <DialogPanel>
+            <div className="space-y-3 rounded-xl bg-zinc-25 p-3 text-sm ring-1 ring-black/5 dark:bg-white/[0.035] dark:ring-white/5">
+              <div className="grid grid-cols-[auto_1fr] items-center gap-x-2 gap-y-1">
+                <span className="text-muted-foreground">
+                  <T context="the folder Git actions run in">Folder</T>
+                </span>
+                <span className="min-w-0 truncate font-medium">{target?.name}</span>
+                <span className="text-muted-foreground">
+                  <T context="git branch">Branch</T>
+                </span>
+                <span className="flex items-center justify-between gap-2">
+                  <span className="font-medium">
+                    {gitStatusForActions?.refName ?? gt("(detached HEAD)")}
+                  </span>
+                  {isDefaultRef && (
+                    <span className="text-right text-warning">
+                      <T>Default branch</T>
+                    </span>
+                  )}
+                </span>
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    {isEditingFiles && allFiles.length > 0 && (
+                      <CleanCheckbox
+                        aria-label={gt("Include all files")}
+                        checked={allSelected}
+                        indeterminate={!allSelected && !noneSelected}
+                        onChange={() => {
+                          setExcludedFiles(
+                            allSelected ? new Set(allFiles.map((f) => f.path)) : new Set(),
+                          );
+                        }}
+                      />
+                    )}
+                    <span className="text-muted-foreground">
+                      <T>Files</T>
+                    </span>
+                    {!allSelected && !isEditingFiles && (
+                      <span className="text-muted-foreground">
+                        {gt("({selected} of {total})", {
+                          selected: selectedFiles.length,
+                          total: allFiles.length,
+                        })}
+                      </span>
+                    )}
+                  </div>
+                  {allFiles.length > 0 && (
+                    <CleanButton
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setIsEditingFiles((prev) => !prev)}
+                    >
+                      {isEditingFiles ? (
+                        <T context="button, finish editing the file list">Done</T>
+                      ) : (
+                        <T context="verb">Edit</T>
+                      )}
+                    </CleanButton>
+                  )}
+                </div>
+                {!gitStatusForActions || allFiles.length === 0 ? (
+                  <p className="font-medium">
+                    <T context="no files">none</T>
+                  </p>
+                ) : (
+                  <div className="space-y-2">
+                    <div className="h-44 rounded-lg bg-card ring-1 ring-black/5 dark:bg-white/[0.025] dark:ring-white/5">
+                      <CleanScrollArea className="h-full">
+                        <div className="space-y-1 p-1">
+                          {allFiles.map((file) => {
+                            const isExcluded = excludedFiles.has(file.path);
+                            return (
+                              <div
+                                key={file.path}
+                                className="flex w-full items-center gap-2 rounded-md px-2 py-1 font-mono hover:bg-accent/50"
+                              >
+                                {isEditingFiles && (
+                                  <CleanCheckbox
+                                    aria-label={gt("Include {path}", { path: file.path })}
+                                    checked={!excludedFiles.has(file.path)}
+                                    onChange={() => {
+                                      setExcludedFiles((prev) => {
+                                        const next = new Set(prev);
+                                        if (next.has(file.path)) {
+                                          next.delete(file.path);
+                                        } else {
+                                          next.add(file.path);
+                                        }
+                                        return next;
+                                      });
+                                    }}
+                                  />
+                                )}
+                                <button
+                                  type="button"
+                                  className="flex min-w-0 flex-1 items-center justify-between gap-3 text-left enabled:cursor-pointer"
+                                  disabled={!canOperateThread || workingTreeRoot === null}
+                                  aria-label={gt("Open {path} in editor", { path: file.path })}
+                                  onClick={() => openChangedFileInEditor(file.path)}
+                                >
+                                  <StartTruncatedPath
+                                    path={file.path}
+                                    className={`flex-1${isExcluded ? " text-muted-foreground" : ""}`}
+                                  />
+                                  <span className="shrink-0">
+                                    {isExcluded ? (
+                                      <span className="text-muted-foreground">
+                                        <T>Excluded</T>
+                                      </span>
+                                    ) : (
+                                      <>
+                                        <span className="text-diff-addition">
+                                          +{formatDiffCount(file.insertions)}
+                                        </span>
+                                        <span className="text-muted-foreground"> / </span>
+                                        <span className="text-diff-deletion">
+                                          -{formatDiffCount(file.deletions)}
+                                        </span>
+                                      </>
+                                    )}
+                                  </span>
+                                </button>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </CleanScrollArea>
+                    </div>
+                    <div className="flex justify-end font-mono">
+                      <span className="text-diff-addition">
+                        +{formatDiffCount(selectedFiles.reduce((sum, f) => sum + f.insertions, 0))}
+                      </span>
+                      <span className="text-muted-foreground"> / </span>
+                      <span className="text-diff-deletion">
+                        -{formatDiffCount(selectedFiles.reduce((sum, f) => sum + f.deletions, 0))}
+                      </span>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+            <CleanTextArea
+              label={<T>Commit message (optional)</T>}
+              value={dialogCommitMessage}
+              onChange={(event) => setDialogCommitMessage(event.target.value)}
+              placeholder={gt("Leave empty to auto-generate")}
+            />
+          </DialogPanel>
+          <DialogFooter variant="bare">
             <CleanButton
               variant="secondary"
               onClick={() => {
@@ -1778,160 +1939,9 @@ function CheckoutGitActionsControl({
             >
               <T context="verb">Commit</T>
             </CleanButton>
-          </>
-        }
-      >
-        <div className="space-y-4">
-          <div className="space-y-3 rounded-xl bg-zinc-25 p-3 text-sm ring-1 ring-black/5 dark:bg-white/[0.035] dark:ring-white/5">
-            <div className="grid grid-cols-[auto_1fr] items-center gap-x-2 gap-y-1">
-              <span className="text-muted-foreground">
-                <T context="the folder Git actions run in">Folder</T>
-              </span>
-              <span className="min-w-0 truncate font-medium">{target?.name}</span>
-              <span className="text-muted-foreground">
-                <T context="git branch">Branch</T>
-              </span>
-              <span className="flex items-center justify-between gap-2">
-                <span className="font-medium">
-                  {gitStatusForActions?.refName ?? gt("(detached HEAD)")}
-                </span>
-                {isDefaultRef && (
-                  <span className="text-right text-warning">
-                    <T>Default branch</T>
-                  </span>
-                )}
-              </span>
-            </div>
-            <div className="space-y-1">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  {isEditingFiles && allFiles.length > 0 && (
-                    <CleanCheckbox
-                      aria-label={gt("Include all files")}
-                      checked={allSelected}
-                      indeterminate={!allSelected && !noneSelected}
-                      onChange={() => {
-                        setExcludedFiles(
-                          allSelected ? new Set(allFiles.map((f) => f.path)) : new Set(),
-                        );
-                      }}
-                    />
-                  )}
-                  <span className="text-muted-foreground">
-                    <T>Files</T>
-                  </span>
-                  {!allSelected && !isEditingFiles && (
-                    <span className="text-muted-foreground">
-                      {gt("({selected} of {total})", {
-                        selected: selectedFiles.length,
-                        total: allFiles.length,
-                      })}
-                    </span>
-                  )}
-                </div>
-                {allFiles.length > 0 && (
-                  <CleanButton
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setIsEditingFiles((prev) => !prev)}
-                  >
-                    {isEditingFiles ? (
-                      <T context="button, finish editing the file list">Done</T>
-                    ) : (
-                      <T context="verb">Edit</T>
-                    )}
-                  </CleanButton>
-                )}
-              </div>
-              {!gitStatusForActions || allFiles.length === 0 ? (
-                <p className="font-medium">
-                  <T context="no files">none</T>
-                </p>
-              ) : (
-                <div className="space-y-2">
-                  <div className="h-44 rounded-lg bg-card ring-1 ring-black/5 dark:bg-white/[0.025] dark:ring-white/5">
-                    <CleanScrollArea className="h-full">
-                      <div className="space-y-1 p-1">
-                        {allFiles.map((file) => {
-                          const isExcluded = excludedFiles.has(file.path);
-                          return (
-                            <div
-                              key={file.path}
-                              className="flex w-full items-center gap-2 rounded-md px-2 py-1 font-mono hover:bg-accent/50"
-                            >
-                              {isEditingFiles && (
-                                <CleanCheckbox
-                                  aria-label={gt("Include {path}", { path: file.path })}
-                                  checked={!excludedFiles.has(file.path)}
-                                  onChange={() => {
-                                    setExcludedFiles((prev) => {
-                                      const next = new Set(prev);
-                                      if (next.has(file.path)) {
-                                        next.delete(file.path);
-                                      } else {
-                                        next.add(file.path);
-                                      }
-                                      return next;
-                                    });
-                                  }}
-                                />
-                              )}
-                              <button
-                                type="button"
-                                className="flex min-w-0 flex-1 items-center justify-between gap-3 text-left enabled:cursor-pointer"
-                                disabled={!canOperateThread || workingTreeRoot === null}
-                                aria-label={gt("Open {path} in editor", { path: file.path })}
-                                onClick={() => openChangedFileInEditor(file.path)}
-                              >
-                                <StartTruncatedPath
-                                  path={file.path}
-                                  className={`flex-1${isExcluded ? " text-muted-foreground" : ""}`}
-                                />
-                                <span className="shrink-0">
-                                  {isExcluded ? (
-                                    <span className="text-muted-foreground">
-                                      <T>Excluded</T>
-                                    </span>
-                                  ) : (
-                                    <>
-                                      <span className="text-diff-addition">
-                                        +{formatDiffCount(file.insertions)}
-                                      </span>
-                                      <span className="text-muted-foreground"> / </span>
-                                      <span className="text-diff-deletion">
-                                        -{formatDiffCount(file.deletions)}
-                                      </span>
-                                    </>
-                                  )}
-                                </span>
-                              </button>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </CleanScrollArea>
-                  </div>
-                  <div className="flex justify-end font-mono">
-                    <span className="text-diff-addition">
-                      +{formatDiffCount(selectedFiles.reduce((sum, f) => sum + f.insertions, 0))}
-                    </span>
-                    <span className="text-muted-foreground"> / </span>
-                    <span className="text-diff-deletion">
-                      -{formatDiffCount(selectedFiles.reduce((sum, f) => sum + f.deletions, 0))}
-                    </span>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-          <CleanTextArea
-            label={<T>Commit message (optional)</T>}
-            value={dialogCommitMessage}
-            onChange={(event) => setDialogCommitMessage(event.target.value)}
-            placeholder={gt("Leave empty to auto-generate")}
-          />
-        </div>
-      </CleanDialog>
+          </DialogFooter>
+        </DialogPopup>
+      </Dialog>
 
       {/* Its discovery query should stop when the Git actions row that opens it is hidden. */}
       {showActions ? (
