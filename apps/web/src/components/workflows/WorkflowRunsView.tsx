@@ -289,7 +289,6 @@ export function WorkflowRunsView({
               variant="tray"
               size="sm"
               aria-label={gt("Which runs")}
-              className="w-full"
               value={tab}
               onChange={(next) => {
                 const value = TABS.find((candidate) => candidate.value === next);
@@ -301,7 +300,7 @@ export function WorkflowRunsView({
               <Select
                 size="sm"
                 aria-label={gt("Workflow", { $context: "picker that filters runs by workflow" })}
-                value={workflow}
+                value={section?.name ?? EVERY_WORKFLOW}
                 onChange={setWorkflow}
                 options={[
                   {

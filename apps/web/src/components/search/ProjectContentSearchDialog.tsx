@@ -295,7 +295,7 @@ function OpenContentSearchDialog(props: {
                         {path.directory}
                       </span>
                     ) : null}
-                    <Badge className="ml-auto" count={group.matches.length} />
+                    <Badge className="ml-auto" count={group.matches.length} max={999} />
                   </div>
                   {group.matches.map((match) => (
                     <button

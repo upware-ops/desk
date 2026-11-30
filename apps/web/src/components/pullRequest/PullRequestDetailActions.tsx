@@ -10,6 +10,7 @@ import type { ReactNode } from "react";
 
 import { AnimatedWidth } from "~/components/AnimatedWidth";
 import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
+import { Badge } from "../ui/badge";
 import { Badge as CleanBadge } from "../ui/badge-clean";
 import { Button } from "../ui/button";
 import {
@@ -235,15 +236,10 @@ export function PullRequestPrimaryAction({
       {autoMergeArmed && primaryAction !== "auto-merge-armed" ? (
         <SharedTooltipTrigger
           render={
-            <CleanBadge
-              size="md"
-              tone="info"
-              icon={<PullRequestGlyph.merged />}
-              role="img"
-              aria-label={armedAutoMergeLabel}
-            >
+            <Badge size="control" variant="info" role="img" aria-label={armedAutoMergeLabel}>
+              <PullRequestGlyph.merged aria-hidden className="size-3.5" />
               <span className="@max-[30rem]/pr-header:hidden">{armedAutoMergeLabel}</span>
-            </CleanBadge>
+            </Badge>
           }
           label={gt("{label}: the host will merge this on its own once its requirements are met", {
             label: armedAutoMergeLabel,
@@ -334,15 +330,10 @@ export function PullRequestPrimaryAction({
       ) : primaryAction === "auto-merge-armed" ? (
         <SharedTooltipTrigger
           render={
-            <CleanBadge
-              size="md"
-              tone="info"
-              icon={<PullRequestGlyph.merged />}
-              role="img"
-              aria-label={armedAutoMergeLabel}
-            >
+            <Badge size="control" variant="info" role="img" aria-label={armedAutoMergeLabel}>
+              <PullRequestGlyph.merged aria-hidden className="size-3.5" />
               <span className="@max-[30rem]/pr-header:hidden">{armedAutoMergeLabel}</span>
-            </CleanBadge>
+            </Badge>
           }
           label={gt("{label}: the host will merge this on its own once its requirements are met", {
             label: armedAutoMergeLabel,
