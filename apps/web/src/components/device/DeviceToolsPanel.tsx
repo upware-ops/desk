@@ -8,10 +8,10 @@ import { useState } from "react";
 import { Button } from "~/components/ui/button-clean";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "~/components/ui/collapsible";
 import { IconButton } from "~/components/ui/icon-button-clean";
+import { Input } from "~/components/ui/input";
 import { Select } from "~/components/ui/select-clean";
 import { Spinner } from "~/components/ui/spinner-clean";
 import { Switch } from "~/components/ui/switch-clean";
-import { TextField } from "~/components/ui/text-field-clean";
 import { ToggleGroup } from "~/components/ui/toggle-group-clean";
 import { cn } from "~/lib/utils";
 import type { DeviceControls } from "./useDeviceControls";
@@ -423,8 +423,9 @@ function SubmitRow(props: {
         submit();
       }}
     >
-      <TextField
-        size="sm"
+      <Input
+        size="compact"
+        font="mono"
         className="min-w-0 flex-1"
         placeholder={props.placeholder}
         value={value}
@@ -462,8 +463,9 @@ function LocationSection(props: {
   return (
     <Section title={gt("Location")}>
       <div className="flex gap-1.5">
-        <TextField
-          size="sm"
+        <Input
+          size="compact"
+          font="mono"
           className="min-w-0 flex-1"
           placeholder={gt("Latitude")}
           inputMode="decimal"
@@ -471,8 +473,9 @@ function LocationSection(props: {
           disabled={props.disabled}
           onChange={(event) => setLatitude(event.target.value)}
         />
-        <TextField
-          size="sm"
+        <Input
+          size="compact"
+          font="mono"
           className="min-w-0 flex-1"
           placeholder={gt("Longitude")}
           inputMode="decimal"
@@ -547,8 +550,9 @@ function PermissionsSection(props: {
     void props.onDecide(resolvedAppId, permission, decision);
   return (
     <Section title={gt("Permissions")}>
-      <TextField
-        size="sm"
+      <Input
+        size="compact"
+        font="mono"
         placeholder={props.defaultAppId || gt("App ID")}
         value={appId}
         disabled={props.disabled}

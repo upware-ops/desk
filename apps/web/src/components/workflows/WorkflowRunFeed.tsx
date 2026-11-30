@@ -490,7 +490,7 @@ export function WorkflowRunFeed({
             {ended ? null : (
               <Button
                 size="sm"
-                variant="ghost"
+                variant="destructive"
                 disabled={busy || !canCancel}
                 title={gt("Cancel run")}
                 icon={<SquareIcon className="fill-current" />}
