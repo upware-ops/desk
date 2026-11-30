@@ -205,7 +205,6 @@ export default defineConfig({
       // Vendored affectUI files stay byte-identical to its registry, so the CLI can reinstall them.
       ".agents/skills/affectui/**",
       "apps/web/src/components/ui/*-clean.tsx",
-      "apps/web/src/components/ui/shimmer-loader.tsx",
     ],
     sortPackageJson: {},
     overrides: [
@@ -235,7 +234,6 @@ export default defineConfig({
       "apps/mobile/ios/**",
       "apps/mobile/uniwind-types.d.ts",
       "apps/web/src/components/ui/*-clean.tsx",
-      "apps/web/src/components/ui/shimmer-loader.tsx",
     ],
     plugins: ["eslint", "oxc", "react", "unicorn", "typescript"],
     jsPlugins: ["./oxlint-plugin-desk/index.ts", "@shadcn/lint"],

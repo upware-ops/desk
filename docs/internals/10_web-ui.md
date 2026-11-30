@@ -79,14 +79,14 @@ marks handlers that leave a large component, as described above.
 ## affectUI
 
 The UI is moving to [affectUI](https://www.affectui.com)'s free components in its clean style,
-vendored in `components/ui` as `<slug>-clean.tsx` and `shimmer-loader.tsx`: one file each, with its
-own CSS. The [affectUI skill](../../.agents/skills/affectui/SKILL.md) says which item fits where.
-Read the item's `references/items/<slug>-clean.md` there before using it, and follow its "When not
-to use".
+vendored in `components/ui` as `<slug>-clean.tsx`, one file each with its own CSS; only the items
+in use are kept. The [affectUI skill](../../.agents/skills/affectui/SKILL.md) says which item
+fits where. Read the item's `references/items/<slug>-clean.md` there before using it, and follow
+its "When not to use".
 
 - Never edit a vendored file. Patched vendored files are listed under PATCHES in
-  [AFFECTUI-LICENSE.md](../../apps/web/src/components/ui/AFFECTUI-LICENSE.md). Reinstall an item
-  from `apps/web` with `npx shadcn@latest add @affectui/<slug>-clean`, then reapply its patches.
+  [AFFECTUI-LICENSE.md](../../apps/web/src/components/ui/AFFECTUI-LICENSE.md). Add or reinstall an
+  item from `apps/web` with `npx shadcn@latest add @affectui/<slug>-clean`, then reapply its patches.
 - Restyle only through the `--aui-*` tokens in `index.css`, which read Desk's theme variables, so
   themes and appearance settings reach every item. Never restyle an item with classes, styles or
   its own `--ui-*` variables.
