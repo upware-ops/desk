@@ -123,6 +123,7 @@ export function AddCodexAccountDialog({
                 description={gt("Shown in the provider list and model picker.")}
                 control={
                   <TextField
+                    className="w-full sm:w-64"
                     aria-label={gt("Account name")}
                     value={name}
                     disabled={pending}

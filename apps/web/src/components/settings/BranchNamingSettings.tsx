@@ -60,6 +60,7 @@ export function BranchNamingSettings() {
         }
         control={
           <Select
+            className="w-full sm:w-56"
             size="sm"
             aria-label={gt("Worktree branch naming")}
             value={modeMixed ? null : settings.branchNamingMode}
@@ -97,6 +98,7 @@ export function BranchNamingSettings() {
           }
           control={
             <TextField
+              className="w-full sm:w-64"
               key={`${scopeKey}:${prefixMixed}:${settings.branchNamePrefix}`}
               aria-label={gt("Branch prefix")}
               autoCapitalize="none"

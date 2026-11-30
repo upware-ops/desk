@@ -852,7 +852,7 @@ function AdvancedSpeechSettings({
           <Select
             size="sm"
             aria-label={gt("Transcription hardware")}
-            className="max-w-72"
+            className="w-full max-w-72 sm:w-56"
             value={supported.acceleration}
             placeholder={gt("Selected GPU")}
             disabled={controlsDisabled}
@@ -882,7 +882,7 @@ function AdvancedSpeechSettings({
           <Select
             size="sm"
             aria-label={gt("Unload model")}
-            className="max-w-72"
+            className="w-full max-w-72 sm:w-40"
             value={supported.modelUnloadTimeout}
             disabled={controlsDisabled}
             options={(Object.keys(UNLOAD_LABELS) as SpeechModelUnloadTimeout[]).map((timeout) => ({
@@ -1834,6 +1834,7 @@ export function VoiceSettingsPanel() {
             }
             control={
               <Select
+                className="w-full sm:w-40"
                 size="sm"
                 aria-label={gt("Cleanup instructions")}
                 value={settings.speechPostProcessingPrompt.mode}
@@ -1894,7 +1895,7 @@ export function VoiceSettingsPanel() {
                   if (next !== settings.speechCorrectionWord)
                     void updateClientSettings({ speechCorrectionWord: next });
                 }}
-                className="@min-[32rem]/settings-row:w-40"
+                className="w-full @min-[32rem]/settings-row:w-40"
               />
             }
           />

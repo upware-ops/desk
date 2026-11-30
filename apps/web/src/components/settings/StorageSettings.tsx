@@ -89,6 +89,7 @@ export function WorktreesDirectoryRow() {
         <TextField
           key={`${scopeKey}:${mixed}:${settings.worktreesDirectory}`}
           aria-label={gt("Worktree location")}
+          className="w-full sm:w-64"
           autoCapitalize="none"
           spellCheck={false}
           placeholder={mixed ? gt("Mixed") : gt("Default")}
@@ -673,6 +674,7 @@ export function WorktreeCleanupSection() {
             mixed={mixedModes}
             control={
               <Select
+                className="w-full sm:w-40"
                 size="sm"
                 aria-label={gt("Automatic worktree cleanup")}
                 value={mixedModes ? null : mode}
@@ -821,6 +823,7 @@ export function WorktreeCleanupSection() {
                   serverScoped={!isProjectScope}
                   control={
                     <Select
+                      className="w-full sm:w-56"
                       size="sm"
                       aria-label={gt("Keep worktrees with local changes")}
                       value={ruleStatus("worktreeKeepWhen") ? null : settings.worktreeKeepWhen}

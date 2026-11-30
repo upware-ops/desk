@@ -250,6 +250,7 @@ export function ProjectDefaultsSettings({ category }: { category: ProjectSetting
       }
       control={
         <Select
+          className="w-full sm:w-40"
           size="sm"
           aria-label={gt("Default workspace")}
           value={mixedWorkspace ? null : (effective?.defaultThreadEnvMode ?? null)}
@@ -527,6 +528,7 @@ export function ProjectDefaultsSettings({ category }: { category: ProjectSetting
             }
             control={
               <Select
+                className="w-full sm:w-56"
                 size="sm"
                 aria-label={gt("Default pull request merge method")}
                 value={mixedMergeMethod ? null : (settings.pullRequestMergeMethod ?? "last")}
@@ -588,6 +590,7 @@ export function WorktreeSubmodulesRow() {
       }
       control={
         <Select
+          className="w-full sm:w-40"
           size="sm"
           aria-label={gt("Worktree submodules")}
           value={mixedSubmodules ? null : (effective?.worktreeSubmodules ?? null)}
