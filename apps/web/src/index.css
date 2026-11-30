@@ -1768,6 +1768,16 @@ html[data-theme-id="t3-chat"] [data-app-sidebar] {
   --aui-red: var(--error);
 }
 
+/* These items set min-width: 0 without flex: none, so beside shrinkable text they gave up their
+   width. In the base layer, so shrink and flex utilities still win where a control should give way. */
+@layer base {
+  .ui-buttonc,
+  .ui-dmc,
+  .ui-swc {
+    flex-shrink: 0;
+  }
+}
+
 body {
   /* Reference the theme token (not a literal stack) so the Settings ->
      Appearance runtime override of --font-sans reaches all interface text. */
