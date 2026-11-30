@@ -34,7 +34,6 @@ import { useViewportSize } from "../../hooks/useViewportSize";
 import { cn } from "../../lib/utils";
 import { Button } from "../ui/button-clean";
 import { IconButton } from "../ui/icon-button-clean";
-import { Input as DeskInput } from "../ui/input";
 import { TextField } from "../ui/text-field-clean";
 import { Switch } from "../ui/switch-clean";
 import { Toggle, ToggleGroup } from "../ui/toggle-group";
@@ -934,9 +933,10 @@ export function ThemeEditorPanel({
       <span className="text-sm font-medium">
         <T>Theme name</T>
       </span>
-      <DeskInput
+      <TextField
         autoFocus
         size="sm"
+        aria-label={gt("Theme name")}
         onChange={(event) => {
           setName(event.currentTarget.value);
           setError(null);
