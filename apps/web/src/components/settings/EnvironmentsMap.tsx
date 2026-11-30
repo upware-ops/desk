@@ -75,7 +75,7 @@ import { IconButton } from "../ui/icon-button-clean";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../ui/menu";
 import { DropdownMenu } from "../ui/dropdown-menu-clean";
-import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
+import { Popover } from "../ui/popover-clean";
 import {
   buildFleetGraph,
   anchorFleetView,
@@ -615,6 +615,7 @@ function FleetCanvas({
   ...scene
 }: FleetCanvasProps) {
   const gt = useGT();
+  const [helpOpen, setHelpOpen] = useState(false);
   const { graph, stacks, selection, selected, onSelect, onTick } = scene;
   const [canvas, setCanvas] = useState<HTMLDivElement | null>(null);
   const [width, setWidth] = useState<number | null>(null);
@@ -979,13 +980,22 @@ function FleetCanvas({
               </MenuPopup>
             </Menu>
           )}
-          <Popover>
-            <PopoverTrigger
-              render={
-                <IconButton size="sm" label={gt("How to use the map")} icon={<CircleHelpIcon />} />
-              }
+          <span className="relative flex">
+            <IconButton
+              size="sm"
+              label={gt("How to use the map")}
+              icon={<CircleHelpIcon />}
+              aria-haspopup="dialog"
+              aria-expanded={helpOpen}
+              onClick={() => setHelpOpen(!helpOpen)}
             />
-            <PopoverPopup align="end" width="sm" padding="compact">
+            <Popover
+              open={helpOpen}
+              onClose={() => setHelpOpen(false)}
+              align="end"
+              width="16rem"
+              aria-label={gt("How to use the map")}
+            >
               <ul className="list-disc space-y-1 pl-4 text-xs text-muted-foreground">
                 <li>{gt("Select a machine to manage it.")}</li>
                 {sources.length === 0 ? null : (
@@ -996,8 +1006,8 @@ function FleetCanvas({
                 )}
                 <li>{gt("A link reaches one machine and stops there.")}</li>
               </ul>
-            </PopoverPopup>
-          </Popover>
+            </Popover>
+          </span>
         </div>
       </div>
       {dropped === null ? null : (

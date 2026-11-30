@@ -1,9 +1,10 @@
 import { msg, T, useGT, useMessages, Var } from "gt-react";
+import { useState } from "react";
 
 import { AndroidIcon, AppleIcon } from "../Icons";
 import { Button as DeskButton } from "../ui/button";
 import { Button } from "../ui/button-clean";
-import { Popover, PopoverPopup, PopoverTitle, PopoverTrigger } from "../ui/popover";
+import { Popover } from "../ui/popover-clean";
 import { QRCodeSvg } from "../ui/qr-code";
 import { SettingsRow } from "./settingsLayout";
 import { useSearchableSetting } from "./settingsSearch";
@@ -27,6 +28,7 @@ export function MobileAppSettingsRow() {
   const searchableSetting = useSearchableSetting();
   const gt = useGT();
   const m = useMessages();
+  const [openStore, setOpenStore] = useState<string | null>(null);
   return (
     <SettingsRow
       {...searchableSetting("mobile-app")}
@@ -34,13 +36,23 @@ export function MobileAppSettingsRow() {
       control={
         <div className="flex items-center gap-2">
           {stores.map(({ label, store, url, Icon }) => (
-            <Popover key={store}>
-              <PopoverTrigger render={<Button variant="secondary" icon={<Icon />} />}>
+            <span key={store} className="relative flex">
+              <Button
+                variant="secondary"
+                icon={<Icon />}
+                aria-haspopup="dialog"
+                aria-expanded={openStore === store}
+                onClick={() => setOpenStore((current) => (current === store ? null : store))}
+              >
                 {m(label)}
-              </PopoverTrigger>
-              <PopoverPopup align="end">
+              </Button>
+              <Popover
+                open={openStore === store}
+                onClose={() => setOpenStore(null)}
+                align="end"
+                title={store}
+              >
                 <div className="flex flex-col items-center gap-3">
-                  <PopoverTitle>{store}</PopoverTitle>
                   <p className="text-xs text-muted-foreground">
                     <T>Scan with your phone camera.</T>
                   </p>
@@ -63,8 +75,8 @@ export function MobileAppSettingsRow() {
                     </T>
                   </DeskButton>
                 </div>
-              </PopoverPopup>
-            </Popover>
+              </Popover>
+            </span>
           ))}
         </div>
       }
