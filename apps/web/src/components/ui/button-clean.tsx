@@ -382,8 +382,6 @@ const css = /* css */ `
   text-overflow: ellipsis;
 }
 .ui-buttonc__label::after {
-  content: attr(data-text);
-  content: attr(data-text) / "";
   position: absolute;
   inset: 0;
   white-space: nowrap;
@@ -402,6 +400,8 @@ const css = /* css */ `
   color: color-mix(in srgb, currentColor 50%, transparent);
 }
 .ui-buttonc[data-loading] .ui-buttonc__label::after {
+  content: attr(data-text);
+  content: attr(data-text) / "";
   opacity: 1;
   animation: ui-buttonc-sweep calc(var(--ui-btnc-load) * 1.6) linear infinite;
 }

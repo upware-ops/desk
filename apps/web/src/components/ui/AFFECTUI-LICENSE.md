@@ -30,6 +30,12 @@ A reinstall overwrites these, so reapply them after every reinstall.
   and `exactOptionalPropertyTypes`, and TypeScript has no per-file options. After a reinstall, run
   the web typecheck, add the line to each item it reports, and drop it from items that pass without
   it.
+- button-clean: in its CSS, delete both `content` declarations (`content: attr(data-text);` and
+  `content: attr(data-text) / "";`) from the `.ui-buttonc__label::after` rule and add them, in that
+  order, at the top of the `.ui-buttonc[data-loading] .ui-buttonc__label::after` rule. The base rule
+  keeps its other declarations. Why: the always-present copy of the label makes Playwright's
+  accessible-name code, and older Safari and Firefox, read a plain-string label twice ("Save Save");
+  the loading sweep is the only thing that needs the copy.
 
 ## License
 
