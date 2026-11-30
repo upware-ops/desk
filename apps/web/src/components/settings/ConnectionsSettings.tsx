@@ -85,7 +85,6 @@ import { Switch } from "../ui/switch-clean";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
-import { Button as DeskButton } from "../ui/button";
 import { IconButton } from "../ui/icon-button-clean";
 import { Button } from "../ui/button-clean";
 import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
@@ -1625,12 +1624,13 @@ function ConnectionsSettingsContent({
                     </Button>
                   </>
                 ) : (
-                  <DeskButton
+                  <Button
+                    size="lg"
                     variant={
                       pendingWslChange?.kind === "disable" ||
                       (pendingWslChange?.kind === "wsl-only" && pendingWslChange.nextValue)
                         ? "destructive"
-                        : "default"
+                        : "primary"
                     }
                     onClick={handleConfirmWslChange}
                     disabled={isUpdatingWslBackend || !canManageLocalBackend}
@@ -1653,7 +1653,7 @@ function ConnectionsSettingsContent({
                     ) : (
                       gt("Restart and disable")
                     )}
-                  </DeskButton>
+                  </Button>
                 )}
               </AlertDialogFooter>
             </AlertDialogPopup>

@@ -202,9 +202,11 @@ export function CodexSetupSection(props: CodexSetupSectionProps) {
           title={props.displayName || props.provider?.displayName || "Codex"}
           description={<CodexSignInDescription />}
           control={
-            <Button className="min-w-44" disabled variant="secondary">
-              <T>Open sign-in page</T>
-            </Button>
+            <span className="inline-flex min-w-44">
+              <Button className="w-full" disabled variant="secondary">
+                <T>Open sign-in page</T>
+              </Button>
+            </span>
           }
           secondaryControl={
             <Button disabled variant="ghost">
@@ -699,35 +701,36 @@ function ManagedCodexSetup({
         )
       : null;
   const waitingControl = (
-    <DeskButton
-      size="sm"
-      variant={remoteWeb ? "default" : "outline"}
-      className={presentation === "onboarding" ? "min-w-44" : undefined}
-      disabled={
-        handoffQuery.data?.phase === "finished"
-          ? pending || !transferFailed
-          : !url || auth?.phase !== "waiting"
-      }
-      onClick={() => {
-        if (handoffQuery.data?.phase === "finished")
-          void transferProfile(handoffQuery.data.profile);
-        else if (url) void openPage(url, auth?.flowId ?? null, clientCallback);
-      }}
-    >
-      {finishingSignIn
-        ? gt("Finishing sign-in...")
-        : handoffQuery.data?.phase === "finished"
-          ? transferFailed
-            ? gt("Retry connection")
-            : gt("Finishing sign-in...")
-          : auth?.phase === "waiting"
-            ? remoteWeb
-              ? gt("Open ChatGPT sign-in")
-              : gt("Open sign-in page")
-            : presentation === "onboarding"
-              ? gt("Open sign-in page")
-              : gt("Signing in...")}
-    </DeskButton>
+    <span className={presentation === "onboarding" ? "inline-flex min-w-44" : "inline-flex"}>
+      <Button
+        variant={remoteWeb ? "primary" : "secondary"}
+        className="w-full"
+        disabled={
+          handoffQuery.data?.phase === "finished"
+            ? pending || !transferFailed
+            : !url || auth?.phase !== "waiting"
+        }
+        onClick={() => {
+          if (handoffQuery.data?.phase === "finished")
+            void transferProfile(handoffQuery.data.profile);
+          else if (url) void openPage(url, auth?.flowId ?? null, clientCallback);
+        }}
+      >
+        {finishingSignIn
+          ? gt("Finishing sign-in...")
+          : handoffQuery.data?.phase === "finished"
+            ? transferFailed
+              ? gt("Retry connection")
+              : gt("Finishing sign-in...")
+            : auth?.phase === "waiting"
+              ? remoteWeb
+                ? gt("Open ChatGPT sign-in")
+                : gt("Open sign-in page")
+              : presentation === "onboarding"
+                ? gt("Open sign-in page")
+                : gt("Signing in...")}
+      </Button>
+    </span>
   );
   const callbackCompletion =
     !handoff && auth?.phase === "waiting" && url ? (

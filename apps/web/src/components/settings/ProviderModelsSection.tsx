@@ -403,17 +403,18 @@ export function ProviderModelsSection({
           </span>
         </div>
         {driverKind !== "antigravity" && !isAdding ? (
-          <Button
-            type="button"
-            // The ghost padding would inset the label from the column edge the toggles align to.
-            className="-me-2 ml-auto"
-            onClick={() => setIsAdding(true)}
-            variant="ghost"
-            size="sm"
-            icon={<PlusIcon className="size-3" />}
-          >
-            <T>Add custom model</T>
-          </Button>
+          // The ghost padding would inset the label from the column edge the toggles align to.
+          <span className="-me-2 ml-auto">
+            <Button
+              type="button"
+              onClick={() => setIsAdding(true)}
+              variant="ghost"
+              size="sm"
+              icon={<PlusIcon className="size-3" />}
+            >
+              <T>Add custom model</T>
+            </Button>
+          </span>
         ) : null}
       </div>
       <div

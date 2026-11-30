@@ -4,8 +4,6 @@ import { useState, type SetStateAction } from "react";
 import type { ProviderDriverKind, ServerProviderModel } from "@desk/contracts";
 import type { CustomModelDefinition } from "@desk/shared/model";
 
-import { cn } from "../../lib/utils";
-import { Button as DeskButton } from "../ui/button";
 import { Button } from "../ui/button-clean";
 import { IconButton } from "../ui/icon-button-clean";
 import { Input as DeskInput } from "../ui/input";
@@ -267,20 +265,21 @@ export function CustomModelEditor({
       {descriptor.type === "select" ? (
         <div className="flex flex-col gap-1.5 pl-16">
           {descriptor.choices.map((choice) => renderChoice(descriptor, choice))}
-          <Button
-            type="button"
-            className="-ml-2 self-start"
-            onClick={() =>
-              updateDescriptor(descriptor.key, {
-                choices: [...descriptor.choices, emptyEditorChoice()],
-              })
-            }
-            variant="ghost"
-            size="sm"
-            icon={<PlusIcon className="size-3" />}
-          >
-            <T>Add choice</T>
-          </Button>
+          <span className="-ml-2 self-start">
+            <Button
+              type="button"
+              onClick={() =>
+                updateDescriptor(descriptor.key, {
+                  choices: [...descriptor.choices, emptyEditorChoice()],
+                })
+              }
+              variant="ghost"
+              size="sm"
+              icon={<PlusIcon className="size-3" />}
+            >
+              <T>Add choice</T>
+            </Button>
+          </span>
         </div>
       ) : null}
     </div>
@@ -346,17 +345,17 @@ export function CustomModelEditor({
               (preset) => !draft.descriptors.some((descriptor) => descriptor.id === preset.id),
             )
             .map((preset) => (
-              <DeskButton
-                key={preset.id}
-                type="button"
-                size="xs"
-                variant="ghost-muted"
-                className={cn("-ml-2 first:ml-0")}
-                onClick={() => addDescriptor(descriptorFromPreset(preset))}
-              >
-                <PlusIcon className="size-3" />
-                {preset.label}
-              </DeskButton>
+              <span key={preset.id} className="-ml-2 first:ml-0">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  icon={<PlusIcon className="size-3" />}
+                  onClick={() => addDescriptor(descriptorFromPreset(preset))}
+                >
+                  {preset.label}
+                </Button>
+              </span>
             ))}
           <Button
             type="button"

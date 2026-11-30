@@ -90,14 +90,9 @@ export function ProviderWizardAuthenticationStep({
         </SettingsGroup>
       </WizardPanel>
       <WizardFooter>
-        <DeskButton
-          size="sm"
-          variant={signedIn ? "default" : "outline"}
-          disabled={active}
-          onClick={onFinish}
-        >
+        <Button variant={signedIn ? "primary" : "secondary"} disabled={active} onClick={onFinish}>
           {signedIn ? gt("Done") : gt("Skip for now")}
-        </DeskButton>
+        </Button>
       </WizardFooter>
     </>
   );

@@ -569,19 +569,20 @@ function InstanceSessionManagement(
           </div>
 
           {!canList && props.projects.length > 1 ? (
-            <Select
-              aria-label={gt("Project for ACP providers")}
-              className="min-w-48"
-              size="sm"
-              value={projectId ?? ""}
-              placeholder=""
-              disabled={!canRead || projectOperationPending}
-              options={props.projects.map((project) => ({
-                value: project.id,
-                label: project.title,
-              }))}
-              onChange={(value) => props.onProjectChange(value as ProjectId)}
-            />
+            <div className="min-w-48">
+              <Select
+                aria-label={gt("Project for ACP providers")}
+                size="sm"
+                value={projectId ?? ""}
+                placeholder=""
+                disabled={!canRead || projectOperationPending}
+                options={props.projects.map((project) => ({
+                  value: project.id,
+                  label: project.title,
+                }))}
+                onChange={(value) => props.onProjectChange(value as ProjectId)}
+              />
+            </div>
           ) : null}
 
           {providers.length > 0 ? (

@@ -16,7 +16,6 @@ import { useEnvironmentQuery } from "../../state/query";
 import { useEnvironmentScope } from "../../state/session";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { Badge } from "../ui/badge-clean";
-import { Button as DeskButton } from "../ui/button";
 import { Button } from "../ui/button-clean";
 import { toastManager } from "../ui/toast";
 import { WORKTREE_LAYOUT_COMMAND_LABELS } from "../WorktreeLayoutApprovalDialogHost";
@@ -154,9 +153,9 @@ function CheckoutWorktreeLayout({
           }
           description={m(WORKTREE_LAYOUT_COMMAND_LABELS[command.kind])}
           control={
-            <DeskButton
-              size="xs"
-              variant={command.approved ? "ghost" : "outline"}
+            <Button
+              size="sm"
+              variant={command.approved ? "ghost" : "secondary"}
               disabled={
                 !canApprove ||
                 !isConnected ||
@@ -172,7 +171,7 @@ function CheckoutWorktreeLayout({
               onClick={() => void save(command, !command.approved)}
             >
               {command.approved ? <T>Revoke</T> : <T>Approve</T>}
-            </DeskButton>
+            </Button>
           }
         >
           <pre className="mb-2 max-h-48 overflow-auto whitespace-pre-wrap wrap-anywhere rounded-md border bg-muted/40 px-3 py-2 font-mono text-xs">

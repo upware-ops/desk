@@ -13,7 +13,6 @@ import {
   AlertDialogPopup,
   AlertDialogTitle,
 } from "../ui/alert-dialog";
-import { Button as DeskButton } from "../ui/button";
 import { Button } from "../ui/button-clean";
 import { Spinner } from "../ui/spinner";
 import { Switch } from "../ui/switch-clean";
@@ -93,8 +92,9 @@ export function LocalEnvironmentSetting() {
             >
               <T>Cancel</T>
             </AlertDialogClose>
-            <DeskButton
-              variant={enabled ? "destructive" : "default"}
+            <Button
+              size="lg"
+              variant={enabled ? "destructive" : "primary"}
               disabled={isUpdating}
               onClick={() => void applyChange()}
             >
@@ -108,7 +108,7 @@ export function LocalEnvironmentSetting() {
               ) : (
                 gt("Restart and turn on")
               )}
-            </DeskButton>
+            </Button>
           </AlertDialogFooter>
         </AlertDialogPopup>
       </AlertDialog>

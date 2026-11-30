@@ -33,7 +33,6 @@ import { cn } from "../../lib/utils";
 import { normalizeProviderAccentColor } from "../../providerInstances";
 import { managedInstanceLocks, useManagedPolicy } from "../../state/managedPolicy";
 import { readEnvironmentScope, useEnvironmentScope } from "../../state/session";
-import { Button as DeskButton } from "../ui/button";
 import { Button } from "../ui/button-clean";
 import { ChatGptConnectionButton } from "./ChatGptConnectionButton";
 import { Dialog } from "../ui/dialog";
@@ -754,9 +753,8 @@ export function AddProviderInstanceDialog({
             </WizardPanel>
 
             <WizardFooter>
-              <DeskButton
-                variant={wizardStep === 0 ? "ghost-muted" : "outline"}
-                size="sm"
+              <Button
+                variant={wizardStep === 0 ? "ghost" : "secondary"}
                 disabled={isSaving || isPreparingRegistryAgent}
                 onClick={() => {
                   if (wizardStep === 0) {
@@ -767,7 +765,7 @@ export function AddProviderInstanceDialog({
                 }}
               >
                 {wizardStep === 0 ? gt("Cancel") : gt("Back")}
-              </DeskButton>
+              </Button>
               {wizardStep === 0 && driver === "codex" ? (
                 <>
                   <Button onClick={() => navigateToStep(1)} variant="secondary">

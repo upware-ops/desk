@@ -501,17 +501,18 @@ function DictionaryEditor(props: {
                   className="ms-auto w-32"
                 />
               ) : (
-                <Button
-                  type="button"
-                  className="ms-auto"
-                  disabled={disabled || aliases.length >= 8}
-                  aria-label={gt("Add an alias for {term}", { term })}
-                  onClick={() => setAliasDraft({ term, value: "" })}
-                  variant="ghost"
-                  size="sm"
-                >
-                  <T>Alias</T>
-                </Button>
+                <span className="ms-auto">
+                  <Button
+                    type="button"
+                    disabled={disabled || aliases.length >= 8}
+                    aria-label={gt("Add an alias for {term}", { term })}
+                    onClick={() => setAliasDraft({ term, value: "" })}
+                    variant="ghost"
+                    size="sm"
+                  >
+                    <T>Alias</T>
+                  </Button>
+                </span>
               )}
               <IconButton
                 type="button"
@@ -1019,11 +1020,11 @@ function SpeechModelBrowser(props: {
         </InputGroup>
         <Menu onOpenChange={(open) => (open ? undefined : setLanguageSearch(""))}>
           <MenuTrigger
-            render={<Button className="max-w-56" variant="secondary" size="lg" />}
+            render={<Button variant="secondary" size="lg" />}
             aria-label={gt("Filter by language: {languagesLabel}", { languagesLabel })}
           >
             <LanguagesIcon />
-            <span className="hidden truncate @min-[34rem]/voice-models:inline">
+            <span className="hidden max-w-44 truncate @min-[34rem]/voice-models:inline">
               {languagesLabel}
             </span>
           </MenuTrigger>

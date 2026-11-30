@@ -32,7 +32,6 @@ import {
 } from "../../themePalette";
 import { useViewportSize } from "../../hooks/useViewportSize";
 import { cn } from "../../lib/utils";
-import { Button as DeskButton } from "../ui/button";
 import { Button } from "../ui/button-clean";
 import { IconButton } from "../ui/icon-button-clean";
 import { Input as DeskInput } from "../ui/input";
@@ -1235,13 +1234,14 @@ export function ThemeEditorPanel({
         <Tooltip>
           <TooltipTrigger
             render={
-              <DeskButton
+              <Button
                 aria-label={
                   isInspecting ? gt("Cancel inspecting app colors") : gt("Inspect app colors")
                 }
                 aria-pressed={isInspecting}
-                size="xs"
+                size="sm"
                 variant={isInspecting ? "secondary" : "ghost"}
+                icon={<MousePointer2Icon />}
                 onClick={() => {
                   if (isInspecting) {
                     clearInspectorSelection();
@@ -1250,9 +1250,8 @@ export function ThemeEditorPanel({
                   setIsInspecting(true);
                 }}
               >
-                <MousePointer2Icon />
                 {isInspecting ? gt("Cancel") : gt("Inspect")}
-              </DeskButton>
+              </Button>
             }
           />
           <TooltipPopup data-theme-editor-panel="">
