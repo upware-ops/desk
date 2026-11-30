@@ -47,6 +47,13 @@ A reinstall overwrites these, so reapply them after every reinstall.
   activation, so a second Escape closed the `<dialog>` while `open` stayed true, and it stayed hidden
   until reload. `Layer` already blocks Escape and the backdrop while busy and calls `showModal()` again
   after the browser's close, which only `AlertDialog` used.
+- tooltip-clean: in the window `keydown` listener of the Escape effect, keep the early return and the
+  close (`blocked.current = true; change.current(false);`), but wrap `e.preventDefault();
+  e.stopPropagation();` in `if (trigger.current?.contains(document.activeElement)) { … }`, under the
+  comment `// Keeps the key only for a keyboard user on the trigger; a hover tooltip leaves it to what
+  has focus`. Why: the capture listener took every Escape while a tooltip was open, even one opened by
+  a resting pointer, so nothing else saw that press: Settings needed two presses and the terminal lost
+  one. A keyboard user dismissing a focused tooltip inside a dialog still leaves the dialog open.
 
 ## License
 

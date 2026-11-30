@@ -161,8 +161,11 @@ export function Tooltip({
     if (!open) return;
     const key = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || e.defaultPrevented) return;
-      e.preventDefault();
-      e.stopPropagation();
+      // Keeps the key only for a keyboard user on the trigger; a hover tooltip leaves it to what has focus
+      if (trigger.current?.contains(document.activeElement)) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
       blocked.current = true;
       change.current(false);
     };
