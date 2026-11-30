@@ -279,7 +279,7 @@ const css = /* css */ `
   background: var(--ui-btnc-solid);
   color: var(--ui-btnc-on-solid);
 }
-.ui-buttonc[data-variant="primary"]:hover:not(:disabled) {
+.ui-buttonc[data-variant="primary"]:hover:not(:disabled):not([aria-disabled="true"]:not([data-loading])) {
   background: var(--ui-btnc-solid-hover);
 }
 
@@ -292,7 +292,7 @@ const css = /* css */ `
 .ui-buttonc[data-variant="secondary"] .ui-buttonc__icon {
   color: var(--ui-btnc-icon);
 }
-.ui-buttonc[data-variant="secondary"]:hover:not(:disabled) {
+.ui-buttonc[data-variant="secondary"]:hover:not(:disabled):not([aria-disabled="true"]:not([data-loading])) {
   box-shadow: var(--ui-btnc-shadow-hover);
 }
 
@@ -304,11 +304,11 @@ const css = /* css */ `
 .ui-buttonc[data-variant="ghost"] .ui-buttonc__icon {
   color: var(--ui-btnc-icon);
 }
-.ui-buttonc[data-variant="ghost"]:hover:not(:disabled) {
+.ui-buttonc[data-variant="ghost"]:hover:not(:disabled):not([aria-disabled="true"]:not([data-loading])) {
   background: var(--ui-btnc-wash);
   color: var(--ui-btnc-ink);
 }
-.ui-buttonc[data-variant="ghost"]:hover:not(:disabled) .ui-buttonc__icon {
+.ui-buttonc[data-variant="ghost"]:hover:not(:disabled):not([aria-disabled="true"]:not([data-loading])) .ui-buttonc__icon {
   color: var(--ui-btnc-ink);
 }
 
@@ -317,21 +317,22 @@ const css = /* css */ `
   background: var(--ui-btnc-danger-bg);
   color: var(--ui-btnc-danger);
 }
-.ui-buttonc[data-variant="destructive"]:hover:not(:disabled) {
+.ui-buttonc[data-variant="destructive"]:hover:not(:disabled):not([aria-disabled="true"]:not([data-loading])) {
   background: var(--ui-btnc-danger-bg-hover);
 }
 
 .ui-buttonc .ui-buttonc__icon {
   transition: color 140ms ease;
 }
-.ui-buttonc:active:not(:disabled):not([data-loading]) {
+.ui-buttonc:active:not(:disabled):not([data-loading]):not([aria-disabled="true"]) {
   transform: scale(0.97);
 }
 .ui-buttonc:focus-visible {
   outline: 2px solid var(--ui-btnc-focus);
   outline-offset: 2px;
 }
-.ui-buttonc:disabled {
+.ui-buttonc:disabled,
+.ui-buttonc[aria-disabled="true"]:not([data-loading]) {
   opacity: 0.4;
   cursor: default;
 }

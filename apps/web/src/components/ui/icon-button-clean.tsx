@@ -150,7 +150,7 @@ const css = /* css */ `
 }
 
 /* ghost: just the icon, a soft wash on hover */
-.ui-icbc[data-variant="ghost"]:hover:not(:disabled) {
+.ui-icbc[data-variant="ghost"]:hover:not(:disabled):not([aria-disabled="true"]) {
   background: var(--ui-icbc-wash);
   color: var(--ui-icbc-ink);
 }
@@ -164,7 +164,7 @@ const css = /* css */ `
   background: var(--ui-icbc-surface);
   box-shadow: var(--ui-icbc-shadow);
 }
-.ui-icbc[data-variant="secondary"]:hover:not(:disabled) {
+.ui-icbc[data-variant="secondary"]:hover:not(:disabled):not([aria-disabled="true"]) {
   box-shadow: var(--ui-icbc-shadow-hover);
   color: var(--ui-icbc-ink);
 }
@@ -180,18 +180,19 @@ const css = /* css */ `
   background: var(--ui-icbc-solid);
   color: var(--ui-icbc-on-solid);
 }
-.ui-icbc[data-variant="primary"]:hover:not(:disabled) {
+.ui-icbc[data-variant="primary"]:hover:not(:disabled):not([aria-disabled="true"]) {
   background: var(--ui-icbc-solid-hover);
 }
 
-.ui-icbc:active:not(:disabled) {
+.ui-icbc:active:not(:disabled):not([aria-disabled="true"]) {
   transform: scale(0.94);
 }
 .ui-icbc:focus-visible {
   outline: 2px solid var(--ui-icbc-focus);
   outline-offset: 2px;
 }
-.ui-icbc:disabled {
+.ui-icbc:disabled,
+.ui-icbc[aria-disabled="true"] {
   opacity: 0.4;
   cursor: default;
 }
@@ -212,7 +213,7 @@ const css = /* css */ `
   .ui-icbc {
     transition-duration: 1ms;
   }
-  .ui-icbc:active:not(:disabled) {
+  .ui-icbc:active:not(:disabled):not([aria-disabled="true"]) {
     transform: none;
   }
 }

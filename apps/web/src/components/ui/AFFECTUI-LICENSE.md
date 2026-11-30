@@ -41,6 +41,16 @@ A reinstall overwrites these, so reapply them after every reinstall.
   commit, so every button's label and icon blurred in from invisible on every mount, on every page,
   dialog and list row. Now only a part that remounts with a new key animates. Known limit: a label
   that returns to its first text (Copy, then Copied, then Copy) snaps back without the blur.
+- button-clean: in the CSS, the five `:hover:not(:disabled)` selectors become
+  `:hover:not(:disabled):not([aria-disabled="true"]:not([data-loading]))`, the active rule becomes
+  `.ui-buttonc:active:not(:disabled):not([data-loading]):not([aria-disabled="true"])`, and the
+  `.ui-buttonc:disabled` rule also selects `.ui-buttonc[aria-disabled="true"]:not([data-loading])`.
+  icon-button-clean: the three `:hover:not(:disabled)` selectors and both
+  `.ui-icbc:active:not(:disabled)` selectors gain `:not([aria-disabled="true"])`, and the
+  `.ui-icbc:disabled` rule also selects `.ui-icbc[aria-disabled="true"]`. Why: Desk passes
+  `aria-disabled` instead of `disabled` where a tooltip or focus must keep working, and the items
+  styled only `:disabled`, so those buttons looked and hovered as enabled. Pointer events stay on so
+  tooltips still show; a loading button-clean sets `aria-disabled` itself and keeps its loading look.
 - dialog-clean: in `Layer`, delete the `if (e.key === "Escape") { … }` branch from the native `key`
   listener on the `<dialog>` (the Tab trap stays there) and handle Escape in a React `onKeyDown` on
   the `<dialog>`, added after `onClick={onBackdrop}`: it calls `rest.onKeyDown?.(e)`, returns unless
