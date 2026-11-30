@@ -76,7 +76,7 @@ const css = /* css */ `
   --ui-swc-off: rgba(0, 0, 0, 0.12);
   --ui-swc-off-hover: rgba(0, 0, 0, 0.18);
   --ui-swc-on: var(--aui-primary, rgba(0, 0, 0, 0.88));
-  --ui-swc-on-hover: rgba(0, 0, 0, 0.78);
+  --ui-swc-on-hover: color-mix(in srgb, var(--ui-swc-on) 90%, transparent);
   --ui-swc-thumb: #ffffff;
   --ui-swc-thumb-shadow: 0 1px 2px rgba(0, 0, 0, 0.18), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
   --ui-swc-focus: var(--aui-focus, rgba(0, 96, 226, 0.7));
@@ -127,7 +127,7 @@ const css = /* css */ `
 .ui-swc__row:hover .ui-swc__input:not(:disabled):not(:checked) + .ui-swc__track { background: var(--ui-swc-off-hover); }
 .ui-swc__input:checked + .ui-swc__track { background: var(--ui-swc-on); }
 .ui-swc__row:hover .ui-swc__input:not(:disabled):checked + .ui-swc__track { background: var(--ui-swc-on-hover); }
-.ui-swc__input:checked + .ui-swc__track .ui-swc__thumb { transform: translateX(calc(var(--w) - var(--h))); }
+.ui-swc__input:checked + .ui-swc__track .ui-swc__thumb { transform: translateX(calc(var(--w) - var(--h))); background: var(--aui-on-primary, #ffffff); }
 /* Pressed: the thumb stretches toward where it's going */
 .ui-swc__input:active:not(:disabled) + .ui-swc__track .ui-swc__thumb { width: calc(var(--h) + 1px); }
 .ui-swc__input:active:not(:disabled):checked + .ui-swc__track .ui-swc__thumb { transform: translateX(calc(var(--w) - var(--h) - 5px)); }
@@ -155,9 +155,9 @@ const css = /* css */ `
   --ui-swc-off: rgba(255, 255, 255, 0.16);
   --ui-swc-off-hover: rgba(255, 255, 255, 0.22);
   --ui-swc-on: var(--aui-primary, rgba(255, 255, 255, 0.9));
-  --ui-swc-on-hover: rgba(255, 255, 255, 0.8);
+  --ui-swc-on-hover: color-mix(in srgb, var(--ui-swc-on) 90%, transparent);
   --ui-swc-thumb: #ffffff;
   --ui-swc-focus: var(--aui-focus, rgba(77, 141, 255, 0.8));
 }
-:where(.dark, [data-theme="dark"]) .ui-swc__input:checked + .ui-swc__track .ui-swc__thumb { background: #161618; box-shadow: none; }
+:where(.dark, [data-theme="dark"]) .ui-swc__input:checked + .ui-swc__track .ui-swc__thumb { background: var(--aui-on-primary, #161618); box-shadow: none; }
 `;

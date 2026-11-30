@@ -65,6 +65,15 @@ A reinstall overwrites these, so reapply them after every reinstall.
   `var(--aui-focus, rgba(0, 96, 226, 0.7))` in light and `var(--aui-focus, rgba(77, 141, 255, 0.8))` in
   dark (the items' own `--ui-*-focus` fallbacks). Why: the focused edge used the same 13% ink as the
   hover edge, so a focused field was nearly invisible; Desk drew a ring-colored edge.
+- switch-clean: add `background: var(--aui-on-primary, #ffffff);` to the
+  `.ui-swc__input:checked + .ui-swc__track .ui-swc__thumb` rule, change the dark checked thumb's
+  `background: #161618` to `background: var(--aui-on-primary, #161618)`, and set both
+  `--ui-swc-on-hover` values (light `rgba(0, 0, 0, 0.78)`, dark `rgba(255, 255, 255, 0.8)`) to
+  `color-mix(in srgb, var(--ui-swc-on) 90%, transparent)`. Why: the checked thumb was fixed white in
+  light and near-black in dark, and the checked hover track a fixed gray, which is wrong on themes
+  whose primary is dark in dark mode or light in light mode (a near-black thumb on deep pink). The
+  default look is unchanged, because the default primary foreground is white in light and dark in
+  dark.
 - tooltip-clean: in the window `keydown` listener of the Escape effect, keep the early return and the
   close (`blocked.current = true; change.current(false);`), but wrap `e.preventDefault();
   e.stopPropagation();` in `if (trigger.current?.contains(document.activeElement)) { … }`, under the
