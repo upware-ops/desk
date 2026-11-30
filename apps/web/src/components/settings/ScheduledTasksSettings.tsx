@@ -1770,8 +1770,9 @@ function ScheduledTaskEditorForm({
             </p>
           ) : null}
           <Field label={gt("Name")} htmlFor="scheduled-task-title">
-            <DeskInput
+            <TextField
               id="scheduled-task-title"
+              aria-label={gt("Name")}
               placeholder={gt("e.g. Check for Sentry issues")}
               value={draft.title}
               onChange={(event) =>
@@ -1865,8 +1866,9 @@ function ScheduledTaskEditorForm({
           ) : null}
           {draft.workspaceMode === "existing_worktree" ? (
             <Field label={gt("Checkout path")} htmlFor="scheduled-task-checkout">
-              <DeskInput
+              <TextField
                 id="scheduled-task-checkout"
+                aria-label={gt("Checkout path")}
                 value={draft.existingWorktreePath}
                 placeholder="/path/to/checkout"
                 onChange={(event) =>
@@ -2057,8 +2059,9 @@ function ScheduledTaskEditorForm({
                   hint={gt("template, optional")}
                   htmlFor="scheduled-task-replay-key"
                 >
-                  <DeskInput
+                  <TextField
                     id="scheduled-task-replay-key"
+                    aria-label={gt("Duplicate request key")}
                     placeholder="{{headers.delivery-id}}"
                     value={draft.replayKey}
                     onChange={(event) =>
@@ -2074,8 +2077,9 @@ function ScheduledTaskEditorForm({
                   hint={gt("template, optional")}
                   htmlFor="scheduled-task-coalesce-key"
                 >
-                  <DeskInput
+                  <TextField
                     id="scheduled-task-coalesce-key"
+                    aria-label={gt("Coalesce key")}
                     placeholder="{{body.id}}"
                     value={draft.coalesceKey}
                     onChange={(event) =>
@@ -2130,8 +2134,9 @@ function ScheduledTaskEditorForm({
                 {draft.signatureEnabled ? (
                   <div className="grid gap-3 sm:grid-cols-2">
                     <Field label={gt("Header")} htmlFor="scheduled-task-signature-header">
-                      <DeskInput
+                      <TextField
                         id="scheduled-task-signature-header"
+                        aria-label={gt("Header")}
                         value={draft.signatureHeader}
                         onChange={(event) =>
                           setDraft((current) => ({
@@ -2142,8 +2147,9 @@ function ScheduledTaskEditorForm({
                       />
                     </Field>
                     <Field label={gt("Prefix")} htmlFor="scheduled-task-signature-prefix">
-                      <DeskInput
+                      <TextField
                         id="scheduled-task-signature-prefix"
+                        aria-label={gt("Prefix")}
                         value={draft.signaturePrefix}
                         placeholder={gt("None")}
                         onChange={(event) =>

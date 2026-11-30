@@ -310,21 +310,17 @@ export function CustomModelEditor({
         }
       }}
     >
-      <div className="flex flex-col gap-1">
-        <label htmlFor={domId("name")} className="text-xs text-muted-foreground">
-          <T>Display name</T>
-        </label>
-        <DeskInput
-          id={domId("name")}
-          size="sm"
-          autoFocus
-          value={draft.name}
-          onChange={(event) => updateDraft((current) => ({ ...current, name: event.target.value }))}
-          placeholder={draft.slug}
-          className="sm:w-72"
-          spellCheck={false}
-        />
-      </div>
+      <TextField
+        id={domId("name")}
+        label={<T>Display name</T>}
+        size="sm"
+        autoFocus
+        value={draft.name}
+        onChange={(event) => updateDraft((current) => ({ ...current, name: event.target.value }))}
+        placeholder={draft.slug}
+        className="sm:w-72"
+        spellCheck={false}
+      />
 
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-2">

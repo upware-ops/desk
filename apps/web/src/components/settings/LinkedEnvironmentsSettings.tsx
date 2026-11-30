@@ -51,7 +51,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "../ui/dialog";
-import { Input as DeskInput } from "../ui/input";
+import { TextField } from "../ui/text-field-clean";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { ITEM_ROW_CLASSNAME, ITEM_ROW_INNER_CLASSNAME } from "./itemRows";
 import { LinkAccessPicker } from "./LinkAccessPicker";
@@ -536,63 +536,53 @@ export function LinkEnvironmentDialog({
               </p>
             ) : null}
             {needsAddress && through === null ? (
-              <label className="block space-y-1.5">
-                <span className="block text-xs font-medium text-foreground">
-                  <T>Address</T>
-                </span>
-                <DeskInput
-                  value={address}
-                  onChange={(event) => {
-                    setAddress(event.target.value);
-                    // Machines found after typing began must not hide the address being typed.
-                    if (choice === null) setChoice(ANOTHER_ADDRESS);
-                  }}
-                  placeholder="https://box.example.ts.net"
-                  disabled={busy}
-                  autoFocus={machines.length === 0}
-                  nativeInput
-                  spellCheck={false}
-                />
-                {machine !== null ? (
-                  <span className="block text-xs text-muted-foreground">
+              <TextField
+                label={<T>Address</T>}
+                value={address}
+                onChange={(event) => {
+                  setAddress(event.target.value);
+                  // Machines found after typing began must not hide the address being typed.
+                  if (choice === null) setChoice(ANOTHER_ADDRESS);
+                }}
+                placeholder="https://box.example.ts.net"
+                disabled={busy}
+                autoFocus={machines.length === 0}
+                spellCheck={false}
+                hint={
+                  machine !== null ? (
                     <T>
                       This app has no address for <Var>{machine.label}</Var> that another machine
                       can reach. Enter its https or Tailscale address.
                     </T>
-                  </span>
-                ) : null}
-              </label>
+                  ) : undefined
+                }
+              />
             ) : null}
             {needsAddress && through === null && address.trim() ? (
               <LinkAddressWarning address={address} />
             ) : null}
             {selected === null || canMint || through !== null ? null : (
-              <label className="block space-y-1.5">
-                <span className="block text-xs font-medium text-foreground">
-                  <T>Pairing code</T>
-                </span>
-                <DeskInput
-                  value={pairingCode}
-                  onChange={(event) => setPairingCode(event.target.value)}
-                  placeholder={
-                    machine === null
-                      ? gt("From Sharing & access there, or desk pair")
-                      : gt("Paste the code")
-                  }
-                  disabled={busy}
-                  autoComplete="one-time-code"
-                  nativeInput
-                  spellCheck={false}
-                />
-                {machine !== null ? (
-                  <span className="block text-xs text-muted-foreground">
+              <TextField
+                label={<T>Pairing code</T>}
+                value={pairingCode}
+                onChange={(event) => setPairingCode(event.target.value)}
+                placeholder={
+                  machine === null
+                    ? gt("From Sharing & access there, or desk pair")
+                    : gt("Paste the code")
+                }
+                disabled={busy}
+                autoComplete="one-time-code"
+                spellCheck={false}
+                hint={
+                  machine !== null ? (
                     <T>
                       Create a link on <Var>{machine.label}</Var>: Settings → Sharing & access →
                       Authorized clients → Create link, then paste its code here.
                     </T>
-                  </span>
-                ) : null}
-              </label>
+                  ) : undefined
+                }
+              />
             )}
             <LinkAccessPicker value={access} onChange={setAccess} disabled={busy} />
             {machine === null || source === null ? null : backOffer.kind === "offered" ? (
