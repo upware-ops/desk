@@ -38,6 +38,7 @@ export function ThreadTitleInstructionsSettings() {
     >
       <div className="mt-3 max-w-2xl pb-3.5">
         <TextArea
+          expandable
           key={`${scopeKey}:${mixed}:${settings.threadTitleInstructions}`}
           aria-label={gt("Thread title instructions")}
           onChange={() => {

@@ -253,6 +253,7 @@ export function SourceControlWritingSettingsSection() {
             {editingAllInstructions ? (
               <>
                 <TextArea
+                  expandable
                   value={allInstructions ?? ""}
                   onChange={(event) => setAllInstructions(event.target.value)}
                   minRows={4}
@@ -293,6 +294,7 @@ export function SourceControlWritingSettingsSection() {
         ) : style.mode === "custom" ? (
           <div className="mt-3 max-w-2xl pb-3.5">
             <TextArea
+              expandable
               key={style.customInstructions}
               ref={customInstructionsRef}
               defaultValue={style.customInstructions}
@@ -455,6 +457,7 @@ export function SourceControlWritingSettingsSection() {
           >
             <div className="mt-3 max-w-2xl pb-3.5">
               <TextArea
+                expandable
                 key={`${scopeKey}:${mixedReviewGuideInstructions}:${settings.reviewGuideInstructions}`}
                 aria-label={gt("Review guide instructions")}
                 onChange={() => {
