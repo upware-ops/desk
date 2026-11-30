@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 
 import { useManagedTunnelUsage } from "../../cloud/managedRelayState";
 import { T3CHAT_SUBSCRIPTION_URL, TunnelUsageMeter } from "../cloud/TunnelUsage";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import {
   ClerkUserProfilePage,
   ClerkUserProfileRefreshButton,
@@ -119,15 +119,19 @@ export function T3ChatUserProfilePage() {
               </div>
               {link ? (
                 <Button
-                  size="sm"
-                  variant="destructive-outline"
+                  variant="destructive"
                   disabled={pending !== null}
+                  loading={pending === "unlink"}
                   onClick={() => void handleUnlink()}
                 >
                   {pending === "unlink" ? gt("Unlinking…") : gt("Unlink")}
                 </Button>
               ) : (
-                <Button size="sm" disabled={pending !== null} onClick={() => void handleLink()}>
+                <Button
+                  disabled={pending !== null}
+                  loading={pending === "link"}
+                  onClick={() => void handleLink()}
+                >
                   {pending === "link" ? gt("Opening…") : gt("Link T3 Chat")}
                 </Button>
               )}

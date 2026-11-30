@@ -20,8 +20,9 @@ import { useNowMinute } from "../../hooks/useNowMinute";
 import { useFormattingLocale } from "../../i18n/I18nProvider";
 import { reconcileSnoozeDraft, sortSnoozeRows } from "./SnoozePresetsSettings.logic";
 import { formatShortTimestamp } from "../../timestampFormat";
-import { Button } from "../ui/button";
-import { Input } from "../ui/input";
+import { Button } from "../ui/button-clean";
+import { IconButton } from "../ui/icon-button-clean";
+import { TimePicker } from "../ui/time-picker-clean";
 import {
   NumberField,
   NumberFieldDecrement,
@@ -29,7 +30,7 @@ import {
   NumberFieldIncrement,
   NumberFieldInput,
 } from "../ui/number-field";
-import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
+import { Select } from "../ui/select-clean";
 import { SettingResetButton, SettingsRow } from "./settingsLayout";
 import { useSearchableSetting } from "./settingsSearch";
 import {
@@ -315,14 +316,11 @@ function SnoozePresetList(props: {
               ) : (
                 <span className="truncate">{preview.text}</span>
               )}
-              <Button
-                variant="ghost-muted"
-                size="icon-sm"
-                aria-label={gt("Remove snooze option {number}", { number: index + 1 })}
+              <IconButton
                 onClick={() => props.onRemove(index)}
-              >
-                <XIcon />
-              </Button>
+                label={gt("Remove snooze option {number}", { number: index + 1 })}
+                icon={<XIcon />}
+              />
             </div>
           </div>
         );
@@ -334,13 +332,12 @@ function SnoozePresetList(props: {
       </p>
       <div>
         <Button
-          variant="ghost-muted"
-          size="compact"
           // Not `disabled`: that drops focus, which the list would read as leaving it and sort.
           aria-disabled={props.presets.length >= MAX_SNOOZE_PRESETS || undefined}
           onClick={props.presets.length >= MAX_SNOOZE_PRESETS ? undefined : props.onAdd}
+          variant="ghost"
+          icon={<PlusIcon />}
         >
-          <PlusIcon />
           <T>Add option</T>
         </Button>
         {props.presets.length >= MAX_SNOOZE_PRESETS ? (
@@ -370,10 +367,14 @@ function SnoozePresetFields(props: {
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-2">
       <Select
+        size="sm"
+        className="w-32"
+        aria-label={gt("When")}
         value={when}
-        items={Object.fromEntries(WHEN_VALUES.map((value) => [value, whenLabel(value, m, locale)]))}
-        onValueChange={(value) => {
-          const next = value === null ? null : withWhen(preset, value, memory);
+        options={WHEN_VALUES.map((value) => ({ value, label: whenLabel(value, m, locale) }))}
+        onChange={(chosen) => {
+          const value = WHEN_VALUES.find((candidate) => candidate === chosen);
+          const next = value === undefined ? null : withWhen(preset, value, memory);
           if (!next) return;
           if (next.kind !== preset.kind) {
             setMemory(
@@ -384,18 +385,7 @@ function SnoozePresetFields(props: {
           }
           onChange(next);
         }}
-      >
-        <SelectTrigger size="sm" className="w-32" aria-label={gt("When")}>
-          <SelectValue />
-        </SelectTrigger>
-        <SelectPopup>
-          {WHEN_VALUES.map((value) => (
-            <SelectItem hideIndicator key={value} value={value}>
-              {whenLabel(value, m, locale)}
-            </SelectItem>
-          ))}
-        </SelectPopup>
-      </Select>
+      />
       {preset.kind === "after" ? (
         <DurationFields
           minutes={preset.minutes}
@@ -406,16 +396,14 @@ function SnoozePresetFields(props: {
           <span className="text-xs text-muted-foreground">
             {gt("at", { $context: "before a time of day, as in: Monday at 09:00" })}
           </span>
-          <Input
-            nativeInput
+          <TimePicker
             size="sm"
-            type="time"
             className="w-32"
             aria-label={gt("Time", { $context: "time of day" })}
             value={preset.time}
-            onChange={(event) => {
-              if (/^\d{2}:\d{2}$/.test(event.target.value)) {
-                onChange({ ...preset, time: event.target.value });
+            onChange={(time) => {
+              if (time !== null && /^\d{2}:\d{2}$/.test(time)) {
+                onChange({ ...preset, time });
               }
             }}
           />
@@ -478,35 +466,21 @@ function DurationFields(props: { minutes: number; onChange: (minutes: number) =>
         </NumberFieldGroup>
       </NumberField>
       <Select
+        size="sm"
+        className="w-28"
+        aria-label={gt("Unit", { $context: "unit of time" })}
         value={unit}
-        items={Object.fromEntries(
-          (Object.keys(UNIT_LABELS) as DurationUnit[]).map((value) => [
-            value,
-            m(UNIT_LABELS[value], { count: amount }),
-          ]),
-        )}
-        onValueChange={(value) => {
+        options={(Object.keys(UNIT_LABELS) as DurationUnit[]).map((value) => ({
+          value,
+          label: m(UNIT_LABELS[value], { count: amount }),
+        }))}
+        onChange={(value) => {
           if (value === "minutes" || value === "hours" || value === "days") {
             setChosenUnit(value);
             props.onChange(Math.min(amount * UNIT_MINUTES[value], MAX_SNOOZE_PRESET_MINUTES));
           }
         }}
-      >
-        <SelectTrigger
-          size="sm"
-          className="w-28"
-          aria-label={gt("Unit", { $context: "unit of time" })}
-        >
-          <SelectValue />
-        </SelectTrigger>
-        <SelectPopup>
-          {(Object.keys(UNIT_LABELS) as DurationUnit[]).map((value) => (
-            <SelectItem hideIndicator key={value} value={value}>
-              {m(UNIT_LABELS[value], { count: amount })}
-            </SelectItem>
-          ))}
-        </SelectPopup>
-      </Select>
+      />
     </div>
   );
 }

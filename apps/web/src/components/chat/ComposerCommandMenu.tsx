@@ -29,7 +29,7 @@ import { memo, useLayoutEffect, useRef, useState } from "react";
 
 import { type ComposerSlashCommand, type ComposerTriggerKind } from "../../composer-logic";
 import { cn } from "~/lib/utils";
-import { Badge } from "../ui/badge";
+import { Badge } from "~/components/ui/badge-clean";
 import { Command, CommandGroup, CommandItem, CommandList } from "../ui/command";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
@@ -382,8 +382,7 @@ function SkillSourceBadge(props: { kind: ProviderSkillSourceKind; showSkillSuffi
   const Icon = SKILL_SOURCE_ICON_BY_KIND[props.kind];
   const labels = SKILL_SOURCE_LABEL_BY_KIND[props.kind];
   return (
-    <Badge className="ms-auto" variant="secondary">
-      <Icon aria-hidden="true" className="text-current" />
+    <Badge className="ms-auto" icon={<Icon />}>
       {m(props.showSkillSuffix ? labels.skillLabel : labels.label)}
     </Badge>
   );

@@ -7,7 +7,7 @@ import { useState } from "react";
 import { useEnvironmentSettings } from "../../hooks/useSettings";
 import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { ProviderSettingsForm } from "./ProviderSettingsForm";
 
 export function SourceControlHostSettings({
@@ -63,11 +63,11 @@ export function SourceControlHostSettings({
       {hasSaved ? (
         <div className="flex justify-end pt-2">
           <Button
-            size="xs"
-            variant="outline"
             onClick={() =>
               void save(Object.fromEntries(Object.keys(saved ?? {}).map((key) => [key, ""])))
             }
+            variant="secondary"
+            size="sm"
           >
             <T>Remove</T>
           </Button>

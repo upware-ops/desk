@@ -21,7 +21,7 @@ import {
   withoutRemoteUrlCredentials,
 } from "@desk/shared/cloneUrl";
 import { ArrowRightIcon } from "lucide-react";
-import { useId, useState } from "react";
+import { useState } from "react";
 import { T, useGT, Var } from "gt-react";
 import { create } from "zustand";
 
@@ -45,8 +45,8 @@ import { projectEnvironment } from "../state/projects";
 import { useDebouncedValue } from "../state/queries";
 import { useEnvironmentQuery } from "../state/query";
 import { EnvironmentMachineIcon } from "./EnvironmentMachineIcon";
-import { Button } from "./ui/button";
-import { Checkbox } from "./ui/checkbox";
+import { Button } from "./ui/button-clean";
+import { Checkbox } from "./ui/checkbox-clean";
 import {
   Dialog,
   DialogDescription,
@@ -56,11 +56,11 @@ import {
   DialogPopup,
   DialogTitle,
 } from "./ui/dialog";
-import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 import { MiddleTruncate } from "./ui/middle-truncate";
+import { SegmentedControl } from "./ui/segmented-control-clean";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "./ui/select";
-import { Toggle, ToggleGroup } from "./ui/toggle-group";
+import { TextField } from "./ui/text-field-clean";
 
 interface AddProjectToMachineRequest {
   readonly projectRef: ScopedProjectRef;
@@ -100,7 +100,6 @@ export function AddProjectToMachineDialogHost() {
 
 function AddProjectToMachineDialog({ request }: { request: AddProjectToMachineRequest }) {
   const gt = useGT();
-  const id = useId();
   const project = useProject(request.projectRef);
   const handleNewThread = useNewThreadHandler();
   const { draftId: routeDraftId } = useParams({ strict: false });
@@ -356,37 +355,34 @@ function AddProjectToMachineDialog({ request }: { request: AddProjectToMachineRe
                 <T>Clone over</T>
               </Label>
               {sshUrl && httpsUrl ? (
-                <ToggleGroup
+                <SegmentedControl
                   aria-label={gt("Clone protocol")}
-                  value={protocol ? [protocol] : []}
-                  onValueChange={(next) => {
-                    const value = next[0];
-                    if (value === "ssh" || value === "https") setProtocol(value);
-                  }}
-                >
-                  <Toggle value="ssh">SSH</Toggle>
-                  <Toggle value="https">HTTPS</Toggle>
-                </ToggleGroup>
+                  size="sm"
+                  className="self-start"
+                  {...(protocol ? { value: protocol } : {})}
+                  onChange={setProtocol}
+                  options={[
+                    { value: "ssh", label: "SSH" },
+                    { value: "https", label: "HTTPS" },
+                  ]}
+                />
               ) : null}
               <span className="truncate font-mono text-muted-foreground text-xs">{remoteUrl}</span>
             </div>
 
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor={`${id}-path`}>
-                {target
+            <TextField
+              label={
+                target
                   ? gt("Folder on {machine}", { machine: target.label })
-                  : gt("Folder on the other machine")}
-              </Label>
-              <Input
-                id={`${id}-path`}
-                value={destinationPath}
-                onChange={(event) =>
-                  setPathOverride(resolvePastedPath(destinationPath, event.target.value))
-                }
-                spellCheck={false}
-                autoComplete="off"
-              />
-            </div>
+                  : gt("Folder on the other machine")
+              }
+              value={destinationPath}
+              onChange={(event) =>
+                setPathOverride(resolvePastedPath(destinationPath, event.target.value))
+              }
+              spellCheck={false}
+              autoComplete="off"
+            />
 
             {canListFiles ? (
               <div className="flex flex-col gap-1.5">
@@ -403,7 +399,7 @@ function AddProjectToMachineDialog({ request }: { request: AddProjectToMachineRe
                         })}
                         {selectedBytes > 0 ? ` · ${formatBytes(selectedBytes)}` : ""}
                       </span>
-                      <Button type="button" variant="ghost" size="xs" onClick={toggleShownFiles}>
+                      <Button type="button" variant="ghost" size="sm" onClick={toggleShownFiles}>
                         {allCopyableSelected
                           ? gt("None", { $context: "select no files" })
                           : gt("All", { $context: "select all files" })}
@@ -413,7 +409,7 @@ function AddProjectToMachineDialog({ request }: { request: AddProjectToMachineRe
                 </div>
                 {canSearchFiles && (allIgnoredFiles.data?.truncated || fileQuery.length > 0) ? (
                   // Native search inputs clear on Escape even during IME composition.
-                  <Input
+                  <TextField
                     size="sm"
                     type="text"
                     role="searchbox"
@@ -487,7 +483,7 @@ function AddProjectToMachineDialog({ request }: { request: AddProjectToMachineRe
             {error ? <p className="text-destructive-foreground text-sm">{error}</p> : null}
           </DialogPanel>
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={close}>
+            <Button type="button" variant="secondary" onClick={close}>
               <T>Cancel</T>
             </Button>
             <Button type="submit" disabled={unavailable || submitting}>
@@ -543,16 +539,17 @@ function IgnoredFileRow({
   const gt = useGT();
   const tooLarge = file.byteLength > COPYABLE_FILE_MAX_BYTES;
   return (
-    <label className="flex cursor-pointer items-center gap-2 px-2.5 py-1.5 text-sm not-last:border-b has-disabled:cursor-not-allowed has-disabled:opacity-64">
+    <div className="flex items-center gap-2 px-2.5 py-1.5 not-last:border-b">
       <Checkbox
+        className="min-w-0 flex-1"
         checked={checked}
         disabled={tooLarge || disabled}
-        onCheckedChange={onCheckedChange}
+        onChange={(event) => onCheckedChange(event.currentTarget.checked)}
+        label={<span className="block truncate font-mono text-xs">{file.path}</span>}
       />
-      <span className="min-w-0 flex-1 truncate font-mono text-xs">{file.path}</span>
       <span className="shrink-0 text-muted-foreground text-xs tabular-nums">
         {tooLarge ? gt("Over 1 MB") : formatBytes(file.byteLength)}
       </span>
-    </label>
+    </div>
   );
 }

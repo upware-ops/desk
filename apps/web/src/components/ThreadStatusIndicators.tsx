@@ -57,6 +57,7 @@ import {
 
 import type { SidebarThreadSummary } from "../types";
 import { SharedTooltipTrigger } from "./ui/shared-tooltip";
+import { Badge } from "./ui/badge-clean";
 import {
   PULL_REQUEST_STATE_PRESENTATION,
   PullRequestGlyph,
@@ -885,23 +886,9 @@ function ThreadStatusLabel({
   }
 
   return (
-    <SharedTooltipTrigger
-      render={
-        <span
-          role="img"
-          aria-label={label}
-          className={`inline-flex items-center gap-1 text-3xs ${status.colorClass}`}
-        />
-      }
-      label={label}
-    >
-      <span
-        className={`h-1.5 w-1.5 rounded-full ${status.dotClass} ${
-          status.pulse ? "motion-safe:animate-status-pulse" : ""
-        }`}
-      />
-      <span className="hidden md:inline">{label}</span>
-    </SharedTooltipTrigger>
+    <Badge tone={status.tone} dot role="img" aria-label={label}>
+      {label}
+    </Badge>
   );
 }
 

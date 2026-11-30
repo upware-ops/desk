@@ -1,7 +1,7 @@
 import { useGT } from "gt-react";
 import { useRef } from "react";
 
-import { Textarea } from "../ui/textarea";
+import { TextArea } from "../ui/text-area-clean";
 import { SettingsRow, SettingResetButton } from "./settingsLayout";
 import { useSettingsScope } from "./SettingsScopeContext";
 import { useSearchableSetting } from "./settingsSearch";
@@ -37,13 +37,14 @@ export function ThreadTitleInstructionsSettings() {
       }
     >
       <div className="mt-3 max-w-2xl pb-3.5">
-        <Textarea
+        <TextArea
+          expandable
           key={`${scopeKey}:${mixed}:${settings.threadTitleInstructions}`}
           aria-label={gt("Thread title instructions")}
           onChange={() => {
             edited.current = true;
           }}
-          rows={4}
+          minRows={4}
           defaultValue={mixed ? "" : settings.threadTitleInstructions}
           placeholder={
             mixed

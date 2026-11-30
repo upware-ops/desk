@@ -70,10 +70,12 @@ import { useAtomCommand } from "~/state/use-atom-command";
 import { accessConfig } from "../auth/ConnectAgentSurface";
 import { connectionPhaseDotClassName } from "../ConnectionStatusDot";
 import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
+import { IconButton } from "../ui/icon-button-clean";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../ui/menu";
-import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
+import { DropdownMenu } from "../ui/dropdown-menu-clean";
+import { Popover } from "../ui/popover-clean";
 import {
   buildFleetGraph,
   anchorFleetView,
@@ -613,6 +615,7 @@ function FleetCanvas({
   ...scene
 }: FleetCanvasProps) {
   const gt = useGT();
+  const [helpOpen, setHelpOpen] = useState(false);
   const { graph, stacks, selection, selected, onSelect, onTick } = scene;
   const [canvas, setCanvas] = useState<HTMLDivElement | null>(null);
   const [width, setWidth] = useState<number | null>(null);
@@ -937,7 +940,7 @@ function FleetCanvas({
                   $context: "how many machines are selected on a map",
                 })}
               </span>
-              <Button size="xs" variant="ghost-muted" onClick={onClearTicked}>
+              <Button onClick={onClearTicked} variant="ghost" size="sm">
                 {gt("Clear", { $context: "clears the selection of machines" })}
               </Button>
             </span>
@@ -945,7 +948,7 @@ function FleetCanvas({
           {sources.length === 0 ? null : source !== undefined ? (
             <SharedTooltipTrigger
               render={
-                <Button size="xs" variant="outline" onClick={() => onLinkSeveral(source.id)}>
+                <Button onClick={() => onLinkSeveral(source.id)} variant="secondary" size="sm">
                   {gt("Link several…")}
                 </Button>
               }
@@ -957,7 +960,7 @@ function FleetCanvas({
                 render={
                   <MenuTrigger
                     render={
-                      <Button size="xs" variant="outline">
+                      <Button variant="secondary" size="sm">
                         {gt("Link several…")}
                       </Button>
                     }
@@ -977,15 +980,22 @@ function FleetCanvas({
               </MenuPopup>
             </Menu>
           )}
-          <Popover>
-            <PopoverTrigger
-              render={
-                <Button size="icon-xs" variant="ghost" aria-label={gt("How to use the map")}>
-                  <CircleHelpIcon />
-                </Button>
-              }
+          <span className="relative flex">
+            <IconButton
+              size="sm"
+              label={gt("How to use the map")}
+              icon={<CircleHelpIcon />}
+              aria-haspopup="dialog"
+              aria-expanded={helpOpen}
+              onClick={() => setHelpOpen(!helpOpen)}
             />
-            <PopoverPopup align="end" width="sm" padding="compact">
+            <Popover
+              open={helpOpen}
+              onClose={() => setHelpOpen(false)}
+              align="end"
+              width="16rem"
+              aria-label={gt("How to use the map")}
+            >
               <ul className="list-disc space-y-1 pl-4 text-xs text-muted-foreground">
                 <li>{gt("Select a machine to manage it.")}</li>
                 {sources.length === 0 ? null : (
@@ -996,8 +1006,8 @@ function FleetCanvas({
                 )}
                 <li>{gt("A link reaches one machine and stops there.")}</li>
               </ul>
-            </PopoverPopup>
-          </Popover>
+            </Popover>
+          </span>
         </div>
       </div>
       {dropped === null ? null : (
@@ -1061,31 +1071,25 @@ function FleetCanvas({
       <div className="flex items-center justify-between gap-3 bg-background/50 px-3 py-1">
         <FleetLegend twoWay={fleetTwoWayLinks(graph).size > 0} />
         <div className="flex shrink-0 items-center gap-1 rounded-lg border border-border/60 bg-popover/90 p-0.5 shadow-xs/5">
-          <Button
-            size="icon-xs"
-            variant="ghost"
-            aria-label={gt("Zoom out")}
+          <IconButton
             onClick={() => zoom(0.8)}
-          >
-            <MinusIcon />
-          </Button>
-          <Button
-            size="icon-xs"
-            variant="ghost"
-            aria-label={gt("Zoom in")}
+            size="sm"
+            label={gt("Zoom out")}
+            icon={<MinusIcon />}
+          />
+          <IconButton
             onClick={() => zoom(1.25)}
-          >
-            <PlusIcon />
-          </Button>
-          <Button
-            size="icon-xs"
-            variant="ghost"
-            aria-label={gt("Fit the map to view")}
+            size="sm"
+            label={gt("Zoom in")}
+            icon={<PlusIcon />}
+          />
+          <IconButton
             disabled={held === null}
             onClick={fit}
-          >
-            <MaximizeIcon />
-          </Button>
+            size="sm"
+            label={gt("Fit the map to view")}
+            icon={<MaximizeIcon />}
+          />
         </div>
       </div>
     </>
@@ -1273,25 +1277,20 @@ function CodeOnlyNotice({
         {needsCodeText(machines.length, gt)}
       </p>
       {/* Linking through an environment that already reaches these machines would be offered here. */}
-      <Menu>
-        <MenuTrigger
-          render={
-            <Button size="xs" variant="outline">
-              {gt("Link one with a code…")}
-            </Button>
-          }
-        />
-        <MenuPopup align="end">
-          {machines.map((machine) => (
-            <MenuItem key={machine.id} onClick={() => onLinkOne(dropped.sourceId, machine.id)}>
-              {machine.label}
-            </MenuItem>
-          ))}
-        </MenuPopup>
-      </Menu>
-      <Button size="icon-xs" variant="ghost" aria-label={gt("Dismiss")} onClick={onDismiss}>
-        <XIcon />
-      </Button>
+      <DropdownMenu
+        align="end"
+        items={machines.map((machine) => ({
+          label: machine.label,
+          onSelect: () => onLinkOne(dropped.sourceId, machine.id),
+        }))}
+        // oxlint-disable-next-line react/no-unstable-nested-components -- DropdownMenu calls trigger as a render function.
+        trigger={({ triggerProps }) => (
+          <Button {...triggerProps} variant="secondary" size="sm">
+            {gt("Link one with a code…")}
+          </Button>
+        )}
+      />
+      <IconButton onClick={onDismiss} size="sm" label={gt("Dismiss")} icon={<XIcon />} />
     </div>
   );
 }

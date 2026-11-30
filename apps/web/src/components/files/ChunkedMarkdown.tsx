@@ -1,8 +1,9 @@
 import type { ScopedThreadRef } from "@desk/contracts";
 import { LegendList, type LegendListRef } from "@legendapp/list/react";
+import { useGT } from "gt-react";
 import { useRef, type KeyboardEventHandler } from "react";
 
-import { Spinner } from "~/components/ui/spinner";
+import { Spinner } from "~/components/ui/spinner-clean";
 import { FileMarkdownPreview } from "./FileMarkdownPreview";
 import {
   LARGE_MARKDOWN_CHUNK_MAX_CHARS,
@@ -47,6 +48,7 @@ export function ChunkedMarkdown(props: {
     lines += chunk.lines;
     start += chunk.text.length + 1;
   }
+  const gt = useGT();
   const listRef = useRef<LegendListRef | null>(null);
   const positionKey = JSON.stringify([
     props.threadRef.environmentId,
@@ -58,8 +60,8 @@ export function ChunkedMarkdown(props: {
   // The list applies its initial index once, so wait for the saved chunk to stream in.
   const awaitingSaved = props.loading && saved !== undefined && saved.index >= items.length;
   const spinner = (
-    <div className="flex justify-center py-4">
-      <Spinner size="md" tone="muted" />
+    <div className="flex justify-center py-4 text-muted-foreground">
+      <Spinner size={16} label={gt("Loading")} />
     </div>
   );
   if (awaitingSaved) return spinner;

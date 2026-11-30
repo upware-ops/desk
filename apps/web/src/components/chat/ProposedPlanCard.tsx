@@ -1,6 +1,6 @@
 import { proposedPlanTitle, stripDisplayedPlanMarkdown } from "@desk/shared/proposedPlanText";
 import { msg, T, useGT, useMessages, Var } from "gt-react";
-import { memo, useState, useId } from "react";
+import { memo, useState } from "react";
 import { findRevealRef } from "./markdownFindContext";
 import {
   isAtomCommandInterrupted,
@@ -19,25 +19,31 @@ import {
 } from "../../proposedPlan";
 import ChatMarkdown from "../ChatMarkdown";
 import { EllipsisIcon } from "lucide-react";
-import { Button } from "../ui/button";
-import { Input } from "../ui/input";
-import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../ui/menu";
+import { Badge } from "../ui/badge-clean";
+import { Button } from "../ui/button-clean";
+import { Card, CardContent, CardHeader } from "../ui/card-clean";
+import { Dialog } from "../ui/dialog-clean";
+import { DropdownMenu, type DropdownMenuTriggerProps } from "../ui/dropdown-menu-clean";
+import { IconButton } from "../ui/icon-button-clean";
+import { TextField } from "../ui/text-field-clean";
 import { cn } from "~/lib/utils";
-import { Badge } from "../ui/badge";
-import {
-  Dialog,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogPanel,
-  DialogPopup,
-  DialogTitle,
-} from "../ui/dialog";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { projectEnvironment } from "~/state/projects";
 import { useCopyToClipboard } from "~/hooks/useCopyToClipboard";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { readEnvironmentScope, useEnvironmentScope } from "~/state/session";
+
+const planActionsTrigger =
+  (label: string) =>
+  ({ triggerProps }: { triggerProps: DropdownMenuTriggerProps }) => (
+    <IconButton
+      variant="secondary"
+      label={label}
+      title=""
+      icon={<EllipsisIcon />}
+      {...triggerProps}
+    />
+  );
 
 export const ProposedPlanCard = memo(function ProposedPlanCard({
   planMarkdown,
@@ -60,7 +66,10 @@ export const ProposedPlanCard = memo(function ProposedPlanCard({
   const canWriteFiles = useEnvironmentScope(environmentId, AuthFilesystemWriteScope);
   const [isSaveDialogOpen, setIsSaveDialogOpen] = useState(false);
   const [lastSavePath, setLastSavePath] = useState("");
+  const [savePath, setSavePath] = useState("");
   const [isSavingToWorkspace, setIsSavingToWorkspace] = useState(false);
+  const [savePathMissing, setSavePathMissing] = useState(false);
+  const [saveFailure, setSaveFailure] = useState<string | null>(null);
   const writeProjectFile = useAtomCommand(projectEnvironment.writeFile, {
     reportFailure: false,
   });
@@ -115,6 +124,9 @@ export const ProposedPlanCard = memo(function ProposedPlanCard({
       );
       return;
     }
+    setSavePath(lastSavePath || downloadFilename);
+    setSavePathMissing(false);
+    setSaveFailure(null);
     setIsSaveDialogOpen(true);
   };
 
@@ -124,13 +136,11 @@ export const ProposedPlanCard = memo(function ProposedPlanCard({
       return;
     }
     if (!relativePath) {
-      toastManager.add({
-        type: "warning",
-        title: gt("Enter a workspace path"),
-      });
+      setSavePathMissing(true);
       return;
     }
 
+    setSaveFailure(null);
     setLastSavePath(savePath);
     setIsSavingToWorkspace(true);
     void (async () => {
@@ -154,51 +164,38 @@ export const ProposedPlanCard = memo(function ProposedPlanCard({
       }
       if (!isAtomCommandInterrupted(result)) {
         const error = squashAtomCommandFailure(result);
-        toastManager.add(
-          stackedThreadToast({
-            type: "error",
-            title: gt("Could not save plan"),
-            description:
-              error instanceof Error ? error.message : gt("An error occurred while saving."),
-          }),
+        setSaveFailure(
+          error instanceof Error ? error.message : gt("An error occurred while saving."),
         );
       }
     })();
   };
 
   return (
-    <div className="rounded-2xl border border-border/80 bg-card/70 p-4 sm:p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-2">
-          <Badge variant="secondary">{gt("Plan", { $context: "badge, noun" })}</Badge>
-          {}
-          <h3 data-thread-find-text="true" className="truncate text-sm font-medium text-foreground">
-            {title}
-          </h3>
-        </div>
-        <Menu>
-          <MenuTrigger
-            render={<Button aria-label={gt("Plan actions")} size="icon-xs" variant="outline" />}
-          >
-            <EllipsisIcon aria-hidden="true" className="size-4" />
-          </MenuTrigger>
-          <MenuPopup align="end">
-            <MenuItem onClick={handleCopyPlan}>
-              {isCopied ? gt("Copied!") : gt("Copy to clipboard")}
-            </MenuItem>
-            <MenuItem onClick={handleDownload}>
-              <T>Download as markdown</T>
-            </MenuItem>
-            <MenuItem
-              onClick={openSaveDialog}
-              disabled={!canWriteFiles || !workspaceRoot || isSavingToWorkspace}
-            >
-              <T>Save to workspace</T>
-            </MenuItem>
-          </MenuPopup>
-        </Menu>
-      </div>
-      <div className="mt-4">
+    <Card>
+      <CardHeader
+        icon={<Badge>{gt("Plan", { $context: "badge, noun" })}</Badge>}
+        title={<span data-thread-find-text="true">{title}</span>}
+        action={
+          <DropdownMenu
+            align="end"
+            items={[
+              {
+                label: isCopied ? gt("Copied!") : gt("Copy to clipboard"),
+                onSelect: handleCopyPlan,
+              },
+              { label: gt("Download as markdown"), onSelect: handleDownload },
+              {
+                label: gt("Save to workspace"),
+                disabled: !canWriteFiles || !workspaceRoot || isSavingToWorkspace,
+                onSelect: openSaveDialog,
+              },
+            ]}
+            trigger={planActionsTrigger(gt("Plan actions"))}
+          />
+        }
+      />
+      <CardContent>
         <div
           ref={revealRef}
           className={cn("relative", isCollapsed && "max-h-104 overflow-hidden")}
@@ -231,8 +228,7 @@ export const ProposedPlanCard = memo(function ProposedPlanCard({
         {canCollapse ? (
           <div className="mt-4 flex justify-center">
             <Button
-              size="sm"
-              variant="outline"
+              variant="secondary"
               data-scroll-anchor-ignore
               onClick={() => setExpanded((value) => !value)}
             >
@@ -240,7 +236,7 @@ export const ProposedPlanCard = memo(function ProposedPlanCard({
             </Button>
           </div>
         ) : null}
-      </div>
+      </CardContent>
 
       <Dialog
         open={isSaveDialogOpen}
@@ -249,51 +245,12 @@ export const ProposedPlanCard = memo(function ProposedPlanCard({
             setIsSaveDialogOpen(open);
           }
         }}
-      >
-        <DialogPopup className="max-w-xl">
-          <SavePlanToWorkspaceForm
-            initialPath={lastSavePath || downloadFilename}
-            placeholder={downloadFilename}
-            workspaceRoot={workspaceRoot}
-            canWriteFiles={canWriteFiles}
-            saving={isSavingToWorkspace}
-            onCancel={() => setIsSaveDialogOpen(false)}
-            onSave={handleSaveToWorkspace}
-          />
-        </DialogPopup>
-      </Dialog>
-    </div>
-  );
-});
-
-function SavePlanToWorkspaceForm({
-  initialPath,
-  placeholder,
-  workspaceRoot,
-  canWriteFiles,
-  saving,
-  onCancel,
-  onSave,
-}: {
-  initialPath: string;
-  placeholder: string;
-  workspaceRoot: string | undefined;
-  canWriteFiles: boolean;
-  saving: boolean;
-  onCancel: () => void;
-  onSave: (path: string) => void;
-}) {
-  const gt = useGT();
-  const [savePath, setSavePath] = useState(initialPath);
-  const savePathInputId = useId();
-  return (
-    <>
-      <DialogHeader>
-        <DialogTitle>
-          <T>Save plan to workspace</T>
-        </DialogTitle>
-        <DialogDescription>
-          {workspaceRoot !== undefined ? (
+        busy={isSavingToWorkspace}
+        width="36rem"
+        closeLabel={gt("Close")}
+        title={<T>Save plan to workspace</T>}
+        description={
+          workspaceRoot !== undefined ? (
             <T>
               Enter a path relative to{" "}
               <code>
@@ -305,32 +262,46 @@ function SavePlanToWorkspaceForm({
             <T>
               Enter a path relative to <code>the workspace</code>.
             </T>
-          )}
-        </DialogDescription>
-      </DialogHeader>
-      <DialogPanel>
-        <label htmlFor={savePathInputId} className="grid gap-1.5">
-          <span className="text-xs font-medium text-foreground">
-            <T>Workspace path</T>
-          </span>
-          <Input
-            id={savePathInputId}
+          )
+        }
+        footer={
+          <>
+            <Button
+              variant="secondary"
+              onClick={() => setIsSaveDialogOpen(false)}
+              disabled={isSavingToWorkspace}
+            >
+              <T>Cancel</T>
+            </Button>
+            <Button
+              onClick={() => handleSaveToWorkspace(savePath)}
+              disabled={!canWriteFiles || isSavingToWorkspace}
+            >
+              {isSavingToWorkspace ? gt("Saving...") : gt("Save")}
+            </Button>
+          </>
+        }
+      >
+        <div className="flex flex-col gap-2">
+          <TextField
+            label={<T>Workspace path</T>}
             value={savePath}
-            onChange={(event) => setSavePath(event.target.value)}
-            placeholder={placeholder}
+            onChange={(event) => {
+              setSavePath(event.target.value);
+              setSavePathMissing(false);
+            }}
+            placeholder={downloadFilename}
             spellCheck={false}
-            disabled={saving}
+            disabled={isSavingToWorkspace}
+            error={savePathMissing ? gt("Enter a workspace path") : null}
           />
-        </label>
-      </DialogPanel>
-      <DialogFooter>
-        <Button variant="outline" size="sm" onClick={onCancel} disabled={saving}>
-          <T>Cancel</T>
-        </Button>
-        <Button size="sm" onClick={() => onSave(savePath)} disabled={!canWriteFiles || saving}>
-          {saving ? gt("Saving...") : gt("Save")}
-        </Button>
-      </DialogFooter>
-    </>
+          {saveFailure === null ? null : (
+            <p role="alert" className="text-xs text-destructive">
+              {saveFailure}
+            </p>
+          )}
+        </div>
+      </Dialog>
+    </Card>
   );
-}
+});

@@ -75,3 +75,43 @@ that calls no hook. Lint misses some bailouts, notably `try` with `finally` and
 compiles every file and fails on any skip. Async handlers rarely need `try`: an
 atom command settles into a result, so cleanup can follow the `await`. `useStableCallback` still
 marks handlers that leave a large component, as described above.
+
+## affectUI
+
+The UI is moving to [affectUI](https://www.affectui.com)'s free components in its clean style,
+vendored in `components/ui` as `<slug>-clean.tsx`, one file each with its own CSS; only the items
+in use are kept. The [affectUI skill](../../.agents/skills/affectui/SKILL.md) says which item
+fits where. Read the item's `references/items/<slug>-clean.md` there before using it, and follow
+its "When not to use".
+
+- Never edit a vendored file. Patched vendored files are listed under PATCHES in
+  [AFFECTUI-LICENSE.md](../../apps/web/src/components/ui/AFFECTUI-LICENSE.md). Add or reinstall an
+  item from `apps/web` with `npx shadcn@latest add @affectui/<slug>-clean`, then reapply its patches.
+- Restyle only through the `--aui-*` tokens in `index.css`, which read Desk's theme variables, so
+  themes and appearance settings reach every item. Never restyle an item with classes, styles or
+  its own `--ui-*` variables.
+- Vendored CSS is unlayered, so layout classes on an item's root lose to the item's own CSS; put
+  them on a wrapper.
+- `index.css` keeps the items' focus outlines inside the control, as Desk's own are; an item whose
+  `:focus-visible` outline sits outside needs its selector added to that rule.
+- `dialog-clean` is a top-layer modal, so Desk's portaled popups (menus, selects, popovers,
+  tooltips, toasts) don't work inside it.
+- The items' overlays carry none of Base UI's `data-slot` or `role` markers, so any guard that asks
+  whether an overlay is open (type-to-focus, shortcuts, swipe, F6) also matches
+  `TOP_LAYER_OVERLAY_SELECTOR` from `lib/topLayerOverlay.ts`.
+- The `--aui-*` tokens follow the canvas, not the sidebar palette, so controls drawn on the sidebar
+  surface use the sidebar's Desk primitives; overlays the sidebar opens can be items.
+- Desk's own primitives take the clean look from the `--clean-*` variables and the
+  `clean-popup-glass`, `clean-dialog-glass` and `clean-tooltip-ink` utilities in the marked block at
+  the end of `index.css`.
+- Clean style only. Pro items are not available: never copy or rebuild one; use the closest free
+  item. Keep a Desk primitive only where no free item fits.
+- Use documented props only. Wire statuses, timers and steps to real state, with labels that say
+  what really happens.
+- One animated item per area (a message, a card, a panel, the composer). Keep colors quiet, keep
+  items the same size across states, keep decisions visible after they are made, and don't repeat
+  what an item already shows.
+- Live activity stays on Desk's `LiveActivityRow`, which steps its shimmer, pauses it offscreen and
+  leaves announcements to `ThreadActivityAnnouncer`. `thinking-loader-clean` repaints on every frame
+  and is its own live region, so it is not installed.
+- Blocks, illustrations and motion effects belong on marketing pages, not in the product.

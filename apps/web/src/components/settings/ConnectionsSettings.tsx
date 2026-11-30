@@ -52,7 +52,7 @@ import { FoldedSettingsSection } from "./FoldedSettingsSection";
 import { EnvironmentsMap } from "./EnvironmentsMap";
 import { LinkedEnvironmentsSettings } from "./LinkedEnvironmentsSettings";
 import { addEnvironmentPrefillAtom } from "~/state/linkedThreadView";
-import { Toggle, ToggleGroup } from "../ui/toggle-group";
+import { SegmentedControl } from "../ui/segmented-control-clean";
 import { useMediaQuery } from "~/hooks/useMediaQuery";
 import { usePeerLinkHosts } from "~/state/peerLinks";
 import { LoadBalancingSettings } from "./LoadBalancingSettings";
@@ -79,13 +79,14 @@ import {
   AlertDialogTitle,
 } from "../ui/alert-dialog";
 import { Spinner } from "../ui/spinner";
-import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
+import { Select } from "../ui/select-clean";
 import { Menu, MenuPopup, MenuTrigger } from "../ui/menu";
-import { Switch } from "../ui/switch";
+import { Switch } from "../ui/switch-clean";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
-import { Button } from "../ui/button";
+import { IconButton } from "../ui/icon-button-clean";
+import { Button } from "../ui/button-clean";
 import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
 import { type ServerClientSessionRecord } from "~/environments/primary";
 import { isDesktopLocalConnectionTarget } from "~/connection/desktopLocal";
@@ -206,47 +207,26 @@ function AccessSettings() {
           <T>Showing access for</T>
         </span>
         <Select
+          size="sm"
+          className="w-auto max-w-72"
+          aria-label={gt("Environment")}
           value={accessEnvironmentId}
-          onValueChange={(next) => {
-            if (next !== null) setSelectedEnvironmentId(next);
+          options={candidates.map((environment) => ({
+            value: environment.environmentId,
+            label: settingsScopeEnvironmentLabel(environment, candidates),
+            icon: (
+              <EnvironmentMachineIcon
+                aria-hidden
+                kind={resolveEnvironmentMachineKind(environment.serverConfig)}
+              />
+            ),
+            ...(environment.connection.phase !== "connected" ? { description: gt("Offline") } : {}),
+          }))}
+          onChange={(next) => {
+            const environment = candidates.find((candidate) => candidate.environmentId === next);
+            if (environment) setSelectedEnvironmentId(environment.environmentId);
           }}
-        >
-          <SelectTrigger size="sm" className="w-auto max-w-72" aria-label={gt("Environment")}>
-            <SelectValue>
-              {(value: EnvironmentId) => {
-                const environment = candidates.find(
-                  (candidate) => candidate.environmentId === value,
-                );
-                return environment ? settingsScopeEnvironmentLabel(environment, candidates) : null;
-              }}
-            </SelectValue>
-          </SelectTrigger>
-          <SelectPopup alignItemWithTrigger={false}>
-            {candidates.map((environment) => (
-              <SelectItem
-                hideIndicator
-                key={environment.environmentId}
-                value={environment.environmentId}
-              >
-                <span className="flex min-w-0 items-center gap-2">
-                  <EnvironmentMachineIcon
-                    aria-hidden
-                    kind={resolveEnvironmentMachineKind(environment.serverConfig)}
-                    className="size-3.5 shrink-0"
-                  />
-                  <span className="min-w-0 truncate">
-                    {settingsScopeEnvironmentLabel(environment, candidates)}
-                  </span>
-                  {environment.connection.phase !== "connected" ? (
-                    <span className="shrink-0 text-xs text-muted-foreground">
-                      <T>Offline</T>
-                    </span>
-                  ) : null}
-                </span>
-              </SelectItem>
-            ))}
-          </SelectPopup>
-        </Select>
+        />
       </div>
     ) : null;
   // Keyed so pairing credentials and pending work never carry over to another environment.
@@ -868,7 +848,7 @@ function ConnectionsSettingsContent({
     <Switch
       checked={desktopServerExposureState?.mode === "network-accessible"}
       disabled={!desktopServerExposureState || isUpdatingDesktopServerExposure}
-      onCheckedChange={(checked) => {
+      onChange={({ target: { checked } }) => {
         setPendingDesktopServerExposureMode(checked ? "network-accessible" : "local-only");
       }}
       aria-label={gt("Enable network access")}
@@ -1016,12 +996,7 @@ function ConnectionsSettingsContent({
             description={gt("Couldn't load the WSL backend state.")}
             status={<span className="block text-destructive">{desktopWslError}</span>}
             control={
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={loadWslState}
-                disabled={isLoadingWslState}
-              >
+              <Button onClick={loadWslState} disabled={isLoadingWslState} variant="secondary">
                 {isLoadingWslState ? gt("Retrying…") : gt("Retry")}
               </Button>
             }
@@ -1047,10 +1022,9 @@ function ConnectionsSettingsContent({
           }
           control={
             <Button
-              size="sm"
-              variant="outline"
               disabled={isUpdatingWslBackend}
               onClick={() => handleSelectWslMode(BACKEND_VALUE_WSL_OFF)}
+              variant="secondary"
             >
               <T>Switch to Windows</T>
             </Button>
@@ -1089,38 +1063,27 @@ function ConnectionsSettingsContent({
           }
           control={
             <Select
+              size="sm"
+              className="w-full sm:w-56"
+              aria-label={gt("WSL backend")}
+              disabled={isUpdatingWslBackend}
               value={selectValue}
-              onValueChange={(value) => {
-                if (typeof value !== "string") return;
-                handleSelectWslMode(value);
-              }}
-            >
-              <SelectTrigger
-                size="sm"
-                className="w-full sm:w-56"
-                aria-label={gt("WSL backend")}
-                disabled={isUpdatingWslBackend}
-              >
-                <SelectValue>{selectLabel}</SelectValue>
-              </SelectTrigger>
-              <SelectPopup align="end" alignItemWithTrigger={false}>
-                <SelectItem hideIndicator value={BACKEND_VALUE_WSL_OFF}>
-                  {gt("Off", { $context: "WSL backend is off" })}
-                </SelectItem>
-                {desktopWslState.distros.length === 0 ? (
-                  <SelectItem hideIndicator value={BACKEND_VALUE_DEFAULT_WSL}>
-                    <T>Default distro</T>
-                  </SelectItem>
-                ) : (
-                  desktopWslState.distros.map((distro) => (
-                    <SelectItem hideIndicator key={distro.name} value={distro.name}>
-                      {distro.name}
-                      {distro.isDefault ? ` ${gt("(default)")}` : ""}
-                    </SelectItem>
-                  ))
-                )}
-              </SelectPopup>
-            </Select>
+              placeholder={selectLabel}
+              options={[
+                {
+                  value: BACKEND_VALUE_WSL_OFF,
+                  label: gt("Off", { $context: "WSL backend is off" }),
+                },
+                ...(desktopWslState.distros.length === 0
+                  ? [{ value: BACKEND_VALUE_DEFAULT_WSL, label: gt("Default distro") }]
+                  : desktopWslState.distros.map((distro) => ({
+                      value: distro.name,
+                      label: distro.name,
+                      ...(distro.isDefault ? { description: gt("Default") } : {}),
+                    }))),
+              ]}
+              onChange={handleSelectWslMode}
+            />
           }
         />
         {desktopWslState.enabled ? (
@@ -1132,7 +1095,7 @@ function ConnectionsSettingsContent({
               <Switch
                 checked={desktopWslState.wslOnly}
                 disabled={isUpdatingWslBackend}
-                onCheckedChange={(checked) => handleToggleWslOnly(checked)}
+                onChange={({ target: { checked } }) => handleToggleWslOnly(checked)}
                 aria-label={gt("Run WSL only")}
               />
             }
@@ -1157,7 +1120,7 @@ function ConnectionsSettingsContent({
           <Switch
             checked={tailscaleHttpsEndpoint.status === "available"}
             disabled={isUpdatingTailscaleServe}
-            onCheckedChange={(checked) => {
+            onChange={({ target: { checked } }) => {
               if (checked) {
                 handleStartTailscaleServeSetup(tailscaleHttpsEndpoint);
                 return;
@@ -1315,16 +1278,14 @@ function ConnectionsSettingsContent({
                 <Menu>
                   <MenuTrigger
                     render={
-                      <Button
+                      <IconButton
                         type="button"
-                        variant="ghost-muted"
-                        size="icon-xs"
-                        aria-label={gt("More actions for this machine")}
+                        size="sm"
+                        label={gt("More actions for this machine")}
+                        icon={<EllipsisIcon className="size-3.5" />}
                       />
                     }
-                  >
-                    <EllipsisIcon className="size-3.5" />
-                  </MenuTrigger>
+                  />
                   <MenuPopup align="end">
                     <EnvironmentIconMenu
                       environmentId={accessEnvironmentId}
@@ -1424,7 +1385,7 @@ function ConnectionsSettingsContent({
                     checked={allowsPreviewTunnel(accessServerConfig)}
                     disabled={!canWriteAccess}
                     aria-label={gt("Allow the preview tunnel")}
-                    onCheckedChange={(enabled) =>
+                    onChange={({ target: { checked: enabled } }) =>
                       void updateAccessSettings({ enablePreviewTunnel: enabled })
                     }
                   />
@@ -1542,22 +1503,28 @@ function ConnectionsSettingsContent({
               <AlertDialogFooter>
                 <AlertDialogClose
                   disabled={isUpdatingDesktopServerExposure}
-                  render={<Button variant="outline" disabled={isUpdatingDesktopServerExposure} />}
+                  render={
+                    <Button
+                      disabled={isUpdatingDesktopServerExposure}
+                      variant="secondary"
+                      size="lg"
+                    />
+                  }
                 >
                   <span className="[text-box:trim-both_cap_alphabetic]">
                     <T>Cancel</T>
                   </span>
                 </AlertDialogClose>
                 <Button
-                  variant="default"
                   onClick={handleConfirmDesktopServerExposureChange}
                   disabled={
                     !canManageLocalBackend ||
                     pendingDesktopServerExposureMode === null ||
                     isUpdatingDesktopServerExposure
                   }
+                  size="lg"
+                  icon={isUpdatingDesktopServerExposure ? <Spinner size="sm" /> : undefined}
                 >
-                  {isUpdatingDesktopServerExposure && <Spinner size="sm" />}
                   <span className="[text-box:trim-both_cap_alphabetic]">
                     {isUpdatingDesktopServerExposure
                       ? gt("Restarting…")
@@ -1620,57 +1587,45 @@ function ConnectionsSettingsContent({
               <AlertDialogFooter>
                 <AlertDialogClose
                   disabled={isUpdatingWslBackend}
-                  render={<Button variant="outline" disabled={isUpdatingWslBackend} />}
+                  render={<Button disabled={isUpdatingWslBackend} variant="secondary" size="lg" />}
                 >
                   <T>Cancel</T>
                 </AlertDialogClose>
                 {pendingWslChange?.kind === "enable" ? (
                   <>
                     <Button
-                      variant="outline"
                       onClick={() => handleConfirmEnableWsl("wsl-only")}
                       disabled={isUpdatingWslBackend || !canManageLocalBackend}
+                      variant="secondary"
+                      size="lg"
+                      icon={isUpdatingWslBackend ? <Spinner size="sm" /> : undefined}
                     >
-                      {isUpdatingWslBackend ? (
-                        <>
-                          <Spinner size="sm" />
-                          <T>Applying…</T>
-                        </>
-                      ) : (
-                        gt("Use only WSL")
-                      )}
+                      {isUpdatingWslBackend ? <T>Applying…</T> : gt("Use only WSL")}
                     </Button>
                     <Button
-                      variant="default"
                       onClick={() => handleConfirmEnableWsl("both")}
                       disabled={isUpdatingWslBackend || !canManageLocalBackend}
+                      size="lg"
+                      icon={isUpdatingWslBackend ? <Spinner size="sm" /> : undefined}
                     >
-                      {isUpdatingWslBackend ? (
-                        <>
-                          <Spinner size="sm" />
-                          <T>Applying…</T>
-                        </>
-                      ) : (
-                        gt("Run both backends")
-                      )}
+                      {isUpdatingWslBackend ? <T>Applying…</T> : gt("Run both backends")}
                     </Button>
                   </>
                 ) : (
                   <Button
+                    size="lg"
                     variant={
                       pendingWslChange?.kind === "disable" ||
                       (pendingWslChange?.kind === "wsl-only" && pendingWslChange.nextValue)
                         ? "destructive"
-                        : "default"
+                        : "primary"
                     }
                     onClick={handleConfirmWslChange}
                     disabled={isUpdatingWslBackend || !canManageLocalBackend}
+                    icon={isUpdatingWslBackend ? <Spinner size="sm" /> : undefined}
                   >
                     {isUpdatingWslBackend ? (
-                      <>
-                        <Spinner size="sm" />
-                        <T>Applying…</T>
-                      </>
+                      <T>Applying…</T>
                     ) : pendingWslChange?.kind === "disable" ? (
                       pendingWslChange.wasWslOnly ? (
                         gt("Switch to Windows")
@@ -1708,23 +1663,20 @@ function ConnectionsSettingsContent({
               <AlertDialogFooter>
                 <AlertDialogClose
                   disabled={isUpdatingTailscaleServe}
-                  render={<Button variant="outline" disabled={isUpdatingTailscaleServe} />}
+                  render={
+                    <Button disabled={isUpdatingTailscaleServe} variant="secondary" size="lg" />
+                  }
                 >
                   <T>Cancel</T>
                 </AlertDialogClose>
                 <Button
-                  variant="destructive"
                   onClick={() => void handleConfirmTailscaleServeDisable()}
                   disabled={isUpdatingTailscaleServe || !canManageLocalBackend}
+                  variant="destructive"
+                  size="lg"
+                  icon={isUpdatingTailscaleServe ? <Spinner size="sm" /> : undefined}
                 >
-                  {isUpdatingTailscaleServe ? (
-                    <>
-                      <Spinner size="sm" />
-                      <T>Restarting…</T>
-                    </>
-                  ) : (
-                    gt("Restart and disable")
-                  )}
+                  {isUpdatingTailscaleServe ? <T>Restarting…</T> : gt("Restart and disable")}
                 </Button>
               </AlertDialogFooter>
             </AlertDialogPopup>
@@ -1791,22 +1743,19 @@ function ConnectionsSettingsContent({
               <DialogFooter>
                 <DialogClose
                   disabled={isUpdatingTailscaleServe}
-                  render={<Button variant="outline" disabled={isUpdatingTailscaleServe} />}
+                  render={
+                    <Button disabled={isUpdatingTailscaleServe} variant="secondary" size="lg" />
+                  }
                 >
                   <T>Cancel</T>
                 </DialogClose>
                 <Button
                   onClick={() => void handleConfirmTailscaleServeSetup()}
                   disabled={isUpdatingTailscaleServe || !isTailscaleServePortValid}
+                  size="lg"
+                  icon={isUpdatingTailscaleServe ? <Spinner size="sm" /> : undefined}
                 >
-                  {isUpdatingTailscaleServe ? (
-                    <>
-                      <Spinner size="sm" />
-                      <T>Restarting…</T>
-                    </>
-                  ) : (
-                    gt("Enable")
-                  )}
+                  {isUpdatingTailscaleServe ? <T>Restarting…</T> : gt("Enable")}
                 </Button>
               </DialogFooter>
             </DialogPopup>
@@ -1837,21 +1786,21 @@ function ConnectionsSettingsContent({
         title={gt("Environments")}
         titleAction={
           roomForMap ? (
-            <ToggleGroup
+            <SegmentedControl
               aria-label={gt("Show environments as")}
-              value={[environmentsView]}
-              onValueChange={(next) => {
-                const value = next[0];
-                if (value === "map" || value === "list") setPickedEnvironmentsView(value);
-              }}
-            >
-              <Toggle value="map">
-                {gt("Map", { $context: "view switch: show machines as a diagram" })}
-              </Toggle>
-              <Toggle value="list">
-                {gt("List", { $context: "view switch: show items as a list" })}
-              </Toggle>
-            </ToggleGroup>
+              value={environmentsView}
+              options={[
+                {
+                  value: "map",
+                  label: gt("Map", { $context: "view switch: show machines as a diagram" }),
+                },
+                {
+                  value: "list",
+                  label: gt("List", { $context: "view switch: show items as a list" }),
+                },
+              ]}
+              onChange={setPickedEnvironmentsView}
+            />
           ) : null
         }
         headerAction={

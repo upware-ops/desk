@@ -8,7 +8,7 @@ import {
 import { useState, type ReactNode } from "react";
 import { MacAccessibilityIcon, MacScreenRecordingIcon } from "../Icons";
 import { CaptureShortcutConfig } from "./CaptureShortcutConfig";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { Dialog, DialogDescription } from "../ui/dialog";
 import { WizardSteps, WizardPopup, WizardHeader, WizardPanel, WizardFooter } from "../ui/wizard";
 import {
@@ -306,10 +306,10 @@ export function SnapShotSetupDialog({
                 ) : null}
                 {helperBackend && helper?.status === "error" ? (
                   <Button
-                    size="xs"
-                    variant="outline"
                     disabled={busy}
                     onClick={() => void onAction(installHelper)}
+                    variant="secondary"
+                    size="sm"
                   >
                     <T>Reinstall helper</T>
                   </Button>
@@ -337,10 +337,9 @@ export function SnapShotSetupDialog({
                 state.shortcutCanRetry !== false &&
                 !isModifierPairShortcut(state.shortcut) ? (
                   <Button
-                    variant="ghost"
-                    size="sm"
                     disabled={busy}
                     onClick={() => void onAction("retry-shortcut")}
+                    variant="ghost"
                   >
                     {state.mode === "portal" ? gt("Shortcut permissions") : gt("Try again")}
                   </Button>
@@ -375,20 +374,20 @@ export function SnapShotSetupDialog({
                   ) : null}
                   {step === "access" && backend === "gnome" && extension?.status === "enabled" ? (
                     <Button
-                      size="xs"
-                      variant="ghost"
                       disabled={busy}
                       onClick={() => void onAction("disable-extension")}
+                      variant="ghost"
+                      size="sm"
                     >
                       <T>Disable extension</T>
                     </Button>
                   ) : null}
                   {step === "access" && helperBackend && helper?.status !== "not-installed" ? (
                     <Button
-                      size="xs"
-                      variant="ghost"
                       disabled={busy}
                       onClick={() => void onAction(removeHelper)}
+                      variant="ghost"
+                      size="sm"
                     >
                       <T>Remove capture helper</T>
                     </Button>
@@ -400,11 +399,11 @@ export function SnapShotSetupDialog({
         </WizardPanel>
         <WizardFooter>
           {step !== "access" ? (
-            <Button variant="ghost" disabled={busy} onClick={() => changeStep("access")}>
+            <Button disabled={busy} onClick={() => changeStep("access")} variant="ghost" size="lg">
               <T>Back</T>
             </Button>
           ) : null}
-          <Button variant="ghost" disabled={busy} onClick={() => void onClose(false)}>
+          <Button disabled={busy} onClick={() => void onClose(false)} variant="ghost" size="lg">
             {wasEnabled ? gt("Close") : gt("Finish later")}
           </Button>
           {step === "access" ? (
@@ -415,6 +414,7 @@ export function SnapShotSetupDialog({
                 onClick={() =>
                   void (helper?.status === "error" ? checkAgain() : onAction(installHelper))
                 }
+                size="lg"
               >
                 {checking
                   ? gt("Checking…")
@@ -437,6 +437,7 @@ export function SnapShotSetupDialog({
                       ? onAction("enable-extension")
                       : checkAgain())
                 }
+                size="lg"
               >
                 {checking
                   ? gt("Checking…")
@@ -481,6 +482,7 @@ export function SnapShotSetupDialog({
               onClick={async () => {
                 if (!shortcutChanged || (await onSaveShortcut())) await onClose(true);
               }}
+              size="lg"
             >
               {busy ? gt("Saving…") : shortcutChanged ? gt("Save and finish") : gt("Done")}
             </Button>

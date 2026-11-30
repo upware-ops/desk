@@ -16,7 +16,7 @@ import { useGT } from "gt-react";
 import { useLocalStorage } from "../../hooks/useLocalStorage";
 import { useScopedSettings, useUpdateScopedSettings } from "./useScopedSettings";
 import { isMacPlatform } from "../../lib/utils";
-import { Input } from "../ui/input";
+import { TextField } from "../ui/text-field-clean";
 import {
   DEFAULT_CODE_FONT_STACK,
   DEFAULT_SANS_FONT_STACK,
@@ -30,8 +30,8 @@ import {
 import { AdvancedSettings } from "./AdvancedSettings";
 import { CodeFontPreview, PromptFontPreview, TerminalFontPreview } from "./SettingsFontPreviews";
 import { discoverInstalledFonts, FontFamilyPicker, useFontEnumeration } from "./FontFamilyPicker";
-import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
-import { Switch } from "../ui/switch";
+import { Select } from "../ui/select-clean";
+import { Switch } from "../ui/switch-clean";
 import {
   SettingResetButton,
   SettingsRow,
@@ -249,7 +249,9 @@ function FontSmoothingRow() {
       control={
         <Switch
           checked={settings.fontSmoothing}
-          onCheckedChange={(checked) => updateSettings({ fontSmoothing: Boolean(checked) })}
+          onChange={({ target: { checked } }) =>
+            updateSettings({ fontSmoothing: Boolean(checked) })
+          }
           aria-label={gt("Font smoothing")}
         />
       }
@@ -277,7 +279,7 @@ function WordWrapRow() {
       control={
         <Switch
           checked={settings.wordWrap}
-          onCheckedChange={(checked) => updateSettings({ wordWrap: Boolean(checked) })}
+          onChange={({ target: { checked } }) => updateSettings({ wordWrap: Boolean(checked) })}
           aria-label={gt("Wrap code, diffs, and file previews by default")}
         />
       }
@@ -314,7 +316,7 @@ function SeparateFontsRow({
       control={
         <Switch
           checked={checked}
-          onCheckedChange={(next) => onCheckedChange(Boolean(next))}
+          onChange={({ target: { checked: next } }) => onCheckedChange(Boolean(next))}
           aria-label={gt("Separate fonts")}
         />
       }
@@ -485,13 +487,11 @@ function FontFamilySettingsRow({
         onSelect={onValueChange}
       />
     ) : (
-      <Input
-        size="sm"
+      <TextField
         aria-label={gt("{title} family", { title })}
         aria-invalid={draftPending || undefined}
         autoCapitalize="off"
         autoComplete="off"
-        className="min-w-0 flex-1"
         maxLength={200}
         onFocus={() => {
           setInputFocused(true);
@@ -532,34 +532,29 @@ function FontFamilySettingsRow({
         placeholder={defaultFamily}
         spellCheck={false}
         value={draft}
+        size="sm"
+        className="min-w-0 flex-1"
       />
     );
   const control = (
     <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto @min-[32rem]/settings-row:flex-nowrap">
       <div className="min-w-36 flex-1 sm:w-44 sm:flex-none">{familyControl}</div>
       <Select
+        size="sm"
+        className="w-22 shrink-0"
+        aria-label={size.label}
         value={String(size.value)}
-        onValueChange={(next) => {
-          if (typeof next !== "string") return;
+        options={Array.from({ length: size.max - size.min + 1 }, (_, index) => {
+          const px = size.min + index;
+          return { value: String(px), label: `${px} px` };
+        })}
+        onChange={(next) => {
           const parsed = Number(next);
           if (Number.isInteger(parsed) && parsed >= size.min && parsed <= size.max) {
             size.onChange(parsed);
           }
         }}
-      >
-        <SelectTrigger size="sm" className="w-22 shrink-0" aria-label={size.label}>
-          <SelectValue>{size.value} px</SelectValue>
-        </SelectTrigger>
-        <SelectPopup align="end" alignItemWithTrigger={false}>
-          {Array.from({ length: size.max - size.min + 1 }, (_, index) => size.min + index).map(
-            (px) => (
-              <SelectItem hideIndicator key={px} value={String(px)}>
-                {px} px
-              </SelectItem>
-            ),
-          )}
-        </SelectPopup>
-      </Select>
+      />
     </div>
   );
   return (

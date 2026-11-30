@@ -29,7 +29,7 @@ export function resolveUsageShortcut(
       target.tagName === "SELECT" ||
       target.isContentEditable ||
       target.closest(
-        '[role="dialog"]:not([data-app-modal]), [aria-modal="true"]:not([data-app-modal]), [data-slot$="popup"]:not([data-app-modal])',
+        '[role="dialog"]:not([data-app-modal]), [aria-modal="true"]:not([data-app-modal]), [data-slot$="popup"]:not([data-app-modal]), dialog[open]:not([data-app-modal])',
       ))
   ) {
     return null;

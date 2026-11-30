@@ -17,8 +17,9 @@ import { isElectron } from "../../env";
 import { runConnectMcpApproval } from "../../state/connectMcpApproval";
 import { resolveClerkSignInProps } from "../clerk/authRedirect";
 import { retryClerkLoad, useClerkLoadFailed } from "../clerk/clerkLoadFailure";
-import { Button } from "../ui/button";
-import { Spinner } from "../ui/spinner";
+import { Button as LinkButton } from "../ui/button";
+import { Button } from "../ui/button-clean";
+import { Spinner } from "../ui/spinner-clean";
 import { StandalonePage, StandalonePageHeader } from "../ui/standalone-page";
 import {
   type McpApprovalAnswer,
@@ -133,7 +134,7 @@ export function ApproveAgentSurface() {
         )}
       >
         <div className="mt-6">
-          <Button type="button" onClick={retryClerkLoad}>
+          <Button onClick={retryClerkLoad}>
             <T>Retry sign-in</T>
           </Button>
         </div>
@@ -149,7 +150,9 @@ export function ApproveAgentSurface() {
           title={gt("Connecting to Desk Connect")}
           description={gt("One moment while your account loads.")}
         />
-        <Spinner className="mt-6" size="lg" tone="muted" />
+        <div className="mt-6 text-muted-foreground">
+          <Spinner size={20} label={gt("Loading")} />
+        </div>
       </StandalonePage>
     );
   }
@@ -161,7 +164,7 @@ export function ApproveAgentSurface() {
         description={gt("Sign in to Desk Connect with the account this environment is linked to.")}
       >
         <div className="mt-6">
-          <Button type="button" onClick={openSignIn}>
+          <Button onClick={openSignIn}>
             <T>Sign in</T>
           </Button>
         </div>
@@ -180,7 +183,7 @@ export function ApproveAgentSurface() {
       footer={
         <div className="mt-6 flex flex-wrap gap-2">
           {environment ? (
-            <Button
+            <LinkButton
               size="sm"
               variant="link"
               render={
@@ -188,16 +191,16 @@ export function ApproveAgentSurface() {
               }
             >
               <T>Use a sign-in code instead</T>
-            </Button>
+            </LinkButton>
           ) : null}
-          <Button
+          <LinkButton
             size="sm"
             variant="link"
             onClick={() => void clerk.signOut({ redirectUrl: window.location.href })}
             type="button"
           >
             <T>Use another account</T>
-          </Button>
+          </LinkButton>
         </div>
       }
     />

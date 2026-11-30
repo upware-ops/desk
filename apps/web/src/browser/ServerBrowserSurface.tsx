@@ -37,8 +37,8 @@ import { msg, T, useGT, useMessages } from "gt-react";
 
 import { AgentCursorMark } from "~/components/preview/AgentBrowserCursor";
 import { CommandBlock } from "~/components/CommandBlock";
-import { Button } from "~/components/ui/button";
-import { Input } from "~/components/ui/input";
+import { Button } from "~/components/ui/button-clean";
+import { TextField } from "~/components/ui/text-field-clean";
 import { Menu, MenuPopup, MenuRadioGroup, MenuRadioItem } from "~/components/ui/menu";
 import { toastManager } from "~/components/ui/toast";
 import { thrownErrorMessage } from "@desk/client-runtime/errors";
@@ -791,8 +791,8 @@ export function ServerBrowserSurface(props: {
         </span>
         {control?.canOperate ? (
           <Button
-            variant="outline"
-            size="xs"
+            variant="secondary"
+            size="sm"
             disabled={control.controller === "another-viewer"}
             onClick={() =>
               send({ type: control.controller === "you" ? "releaseControl" : "takeControl" })
@@ -924,10 +924,10 @@ export function ServerBrowserSurface(props: {
               }}
             />
             <div className="flex justify-end gap-2">
-              <Button variant="outline" size="sm" onClick={() => answerFileChooser([])}>
+              <Button variant="secondary" onClick={() => answerFileChooser([])}>
                 <T>Cancel</T>
               </Button>
-              <Button size="sm" onClick={() => fileInputRef.current?.click()}>
+              <Button onClick={() => fileInputRef.current?.click()}>
                 {fileChooser.multiple ? <T>Choose files</T> : <T>Choose file</T>}
               </Button>
             </div>
@@ -943,7 +943,7 @@ export function ServerBrowserSurface(props: {
             {control.controller === "you" ? (
               <>
                 {control.dialog.type === "prompt" ? (
-                  <Input
+                  <TextField
                     aria-label={gt("Dialog response")}
                     value={promptText}
                     onChange={(event) => setPromptText(event.target.value)}
@@ -951,14 +951,12 @@ export function ServerBrowserSurface(props: {
                 ) : null}
                 <div className="flex justify-end gap-2">
                   <Button
-                    variant="outline"
-                    size="sm"
+                    variant="secondary"
                     onClick={() => send({ type: "dialog", accept: false })}
                   >
                     <T>Dismiss</T>
                   </Button>
                   <Button
-                    size="sm"
                     onClick={() =>
                       send({
                         type: "dialog",
@@ -985,7 +983,7 @@ export function ServerBrowserSurface(props: {
             {previewStreamHostSetupMessage(hostSetup, resolve)}
           </p>
           <CommandBlock command={hostSetup.command} className="w-full max-w-md text-left" />
-          <Button variant="outline" size="sm" onClick={() => setHostSetup(null)}>
+          <Button variant="secondary" onClick={() => setHostSetup(null)}>
             <T>Try again</T>
           </Button>
         </div>
@@ -997,8 +995,7 @@ export function ServerBrowserSurface(props: {
             <T>Browser connection was refused.</T>
           </p>
           <Button
-            variant="outline"
-            size="sm"
+            variant="secondary"
             onClick={() => {
               unauthorizedRef.current = 0;
               setAccessDenied(false);

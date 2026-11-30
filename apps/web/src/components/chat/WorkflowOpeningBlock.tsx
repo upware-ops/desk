@@ -22,7 +22,7 @@ import { cn } from "../../lib/utils";
 import { providersIgnoringCheckedAtAtom } from "../../state/server";
 import ChatMarkdown from "../ChatMarkdown";
 import { ThreadHoverCardPopup } from "../ThreadHoverCard";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { Tooltip, TooltipTrigger } from "../ui/tooltip";
 import { AgentElapsed } from "./AgentElapsed";
 import { findRevealRef } from "./markdownFindContext";
@@ -236,9 +236,8 @@ function WorkflowScript(props: { readonly script: string }) {
       {canFold ? (
         <div className="-ms-1">
           <Button
-            type="button"
-            size="xs"
-            variant="ghost-muted"
+            size="sm"
+            variant="ghost"
             aria-expanded={expanded}
             data-scroll-anchor-ignore
             onClick={() => setExpanded((value) => !value)}

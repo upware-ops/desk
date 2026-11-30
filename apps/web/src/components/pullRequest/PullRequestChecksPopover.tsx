@@ -17,7 +17,8 @@ import { useEnvironmentQuery } from "~/state/query";
 
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
 import { Button } from "../ui/button";
-import { ScrollArea } from "../ui/scroll-area";
+import { Button as CleanButton } from "../ui/button-clean";
+import { ScrollArea } from "../ui/scroll-area-clean";
 import { toastManager } from "../ui/toast";
 import { groupPullRequestChecks } from "./pullRequestDetail.logic";
 import {
@@ -81,7 +82,7 @@ function ChecksBody({
   }
   return (
     <>
-      <ScrollArea className="-me-3 w-auto max-h-64">
+      <ScrollArea className="-me-3" maxHeight={256}>
         <ul
           className={cn(
             "grid gap-x-2 gap-y-1 pe-3",
@@ -128,14 +129,14 @@ function ChecksBody({
         </ul>
       </ScrollArea>
       {canCollapse ? (
-        <Button
+        <CleanButton
           variant="ghost"
-          size="xs"
+          size="sm"
           aria-expanded={showAll}
           onClick={() => setShowAll(!showAll)}
         >
           {showAll ? gt("Show less") : gt("Show all")}
-        </Button>
+        </CleanButton>
       ) : null}
     </>
   );

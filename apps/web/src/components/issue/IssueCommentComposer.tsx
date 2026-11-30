@@ -11,7 +11,7 @@ import { useAtomCommand } from "~/state/use-atom-command";
 
 import { ComposerSurface } from "../chat/ComposerSurface";
 import { readableFailure } from "../pullRequest/pullRequestDetail.logic";
-import { Spinner } from "../ui/spinner";
+import { Spinner } from "../ui/spinner-clean";
 import { toastManager } from "../ui/toast";
 
 /** The thread composer's card, floating over the issue's timeline, with a comment as its message. */
@@ -105,11 +105,7 @@ export function IssueCommentComposer({
                     : gt("Comment", { $context: "verb, posts the comment" })
                 }
               >
-                {submitting ? (
-                  <Spinner size="sm" aria-hidden />
-                ) : (
-                  <ArrowUpIcon aria-hidden className="size-4" />
-                )}
+                {submitting ? <Spinner /> : <ArrowUpIcon aria-hidden className="size-4" />}
               </button>
             </div>
           </form>

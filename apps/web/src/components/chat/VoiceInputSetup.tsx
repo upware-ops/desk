@@ -27,9 +27,10 @@ import { AuthSettingsWriteScope } from "@desk/contracts";
 import { speechModelDownloadPercent } from "@desk/shared/speech";
 import { useEnvironmentScope } from "../../state/session";
 import { languageLabel } from "../settings/SpeechLanguageSelect";
-import { Button } from "../ui/button";
+import { Button } from "~/components/ui/button-clean";
+import { IconButton } from "~/components/ui/icon-button-clean";
+import { Select } from "~/components/ui/select-clean";
 import { Dialog } from "../ui/dialog";
-import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
 import { WizardFooter, WizardHeader, WizardPanel, WizardPopup } from "../ui/wizard";
 
 export function VoiceInputSetup(props: {
@@ -86,10 +87,23 @@ export function VoiceInputSetup(props: {
   const selectedIsUnavailable = Boolean(
     selectedMicrophone && !microphones.some((device) => device.deviceId === selectedMicrophone),
   );
-  const selectedMicrophoneLabel = selectedMicrophone
-    ? (microphones.find((device) => device.deviceId === selectedMicrophone)?.label ??
-      gt("Selected microphone (Unavailable)"))
-    : gt("System default");
+  const microphoneOptions = [
+    { value: "system-default", label: gt("System default"), icon: <MicIcon /> },
+    ...(selectedIsUnavailable
+      ? [
+          {
+            value: `device:${selectedMicrophone}`,
+            label: gt("Selected microphone (Unavailable)"),
+            icon: <MicIcon />,
+          },
+        ]
+      : []),
+    ...microphones.map((device) => ({
+      value: `device:${device.deviceId}`,
+      label: device.label,
+      icon: <MicIcon />,
+    })),
+  ];
   const status = props.status?.supported ? props.status : null;
   const model = props.model;
   const progress =
@@ -178,15 +192,15 @@ export function VoiceInputSetup(props: {
             </section>
           ) : (
             <section className="space-y-2 text-sm">
-              <label className="sr-only" htmlFor="voice-setup-microphone">
-                <T>Microphone</T>
-              </label>
               <div className="flex items-center gap-2">
                 <Select
+                  aria-label={gt("Microphone")}
+                  size="sm"
+                  className="min-w-0 flex-1"
+                  options={microphoneOptions}
                   value={selectedMicrophone ? `device:${selectedMicrophone}` : "system-default"}
                   disabled={loadingMicrophones}
-                  onValueChange={(value) => {
-                    if (!value) return;
+                  onChange={(value) => {
                     const deviceId = value.slice("device:".length);
                     const label =
                       microphones.find((device) => device.deviceId === deviceId)?.label ?? "";
@@ -199,42 +213,13 @@ export function VoiceInputSetup(props: {
                       ),
                     );
                   }}
-                >
-                  <SelectTrigger
-                    id="voice-setup-microphone"
-                    size="sm"
-                    aria-label={gt("Microphone")}
-                    className="min-w-0 flex-1"
-                  >
-                    <MicIcon aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
-                    <SelectValue>{selectedMicrophoneLabel}</SelectValue>
-                  </SelectTrigger>
-                  <SelectPopup align="end" alignItemWithTrigger={false}>
-                    <SelectItem value="system-default">
-                      <T>System default</T>
-                    </SelectItem>
-                    {selectedIsUnavailable ? (
-                      <SelectItem value={`device:${selectedMicrophone}`}>
-                        <T>Selected microphone (Unavailable)</T>
-                      </SelectItem>
-                    ) : null}
-                    {microphones.map((device) => (
-                      <SelectItem key={device.deviceId} value={`device:${device.deviceId}`}>
-                        {device.label}
-                      </SelectItem>
-                    ))}
-                  </SelectPopup>
-                </Select>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
+                />
+                <IconButton
+                  icon={<RefreshCwIcon />}
+                  label={gt("Refresh microphones")}
                   disabled={loadingMicrophones}
-                  aria-label={gt("Refresh microphones")}
                   onClick={() => void refreshMicrophones()}
-                >
-                  <RefreshCwIcon className="size-3.5" />
-                </Button>
+                />
               </div>
               {selectedIsUnavailable ? (
                 <p className="text-xs text-destructive">
@@ -252,23 +237,29 @@ export function VoiceInputSetup(props: {
         {props.step === 0 ? (
           <WizardFooter
             leading={
-              <Button variant="ghost" onClick={() => openSettings("speech-models")}>
+              <Button variant="ghost" size="lg" onClick={() => openSettings("speech-models")}>
                 {model ? gt("Other models") : gt("Choose a model")}
               </Button>
             }
           >
             {props.onRetryCatalog ? (
-              <Button onClick={props.onRetryCatalog}>
+              <Button size="lg" onClick={props.onRetryCatalog}>
                 <T>Retry loading models</T>
               </Button>
             ) : null}
             {props.downloading ? (
-              <Button variant="outline" disabled={!canManage} onClick={props.onCancelDownload}>
+              <Button
+                variant="secondary"
+                size="lg"
+                disabled={!canManage}
+                onClick={props.onCancelDownload}
+              >
                 <T>Cancel download</T>
               </Button>
             ) : null}
             {model ? (
               <Button
+                size="lg"
                 disabled={!canManage || props.downloading || !status}
                 onClick={props.onDownload}
               >
@@ -285,13 +276,12 @@ export function VoiceInputSetup(props: {
         ) : (
           <WizardFooter
             leading={
-              <Button variant="ghost" onClick={() => openSettings("")}>
+              <Button variant="ghost" size="lg" onClick={() => openSettings("")}>
                 <T>Voice settings</T>
               </Button>
             }
           >
-            <Button onClick={props.onStartRecording}>
-              <MicIcon />
+            <Button size="lg" icon={<MicIcon />} onClick={props.onStartRecording}>
               <T>Start dictating</T>
             </Button>
           </WizardFooter>

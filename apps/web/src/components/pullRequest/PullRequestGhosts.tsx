@@ -17,11 +17,12 @@ import {
 } from "@desk/client-runtime/source-control-clients";
 
 import { useOpenLink } from "~/browser/useOpenLink";
-import { cn } from "~/lib/utils";
 import { RelativeTime } from "~/components/RelativeTime";
 
 import { Button, InlineButton } from "../ui/button";
+import { IconButton } from "../ui/icon-button-clean";
 import { MiddleTruncate } from "../ui/middle-truncate";
+import { Skeleton } from "../ui/skeleton-clean";
 import { PullRequestCopyableCode } from "./PullRequestCopyableCode";
 import {
   PullRequestChecksStatusLine,
@@ -40,12 +41,8 @@ import { resolveFilterOptions } from "./pullRequestListOptions";
 
 import { changeRequestTermKind } from "./changeRequestTerm";
 
-export function GhostBar({ className }: { className?: string | undefined }) {
-  return <span aria-hidden className={cn("block h-3 rounded bg-muted-foreground/15", className)} />;
-}
-
-const TITLE_WIDTHS = ["w-3/5", "w-2/5", "w-1/2", "w-2/3", "w-2/5", "w-3/5", "w-1/2"];
-const META_WIDTHS = ["w-2/5", "w-1/3", "w-2/5", "w-1/4", "w-1/3", "w-2/5", "w-1/3"];
+const TITLE_WIDTHS = ["60%", "40%", "50%", "66.6667%", "40%", "60%", "50%"];
+const META_WIDTHS = ["40%", "33.3333%", "40%", "25%", "33.3333%", "40%", "33.3333%"];
 const DEFAULT_DETAIL_TABS = [
   { value: "summary", label: msg("Summary", { $context: "pull request tab" }) },
   { value: "timeline", label: msg("Timeline", { $context: "pull request tab" }) },
@@ -60,20 +57,20 @@ export function PullRequestListGhost({ rows = 7, caption }: { rows?: number; cap
       {caption ? (
         <p className="px-3 pb-1 text-xs font-medium text-muted-foreground">{caption}</p>
       ) : null}
-      <div className="motion-safe:animate-skeleton space-y-0.5">
+      <div className="space-y-0.5">
         {Array.from({ length: rows }, (_, index) => (
           <div
             key={index}
             className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 rounded-md px-3 py-2.5"
           >
-            <GhostBar className="size-4 rounded-full" />
+            <Skeleton width={16} height={16} radius="50%" />
             <div className="min-w-0 space-y-1.5">
-              <GhostBar className={cn("h-4", TITLE_WIDTHS[index % TITLE_WIDTHS.length])} />
-              <GhostBar className={cn("h-3.5", META_WIDTHS[index % META_WIDTHS.length])} />
+              <Skeleton height={16} width={TITLE_WIDTHS[index % TITLE_WIDTHS.length] ?? "100%"} />
+              <Skeleton height={14} width={META_WIDTHS[index % META_WIDTHS.length] ?? "100%"} />
             </div>
             <div className="flex flex-col items-end gap-1.5">
-              <GhostBar className="w-12" />
-              <GhostBar className="w-16" />
+              <Skeleton width={48} />
+              <Skeleton width={64} />
             </div>
           </div>
         ))}
@@ -145,24 +142,20 @@ export function PullRequestDetailGhost({
         "Loading {term, select, mr {merge request} cr {change request} other {pull request}}",
         { term: changeRequestTermKind(terminology) },
       )}
-      className={cn(
-        "flex h-full min-h-0 flex-col overflow-hidden bg-background",
-        !seed && "motion-safe:animate-skeleton",
-      )}
+      className="flex h-full min-h-0 flex-col overflow-hidden bg-background"
     >
       <div className="@container/pr-header grid min-w-0 shrink-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 border-b border-border/60">
         <div className="pl-4 grid h-7 min-w-0 items-center overflow-hidden">
           <div className="flex min-w-0 items-center gap-1 text-sm text-muted-foreground sm:text-xs">
             {onBack ? (
-              <Button
-                size="icon-micro"
-                variant="ghost-muted"
-                className="-ml-1.5"
-                onClick={onBack}
-                aria-label={gt("Back to this thread's pull requests")}
-              >
-                <ArrowLeftIcon aria-hidden className="size-3.5" />
-              </Button>
+              <span className="-ml-1.5 flex">
+                <IconButton
+                  size="sm"
+                  onClick={onBack}
+                  label={gt("Back to this thread's pull requests")}
+                  icon={<ArrowLeftIcon />}
+                />
+              </span>
             ) : null}
             {seed ? (
               <>
@@ -186,14 +179,14 @@ export function PullRequestDetailGhost({
               </>
             ) : (
               <>
-                <GhostBar className="w-24" />
+                <Skeleton width={96} />
                 <span className="shrink-0 text-xs text-muted-foreground">#{number ?? "…"}</span>
               </>
             )}
           </div>
         </div>
         <div className="mr-4 flex h-7 shrink-0 items-center justify-end gap-1">
-          {actions ?? <GhostBar className="h-6 w-16 rounded-md" />}
+          {actions ?? <Skeleton width={64} height={24} />}
           <Button
             size="icon-xs"
             variant="ghost"
@@ -208,17 +201,15 @@ export function PullRequestDetailGhost({
             <EllipsisIcon aria-hidden className="size-4" />
           </Button>
           {onClose ? (
-            <Button
-              size="icon-xs"
-              variant="ghost"
-              aria-label={gt(
+            <IconButton
+              size="sm"
+              label={gt(
                 "Collapse {term, select, mr {merge request} cr {change request} other {pull request}} panel",
                 { term: changeRequestTermKind(terminology) },
               )}
+              icon={<PanelRightIcon />}
               onClick={onClose}
-            >
-              <PanelRightIcon aria-hidden className="size-3.5" />
-            </Button>
+            />
           ) : null}
         </div>
 
@@ -230,7 +221,7 @@ export function PullRequestDetailGhost({
                   {seed ? (
                     <h1 className="truncate text-base font-semibold leading-snug">{seed.title}</h1>
                   ) : (
-                    <GhostBar className="h-5 w-4/5 max-w-md" />
+                    <Skeleton width="min(80%, 28rem)" height={20} />
                   )}
                 </PullRequestDetailTitleRow>
               }
@@ -239,8 +230,8 @@ export function PullRequestDetailGhost({
                   <PullRequestActorLabel actor={seed.author ?? null} tooltip={false} />
                 ) : (
                   <span className="flex items-center gap-1.5">
-                    <GhostBar className="size-4 rounded-full" />
-                    <GhostBar className="h-3 w-14" />
+                    <Skeleton width={16} height={16} radius="50%" />
+                    <Skeleton width={56} height={12} />
                   </span>
                 )
               }
@@ -255,7 +246,7 @@ export function PullRequestDetailGhost({
                     </T>
                   </span>
                 ) : (
-                  <GhostBar className="h-3 w-16" />
+                  <Skeleton width={64} height={12} />
                 )
               }
               checkout={
@@ -289,7 +280,7 @@ export function PullRequestDetailGhost({
                       <MiddleTruncate value={seed.baseBranch} />
                     </code>
                   ) : (
-                    <GhostBar className="h-3 w-12" />
+                    <Skeleton width={48} height={12} />
                   )}
                 </span>
               }
@@ -313,12 +304,12 @@ export function PullRequestDetailGhost({
                     className="min-w-0 font-mono"
                   />
                 ) : (
-                  <GhostBar className="h-3 w-32 flex-1" />
+                  <Skeleton width={128} height={12} />
                 )
               }
               files={
                 changedFiles === null ? (
-                  <GhostBar className="h-3 w-10" />
+                  <Skeleton width={40} height={12} />
                 ) : (
                   gt("{count, plural, one {{formatted} file} other {{formatted} files}}", {
                     count: changedFiles,
@@ -334,7 +325,7 @@ export function PullRequestDetailGhost({
                     className="shrink-0 font-mono text-xs"
                   />
                 ) : (
-                  <GhostBar className="h-3 w-20" />
+                  <Skeleton width={80} height={12} />
                 )
               }
             />
@@ -350,8 +341,8 @@ export function PullRequestDetailGhost({
             />
           ) : (
             <PullRequestChecksStatusLine
-              icon={<GhostBar className="my-px size-3.5 rounded-full" />}
-              label={<GhostBar className="w-28" />}
+              icon={<Skeleton width={14} height={14} radius="50%" className="my-px" />}
+              label={<Skeleton width={112} />}
             />
           )}
         </PullRequestDetailTabBar>
@@ -370,7 +361,7 @@ export function PullRequestDetailGhost({
                 <T>Reviewers</T>
               </span>
               <span className="flex min-w-0 items-center gap-1.5 text-foreground">
-                <GhostBar className="h-3 w-10" />
+                <Skeleton width={40} height={12} />
                 <Button
                   size="icon-xs"
                   variant="ghost"
@@ -404,8 +395,8 @@ export function PullRequestDetailGhost({
                   )
                 ) : (
                   <>
-                    <GhostBar className="h-4.5 w-24" />
-                    <GhostBar className="h-4.5 w-20" />
+                    <Skeleton width={96} height={18} />
+                    <Skeleton width={80} height={18} />
                   </>
                 )}
                 <Button size="icon-xs" variant="ghost" disabled aria-label={gt("Labels loading")}>
@@ -429,12 +420,12 @@ export function PullRequestDetailGhost({
             </div>
           </div>
           <div className="space-y-3 px-4 pb-4">
-            <GhostBar className="h-5 w-40" />
+            <Skeleton width={160} height={20} />
             <div className="space-y-2">
-              <GhostBar className="h-4 w-full" />
-              <GhostBar className="h-4 w-11/12" />
-              <GhostBar className="h-4 w-4/5" />
-              <GhostBar className="h-4 w-2/3" />
+              <Skeleton width="100%" height={16} />
+              <Skeleton width="91.6667%" height={16} />
+              <Skeleton width="80%" height={16} />
+              <Skeleton width="66.6667%" height={16} />
             </div>
           </div>
         </section>
@@ -446,15 +437,11 @@ export function PullRequestDetailGhost({
 export function PullRequestPeopleGhost({ rows = 4 }: { rows?: number }) {
   const gt = useGT();
   return (
-    <div
-      role="status"
-      aria-label={gt("Loading people")}
-      className="motion-safe:animate-skeleton space-y-1 p-1"
-    >
+    <div role="status" aria-label={gt("Loading people")} className="space-y-1 p-1">
       {Array.from({ length: rows }, (_, index) => (
         <div key={index} className="flex h-7 items-center gap-2 rounded-md px-2">
-          <GhostBar className="size-4 rounded-full" />
-          <GhostBar className={META_WIDTHS[index % META_WIDTHS.length]} />
+          <Skeleton width={16} height={16} radius="50%" />
+          <Skeleton width={META_WIDTHS[index % META_WIDTHS.length] ?? "100%"} />
         </div>
       ))}
     </div>
@@ -464,17 +451,15 @@ export function PullRequestPeopleGhost({ rows = 4 }: { rows?: number }) {
 export function PullRequestTimelineGhost({ rows = 6 }: { rows?: number }) {
   const gt = useGT();
   return (
-    <div
-      role="status"
-      aria-label={gt("Loading timeline")}
-      className="motion-safe:animate-skeleton px-4 py-5"
-    >
+    <div role="status" aria-label={gt("Loading timeline")} className="px-4 py-5">
       <div className="relative ml-2 border-l border-border/70 pl-5">
         {Array.from({ length: rows }, (_, index) => (
           <div key={index} className="relative pb-5">
-            <GhostBar className="absolute -left-[1.55rem] top-1 size-2 rounded-full" />
-            <GhostBar className={cn("h-3.5", TITLE_WIDTHS[index % TITLE_WIDTHS.length])} />
-            <GhostBar className="mt-1.5 w-16" />
+            <span className="absolute -left-[1.55rem] top-1">
+              <Skeleton width={8} height={8} radius="50%" />
+            </span>
+            <Skeleton height={14} width={TITLE_WIDTHS[index % TITLE_WIDTHS.length] ?? "100%"} />
+            <Skeleton width={64} className="mt-1.5" />
           </div>
         ))}
       </div>
@@ -497,15 +482,15 @@ export function PullRequestConversationGhost({
         "Loading {term, select, mr {merge request} cr {change request} other {pull request}} conversation",
         { term: changeRequestTermKind(terminology) },
       )}
-      className="motion-safe:animate-skeleton space-y-4 py-2"
+      className="space-y-4 py-2"
     >
       {Array.from({ length: rows }, (_, index) => (
         <div key={index} className="flex items-start gap-2">
-          <GhostBar className="size-5 shrink-0 rounded-full" />
+          <Skeleton width={20} height={20} radius="50%" className="shrink-0" />
           <div className="flex-1 space-y-1.5">
-            <GhostBar className={META_WIDTHS[index % META_WIDTHS.length]} />
-            <GhostBar className="w-full" />
-            <GhostBar className="w-3/4" />
+            <Skeleton width={META_WIDTHS[index % META_WIDTHS.length] ?? "100%"} />
+            <Skeleton width="100%" />
+            <Skeleton width="75%" />
           </div>
         </div>
       ))}

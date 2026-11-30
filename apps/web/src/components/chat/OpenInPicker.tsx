@@ -36,7 +36,7 @@ import {
   MenuSubPopup,
   MenuTrigger,
 } from "../ui/menu";
-import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { Tooltip } from "~/components/ui/tooltip-clean";
 import { type EditorIconOption, editorIconOptions } from "../editorIcons";
 import { announce } from "~/lib/announce";
 import { cn } from "~/lib/utils";
@@ -261,7 +261,6 @@ export const OpenInPicker = memo(function OpenInPicker({
   const primaryControl = (
     <ThreadDetailsControl
       aria-label={primaryControlLabel}
-      // Tooltip replaces the button data-slot, so toolbar theming needs a separate hook.
       data-toolbar-control=""
       size={isPanel ? "sm" : "xs"}
       variant={isPanel ? "ghost" : "outline"}
@@ -311,40 +310,33 @@ export const OpenInPicker = memo(function OpenInPicker({
         ? { className: THREAD_DETAILS_PANEL_SPLIT_GROUP_CLASS, ref: panelAnchorRef }
         : {})}
     >
-      <SharedTooltipTrigger render={primaryControl} label={primaryControlLabel} />
+      <Tooltip content={primaryControlLabel}>{primaryControl}</Tooltip>
       {isPanel ? (
         <span aria-hidden="true" className={THREAD_DETAILS_PANEL_SPLIT_SEPARATOR_CLASS} />
       ) : (
         <GroupSeparator {...(!compact ? { className: "hidden @3xl/header-actions:block" } : {})} />
       )}
       <Menu open={menuOpen} onOpenChange={setMenuOpen}>
-        <SharedTooltipTrigger
-          render={
-            <MenuTrigger
-              disabled={isHostEditorDenied}
-              render={
-                <ThreadDetailsControl
-                  aria-label={gt("Choose editor")}
-                  data-toolbar-control=""
-                  size={isPanel ? "sm" : "icon-xs"}
-                  variant={isPanel ? "ghost" : "outline"}
-                  part="secondary"
-                  panel={isPanel}
-                />
-              }
+        <Tooltip content={gt("Choose editor")}>
+          <MenuTrigger
+            disabled={isHostEditorDenied}
+            render={
+              <ThreadDetailsControl
+                aria-label={gt("Choose editor")}
+                data-toolbar-control=""
+                size={isPanel ? "sm" : "icon-xs"}
+                variant={isPanel ? "ghost" : "outline"}
+                part="secondary"
+                panel={isPanel}
+              />
+            }
+          >
+            <ChevronDownIcon
+              aria-hidden="true"
+              className={isPanel ? THREAD_DETAILS_PANEL_CHEVRON_CLASS : "size-4"}
             />
-          }
-          label={
-            <>
-              <T>Choose editor</T>
-            </>
-          }
-        >
-          <ChevronDownIcon
-            aria-hidden="true"
-            className={isPanel ? THREAD_DETAILS_PANEL_CHEVRON_CLASS : "size-4"}
-          />
-        </SharedTooltipTrigger>
+          </MenuTrigger>
+        </Tooltip>
         <MenuPopup
           align="end"
           {...(isPanel ? { anchor: panelAnchorRef } : {})}

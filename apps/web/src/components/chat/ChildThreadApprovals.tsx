@@ -14,6 +14,7 @@ import { useState } from "react";
 import { useEnvironmentScope } from "../../state/session";
 import { childThreadApprovalsAtom, threadEnvironment } from "../../state/threads";
 import { useAtomCommand } from "../../state/use-atom-command";
+import { Card, CardContent, CardFooter, CardHeader } from "../ui/card-clean";
 import { ApprovalText } from "./ApprovalText";
 import { ComposerPendingApprovalActions } from "./ComposerPendingApprovalActions";
 import { PushHooksApprovalDetails } from "./PushHooksApprovalDetails";
@@ -27,36 +28,42 @@ function ChildApproval({ entry }: { entry: ChildThreadApproval }) {
   const [error, setError] = useState<string | null>(null);
   const { approval } = entry;
   return (
-    <section
-      aria-label={gt("Approval from {title}", { title: entry.title })}
-      className="rounded-lg border border-border bg-background p-3 text-xs"
-    >
-      <p className="mb-2 font-medium">
-        <T>
-          Approval needed from <Var>{entry.title}</Var>
-        </T>
-      </p>
-      {approval.pushHooks ? (
-        <>
-          <p className="mb-1">{messages(PUSH_HOOKS_APPROVAL_QUESTION)}</p>
-          <PushHooksApprovalDetails pushHooks={approval.pushHooks} />
-        </>
-      ) : (
-        <ApprovalText text={approval.detail || approval.requestKind} />
-      )}
-      {approval.appName ? <p className="mt-2 text-muted-foreground">{approval.appName}</p> : null}
-      {approval.responseCapability !== "live" ? (
-        <p className="mt-2 text-warning">
-          <T>Provider process is gone. Interrupt or restart the child thread to respond.</T>
-        </p>
-      ) : null}
-      {approval.reason ? <p className="mt-2 text-muted-foreground">{approval.reason}</p> : null}
-      {approval.fullAccessOverride ? (
-        <p className="mt-2 text-muted-foreground">
-          {fullAccessOverrideExplanation(approval.fullAccessOverride, messages)}
-        </p>
-      ) : null}
-      <div className="mt-2 flex flex-wrap gap-2">
+    <Card as="section" aria-label={gt("Approval from {title}", { title: entry.title })}>
+      <CardHeader
+        titleAs="p"
+        title={
+          <T>
+            Approval needed from <Var>{entry.title}</Var>
+          </T>
+        }
+      />
+      <CardContent>
+        <div className="flex min-w-0 flex-col gap-2 text-xs">
+          {approval.pushHooks ? (
+            <div>
+              <p className="mb-1">{messages(PUSH_HOOKS_APPROVAL_QUESTION)}</p>
+              <PushHooksApprovalDetails pushHooks={approval.pushHooks} />
+            </div>
+          ) : (
+            <div>
+              <ApprovalText text={approval.detail || approval.requestKind} />
+            </div>
+          )}
+          {approval.appName ? <p className="text-muted-foreground">{approval.appName}</p> : null}
+          {approval.responseCapability !== "live" ? (
+            <p className="text-warning">
+              <T>Provider process is gone. Interrupt or restart the child thread to respond.</T>
+            </p>
+          ) : null}
+          {approval.reason ? <p className="text-muted-foreground">{approval.reason}</p> : null}
+          {approval.fullAccessOverride ? (
+            <p className="text-muted-foreground">
+              {fullAccessOverrideExplanation(approval.fullAccessOverride, messages)}
+            </p>
+          ) : null}
+        </div>
+      </CardContent>
+      <CardFooter>
         <ComposerPendingApprovalActions
           presentation="inline"
           requestId={approval.requestId}
@@ -84,13 +91,13 @@ function ChildApproval({ entry }: { entry: ChildThreadApproval }) {
             return result;
           }}
         />
-      </div>
-      {error !== null ? (
-        <p role="alert" className="mt-2 text-destructive">
-          {error}
-        </p>
-      ) : null}
-    </section>
+        {error !== null ? (
+          <p role="alert" className="basis-full text-destructive">
+            {error}
+          </p>
+        ) : null}
+      </CardFooter>
+    </Card>
   );
 }
 

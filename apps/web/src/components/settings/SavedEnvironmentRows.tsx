@@ -40,12 +40,14 @@ import {
 import { usePreparedConnection } from "~/state/session";
 import { EnvironmentRow, environmentTransportLabel } from "./EnvironmentRow";
 import { Menu, MenuItem, MenuPopup, MenuSeparator, MenuTrigger } from "../ui/menu";
-import { Switch } from "../ui/switch";
+import { Switch } from "../ui/switch-clean";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
-import { Button, InlineButton } from "../ui/button";
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "../ui/empty";
+import { InlineButton } from "../ui/button";
+import { IconButton } from "../ui/icon-button-clean";
+import { Button } from "../ui/button-clean";
+import { EmptyState } from "../ui/empty-state-clean";
 import {
   resolveServerConfigVersionMismatch,
   resolveServerSelfUpdateCapability,
@@ -427,7 +429,7 @@ export function SavedBackendListRow({
                 ? gt("Switch off {label}", { label: environment.label })
                 : gt("Switch on {label}", { label: environment.label })
             }
-            onCheckedChange={(checked) => onSetEnabled(environmentId, checked)}
+            onChange={({ target: { checked } }) => onSetEnabled(environmentId, checked)}
           />
         }
         label={blocked ? gt("Client not supported") : enabled ? gt("Switch off") : gt("Switch on")}
@@ -435,17 +437,15 @@ export function SavedBackendListRow({
       <Menu>
         <MenuTrigger
           render={
-            <Button
+            <IconButton
               type="button"
-              variant="ghost-muted"
-              size="icon-xs"
               disabled={isRemoving}
-              aria-label={gt("More actions for {label}", { label: environment.label })}
+              size="sm"
+              label={gt("More actions for {label}", { label: environment.label })}
+              icon={<EllipsisIcon className="size-3.5" />}
             />
           }
-        >
-          <EllipsisIcon className="size-3.5" />
-        </MenuTrigger>
+        />
         <MenuPopup align="end">
           <EnvironmentIconMenu
             environmentId={environmentId}
@@ -494,7 +494,7 @@ function CloudLinkSwitch({
       aria-label={ariaLabel ?? gt("Enable Desk Connect")}
       checked={checked}
       disabled={disabled}
-      {...(onCheckedChange ? { onCheckedChange } : {})}
+      onChange={(event) => onCheckedChange?.(event.target.checked)}
     />
   );
   return disabledReason ? (
@@ -630,7 +630,7 @@ function ConfiguredCloudLinkRow({
   // a fresh sign-in offers both linking and publishing.
   const signedOut = isSignedIn === false;
   const signInButton = (
-    <Button size="sm" variant="outline" onClick={openAuthPrompt}>
+    <Button onClick={openAuthPrompt} variant="secondary">
       <T>Sign in</T>
     </Button>
   );
@@ -900,23 +900,20 @@ export function CloudLinkRow({
 function EmptyRemoteEnvironments({ cloudEnabled = true }: { readonly cloudEnabled?: boolean }) {
   const gt = useGT();
   return (
-    <Empty className="min-h-52">
-      <EmptyMedia variant="icon">
-        <ChevronsLeftRightEllipsisIcon />
-      </EmptyMedia>
-      <EmptyHeader>
-        <EmptyTitle>
-          <T>No saved remote environments</T>
-        </EmptyTitle>
-        <EmptyDescription>
-          {cloudEnabled
+    <div className="flex min-h-52 flex-col justify-center p-6">
+      <EmptyState
+        bare
+        icon={<ChevronsLeftRightEllipsisIcon />}
+        title={gt("No saved remote environments")}
+        text={
+          cloudEnabled
             ? gt(
                 "Click “Add environment” to pair another environment, or connect one from Desk Connect.",
               )
-            : gt("Click “Add environment” to pair another environment.")}
-        </EmptyDescription>
-      </EmptyHeader>
-    </Empty>
+            : gt("Click “Add environment” to pair another environment.")
+        }
+      />
+    </div>
   );
 }
 

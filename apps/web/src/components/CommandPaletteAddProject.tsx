@@ -12,7 +12,7 @@ import { sourceControlIcon } from "~/sourceControlPresentation";
 import { ITEM_ICON_CLASS } from "./CommandPalette.logic";
 import { CommandPaletteTitleIcon } from "./CommandPaletteResults";
 import { Button } from "./ui/button";
-import { Kbd, KbdGroup } from "./ui/kbd";
+import { Kbd } from "./ui/kbd-clean";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "./ui/select";
 import { SharedTooltipTrigger } from "./ui/shared-tooltip";
 
@@ -62,9 +62,9 @@ export function CommandPaletteSubmitButton(props: {
       label={props.tooltip}
     >
       <span>{props.label}</span>
-      <KbdGroup className="pointer-events-none -me-0.5">
+      <span className="pointer-events-none -me-0.5 flex">
         <Kbd>{props.shortcutLabel}</Kbd>
-      </KbdGroup>
+      </span>
     </SharedTooltipTrigger>
   );
 }

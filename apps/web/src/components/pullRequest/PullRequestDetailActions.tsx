@@ -9,9 +9,9 @@ import { Branch, T, useGT } from "gt-react";
 import type { ReactNode } from "react";
 
 import { AnimatedWidth } from "~/components/AnimatedWidth";
-import { cn } from "~/lib/utils";
 import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
 import { Badge } from "../ui/badge";
+import { Badge as CleanBadge } from "../ui/badge-clean";
 import { Button } from "../ui/button";
 import {
   Menu,
@@ -393,12 +393,13 @@ export function PullRequestPrimaryAction({
         />
       ) : (primaryAction === "merged" || primaryAction === "closed") &&
         statePresentation !== null ? (
-        <Badge size="control" variant="outline">
-          <span className={cn("flex items-center gap-1", statePresentation.toneClassName)}>
-            <statePresentation.Icon className="size-3.5" />
-            {statePresentation.label}
-          </span>
-        </Badge>
+        <CleanBadge
+          size="md"
+          tone={primaryAction === "merged" ? "purple" : "danger"}
+          icon={<statePresentation.Icon />}
+        >
+          {statePresentation.label}
+        </CleanBadge>
       ) : null}
     </>
   );

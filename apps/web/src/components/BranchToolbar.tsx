@@ -72,7 +72,7 @@ import {
   MenuSubTrigger,
   MenuTrigger,
 } from "./ui/menu";
-import { Separator } from "./ui/separator";
+import { Separator } from "./ui/separator-clean";
 import { MiddleTruncate } from "./ui/middle-truncate";
 import { ComposerSurface } from "./chat/ComposerSurface";
 import { useComposerMenuProps } from "./chat/composerEventScope";
@@ -847,7 +847,7 @@ export const BranchToolbar = memo(function BranchToolbar({
               {showGitControls ? (
                 <Separator
                   orientation="vertical"
-                  className="mx-0.5 h-3.5!"
+                  className="mx-0.5"
                   data-composer-context-control
                 />
               ) : null}

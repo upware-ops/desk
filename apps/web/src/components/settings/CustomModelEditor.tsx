@@ -4,11 +4,19 @@ import { useState, type SetStateAction } from "react";
 import type { ProviderDriverKind, ServerProviderModel } from "@desk/contracts";
 import type { CustomModelDefinition } from "@desk/shared/model";
 
-import { cn } from "../../lib/utils";
-import { Button } from "../ui/button";
-import { Input } from "../ui/input";
-import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
-import { Switch } from "../ui/switch";
+import { Button } from "../ui/button-clean";
+import { IconButton } from "../ui/icon-button-clean";
+import { Input as DeskInput } from "../ui/input";
+import { TextField } from "../ui/text-field-clean";
+import {
+  Select as DeskSelect,
+  SelectItem,
+  SelectPopup,
+  SelectTrigger,
+  SelectValue,
+} from "../ui/select";
+import { Select } from "../ui/select-clean";
+import { Switch } from "../ui/switch-clean";
 import {
   DESCRIPTOR_PRESETS_BY_KIND,
   type CustomModelDraft,
@@ -151,7 +159,7 @@ export function CustomModelEditor({
 
   const renderChoice = (descriptor: EditorDescriptor, choice: EditorChoice) => (
     <div key={choice.key} className="flex items-center gap-2">
-      <Input
+      <DeskInput
         size="compact"
         value={choice.id}
         onChange={(event) => updateChoice(descriptor.key, choice.key, { id: event.target.value })}
@@ -161,39 +169,37 @@ export function CustomModelEditor({
         spellCheck={false}
         aria-label={gt("Choice value")}
       />
-      <Input
-        size="compact"
+      <TextField
         value={choice.label}
         onChange={(event) =>
           updateChoice(descriptor.key, choice.key, { label: event.target.value })
         }
         placeholder={gt("Label", { $context: "noun, display name" })}
-        className="min-w-0 flex-1"
         aria-label={gt("Choice label")}
+        size="sm"
+        className="min-w-0 flex-1"
       />
       <label className="flex shrink-0 items-center gap-1.5 text-2xs text-muted-foreground">
         <Switch
           size="sm"
           checked={choice.isDefault}
-          onCheckedChange={(checked) =>
+          onChange={({ target: { checked } }) =>
             updateChoice(descriptor.key, choice.key, { isDefault: checked })
           }
           aria-label={gt("Default choice")}
         />
         {gt("Default", { $context: "marks the default choice" })}
       </label>
-      <Button
-        size="icon-micro"
-        variant="ghost-muted"
-        aria-label={gt("Remove choice")}
+      <IconButton
         onClick={() =>
           updateDescriptor(descriptor.key, {
             choices: descriptor.choices.filter((candidate) => candidate.key !== choice.key),
           })
         }
-      >
-        <XIcon className="size-3" />
-      </Button>
+        size="sm"
+        label={gt("Remove choice")}
+        icon={<XIcon className="size-3" />}
+      />
     </div>
   );
 
@@ -207,7 +213,7 @@ export function CustomModelEditor({
           {gt("Option {number}", { number: index + 1 })}
         </span>
         {presets.length > 0 ? (
-          <Select
+          <DeskSelect
             value={idSelectValue(descriptor)}
             onValueChange={(value) => applyPresetId(descriptor, value)}
           >
@@ -225,14 +231,12 @@ export function CustomModelEditor({
                   </span>
                 </SelectItem>
               ))}
-              <SelectItem value={CUSTOM_ID_VALUE}>
-                <T>Custom…</T>
-              </SelectItem>
+              <SelectItem value={CUSTOM_ID_VALUE}>{gt("Custom…")}</SelectItem>
             </SelectPopup>
-          </Select>
+          </DeskSelect>
         ) : null}
         {idSelectValue(descriptor) === CUSTOM_ID_VALUE ? (
-          <Input
+          <DeskInput
             size="compact"
             value={descriptor.id}
             onChange={(event) => updateDescriptor(descriptor.key, { id: event.target.value })}
@@ -243,62 +247,52 @@ export function CustomModelEditor({
             aria-label={gt("Option id")}
           />
         ) : null}
-        <Input
-          size="compact"
+        <TextField
           value={descriptor.label}
           onChange={(event) => updateDescriptor(descriptor.key, { label: event.target.value })}
           placeholder={gt("Label", { $context: "noun, display name" })}
-          className="min-w-0 flex-1"
           aria-label={gt("Option label")}
+          size="sm"
+          className="min-w-0 flex-1"
         />
         <Select
+          size="sm"
+          className="w-24"
+          aria-label={gt("Option type")}
           value={descriptor.type}
-          onValueChange={(value) =>
+          options={[
+            { value: "select", label: gt("Choices") },
+            { value: "boolean", label: gt("Toggle", { $context: "noun, on/off option type" }) },
+          ]}
+          onChange={(value) =>
             updateDescriptor(descriptor.key, { type: value === "boolean" ? "boolean" : "select" })
           }
-        >
-          <SelectTrigger size="compact" className="w-24" aria-label={gt("Option type")}>
-            <SelectValue>
-              {descriptor.type === "boolean"
-                ? gt("Toggle", { $context: "noun, on/off option type" })
-                : gt("Choices")}
-            </SelectValue>
-          </SelectTrigger>
-          <SelectPopup align="end" alignItemWithTrigger={false}>
-            <SelectItem value="select">
-              <T>Choices</T>
-            </SelectItem>
-            <SelectItem value="boolean">
-              {gt("Toggle", { $context: "noun, on/off option type" })}
-            </SelectItem>
-          </SelectPopup>
-        </Select>
-        <Button
-          size="icon-micro"
-          variant="ghost-muted"
-          aria-label={gt("Remove option {number}", { number: index + 1 })}
+        />
+        <IconButton
           onClick={() => removeDescriptor(descriptor.key)}
-        >
-          <XIcon className="size-3" />
-        </Button>
+          size="sm"
+          label={gt("Remove option {number}", { number: index + 1 })}
+          icon={<XIcon className="size-3" />}
+        />
       </div>
       {descriptor.type === "select" ? (
         <div className="flex flex-col gap-1.5 pl-16">
           {descriptor.choices.map((choice) => renderChoice(descriptor, choice))}
-          <Button
-            type="button"
-            size="xs"
-            variant="ghost-muted"
-            className="-ml-2 self-start"
-            onClick={() =>
-              updateDescriptor(descriptor.key, {
-                choices: [...descriptor.choices, emptyEditorChoice()],
-              })
-            }
-          >
-            <PlusIcon className="size-3" />
-            <T>Add choice</T>
-          </Button>
+          <span className="-ml-2 self-start">
+            <Button
+              type="button"
+              onClick={() =>
+                updateDescriptor(descriptor.key, {
+                  choices: [...descriptor.choices, emptyEditorChoice()],
+                })
+              }
+              variant="ghost"
+              size="sm"
+              icon={<PlusIcon className="size-3" />}
+            >
+              <T>Add choice</T>
+            </Button>
+          </span>
         </div>
       ) : null}
     </div>
@@ -316,21 +310,17 @@ export function CustomModelEditor({
         }
       }}
     >
-      <div className="flex flex-col gap-1">
-        <label htmlFor={domId("name")} className="text-xs text-muted-foreground">
-          <T>Display name</T>
-        </label>
-        <Input
-          id={domId("name")}
-          size="sm"
-          autoFocus
-          value={draft.name}
-          onChange={(event) => updateDraft((current) => ({ ...current, name: event.target.value }))}
-          placeholder={draft.slug}
-          className="sm:w-72"
-          spellCheck={false}
-        />
-      </div>
+      <TextField
+        id={domId("name")}
+        label={<T>Display name</T>}
+        size="sm"
+        autoFocus
+        value={draft.name}
+        onChange={(event) => updateDraft((current) => ({ ...current, name: event.target.value }))}
+        placeholder={draft.slug}
+        className="sm:w-72"
+        spellCheck={false}
+      />
 
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -338,24 +328,18 @@ export function CustomModelEditor({
             <T>Options shown in the composer</T>
           </span>
           {startFromCandidates.length > 0 ? (
-            <Select value={START_FROM_NONE} onValueChange={handleStartFrom}>
-              <SelectTrigger
-                size="compact"
-                className="w-44"
-                aria-label={gt("Copy options from a built-in model")}
-              >
-                <SelectValue>
-                  <T>Copy from…</T>
-                </SelectValue>
-              </SelectTrigger>
-              <SelectPopup align="end" alignItemWithTrigger={false}>
-                {startFromCandidates.map((model) => (
-                  <SelectItem key={model.slug} value={model.slug}>
-                    {model.name}
-                  </SelectItem>
-                ))}
-              </SelectPopup>
-            </Select>
+            <Select
+              size="sm"
+              className="w-44"
+              aria-label={gt("Copy options from a built-in model")}
+              value={null}
+              placeholder={gt("Copy from…")}
+              options={startFromCandidates.map((model) => ({
+                value: model.slug,
+                label: model.name,
+              }))}
+              onChange={handleStartFrom}
+            />
           ) : null}
         </div>
         {draft.descriptors.length === 0 ? (
@@ -370,25 +354,25 @@ export function CustomModelEditor({
               (preset) => !draft.descriptors.some((descriptor) => descriptor.id === preset.id),
             )
             .map((preset) => (
-              <Button
-                key={preset.id}
-                type="button"
-                size="xs"
-                variant="ghost-muted"
-                className={cn("-ml-2 first:ml-0")}
-                onClick={() => addDescriptor(descriptorFromPreset(preset))}
-              >
-                <PlusIcon className="size-3" />
-                {preset.label}
-              </Button>
+              <span key={preset.id} className="-ml-2 first:ml-0">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  icon={<PlusIcon className="size-3" />}
+                  onClick={() => addDescriptor(descriptorFromPreset(preset))}
+                >
+                  {preset.label}
+                </Button>
+              </span>
             ))}
           <Button
             type="button"
-            size="xs"
-            variant="ghost-muted"
             onClick={() => addDescriptor(emptyEditorDescriptor())}
+            variant="ghost"
+            size="sm"
+            icon={<PlusIcon className="size-3" />}
           >
-            <PlusIcon className="size-3" />
             <T>Custom option</T>
           </Button>
         </div>
@@ -397,10 +381,10 @@ export function CustomModelEditor({
       {error ? <p className="text-xs text-destructive">{error}</p> : null}
 
       <div className="flex gap-2">
-        <Button size="sm" variant="outline" onClick={handleSave}>
+        <Button onClick={handleSave} variant="secondary">
           {gt("Save", { $context: "verb" })}
         </Button>
-        <Button size="sm" variant="ghost" onClick={onCancel}>
+        <Button onClick={onCancel} variant="ghost">
           <T>Cancel</T>
         </Button>
       </div>

@@ -25,9 +25,10 @@ import { useRef, useState } from "react";
 
 import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
+import { Card, CardContent, CardFooter, CardHeader } from "../ui/card-clean";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "../ui/collapsible";
-import { Switch } from "../ui/switch";
+import { Switch } from "../ui/switch-clean";
 import { WorkLogRow } from "./WorkLog";
 
 const TITLE = msg("Feedback for the Desk team");
@@ -118,63 +119,50 @@ function PendingFeedbackRequest(props: {
   const disabled = submitting || !canAnswer;
 
   return (
-    <section
-      data-v2-item-type={props.item.type}
-      aria-label={m(TITLE)}
-      className="flex min-w-0 flex-col gap-3 rounded-xl border border-border/60 bg-card p-4"
-    >
-      <div className="flex min-w-0 flex-col gap-1">
-        <h3 className="flex items-center gap-1.5 text-sm font-medium text-foreground">
-          <MessageSquareIcon className="size-3.5 shrink-0 text-icon-muted" aria-hidden />
-          <T>Send this report to the Desk team?</T>
-        </h3>
-        <p className="text-xs text-muted-foreground">
+    <Card as="section" data-v2-item-type={props.item.type} aria-label={m(TITLE)}>
+      <CardHeader
+        icon={<MessageSquareIcon aria-hidden />}
+        title={<T>Send this report to the Desk team?</T>}
+        description={
           <T>This is everything that leaves your machine. Nothing is sent unless you press Send.</T>
-        </p>
-      </div>
-      {props.item.conversationTrace !== undefined ? (
-        <label className="flex min-w-0 items-center justify-between gap-3">
-          <span className="flex min-w-0 flex-col">
-            <span className="text-sm text-foreground">
-              <T>Include the conversation</T>
-            </span>
-            <span className="text-xs text-muted-foreground">
-              {feedbackConversationHint(props.item.conversationTrace, m)}
-            </span>
-          </span>
-          <Switch
-            size="sm"
-            checked={includeConversation}
-            onCheckedChange={setIncludeConversation}
-            disabled={disabled}
-          />
-        </label>
-      ) : null}
-      <FeedbackPreview preview={feedbackCardPreview(props.item, includeConversation)} />
-      {error !== null ? (
-        <p role="alert" className="text-xs text-destructive">
-          {error}
-        </p>
-      ) : !canAnswer ? (
-        <p className="text-xs text-muted-foreground">
-          <T>Only someone who can run agents on this machine can send or decline it.</T>
-        </p>
-      ) : null}
-      <div className="flex items-center justify-end gap-2">
-        <Button
-          type="button"
-          size="sm"
-          variant="ghost-muted"
-          disabled={disabled}
-          onClick={() => void send("decline")}
-        >
-          <T>Don't send</T>
-        </Button>
-        <Button type="button" size="sm" disabled={disabled} onClick={() => void send("send")}>
+        }
+      />
+      <CardContent>
+        <div className="flex min-w-0 flex-col gap-3">
+          {props.item.conversationTrace !== undefined ? (
+            <Switch
+              size="sm"
+              placement="end"
+              label={<T>Include the conversation</T>}
+              description={feedbackConversationHint(props.item.conversationTrace, m)}
+              checked={includeConversation}
+              onChange={(event) => setIncludeConversation(event.currentTarget.checked)}
+              disabled={disabled}
+            />
+          ) : null}
+          <FeedbackPreview preview={feedbackCardPreview(props.item, includeConversation)} />
+        </div>
+      </CardContent>
+      <CardFooter>
+        {error !== null ? (
+          <p role="alert" className="text-destructive">
+            {error}
+          </p>
+        ) : !canAnswer ? (
+          <p>
+            <T>Only someone who can run agents on this machine can send or decline it.</T>
+          </p>
+        ) : null}
+        <span className="ms-auto flex">
+          <Button variant="ghost" disabled={disabled} onClick={() => void send("decline")}>
+            <T>Don't send</T>
+          </Button>
+        </span>
+        <Button disabled={disabled} onClick={() => void send("send")}>
           <T>Send</T>
         </Button>
-      </div>
-    </section>
+      </CardFooter>
+    </Card>
   );
 }
 

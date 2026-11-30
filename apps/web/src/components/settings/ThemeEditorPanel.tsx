@@ -32,9 +32,10 @@ import {
 } from "../../themePalette";
 import { useViewportSize } from "../../hooks/useViewportSize";
 import { cn } from "../../lib/utils";
-import { Button } from "../ui/button";
-import { Input } from "../ui/input";
-import { Switch } from "../ui/switch";
+import { Button } from "../ui/button-clean";
+import { IconButton } from "../ui/icon-button-clean";
+import { TextField } from "../ui/text-field-clean";
+import { Switch } from "../ui/switch-clean";
 import { Toggle, ToggleGroup } from "../ui/toggle-group";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
@@ -932,9 +933,10 @@ export function ThemeEditorPanel({
       <span className="text-sm font-medium">
         <T>Theme name</T>
       </span>
-      <Input
+      <TextField
         autoFocus
         size="sm"
+        aria-label={gt("Theme name")}
         onChange={(event) => {
           setName(event.currentTarget.value);
           setError(null);
@@ -996,9 +998,8 @@ export function ThemeEditorPanel({
       </div>
       <div className="flex min-w-0 items-start gap-3">
         {isAdvanced ? (
-          <Input
+          <TextField
             aria-label={gt("Filter colors")}
-            className="min-w-0 flex-1"
             onChange={(event) => setRoleQuery(event.currentTarget.value)}
             onKeyDown={(event) => {
               if (event.key !== "Escape" || !roleQuery) return;
@@ -1009,8 +1010,9 @@ export function ThemeEditorPanel({
               setRoleQuery("");
             }}
             placeholder={gt("Filter colors")}
-            size="sm"
             value={roleQuery}
+            size="sm"
+            className="min-w-0 flex-1"
           />
         ) : null}
         <label className="ml-auto flex shrink-0 cursor-pointer items-center gap-2 pt-0.5 text-sm font-medium">
@@ -1020,7 +1022,7 @@ export function ThemeEditorPanel({
           <Switch
             aria-label={gt("Use advanced theme colors")}
             checked={isAdvanced}
-            onCheckedChange={(checked) => handleAdvancedChange(Boolean(checked))}
+            onChange={({ target: { checked } }) => handleAdvancedChange(Boolean(checked))}
           />
         </label>
       </div>
@@ -1237,8 +1239,9 @@ export function ThemeEditorPanel({
                   isInspecting ? gt("Cancel inspecting app colors") : gt("Inspect app colors")
                 }
                 aria-pressed={isInspecting}
-                size="xs"
+                size="sm"
                 variant={isInspecting ? "secondary" : "ghost"}
+                icon={<MousePointer2Icon />}
                 onClick={() => {
                   if (isInspecting) {
                     clearInspectorSelection();
@@ -1247,7 +1250,6 @@ export function ThemeEditorPanel({
                   setIsInspecting(true);
                 }}
               >
-                <MousePointer2Icon />
                 {isInspecting ? gt("Cancel") : gt("Inspect")}
               </Button>
             }
@@ -1256,22 +1258,18 @@ export function ThemeEditorPanel({
             {isInspecting ? gt("Cancel and clear the selection") : gt("Pick a color from the app")}
           </TooltipPopup>
         </Tooltip>
-        <Button
-          aria-label={isMinimized ? gt("Expand the theme editor") : gt("Minimize the theme editor")}
-          size="icon-xs"
-          variant="ghost"
+        <IconButton
+          size="sm"
+          label={isMinimized ? gt("Expand the theme editor") : gt("Minimize the theme editor")}
+          icon={isMinimized ? <ChevronUpIcon /> : <ChevronDownIcon />}
           onClick={() => setIsMinimized(!isMinimized)}
-        >
-          {isMinimized ? <ChevronUpIcon /> : <ChevronDownIcon />}
-        </Button>
-        <Button
-          aria-label={gt("Close the theme editor")}
-          size="icon-xs"
-          variant="ghost"
+        />
+        <IconButton
           onClick={() => onOpenChange(false)}
-        >
-          <XIcon />
-        </Button>
+          size="sm"
+          label={gt("Close the theme editor")}
+          icon={<XIcon />}
+        />
       </div>
 
       {isMinimized ? null : (
@@ -1291,11 +1289,11 @@ export function ThemeEditorPanel({
             <div className="space-y-2">
               <Button
                 aria-expanded={cssOpen}
-                size="xs"
-                variant="ghost"
                 onClick={() => setCssOpen(!cssOpen)}
+                variant="ghost"
+                size="sm"
+                icon={cssOpen ? <ChevronDownIcon /> : <ChevronRightIcon />}
               >
-                {cssOpen ? <ChevronDownIcon /> : <ChevronRightIcon />}
                 <T>Custom CSS</T>
               </Button>
               {cssOpen ? (
@@ -1312,10 +1310,14 @@ export function ThemeEditorPanel({
             </div>
           </div>
           <div className="flex items-center justify-end gap-2 border-t border-border/70 px-3 py-2">
-            <Button size="sm" variant="ghost" onClick={() => onOpenChange(false)}>
+            <Button onClick={() => onOpenChange(false)} variant="ghost">
               <T>Cancel</T>
             </Button>
-            <Button disabled={!name.trim()} size="sm" onClick={handleSubmit}>
+            <Button
+              disabled={!name.trim()}
+              onClick={handleSubmit}
+              icon={isEditing ? undefined : mergeTarget ? <PlusIcon /> : <PaintbrushIcon />}
+            >
               {isEditing ? (
                 mergeTarget ? (
                   gt("Merge into “{label}”", { label: mergeTarget.label })
@@ -1323,15 +1325,13 @@ export function ThemeEditorPanel({
                   gt("Save changes")
                 )
               ) : mergeTarget ? (
-                <>
-                  <PlusIcon />
-                  {activeAppearance === "light" ? gt("Add light palette") : gt("Add dark palette")}
-                </>
+                activeAppearance === "light" ? (
+                  gt("Add light palette")
+                ) : (
+                  gt("Add dark palette")
+                )
               ) : (
-                <>
-                  <PaintbrushIcon />
-                  <T>Create theme</T>
-                </>
+                <T>Create theme</T>
               )}
             </Button>
           </div>

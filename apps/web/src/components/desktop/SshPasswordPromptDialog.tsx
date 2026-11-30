@@ -11,16 +11,8 @@ import { m } from "../../i18n/messages";
 import { useDeadlinePassed } from "../../hooks/useDeadline";
 import { useNowSecond } from "../../hooks/useNowSecond";
 
-import { Button } from "../ui/button";
-import {
-  Dialog,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogPanel,
-  DialogPopup,
-  DialogTitle,
-} from "../ui/dialog";
+import { Button } from "../ui/button-clean";
+import { Dialog } from "../ui/dialog-clean";
 import { Input } from "../ui/input";
 
 function describeSshTarget(request: DesktopSshPasswordPromptRequest): string {
@@ -165,78 +157,81 @@ function ActiveSshPasswordPrompt({
           cancelPrompt();
         }
       }}
-    >
-      <DialogPopup className="max-w-md" initialFocus={inputRef} showCloseButton={false}>
-        <DialogHeader>
-          <DialogTitle>
-            <T>SSH verification required</T>
-          </DialogTitle>
-          <DialogDescription>
-            <T>
-              Enter the password or verification code required by{" "}
-              <code>
-                <Var>{target}</Var>
-              </code>
-              . Desk passes your response to the local SSH process and keeps it in memory to reuse
-              for this host. Desk does not write it to disk.
-            </T>
-          </DialogDescription>
-        </DialogHeader>
-        <DialogPanel scrollFade={false}>
-          <form
-            className="space-y-3"
-            id={formId}
-            onSubmit={(event) => {
-              event.preventDefault();
-              void respond(password);
-            }}
-          >
-            <div className="space-y-2">
-              <div className="flex items-center justify-between gap-3">
-                <p className="text-sm font-medium text-foreground">{request.prompt}</p>
-                {remainingLabel ? (
-                  <span
-                    className={
-                      isExpired
-                        ? "shrink-0 text-xs font-medium text-destructive"
-                        : "shrink-0 text-xs text-muted-foreground"
-                    }
-                  >
-                    {isExpired ? gt("Expired") : remainingLabel}
-                  </span>
-                ) : null}
-              </div>
-              <Input
-                ref={inputRef}
-                autoComplete="current-password"
-                disabled={isResponding || isExpired}
-                name="ssh-password"
-                type="password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-              />
-            </div>
-            {visibleResponseError ? (
-              <p className="text-sm text-destructive">{visibleResponseError}</p>
-            ) : (
-              <p className="text-sm text-muted-foreground">
-                <T>
-                  SSH keys may replace a password, but your server can still require a verification
-                  code.
-                </T>
-              </p>
-            )}
-          </form>
-        </DialogPanel>
-        <DialogFooter>
-          <Button disabled={isResponding} type="button" variant="outline" onClick={cancelPrompt}>
+      busy={isResponding}
+      width={448}
+      initialFocus={inputRef}
+      closeButton={false}
+      title={<T>SSH verification required</T>}
+      description={
+        <T>
+          Enter the password or verification code required by{" "}
+          <code>
+            <Var>{target}</Var>
+          </code>
+          . Desk passes your response to the local SSH process and keeps it in memory to reuse for
+          this host. Desk does not write it to disk.
+        </T>
+      }
+      footer={
+        <>
+          <Button disabled={isResponding} variant="secondary" onClick={cancelPrompt}>
             {isExpired ? gt("Dismiss") : gt("Cancel")}
           </Button>
-          <Button disabled={isResponding || isExpired} form={formId} type="submit">
+          <Button
+            disabled={isResponding || isExpired}
+            loading={isResponding}
+            form={formId}
+            type="submit"
+          >
             <T>Continue</T>
           </Button>
-        </DialogFooter>
-      </DialogPopup>
+        </>
+      }
+    >
+      <form
+        className="space-y-2"
+        id={formId}
+        onSubmit={(event) => {
+          event.preventDefault();
+          void respond(password);
+        }}
+      >
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-sm font-medium text-foreground">{request.prompt}</p>
+          {remainingLabel ? (
+            <span
+              className={
+                isExpired
+                  ? "shrink-0 text-xs font-medium text-destructive"
+                  : "shrink-0 text-xs text-muted-foreground"
+              }
+            >
+              {isExpired ? gt("Expired") : remainingLabel}
+            </span>
+          ) : null}
+        </div>
+        <Input
+          ref={inputRef}
+          autoComplete="current-password"
+          disabled={isResponding || isExpired}
+          name="ssh-password"
+          type="password"
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+        />
+        {visibleResponseError ? (
+          <p role="alert" className="text-sm text-destructive">
+            {visibleResponseError}
+          </p>
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            <T>
+              SSH keys may replace a password, but your server can still require a verification
+              code.
+            </T>
+          </p>
+        )}
+      </form>
     </Dialog>
   );
 }

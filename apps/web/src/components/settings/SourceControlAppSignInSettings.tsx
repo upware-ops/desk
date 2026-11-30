@@ -19,7 +19,8 @@ import { cn } from "../../lib/utils";
 import { serverEnvironment } from "../../state/server";
 import { sourceControlEnvironment } from "../../state/sourceControl";
 import { useAtomCommand } from "../../state/use-atom-command";
-import { Button, InlineButton } from "../ui/button";
+import { Button as DeskButton, InlineButton } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { Spinner } from "../ui/spinner";
 import { RedactedSensitiveText } from "./RedactedSensitiveText";
 
@@ -184,7 +185,7 @@ export function SourceControlAppSignInSettings({
         gt("Signed in")
       );
     action = (
-      <Button size="xs" variant="outline" disabled={!canSignIn} onClick={() => void signOut()}>
+      <Button disabled={!canSignIn} onClick={() => void signOut()} variant="secondary" size="sm">
         <T>Sign out</T>
       </Button>
     );
@@ -192,12 +193,12 @@ export function SourceControlAppSignInSettings({
     subtitle = gt("Approve the app on GitHub to finish signing in.");
     action = (
       <Button
-        size="xs"
-        variant="ghost"
         onClick={() => {
           setState({ status: "idle" });
           void cancel({ environmentId, input: { provider: definition.kind, host } });
         }}
+        variant="ghost"
+        size="sm"
       >
         <T>Cancel</T>
       </Button>
@@ -206,11 +207,11 @@ export function SourceControlAppSignInSettings({
     subtitle = gt("A far higher GitHub API rate limit than a personal token or gh login.");
     action = (
       <Button
-        size="xs"
         disabled={!canSignIn || state.status === "starting"}
         onClick={() => void signIn()}
+        size="sm"
+        icon={state.status === "starting" ? <Spinner /> : undefined}
       >
-        {state.status === "starting" ? <Spinner /> : null}
         {state.status === "failed" ? gt("Try again") : gt("Sign in with GitHub")}
       </Button>
     );
@@ -236,17 +237,17 @@ export function SourceControlAppSignInSettings({
         <div className="grid gap-4 border-t border-border bg-muted/40 px-3 py-4 sm:grid-cols-[auto_1fr] sm:items-center sm:gap-6">
           <div className="flex items-center gap-2">
             <DeviceCode code={waiting.userCode} />
-            <Button
+            <DeskButton
               size="icon-xs"
               variant="ghost"
               aria-label={gt("Copy code")}
               onClick={() => copyToClipboard(waiting.userCode, undefined)}
             >
               {isCopied ? <CheckIcon className="size-3.5" /> : <CopyIcon className="size-3.5" />}
-            </Button>
+            </DeskButton>
           </div>
           <div className="grid gap-2 sm:justify-items-end">
-            <Button
+            <DeskButton
               size="sm"
               render={
                 <a href={waiting.verificationUri} target="_blank" rel="noreferrer noopener" />
@@ -255,7 +256,7 @@ export function SourceControlAppSignInSettings({
             >
               <T>Copy code & open GitHub</T>
               <ExternalLinkIcon aria-hidden className="size-3.5" />
-            </Button>
+            </DeskButton>
             <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <span aria-hidden className="size-1.5 rounded-full bg-warning" />
               <T>

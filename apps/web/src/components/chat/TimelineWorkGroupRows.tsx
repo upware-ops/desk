@@ -19,7 +19,7 @@ import { workEntryDisplayIndicatesToolFailure } from "../../session-logic";
 import ChatMarkdown from "../ChatMarkdown";
 import { assetMediaActionsSource } from "./ChatMarkdownMedia";
 import { Minimize2Icon, XIcon } from "lucide-react";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { getVirtualizedScrollFadeClassName } from "../ui/scroll-area";
 import {
   liveWorkEntryLabel,
@@ -29,7 +29,7 @@ import {
   type MessagesTimelineRow,
 } from "./MessagesTimeline.logic";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
-import { Spinner } from "../ui/spinner";
+import { Spinner } from "../ui/spinner-clean";
 import { WorktreeSetupCard } from "./WorktreeSetupCard";
 import { cn } from "~/lib/utils";
 import { type TimestampFormat } from "@desk/contracts/settings";
@@ -392,24 +392,26 @@ function BackgroundWorktreeSetupChip({ snapshot }: { snapshot: WorktreeSetupSnap
   const scriptName = snapshot.setupScript?.name ?? gt("Setup script");
   return (
     <Popover>
-      <PopoverTrigger
-        render={
-          <Button
-            variant="ghost-muted"
-            size="micro"
-            className="ml-auto min-w-0 shrink-0"
-            aria-label={gt(
-              "Background setup is still running: {scriptName}. Show setup progress.",
-              { scriptName },
-            )}
-          />
-        }
-      >
-        <Spinner className="size-3 shrink-0" />
-        <span className="truncate">
-          <T>Background setup</T>
-        </span>
-      </PopoverTrigger>
+      <span className="ml-auto flex shrink-0">
+        <PopoverTrigger
+          render={
+            <Button
+              variant="ghost"
+              size="sm"
+              icon={<Spinner size={12} />}
+              className="min-w-0 shrink-0"
+              aria-label={gt(
+                "Background setup is still running: {scriptName}. Show setup progress.",
+                { scriptName },
+              )}
+            />
+          }
+        >
+          <span className="truncate">
+            <T>Background setup</T>
+          </span>
+        </PopoverTrigger>
+      </span>
       <PopoverPopup side="bottom" align="end" width="lg" padding="compact">
         <WorktreeSetupCard
           snapshot={snapshot}

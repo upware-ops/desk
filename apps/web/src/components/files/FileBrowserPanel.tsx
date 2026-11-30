@@ -13,12 +13,14 @@ import { serializeComposerFileLink } from "@desk/shared/composerTrigger";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Cause from "effect/Cause";
 import { T, useGT, useMessages } from "gt-react";
-import { ChevronsDownUpIcon, ChevronsUpDownIcon } from "lucide-react";
+import { ChevronsDownUpIcon, ChevronsUpDownIcon, SearchIcon } from "lucide-react";
 import { type Ref, useEffect, useEffectEvent, useRef, useState } from "react";
 
-import { Button } from "~/components/ui/button";
-import { InputGroup, InputGroupInput } from "~/components/ui/input-group";
+import { EmptyState } from "~/components/ui/empty-state-clean";
+import { IconButton } from "~/components/ui/icon-button-clean";
+import { TextField } from "~/components/ui/text-field-clean";
 import { toastManager } from "~/components/ui/toast";
+import { Tooltip } from "~/components/ui/tooltip-clean";
 import { useComposerHandleContext } from "~/composerHandleContext";
 import { writeTextToClipboard } from "~/hooks/useCopyToClipboard";
 import { useStableCallback } from "~/hooks/useStableCallback";
@@ -49,7 +51,6 @@ import { useDirectoryEntries } from "./useDirectoryEntries";
 import { useProjectPathSearch } from "~/state/queries";
 import { isMacPlatform } from "~/lib/utils";
 import { type PreviewAction, subscribePreviewAction } from "../preview/previewActionBus";
-import { SharedTooltipTrigger } from "~/components/ui/shared-tooltip";
 
 interface FileBrowserPanelProps {
   environmentId: EnvironmentId;
@@ -73,20 +74,15 @@ function treePath(entry: ProjectEntry): string {
 function RefreshFilesButton(props: { isPending: boolean; onRefresh: () => void }) {
   const gt = useGT();
   return (
-    <SharedTooltipTrigger
-      render={
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-xs"
-          aria-label={gt("Refresh workspace files")}
-          onClick={props.onRefresh}
-        />
-      }
-      label={props.isPending ? gt("Refreshing…") : gt("Refresh files")}
-    >
-      <RefreshIcon refreshing={props.isPending} />
-    </SharedTooltipTrigger>
+    <Tooltip content={props.isPending ? gt("Refreshing…") : gt("Refresh files")}>
+      <IconButton
+        size="sm"
+        icon={<RefreshIcon refreshing={props.isPending} />}
+        label={gt("Refresh workspace files")}
+        title=""
+        onClick={props.onRefresh}
+      />
+    </Tooltip>
   );
 }
 
@@ -103,34 +99,34 @@ function FileSearchField({
 }) {
   const gt = useGT();
   return (
-    <InputGroup variant="ghost" className="h-7 min-w-0 flex-1">
-      {/* Native search inputs clear on Escape even during IME composition. */}
-      <InputGroupInput
-        ref={ref}
-        type="text"
-        role="searchbox"
-        name={props.name}
-        size="sm"
-        value={props.value}
-        aria-label={props.ariaLabel}
-        placeholder={gt("Search files")}
-        data-workspace-focus-default
-        spellCheck={false}
-        onChange={(event) => props.onValueChange(event.target.value)}
-        onKeyDown={(event) => {
-          if (event.key !== "Escape" || event.nativeEvent.isComposing || event.keyCode === 229)
-            return;
-          if (props.value || event.repeat) {
-            event.preventDefault();
-            event.stopPropagation();
-            if (props.value) props.onClose();
-            return;
-          }
-          props.onClose();
-          event.currentTarget.blur();
-        }}
-      />
-    </InputGroup>
+    // Native search inputs clear on Escape even during IME composition.
+    <TextField
+      className="min-w-0 flex-1"
+      ref={ref}
+      type="text"
+      role="searchbox"
+      name={props.name}
+      size="sm"
+      prefix={<SearchIcon />}
+      value={props.value}
+      aria-label={props.ariaLabel}
+      placeholder={gt("Search files")}
+      data-workspace-focus-default
+      spellCheck={false}
+      onChange={(event) => props.onValueChange(event.target.value)}
+      onKeyDown={(event) => {
+        if (event.key !== "Escape" || event.nativeEvent.isComposing || event.keyCode === 229)
+          return;
+        if (props.value || event.repeat) {
+          event.preventDefault();
+          event.stopPropagation();
+          if (props.value) props.onClose();
+          return;
+        }
+        props.onClose();
+        event.currentTarget.blur();
+      }}
+    />
   );
 }
 
@@ -656,32 +652,25 @@ export default function FileBrowserPanel({
           onClose={closeSearch}
         />
         {directoryPaths.length > 0 && !hostFolder ? (
-          <SharedTooltipTrigger
-            render={
-              <Button
-                type="button"
-                size="icon-xs"
-                variant="ghost"
-                aria-label={
-                  expandAll || allDirectoriesExpanded
-                    ? gt("Collapse all folders")
-                    : gt("Expand all folders")
-                }
-                onClick={toggleAllDirectories}
-              />
-            }
-            label={
+          <Tooltip
+            content={
               expandAll || allDirectoriesExpanded
                 ? gt("Collapse all folders")
                 : gt("Expand all folders")
             }
           >
-            {allDirectoriesExpanded ? (
-              <ChevronsDownUpIcon className="size-3.5" />
-            ) : (
-              <ChevronsUpDownIcon className="size-3.5" />
-            )}
-          </SharedTooltipTrigger>
+            <IconButton
+              size="sm"
+              icon={allDirectoriesExpanded ? <ChevronsDownUpIcon /> : <ChevronsUpDownIcon />}
+              label={
+                expandAll || allDirectoriesExpanded
+                  ? gt("Collapse all folders")
+                  : gt("Expand all folders")
+              }
+              title=""
+              onClick={toggleAllDirectories}
+            />
+          </Tooltip>
         ) : null}
       </div>
       {error || pathSearch.error ? (
@@ -712,8 +701,14 @@ export default function FileBrowserPanel({
       )}
       {hasNoSearchMatches ? (
         ready && !isPending && !pathSearch.isPending && !error && !pathSearch.error ? (
-          <div role="status" className="px-3 py-4 text-xs text-muted-foreground">
-            <T>No matching files.</T>
+          <div className="px-3 py-4">
+            <EmptyState
+              bare
+              role="status"
+              icon={<SearchIcon />}
+              title={gt("No matching files.")}
+              text={gt("Try another name or part of the path.")}
+            />
           </div>
         ) : null
       ) : (

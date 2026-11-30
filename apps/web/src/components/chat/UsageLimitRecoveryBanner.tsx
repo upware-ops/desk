@@ -18,7 +18,8 @@ import { useState } from "react";
 import { useDeadlinePassed } from "../../hooks/useDeadline";
 import { OpenAI } from "../Icons";
 import { ChatGptUsageButton } from "../settings/ChatGptUsageButton";
-import { Button, InlineButton } from "../ui/button";
+import { Button } from "~/components/ui/button-clean";
+import { InlineButton } from "../ui/button";
 import { formatUpcomingTimestamp } from "../../timestampFormat";
 import { toastManager } from "../ui/toast";
 import type { ComposerBannerStackItem } from "./ComposerBannerStack";
@@ -138,7 +139,7 @@ export function usageLimitRecoveryBannerItem(
       <>
         {recoveryActions}
         {workspaceLimit ? (
-          <Button size="xs" variant="ghost" onClick={copyAdminRequest}>
+          <Button variant="ghost" size="sm" onClick={copyAdminRequest}>
             <T>Copy request for admin</T>
           </Button>
         ) : (

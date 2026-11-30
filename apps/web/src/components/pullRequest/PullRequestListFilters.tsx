@@ -1,4 +1,4 @@
-import { Spinner } from "~/components/ui/spinner";
+import { Spinner } from "~/components/ui/spinner-clean";
 import type {
   EnvironmentId,
   ProjectId,
@@ -29,7 +29,8 @@ import { useDebouncedValue } from "~/state/queries";
 import { type EnvironmentQueryTarget, usePullRequestFilterOptions } from "~/state/pullRequests";
 import { ProjectFavicon, type ProjectFaviconProject } from "../ProjectFavicon";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
-import { Button } from "../ui/button";
+import { Badge } from "../ui/badge-clean";
+import { Button as CleanButton } from "../ui/button-clean";
 
 import {
   Menu,
@@ -612,16 +613,9 @@ export function PullRequestFiltersMenu({
   ];
   return (
     <Menu onOpenChange={onOpenChange}>
-      <MenuTrigger render={<Button variant="outline" />}>
-        <ListFilterIcon className="size-4" />
-        <span>
-          <T>Filters</T>
-        </span>
-        {filterCount > 0 ? (
-          <span className="rounded-full bg-muted px-1.5 text-xs text-muted-foreground tabular-nums">
-            {filterCount}
-          </span>
-        ) : null}
+      <MenuTrigger render={<CleanButton size="lg" variant="secondary" icon={<ListFilterIcon />} />}>
+        <T>Filters</T>
+        {filterCount > 0 ? <Badge className="ms-1.5" count={filterCount} /> : null}
       </MenuTrigger>
       <MenuPopup align="end" side="bottom">
         <PullRequestFilterRadioSubmenu

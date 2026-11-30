@@ -7,7 +7,7 @@ import { useState, type CSSProperties } from "react";
 import { observeIntersection } from "../../lib/observeIntersection";
 import { cn } from "../../lib/utils";
 import { prepareVideoFirstFrame } from "../../lib/videoFirstFrame";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { OpenMediaLink } from "./OpenMediaLink";
 import { MediaActions, type MediaActionSource } from "./MediaActions";
 
@@ -147,12 +147,11 @@ export function MediaVideoPlayer({
           <span className="flex flex-wrap items-center justify-center gap-2">
             {latestSrc !== null || onRetry ? (
               <Button
-                size="sm"
                 variant="secondary"
+                icon={<RotateCwIcon />}
                 disabled={retrying}
                 onClick={() => void retry()}
               >
-                <RotateCwIcon />
                 {retrying ? gt("Retrying…") : gt("Retry video")}
               </Button>
             ) : null}

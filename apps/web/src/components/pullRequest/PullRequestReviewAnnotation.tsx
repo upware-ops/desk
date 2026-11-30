@@ -24,7 +24,8 @@ import { RelativeTime } from "~/components/RelativeTime";
 import { cn } from "~/lib/utils";
 import { SpeechTextField, TextFieldSpeechControls } from "~/speech/useTextFieldSpeech";
 
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
+import { IconButton } from "../ui/icon-button-clean";
 import { PullRequestEditButton } from "./PullRequestEditButton";
 import { isCommentSubmitShortcut } from "../diffs/commentSubmitShortcut";
 import {
@@ -111,15 +112,14 @@ export function PendingReviewCommentCard({
         <span>
           <T>Pending. Sent when you submit the review</T>
         </span>
-        <Button
-          size="icon-xs"
-          variant="ghost"
-          className="ml-auto"
-          aria-label={gt("Discard this comment")}
-          onClick={onRemove}
-        >
-          <Trash2Icon className="size-3.5" />
-        </Button>
+        <span className="ml-auto flex">
+          <IconButton
+            size="sm"
+            label={gt("Discard this comment")}
+            icon={<Trash2Icon />}
+            onClick={onRemove}
+          />
+        </span>
       </div>
       <p className="mt-2 whitespace-pre-wrap leading-relaxed">{comment.body}</p>
     </div>
@@ -335,40 +335,35 @@ export function ReviewThreadCard({
           })}
         </button>
         {thread.isOutdated ? <span>outdated</span> : null}
-        {onFix ? (
-          <Button
-            size="compact"
-            variant="ghost"
-            className="ml-auto"
-            disabled={pending || fixPending}
-            onClick={onFix}
-          >
-            <HammerIcon className="size-3" />
-            {fixPending ? gt("Preparing...") : (fixLabel ?? gt("Fix in a thread"))}
-          </Button>
-        ) : null}
-        {onAddToChat && comments.some((comment) => visibleBody(comment.body) !== null) ? (
-          <Button
-            size="compact"
-            variant="ghost"
-            className={onFix ? undefined : "ml-auto"}
-            onClick={() => onAddToChat({ ...thread, comments })}
-          >
-            <MessageSquarePlusIcon className="size-3" />
-            <T>Add to chat</T>
-          </Button>
-        ) : null}
-        {canResolve ? (
-          <Button
-            size="compact"
-            variant="ghost"
-            className={onFix || onAddToChat ? undefined : "ml-auto"}
-            disabled={pending}
-            onClick={onToggleResolved}
-          >
-            {thread.isResolved ? gt("Unresolve") : gt("Resolve")}
-          </Button>
-        ) : null}
+        <span className="ml-auto flex items-center gap-2 empty:hidden">
+          {onFix ? (
+            <Button
+              size="sm"
+              variant="ghost"
+              icon={<HammerIcon />}
+              loading={fixPending === true}
+              disabled={pending || fixPending}
+              onClick={onFix}
+            >
+              {fixPending ? gt("Preparing...") : (fixLabel ?? gt("Fix in a thread"))}
+            </Button>
+          ) : null}
+          {onAddToChat && comments.some((comment) => visibleBody(comment.body) !== null) ? (
+            <Button
+              size="sm"
+              variant="ghost"
+              icon={<MessageSquarePlusIcon />}
+              onClick={() => onAddToChat({ ...thread, comments })}
+            >
+              <T>Add to chat</T>
+            </Button>
+          ) : null}
+          {canResolve ? (
+            <Button size="sm" variant="ghost" loading={pending} onClick={onToggleResolved}>
+              {thread.isResolved ? gt("Unresolve") : gt("Resolve")}
+            </Button>
+          ) : null}
+        </span>
       </div>
 
       {expanded ? (
@@ -425,9 +420,9 @@ export function ReviewThreadCard({
           {nextCommentsCursor !== null ? (
             <div className="mt-2">
               <Button
-                size="xs"
+                size="sm"
                 variant="ghost"
-                disabled={loadingMore}
+                loading={loadingMore}
                 onClick={() => void loadMore()}
               >
                 {loadingMore ? gt("Loading...") : gt("Load more comments")}
@@ -452,7 +447,6 @@ export function ReviewThreadCard({
                       ref={replyRef}
                       readOnly={speech.freezesEditor}
                       autoFocus
-                      size="sm"
                       completionScope={completionScope}
                       value={reply}
                       placeholder={gt("Reply", { $context: "noun, placeholder" })}
@@ -469,11 +463,12 @@ export function ReviewThreadCard({
                     />
                     <div className="mt-2 flex flex-wrap items-center justify-end gap-2">
                       <TextFieldSpeechControls speech={speech} disabled={pending} />
-                      <Button size="xs" variant="ghost" onClick={() => setReplying(false)}>
+                      <Button size="sm" variant="ghost" onClick={() => setReplying(false)}>
                         <T>Cancel</T>
                       </Button>
                       <Button
-                        size="xs"
+                        size="sm"
+                        loading={pending}
                         disabled={
                           speech.preparing ||
                           pending ||
@@ -488,9 +483,11 @@ export function ReviewThreadCard({
                 )}
               </SpeechTextField>
             ) : (
-              <Button size="xs" variant="ghost" className="mt-2" onClick={() => setReplying(true)}>
-                <T context="verb, button">Reply</T>
-              </Button>
+              <div className="mt-2">
+                <Button size="sm" variant="ghost" onClick={() => setReplying(true)}>
+                  <T context="verb, button">Reply</T>
+                </Button>
+              </div>
             )
           ) : null}
         </>

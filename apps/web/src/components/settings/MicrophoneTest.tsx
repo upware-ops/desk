@@ -10,7 +10,8 @@ import { requestMicrophone } from "../../speech/requestMicrophone";
 import workletUrl from "../../speech/pcmWorklet.ts?worker&url";
 import { VoiceWaveform } from "../chat/VoiceInputPill";
 import { cn } from "../../lib/utils";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
+import { IconButton } from "../ui/icon-button-clean";
 import { SettingsRow } from "./settingsLayout";
 import { useSearchableSetting } from "./settingsSearch";
 
@@ -201,21 +202,23 @@ export function MicrophoneTest({
   const control =
     phase === "recording" || phase === "starting" ? (
       <Button
-        size="sm"
-        variant="outline"
         aria-label={gt("Stop recording")}
         disabled={phase !== "recording"}
         onClick={() => {
           const recorder = capture.current?.recorder;
           if (recorder && recorder.state !== "inactive") recorder.stop();
         }}
+        variant="secondary"
+        icon={<SquareIcon />}
       >
-        <SquareIcon />
         <T>Stop</T>
       </Button>
     ) : (
-      <Button size="sm" variant="outline" onClick={() => void start()}>
-        {phase === "ready" ? <RotateCcwIcon /> : <MicIcon />}
+      <Button
+        onClick={() => void start()}
+        variant="secondary"
+        icon={phase === "ready" ? <RotateCcwIcon /> : <MicIcon />}
+      >
         {phase === "ready" ? gt("Record again") : gt("Record")}
       </Button>
     );
@@ -266,14 +269,11 @@ export function MicrophoneTest({
           )}
         >
           {panel}
-          <Button
-            size="icon-sm"
-            variant="ghost-muted"
-            aria-label={phase === "ready" ? gt("Discard recording") : gt("Cancel microphone test")}
+          <IconButton
             onClick={cancel}
-          >
-            <XIcon />
-          </Button>
+            label={phase === "ready" ? gt("Discard recording") : gt("Cancel microphone test")}
+            icon={<XIcon />}
+          />
         </div>
       ) : null}
     </SettingsRow>
@@ -316,14 +316,12 @@ function MicrophonePlayback({ src, duration }: { src: string; duration: number }
         onTimeUpdate={() => setPosition(audio.current?.currentTime ?? 0)}
         onError={() => setFailed(true)}
       />
-      <Button
-        size="icon-sm-pill"
-        variant="outline"
-        aria-label={playing ? gt("Pause recording") : gt("Play recording")}
+      <IconButton
+        variant="secondary"
+        label={playing ? gt("Pause recording") : gt("Play recording")}
+        icon={playing ? <PauseIcon /> : <PlayIcon />}
         onClick={() => void togglePlayback()}
-      >
-        {playing ? <PauseIcon /> : <PlayIcon />}
-      </Button>
+      />
       {failed ? (
         <p role="alert" className="min-w-0 flex-1 text-xs text-destructive">
           <T>Could not play this recording. Try recording again.</T>

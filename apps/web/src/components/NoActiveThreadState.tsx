@@ -1,5 +1,6 @@
 import { T } from "gt-react";
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "./ui/empty";
+import { MessageSquareIcon } from "lucide-react";
+import { EmptyState } from "./ui/empty-state-clean";
 import { SidebarInset } from "./ui/sidebar";
 import { isElectron } from "../env";
 import { WorkspacePageHeader } from "./WorkspacePageHeader";
@@ -22,18 +23,16 @@ export function NoActiveThreadState() {
           )}
         </WorkspacePageHeader>
 
-        <Empty className="flex-1">
-          <div className="w-full max-w-lg px-8 py-12">
-            <EmptyHeader className="max-w-none">
-              <EmptyTitle>
-                <T>Pick a thread to continue</T>
-              </EmptyTitle>
-              <EmptyDescription>
-                <T>Select an existing thread or create a new one to get started.</T>
-              </EmptyDescription>
-            </EmptyHeader>
-          </div>
-        </Empty>
+        <div className="flex flex-1 flex-col px-8 py-12">
+          <EmptyState
+            bare
+            tall
+            className="flex-1"
+            icon={<MessageSquareIcon />}
+            title={<T>Pick a thread to continue</T>}
+            text={<T>Select an existing thread or create a new one to get started.</T>}
+          />
+        </div>
       </div>
     </SidebarInset>
   );

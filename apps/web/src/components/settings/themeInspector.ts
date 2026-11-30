@@ -383,6 +383,8 @@ export function inspectThemeRoleFromUtilitiesAtElement(
 ): ThemeElementInspection | null {
   if (initialElement.closest("[data-theme-editor-panel]")) return null;
   for (const candidate of themeInspectionCandidates(initialElement)) {
+    // affectUI items carry only their own ui-* classes, so the token probe has to find their color.
+    if ([...candidate.classList].some((className) => className.startsWith("ui-"))) return null;
     const role = themeRoleFromUtilities(candidate);
     if (role) return { element: candidate, role };
   }

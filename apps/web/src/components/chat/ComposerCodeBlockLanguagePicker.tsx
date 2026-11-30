@@ -10,7 +10,7 @@ import {
 } from "~/composer-code-languages";
 import { syntheticFileNameForLanguageId } from "~/pierre-icons";
 
-import { Button } from "../ui/button";
+import { Button } from "~/components/ui/button-clean";
 import {
   Combobox,
   ComboboxEmpty,
@@ -73,19 +73,18 @@ export function ComposerCodeBlockLanguagePicker(props: {
         <ComboboxTrigger
           render={
             <Button
-              type="button"
-              variant="ghost-muted"
-              size="xs"
+              variant="ghost"
+              size="sm"
               disabled={props.disabled}
               aria-label={gt("Code language: {language}", {
                 language: codeLanguageLabel(props.language, messages),
               })}
+              icon={<LanguageIcon language={current} theme={props.theme} />}
+              iconRight={<ChevronDownIcon />}
             />
           }
         >
-          <LanguageIcon language={current} theme={props.theme} />
           <span className="max-w-40 truncate">{codeLanguageLabel(props.language, messages)}</span>
-          <ChevronDownIcon className="opacity-60" />
         </ComboboxTrigger>
         <ComboboxPopup align="start" className="w-56">
           <ComboboxSearchInput

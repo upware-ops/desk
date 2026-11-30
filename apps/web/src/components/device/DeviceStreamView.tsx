@@ -5,7 +5,8 @@ import { T, useGT } from "gt-react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 import { cn } from "~/lib/utils";
-import { Button } from "~/components/ui/button";
+import { Button as DeskButton } from "~/components/ui/button";
+import { Button } from "~/components/ui/button-clean";
 import { renewDeviceHubAccess, useDeviceHubAccess } from "~/state/device";
 import { resolveDeviceShape } from "@desk/client-runtime/device/shape-profile";
 import { deviceKeyboard, deviceModel } from "./deviceModels";
@@ -442,7 +443,7 @@ export function DeviceStreamView(props: {
         ) : null}
         {props.allowPhoneView && !props.renderControls && status === "streaming" ? (
           <div className="absolute top-3 left-3 flex gap-1 rounded-lg border border-border/50 bg-background/90 p-1 shadow-sm">
-            <Button
+            <DeskButton
               variant={showPhone ? "secondary" : "ghost"}
               size="xs"
               aria-pressed={!!showPhone}
@@ -451,15 +452,15 @@ export function DeviceStreamView(props: {
               onClick={() => setPresentation("phone")}
             >
               3D
-            </Button>
-            <Button
+            </DeskButton>
+            <DeskButton
               variant={!showPhone ? "secondary" : "ghost"}
               size="xs"
               aria-pressed={!showPhone}
               onClick={() => setPresentation("flat")}
             >
               <T context="flat device view">Flat</T>
-            </Button>
+            </DeskButton>
           </div>
         ) : null}
         {status === "streaming" && !inputState.connected ? (
@@ -492,8 +493,7 @@ export function DeviceStreamView(props: {
             >
               {status === "error" ? (
                 <Button
-                  size="sm"
-                  variant="outline"
+                  variant="secondary"
                   onClick={() => {
                     // An expired ticket surfaces as unauthorized on restart and
                     // refreshes access, which starts a new session.

@@ -32,11 +32,12 @@ import { useEnvironmentProviders } from "../../state/environments";
 import { EMPTY_SERVER_PROVIDERS } from "../../state/server";
 import { ProviderModelPicker } from "../chat/ProviderModelPicker";
 import { TraitsPicker } from "../chat/TraitsPicker";
-import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
-import { Switch } from "../ui/switch";
-import { Textarea } from "../ui/textarea";
+import { Select } from "../ui/select-clean";
+import { Switch } from "../ui/switch-clean";
+import { MixedSwitch } from "./ScopedSwitch";
+import { TextArea } from "../ui/text-area-clean";
 import { toastManager } from "../ui/toast";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import {
   SETTINGS_PICKER_TRIGGER_CLASSNAME,
   SettingResetButton,
@@ -226,8 +227,16 @@ export function SourceControlWritingSettingsSection() {
         }
         control={
           <Select
+            size="sm"
+            className="w-full sm:w-56"
+            aria-label={gt("Commit and pull request writing")}
             value={modeMixed ? null : style.mode}
-            onValueChange={(value) => {
+            placeholder={gt("Mixed")}
+            options={(Object.keys(MODE_OPTIONS) as SourceControlWritingStyleMode[]).map((mode) => ({
+              value: mode,
+              label: messages(MODE_OPTIONS[mode].label),
+            }))}
+            onChange={(value) => {
               const customInstructions = customInstructionsRef.current?.value.trim();
               updateSettings({
                 sourceControlWritingStyle: {
@@ -236,44 +245,24 @@ export function SourceControlWritingSettingsSection() {
                 },
               });
             }}
-          >
-            <SelectTrigger
-              size="sm"
-              className="w-full sm:w-56"
-              aria-label={gt("Commit and pull request writing")}
-            >
-              <SelectValue>
-                {(value: SourceControlWritingStyleMode | null) =>
-                  value === null ? gt("Mixed") : messages(MODE_OPTIONS[value].label)
-                }
-              </SelectValue>
-            </SelectTrigger>
-            <SelectPopup align="end" alignItemWithTrigger={false}>
-              {(Object.keys(MODE_OPTIONS) as SourceControlWritingStyleMode[]).map((mode) => (
-                <SelectItem key={mode} hideIndicator value={mode}>
-                  {messages(MODE_OPTIONS[mode].label)}
-                </SelectItem>
-              ))}
-            </SelectPopup>
-          </Select>
+          />
         }
       >
         {writingStyleMixed ? (
           <div className="mt-3 max-w-2xl space-y-2 pb-3.5">
             {editingAllInstructions ? (
               <>
-                <Textarea
+                <TextArea
+                  expandable
                   value={allInstructions ?? ""}
                   onChange={(event) => setAllInstructions(event.target.value)}
-                  rows={4}
+                  minRows={4}
                   aria-label={gt(
                     "Custom commit and pull request instructions for all selected environments",
                   )}
                   placeholder={gt("Write the instructions each selected environment should use.")}
                 />
                 <Button
-                  size="sm"
-                  variant="outline"
                   disabled={allInstructions === null}
                   onClick={() => {
                     if (allInstructions === null) return;
@@ -285,18 +274,18 @@ export function SourceControlWritingSettingsSection() {
                     });
                     setEditingAllInstructions(false);
                   }}
+                  variant="secondary"
                 >
                   <T>Apply instructions to all</T>
                 </Button>
               </>
             ) : (
               <Button
-                size="sm"
-                variant="outline"
                 onClick={() => {
                   setAllInstructions(null);
                   setEditingAllInstructions(true);
                 }}
+                variant="secondary"
               >
                 <T>Write custom instructions for all</T>
               </Button>
@@ -304,7 +293,8 @@ export function SourceControlWritingSettingsSection() {
           </div>
         ) : style.mode === "custom" ? (
           <div className="mt-3 max-w-2xl pb-3.5">
-            <Textarea
+            <TextArea
+              expandable
               key={style.customInstructions}
               ref={customInstructionsRef}
               defaultValue={style.customInstructions}
@@ -314,7 +304,7 @@ export function SourceControlWritingSettingsSection() {
                   updateSettings({ sourceControlWritingStyle: { customInstructions } });
                 }
               }}
-              rows={4}
+              minRows={4}
               placeholder={gt(
                 "Keep commit subjects under 60 characters. Keep pull request descriptions short and plain.",
               )}
@@ -333,7 +323,7 @@ export function SourceControlWritingSettingsSection() {
           "Add a Guide tab to pull requests. An agent explains the changes and points out decisions that need review.",
         )}
         control={
-          <Switch
+          <MixedSwitch
             mixed={mixedReviewGuidesEnabled}
             checked={mixedReviewGuidesEnabled ? false : settings.reviewGuidesEnabled}
             onCheckedChange={(checked) => updateSettings({ reviewGuidesEnabled: Boolean(checked) })}
@@ -413,7 +403,7 @@ export function SourceControlWritingSettingsSection() {
                       }
                     />
                   ) : null}
-                  <Switch
+                  <MixedSwitch
                     mixed={mixedReviewGuideModel}
                     checked={mixedReviewGuideModel ? false : usesReviewGuideModel}
                     disabled={!usesReviewGuideModel && !canEnableReviewGuideModel}
@@ -466,13 +456,14 @@ export function SourceControlWritingSettingsSection() {
             }
           >
             <div className="mt-3 max-w-2xl pb-3.5">
-              <Textarea
+              <TextArea
+                expandable
                 key={`${scopeKey}:${mixedReviewGuideInstructions}:${settings.reviewGuideInstructions}`}
                 aria-label={gt("Review guide instructions")}
                 onChange={() => {
                   reviewGuideInstructionsEdited.current = true;
                 }}
-                rows={4}
+                minRows={4}
                 defaultValue={mixedReviewGuideInstructions ? "" : settings.reviewGuideInstructions}
                 placeholder={
                   mixedReviewGuideInstructions
@@ -523,7 +514,7 @@ export function SourceControlWritingSettingsSection() {
             ) : null
           }
           control={
-            <Switch
+            <MixedSwitch
               mixed={templatesMixed}
               checked={templatesMixed ? false : style.followChangeRequestTemplates}
               onCheckedChange={(checked) =>
@@ -625,7 +616,7 @@ export function SourceControlWritingSettingsSection() {
                 <Switch
                   checked={usesDedicatedModel}
                   disabled={!usesDedicatedModel && !canEnableDedicatedModel}
-                  onCheckedChange={(checked) => {
+                  onChange={({ target: { checked } }) => {
                     if (checked) {
                       const reason = writerModelDisabledReason(
                         defaultModelSelection.instanceId,

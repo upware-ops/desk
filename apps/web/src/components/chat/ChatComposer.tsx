@@ -257,8 +257,8 @@ import { BuildingIcon, PlayIcon, ReplyIcon } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
 import { assistantCitationLabel } from "@desk/shared/assistantCitations";
 import { assistantCitationNavigation } from "../../lib/assistantCitationNavigation";
-import { Button } from "../ui/button";
-import { Spinner } from "../ui/spinner";
+import { Button } from "~/components/ui/button-clean";
+import { Spinner } from "~/components/ui/spinner-clean";
 import { useManagedPolicy } from "../../state/managedPolicy";
 import { hasProviderSetup } from "./ProviderStatusBanner";
 import { type AppModelOption, getAppModelOptionsForInstance } from "../../modelSelection";
@@ -277,7 +277,7 @@ import {
   resolveProviderSlashCommandsForCwd,
 } from "@desk/client-runtime/providerSkills";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
-import { Kbd } from "../ui/kbd";
+import { Kbd } from "~/components/ui/kbd-clean";
 import { useSoftwareKeyboardOpen } from "../../hooks/useSoftwareKeyboardOpen";
 import { useStableCallback } from "../../hooks/useStableCallback";
 import { usePanelAnimationSettings } from "../../panelAnimations";
@@ -2820,8 +2820,8 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
               : {
                   actions: (
                     <Button
-                      size="xs"
                       variant="ghost"
+                      size="sm"
                       onClick={() => handleRuntimeModeChange(runtimeModeCeilingFallback)}
                     >
                       <T>
@@ -3821,7 +3821,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                     }}
                   >
                     {composerSendHeld || isSendBusy ? (
-                      <Spinner size="sm" aria-hidden="true" />
+                      <Spinner />
                     ) : showResumeAction ? (
                       <PlayIcon className="size-4 fill-current" aria-hidden="true" />
                     ) : (
@@ -3998,7 +3998,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                           type="button"
                           tabIndex={-1}
                           aria-label={gt("Use suggested prompt")}
-                          className="pointer-events-auto ml-2 inline-flex cursor-pointer rounded align-[1px] [&:hover_kbd]:text-foreground"
+                          className="pointer-events-auto ml-2 inline-flex cursor-pointer rounded align-[1px] hover:text-foreground"
                           onPointerDown={(event) => event.preventDefault()}
                           onClick={() => {
                             const accepted = promptSuggestionToAccept(
@@ -4008,7 +4008,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                             if (accepted !== null) applyPromptReplacementStable(0, 0, accepted);
                           }}
                         >
-                          <Kbd variant="outline">⇥ Tab</Kbd>
+                          <Kbd keys="tab" />
                         </button>
                       ) : undefined
                     }

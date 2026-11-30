@@ -18,7 +18,8 @@ import {
   setAllDirectoriesExpanded,
   subscribeOncePerTask,
 } from "../files/fileTreeExpansion";
-import { Button } from "../ui/button";
+import { IconButton } from "../ui/icon-button-clean";
+import { Tooltip } from "../ui/tooltip-clean";
 import {
   buildDiffFileTreeUpdates,
   compareDiffFileTreeEntries,
@@ -27,7 +28,6 @@ import {
   type DiffFileTreeEntry,
 } from "./diffFileTree.logic";
 import { diffFileTreePositions } from "@desk/client-runtime/diff-file-order";
-import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
 export type { DiffFileTreeEntry } from "./diffFileTree.logic";
 
@@ -202,28 +202,19 @@ export function DiffFileTree({
         <span className="ml-auto tabular-nums">{entries.length}</span>
         {headerAccessory}
         {directoryPaths.length > 0 ? (
-          <SharedTooltipTrigger
-            render={
-              <Button
-                type="button"
-                size="icon-xs"
-                variant="ghost"
-                aria-label={
-                  allDirectoriesExpanded ? gt("Collapse all folders") : gt("Expand all folders")
-                }
-                onClick={() =>
-                  setAllDirectoriesExpanded(model, directoryPaths, !allDirectoriesExpanded)
-                }
-              />
-            }
-            label={allDirectoriesExpanded ? gt("Collapse all folders") : gt("Expand all folders")}
+          <Tooltip
+            content={allDirectoriesExpanded ? gt("Collapse all folders") : gt("Expand all folders")}
           >
-            {allDirectoriesExpanded ? (
-              <ChevronsDownUpIcon className="size-3.5" />
-            ) : (
-              <ChevronsUpDownIcon className="size-3.5" />
-            )}
-          </SharedTooltipTrigger>
+            <IconButton
+              size="sm"
+              label={allDirectoriesExpanded ? gt("Collapse all folders") : gt("Expand all folders")}
+              title=""
+              icon={allDirectoriesExpanded ? <ChevronsDownUpIcon /> : <ChevronsUpDownIcon />}
+              onClick={() =>
+                setAllDirectoriesExpanded(model, directoryPaths, !allDirectoriesExpanded)
+              }
+            />
+          </Tooltip>
         ) : null}
       </div>
       <FileTree

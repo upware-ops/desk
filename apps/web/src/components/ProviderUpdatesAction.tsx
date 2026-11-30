@@ -19,9 +19,9 @@ import {
   getProviderUpdateRunToastView,
   type ProviderUpdateRun,
 } from "./ProviderUpdateLaunchNotification.logic";
-import { Button } from "./ui/button";
+import { Button } from "./ui/button-clean";
 import { stackedThreadToast, toastManager } from "./ui/toast";
-import { SharedTooltipTrigger } from "./ui/shared-tooltip";
+import { Tooltip } from "./ui/tooltip-clean";
 
 // `refreshModels` always drops the server's hour-long latest-version cache. `modelCatalogOnly`
 // drops it only when the model manifest changed.
@@ -142,25 +142,19 @@ export function ProviderUpdatesAction() {
   };
 
   return (
-    <SharedTooltipTrigger
-      render={
-        <Button
-          size="xs"
-          variant="ghost-muted"
-          disabled={isPending}
-          onClick={() => void handleUpdate()}
-        >
-          {isPending ? <T>Updating…</T> : <T>Update all</T>}
-        </Button>
-      }
-      label={machines.map((machine) => (
-        <div key={machine.environmentId}>
+    <Tooltip
+      content={machines.map((machine) => (
+        <span key={machine.environmentId} className="block">
           {machine.label}:{" "}
           {machine.candidates
             .map((candidate) => PROVIDER_DISPLAY_NAMES[candidate.driver] ?? candidate.driver)
             .join(", ")}
-        </div>
+        </span>
       ))}
-    />
+    >
+      <Button size="sm" variant="ghost" disabled={isPending} onClick={() => void handleUpdate()}>
+        {isPending ? <T>Updating…</T> : <T>Update all</T>}
+      </Button>
+    </Tooltip>
   );
 }

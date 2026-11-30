@@ -34,7 +34,8 @@ import { formatUpcomingTimestamp } from "../../timestampFormat";
 import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
 import { providerClients } from "../settings/providerDriverMeta";
 import { RedactedSensitiveText } from "../settings/RedactedSensitiveText";
-import { Button } from "../ui/button";
+import { Button as DeskButton } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { OpenAI } from "../Icons";
 import { Alert, AlertTitle } from "../ui/alert";
 import { Popover, PopoverCreateHandle, PopoverPopup, PopoverTrigger } from "../ui/popover";
@@ -221,15 +222,16 @@ function SegmentPopover({
             <span key={choice.key} className="flex items-center gap-3">
               <span className="tabular-nums">{choice.summary}</span>
               {choice.availableCount > 0 ? (
-                <Button
-                  size="xs"
-                  variant="outline"
-                  disabled={redeem.busy || !redeem.canManageProviders}
-                  className="ms-auto"
-                  onClick={() => onRedeem(choice)}
-                >
-                  {redeem.busy ? gt("Using…") : choice.actionLabel}
-                </Button>
+                <span className="ms-auto">
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    disabled={redeem.busy || !redeem.canManageProviders}
+                    onClick={() => onRedeem(choice)}
+                  >
+                    {redeem.busy ? gt("Using…") : choice.actionLabel}
+                  </Button>
+                </span>
               ) : null}
             </span>
           ))}
@@ -505,7 +507,7 @@ function LegendRow({
       handle={popover}
       payload={payload}
       style={{ gridColumn: "1 / -1", gridRow: index + 1 }}
-      render={<Button variant="ghost" size="compact" />}
+      render={<DeskButton variant="ghost" size="compact" />}
       className="min-w-0 @2xl/pool:hidden"
     >
       <span className="relative inline-flex size-4 shrink-0 items-center justify-center rounded-sm text-3xs leading-none font-semibold text-foreground/80 tabular-nums">
@@ -773,12 +775,12 @@ export function UsageLimitsPooled({
             </div>
           </div>
           <Button
-            variant="ghost-muted"
-            size="xs"
+            variant="ghost"
+            size="sm"
+            iconRight={<ExternalLinkIcon aria-hidden="true" />}
             onClick={() => void ensureLocalApi().shell.openExternal(link.url)}
           >
             {gt("Manage usage")}
-            <ExternalLinkIcon className="size-3.5" aria-hidden="true" />
           </Button>
         </section>
       ))}

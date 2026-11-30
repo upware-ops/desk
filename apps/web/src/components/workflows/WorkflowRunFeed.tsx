@@ -50,8 +50,10 @@ import { useAtomCommand } from "../../state/use-atom-command";
 import { formatRelativeTimeLabel } from "../../timestampFormat";
 import ChatMarkdown from "../ChatMarkdown";
 import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
-import { Button } from "../ui/button";
-import { Input } from "../ui/input";
+import { Button as LinkButton } from "../ui/button";
+import { Badge } from "../ui/badge-clean";
+import { Button } from "../ui/button-clean";
+import { TextField } from "../ui/text-field-clean";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import {
   buildWorkflowFeed,
@@ -168,23 +170,25 @@ const WORKFLOW_TONE_CLASS: Record<WorkflowRunTone, string> = {
   done: "text-success-foreground",
 };
 
+const WORKFLOW_BADGE_TONE = {
+  input: "warning",
+  failed: "danger",
+  working: "info",
+  quiet: "neutral",
+  done: "success",
+} as const satisfies Record<WorkflowRunTone, string>;
+
 export function WorkflowStateWord({ node }: { readonly node: WorkflowRunNode }) {
   const m = useMessages();
   const state = workflowRunState(node, m);
   return (
-    <span
-      className={cn(
-        "flex shrink-0 items-center gap-1 text-xs font-medium whitespace-nowrap",
-        WORKFLOW_TONE_CLASS[state.tone],
-      )}
+    <Badge
+      tone={WORKFLOW_BADGE_TONE[state.tone]}
+      dot={state.tone === "working" || state.tone === "input"}
+      icon={state.tone === "done" ? <CheckIcon /> : undefined}
     >
-      {state.tone === "working" ? (
-        <span aria-hidden className="size-1.5 rounded-full bg-info" />
-      ) : state.tone === "done" ? (
-        <CheckIcon aria-hidden className="size-3" />
-      ) : null}
       {state.word}
-    </span>
+    </Badge>
   );
 }
 
@@ -459,16 +463,16 @@ export function WorkflowRunFeed({
         className="mx-auto flex w-full max-w-5xl min-w-0 flex-col px-5 pt-5 pb-10"
       >
         <header className="space-y-1">
-          <Button
-            size="sm"
-            variant="ghost"
-            className="-ms-2.5 md:hidden"
-            onClick={() => onSelect(null)}
-            aria-label={gt("Back to the list of runs")}
-          >
-            <ArrowLeftIcon />
-            <T context="noun, the list of workflow runs">Runs</T>
-          </Button>
+          <div className="-ms-2.5 md:hidden">
+            <Button
+              variant="ghost"
+              icon={<ArrowLeftIcon />}
+              onClick={() => onSelect(null)}
+              aria-label={gt("Back to the list of runs")}
+            >
+              <T context="noun, the list of workflow runs">Runs</T>
+            </Button>
+          </div>
           {parent === null ? null : (
             <button
               type="button"
@@ -485,13 +489,13 @@ export function WorkflowRunFeed({
             <WorkflowStateWord node={node} />
             {ended ? null : (
               <Button
-                size="xs"
-                variant="ghost-destructive"
+                size="sm"
+                variant="destructive"
                 disabled={busy || !canCancel}
                 title={gt("Cancel run")}
+                icon={<SquareIcon className="fill-current" />}
                 onClick={() => void cancelRun()}
               >
-                <SquareIcon className="size-2.5 fill-current" />
                 {gt("Stop")}
               </Button>
             )}
@@ -1666,8 +1670,8 @@ function WorkflowBeatCard({
               <>
                 {child === null ? null : <WorkflowStateWord node={child} />}
                 <Button
-                  size="compact"
-                  variant="outline"
+                  size="sm"
+                  variant="secondary"
                   onClick={() => onSelect(beat.childRun?.runId ?? null)}
                 >
                   <T>Open run</T>
@@ -1782,15 +1786,15 @@ function WorkflowAgentCard({
             </span>
           ) : (
             <Button
-              size="compact"
-              variant={open ? "secondary" : "ghost-muted"}
+              size="sm"
+              variant={open ? "secondary" : "ghost"}
               aria-pressed={open}
+              iconRight={<ArrowUpRightIcon />}
               onClick={() => beat.thread !== null && onOpenThread(beat.thread)}
             >
               {under
                 ? gt("Watch live")
                 : gt("Transcript", { $context: "button that opens an agent's thread" })}
-              <ArrowUpRightIcon />
             </Button>
           )
         }
@@ -1873,7 +1877,7 @@ function WorkflowPauseCard({
           </>
         }
         action={
-          <Button size="compact" disabled={disabled} onClick={onResume}>
+          <Button size="sm" disabled={disabled} onClick={onResume}>
             <T>Resume</T>
           </Button>
         }
@@ -1971,7 +1975,7 @@ function WorkflowQuestionCard({
       {view.links.length === 0 ? null : (
         <div className="mt-2 flex flex-wrap items-center gap-2">
           {view.links.map((link) => (
-            <Button
+            <LinkButton
               key={`${link.label}:${link.url}`}
               size="sm"
               variant="outline"
@@ -1979,7 +1983,7 @@ function WorkflowQuestionCard({
             >
               {link.label}
               <ExternalLinkIcon aria-hidden />
-            </Button>
+            </LinkButton>
           ))}
         </div>
       )}
@@ -1987,8 +1991,7 @@ function WorkflowQuestionCard({
         {view.choices.map((choice, index) => (
           <div key={choice.value} className="flex flex-col items-start gap-1">
             <Button
-              size="sm"
-              variant={index === 0 ? "default" : "outline"}
+              variant={index === 0 ? "primary" : "secondary"}
               disabled={busy || !canAnswer}
               onClick={() => void choose(choice)}
             >
@@ -2025,7 +2028,7 @@ function WorkflowQuestionCard({
       ) : null}
       {reason === null ? null : (
         <div className="mt-2">
-          <Input
+          <TextField
             size="sm"
             autoFocus
             value={reason}
@@ -2033,14 +2036,14 @@ function WorkflowQuestionCard({
             aria-label={gt("Reason for {title}", { title: view.title })}
             placeholder={gt("Why, in a sentence. It goes with whichever answer you pick.")}
             onChange={(event) => setReason(event.currentTarget.value)}
+            hint={
+              reasonFor === null || (reason?.trim() ?? "") !== "" ? undefined : (
+                <T>
+                  <Var>{reasonFor}</Var> needs a reason.
+                </T>
+              )
+            }
           />
-          {reasonFor === null || (reason?.trim() ?? "") !== "" ? null : (
-            <p className="mt-1 text-xs text-muted-foreground">
-              <T>
-                <Var>{reasonFor}</Var> needs a reason.
-              </T>
-            </p>
-          )}
         </div>
       )}
     </FeedCard>
