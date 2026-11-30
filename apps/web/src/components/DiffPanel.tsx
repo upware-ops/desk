@@ -1569,7 +1569,13 @@ export default function DiffPanel({
                       <p className="font-mono text-2xs">{gt("Empty content.")}</p>
                     </div>
                   ) : (
-                    <CodeBlock key={label} code={text} filename={label} wrap={wordWrap} />
+                    <CodeBlock
+                      key={label}
+                      code={text}
+                      filename={label}
+                      wrap={wordWrap}
+                      copyable={false}
+                    />
                   ),
                 )}
               </div>

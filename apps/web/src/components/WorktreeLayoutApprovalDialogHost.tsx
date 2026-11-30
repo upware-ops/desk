@@ -57,6 +57,7 @@ export function WorktreeLayoutApprovalDialogHost() {
             filename={m(WORKTREE_LAYOUT_COMMAND_LABELS[command.kind])}
             wrap
             maxHeight={192}
+            copyable={false}
           />
         ))}
       </div>
