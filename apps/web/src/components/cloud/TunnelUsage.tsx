@@ -72,7 +72,7 @@ export function TunnelUsageMeter({
   const reading = gt("{used} of {limit} tunnels in use", { used, limit });
   return (
     <div className={cn("flex max-w-sm flex-col gap-1.5", className)}>
-      <div className="flex items-center justify-between gap-3 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs">
         <LimitMeter.Value tone={tone}>{reading}</LimitMeter.Value>
         {action}
       </div>
