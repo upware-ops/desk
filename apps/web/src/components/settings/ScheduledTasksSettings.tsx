@@ -54,7 +54,11 @@ import {
 import { msg, T, useGT, useLocale, useMessages, Var } from "gt-react";
 import { m } from "../../i18n/messages";
 
-import { formatDayAwareTimestamp, formatUpcomingTimestamp } from "../../timestampFormat";
+import {
+  formatDayAwareTimestamp,
+  formatRelativeTimeLabel,
+  formatUpcomingTimestamp,
+} from "../../timestampFormat";
 import { cn } from "../../lib/utils";
 import { useClientSettings, useEnvironmentSettings } from "../../hooks/useSettings";
 import { getCustomModelOptionsByInstance, selectsPlanAgent } from "../../modelSelection";
@@ -352,9 +356,11 @@ function ScheduledRunTime(props: { readonly value: string; readonly upcoming: bo
   const timestampFormat = useClientSettings((settings) => settings.timestampFormat);
   const nowMinute = useNowMinute();
   const nowMs = Date.parse(`${nowMinute}:00.000Z`);
-  return props.upcoming
-    ? formatUpcomingTimestamp(props.value, timestampFormat, nowMs, undefined, messages)
-    : formatDayAwareTimestamp(props.value, timestampFormat, nowMs, undefined, messages);
+  if (props.upcoming) {
+    return formatUpcomingTimestamp(props.value, timestampFormat, nowMs, undefined, messages);
+  }
+  const time = formatDayAwareTimestamp(props.value, timestampFormat, nowMs, undefined, messages);
+  return `${time} · ${formatRelativeTimeLabel(props.value, nowMs, messages)}`;
 }
 
 function deliveryOutcomeTone(outcome: string): BadgeTone {
@@ -1088,8 +1094,7 @@ function ScheduledTaskDetail({
             messages(RUN_STATUS_LABELS.never)
           ) : (
             <>
-              <ScheduledRunTime value={task.lastRunAt} upcoming={false} /> ·{" "}
-              <ScheduledRelativeLabel value={task.lastRunAt} />
+              <ScheduledRunTime value={task.lastRunAt} upcoming={false} />
               {task.runCount > 0 ? (
                 <>
                   {" "}
