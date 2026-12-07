@@ -69,6 +69,7 @@ import {
   ComboboxEmpty,
   ComboboxList,
   ComboboxItem,
+  ComboboxItemIndicator,
 } from "../ui/combobox";
 import {
   SelectButton,
@@ -1321,6 +1322,7 @@ function NewKeybindingCommandSelect({
                     </span>
                   )}
                 </div>
+                <ComboboxItemIndicator />
               </ComboboxItem>
             );
           }}

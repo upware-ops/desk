@@ -7,6 +7,7 @@ import { buttonVariants } from "./button";
 import { renderClosingPositioner } from "./closing-positioner";
 import { keepOpenOnHandledEscape } from "./handled-escape";
 import { Input, type InputProps } from "./input";
+import { SearchFieldRow } from "./search-field-row";
 import { Spinner } from "./spinner";
 
 function Menu<Payload>(props: MenuPrimitive.Root.Props<Payload>) {
@@ -85,36 +86,38 @@ function MenuSearchInput({
   ...props
 }: Omit<InputProps, "className" | "size" | "unstyled" | "nativeInput"> & { busy?: boolean }) {
   return (
-    <label className="block min-w-0 shrink-0 cursor-text px-2 pt-1.5 pb-1">
-      <div className="relative -translate-y-px border-b border-border/70 pb-1.5 transition-colors focus-within:border-ring">
-        {busy ? (
-          <Spinner
-            aria-hidden="true"
-            size="md"
-            tone="muted"
-            className="pointer-events-none absolute top-1.5 left-0"
+    <SearchFieldRow clearClassName="end-2 top-1.5">
+      <label className="block cursor-text px-2 pt-1.5 pb-1">
+        <div className="relative -translate-y-px border-b border-border/70 pb-1.5 transition-colors focus-within:border-ring">
+          {busy ? (
+            <Spinner
+              aria-hidden="true"
+              size="md"
+              tone="muted"
+              className="pointer-events-none absolute top-1.5 left-0"
+            />
+          ) : (
+            <SearchIcon
+              aria-hidden="true"
+              className="pointer-events-none absolute top-1.5 left-0 size-4 shrink-0 text-muted-foreground/55"
+            />
+          )}
+          <Input
+            {...props}
+            className="rounded-none bg-transparent text-sm [&_input]:h-6.5 [&_input]:ps-5 [&_input]:pe-6 [&_input]:font-sans [&_input]:leading-6.5"
+            size="sm"
+            unstyled
+            onKeyDown={(event) => {
+              // Menu typeahead would otherwise take the letters; arrows still reach the items.
+              if (event.key !== "ArrowDown" && event.key !== "ArrowUp" && event.key !== "Escape") {
+                event.stopPropagation();
+              }
+              onKeyDown?.(event);
+            }}
           />
-        ) : (
-          <SearchIcon
-            aria-hidden="true"
-            className="pointer-events-none absolute top-1.5 left-0 size-4 shrink-0 text-muted-foreground/55"
-          />
-        )}
-        <Input
-          {...props}
-          className="rounded-none bg-transparent text-sm [&_input]:h-6.5 [&_input]:ps-5 [&_input]:font-sans [&_input]:leading-6.5"
-          size="sm"
-          unstyled
-          onKeyDown={(event) => {
-            // Menu typeahead would otherwise take the letters; arrows still reach the items.
-            if (event.key !== "ArrowDown" && event.key !== "ArrowUp" && event.key !== "Escape") {
-              event.stopPropagation();
-            }
-            onKeyDown?.(event);
-          }}
-        />
-      </div>
-    </label>
+        </div>
+      </label>
+    </SearchFieldRow>
   );
 }
 

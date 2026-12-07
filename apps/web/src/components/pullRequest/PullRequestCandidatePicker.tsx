@@ -4,10 +4,12 @@ import type { ReactNode } from "react";
 import { Button } from "../ui/button";
 import {
   Combobox,
+  ComboboxEmpty,
   ComboboxSearchInput,
   ComboboxItem,
   ComboboxList,
   ComboboxPopup,
+  ComboboxStatus,
   ComboboxTrigger,
 } from "../ui/combobox";
 import { PullRequestPeopleGhost } from "./PullRequestGhosts";
@@ -107,28 +109,27 @@ export function PullRequestCandidatePicker<T>({
           value={query}
           onChange={(event) => onQueryChange(event.target.value)}
         />
+        {isPending ? <PullRequestPeopleGhost rows={4} /> : null}
+        <ComboboxEmpty>
+          {isPending || error !== null ? null : query.length > 0 ? noMatchLabel : emptyLabel}
+        </ComboboxEmpty>
         <ComboboxList scrollAreaClassName="max-h-72">
-          {isPending ? (
-            <PullRequestPeopleGhost rows={4} />
-          ) : error !== null ? (
-            <p className="p-2 text-xs text-muted-foreground">
-              {errorLabel} {error}
-            </p>
-          ) : candidates.length === 0 ? (
-            <p className="p-2 text-xs text-muted-foreground">
-              {query.length > 0 ? noMatchLabel : emptyLabel}
-            </p>
-          ) : (
-            candidates.map((candidate, index) => (
-              <ComboboxItem key={keys[index]} hideIndicator index={index} value={keys[index]}>
-                {children(candidate)}
-              </ComboboxItem>
-            ))
-          )}
-          {truncated ? (
-            <p className="px-2 py-1.5 text-xs text-muted-foreground">{truncatedLabel}</p>
-          ) : null}
+          {isPending || error !== null
+            ? null
+            : candidates.map((candidate, index) => (
+                <ComboboxItem key={keys[index]} hideIndicator index={index} value={keys[index]}>
+                  {children(candidate)}
+                </ComboboxItem>
+              ))}
         </ComboboxList>
+        <ComboboxStatus>
+          {isPending || error === null ? null : (
+            <>
+              {errorLabel} {error}
+            </>
+          )}
+        </ComboboxStatus>
+        <ComboboxStatus>{truncated ? truncatedLabel : null}</ComboboxStatus>
       </ComboboxPopup>
     </Combobox>
   );

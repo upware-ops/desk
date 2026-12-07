@@ -96,6 +96,7 @@ import {
   ComboboxEmpty,
   ComboboxSearchInput,
   ComboboxItem,
+  ComboboxItemIndicator,
   ComboboxList,
   ComboboxPopup,
   ComboboxTrigger,
@@ -1305,10 +1306,8 @@ export default function DiffPanel({
                   <T>No matching refs.</T>
                 </ComboboxEmpty>
                 <ComboboxList className="min-w-0 overflow-x-hidden" scrollAreaClassName="max-h-64">
-                  <ComboboxItem
-                    className="w-full min-w-0 grid-cols-[1rem_minmax(0,1fr)]"
-                    value={AUTOMATIC_BASE_REF}
-                  >
+                  <ComboboxItem className="w-full min-w-0" value={AUTOMATIC_BASE_REF}>
+                    <ComboboxItemIndicator />
                     <span className="block min-w-0 truncate">
                       <T context="compare against the default base ref">Automatic</T>
                     </span>
@@ -1318,11 +1317,8 @@ export default function DiffPanel({
                     const hasBoth = choice.local !== null && choice.remote !== null;
                     const useRemote = choice.remote?.name === item;
                     return (
-                      <ComboboxItem
-                        key={choice.id}
-                        className="w-full min-w-0 grid-cols-[1rem_minmax(0,1fr)]"
-                        value={item}
-                      >
+                      <ComboboxItem key={choice.id} className="w-full min-w-0" value={item}>
+                        <ComboboxItemIndicator />
                         <div className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_2rem] items-center overflow-hidden">
                           <span className="block min-w-0 truncate pe-2">{choice.label}</span>
                           {hasBoth ? (

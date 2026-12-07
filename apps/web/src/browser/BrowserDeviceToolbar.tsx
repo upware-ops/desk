@@ -4,14 +4,34 @@ import {
   PREVIEW_VIEWPORT_MIN_DIMENSION,
   type PreviewViewportSetting,
 } from "@desk/contracts";
-import { PREVIEW_VIEWPORT_PRESETS, resolvePreviewViewport } from "@desk/shared/previewViewport";
+import {
+  PREVIEW_VIEWPORT_PRESETS,
+  resolvePreviewViewport,
+  type PreviewViewportPreset,
+} from "@desk/shared/previewViewport";
 import { Link2, Unlink2, X } from "lucide-react";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { msg, T, useGT, useMessages } from "gt-react";
 
+import {
+  Combobox,
+  ComboboxCollection,
+  ComboboxEmpty,
+  ComboboxGroup,
+  ComboboxGroupLabel,
+  ComboboxItem,
+  ComboboxItemIndicator,
+  ComboboxItemLabel,
+  ComboboxList,
+  ComboboxPopup,
+  ComboboxSearchInput,
+  ComboboxSeparator,
+  ComboboxTrigger,
+  useComboboxFilter,
+} from "~/components/ui/combobox";
 import { IconButton } from "~/components/ui/icon-button-clean";
 import { Input } from "~/components/ui/input";
-import { Select } from "~/components/ui/select-clean";
+import { SelectButton } from "~/components/ui/select";
 import { cn } from "~/lib/utils";
 
 import { BROWSER_DEVICE_TOOLBAR_HEIGHT, resizeFreeformViewport } from "./browserViewportLayout";
@@ -23,6 +43,105 @@ const RESPONSIVE_VALUE = "responsive";
 const RESPONSIVE_LABEL = msg("Responsive", {
   $context: "browser viewport preset that follows the panel size",
 });
+
+const PRESETS_BY_ID = new Map<string, PreviewViewportPreset>(
+  PREVIEW_VIEWPORT_PRESETS.map((preset) => [preset.id, preset]),
+);
+const PRESET_GROUPS = [
+  { category: null, items: [RESPONSIVE_VALUE] },
+  ...[...new Set(PREVIEW_VIEWPORT_PRESETS.map((preset) => preset.category))].map((category) => ({
+    category,
+    items: PREVIEW_VIEWPORT_PRESETS.filter((preset) => preset.category === category).map(
+      (preset) => preset.id,
+    ),
+  })),
+];
+
+function ViewportPresetPicker({
+  value,
+  disabled,
+  compact,
+  onChange,
+}: {
+  readonly value: string;
+  readonly disabled: boolean;
+  readonly compact: boolean;
+  readonly onChange: (value: string) => void;
+}) {
+  const gt = useGT();
+  const m = useMessages();
+  const { contains } = useComboboxFilter();
+  const label = (id: string) => PRESETS_BY_ID.get(id)?.label ?? m(RESPONSIVE_LABEL);
+  const categoryLabel = (category: PreviewViewportPreset["category"]) =>
+    category === "Phone"
+      ? gt("Phone", { $context: "device type" })
+      : category === "Tablet"
+        ? gt("Tablet", { $context: "device type" })
+        : gt("Desktop", { $context: "device type" });
+  const matches = (id: string, query: string) => {
+    const preset = PRESETS_BY_ID.get(id);
+    if (!preset) return contains(label(id), query);
+    return [
+      preset.label,
+      preset.detail,
+      `${preset.width}x${preset.height}`,
+      `${preset.width} ${preset.height}`,
+    ].some((text) => contains(text, query));
+  };
+  const selectedLabel = label(value);
+
+  return (
+    <Combobox
+      items={PRESET_GROUPS}
+      autoHighlight
+      defaultInputValue=""
+      disabled={disabled}
+      filter={matches}
+      itemToStringLabel={label}
+      value={value}
+      onValueChange={(next) => {
+        if (next !== null && next !== value) onChange(next);
+      }}
+    >
+      <ComboboxTrigger
+        render={<SelectButton size="sm" />}
+        aria-label={gt("Browser device preset")}
+        title={selectedLabel}
+        className={cn("min-w-0 shrink-0", compact ? "w-24" : "w-36")}
+      >
+        {selectedLabel}
+      </ComboboxTrigger>
+      <ComboboxPopup align="start" aria-label={gt("Browser device preset")} className="w-64">
+        <ComboboxSearchInput aria-label={gt("Search devices")} placeholder={gt("Search devices")} />
+        <ComboboxEmpty>
+          <T>No matching devices.</T>
+        </ComboboxEmpty>
+        <ComboboxList aria-label={gt("Browser device preset")} scrollAreaClassName="max-h-80">
+          {(group: (typeof PRESET_GROUPS)[number], index: number) => (
+            <Fragment key={group.category ?? RESPONSIVE_VALUE}>
+              {index > 0 ? <ComboboxSeparator /> : null}
+              <ComboboxGroup items={group.items}>
+                {group.category ? (
+                  <ComboboxGroupLabel>{categoryLabel(group.category)}</ComboboxGroupLabel>
+                ) : null}
+                <ComboboxCollection>
+                  {(id: string) => (
+                    <ComboboxItem key={id} value={id} className="pointer-coarse:min-h-11">
+                      <ComboboxItemLabel description={PRESETS_BY_ID.get(id)?.detail}>
+                        {label(id)}
+                      </ComboboxItemLabel>
+                      <ComboboxItemIndicator />
+                    </ComboboxItem>
+                  )}
+                </ComboboxCollection>
+              </ComboboxGroup>
+            </Fragment>
+          )}
+        </ComboboxList>
+      </ComboboxPopup>
+    </Combobox>
+  );
+}
 
 interface Props {
   readonly setting: Exclude<PreviewViewportSetting, { readonly _tag: "fill" }>;
@@ -40,7 +159,6 @@ export function BrowserDeviceToolbar({
   onChange,
 }: Props) {
   const gt = useGT();
-  const m = useMessages();
   const [pending, setPending] = useState(false);
   const [customSize, setCustomSize] = useState<{
     readonly width: string;
@@ -131,6 +249,7 @@ export function BrowserDeviceToolbar({
 
   const selectViewport = (value: string | null) => {
     if (!value) return;
+    setCustomSize(null);
     if (value === RESPONSIVE_VALUE) {
       if (setting._tag === "freeform") return;
       apply({ _tag: "freeform", width: setting.width, height: setting.height });
@@ -169,7 +288,13 @@ export function BrowserDeviceToolbar({
       data-browser-device-toolbar
       onBlur={(event) => {
         const nextTarget = event.relatedTarget;
-        if (nextTarget instanceof Node && event.currentTarget.contains(nextTarget)) return;
+        if (
+          nextTarget instanceof Element &&
+          (event.currentTarget.contains(nextTarget) ||
+            nextTarget.closest('[data-slot="combobox-positioner"]') !== null)
+        ) {
+          return;
+        }
         applyCustomSize();
       }}
     >
@@ -178,21 +303,11 @@ export function BrowserDeviceToolbar({
           <T>Dimensions</T>
         </span>
       ) : null}
-      <Select
-        size="sm"
-        className={cn("shrink-0", width >= 440 ? "w-36" : "w-24")}
-        aria-label={gt("Browser device preset")}
+      <ViewportPresetPicker
         value={selectedValue}
         disabled={pending}
+        compact={width < 440}
         onChange={selectViewport}
-        options={[
-          { value: RESPONSIVE_VALUE, label: m(RESPONSIVE_LABEL) },
-          ...PREVIEW_VIEWPORT_PRESETS.map((preset) => ({
-            value: preset.id,
-            label: preset.label,
-            description: preset.detail,
-          })),
-        ]}
       />
 
       <form
