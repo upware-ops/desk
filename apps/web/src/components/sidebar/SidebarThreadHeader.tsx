@@ -9,6 +9,7 @@ import {
 } from "react";
 
 import { cn } from "~/lib/utils";
+import { ThreadActivityPill } from "../ThreadActivityPill";
 import { Button } from "../ui/button";
 import { SidebarInput, SidebarMenuButton } from "../ui/sidebar";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
@@ -96,6 +97,7 @@ export function SidebarThreadHeader({
           </Button>
         ) : null}
       </div>
+      {isSearching ? null : <ThreadActivityPill surface="sidebar" />}
       <div className="flex shrink-0 items-center">
         {hasProjects ? projectScope : null}
         <SidebarHeaderIconButton
