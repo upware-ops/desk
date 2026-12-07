@@ -1,6 +1,7 @@
 import type { EnvironmentProject } from "@desk/client-runtime/state/shell";
 import {
   formatSubagentDisplayTitle,
+  subagentCardDetail,
   subagentDetailPreview,
 } from "@desk/client-runtime/state/subagent-display";
 import {
@@ -324,7 +325,9 @@ export function buildSubagentTree(input: {
       title: member.title,
       status: member.status,
       request: null,
-      detail: subagentDetailPreview({ status: member.status, result, progress: member.progress }),
+      detail: subagentCardDetail(
+        subagentDetailPreview({ status: member.status, result, progress: member.progress }),
+      ),
       timing: member,
       archived: thread?.archivedAt != null,
       threadId,
@@ -421,11 +424,8 @@ export function buildSubagentTree(input: {
       detail:
         workflow !== undefined
           ? null
-          : agent !== undefined
-            ? subagentDetailPreview(agent)
-            : isFailedAgentStatus(edge.status)
-              ? (thread?.lastError ?? null)
-              : null,
+          : ((agent === undefined ? null : subagentCardDetail(subagentDetailPreview(agent))) ??
+            (isFailedAgentStatus(edge.status) ? (thread?.lastError ?? null) : null)),
       timing: agent ?? (thread === null ? null : shellTiming(thread)),
       archived: thread?.archivedAt != null,
       threadId,
