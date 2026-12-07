@@ -6,7 +6,7 @@ import { m, type MessageResolver } from "../../i18n/messages";
 
 import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import { ConnectionStatusDot } from "../ConnectionStatusDot";
@@ -260,12 +260,11 @@ function TelemetryExportForm() {
                 {canCheck && (
                   <Button
                     type="button"
-                    size="sm"
-                    variant="outline"
                     disabled={
                       !isHttpUrl(url) || (checks[key]?.url === url && checks[key].result === null)
                     }
                     onClick={() => void checkEndpoint(key, signal, url)}
+                    variant="secondary"
                   >
                     <T>Test</T>
                   </Button>
@@ -306,8 +305,6 @@ function TelemetryExportForm() {
           <div className="flex shrink-0 gap-2">
             <Button
               type="button"
-              size="xs"
-              variant="outline"
               disabled={!changed || saving || !canEdit}
               onClick={() => {
                 setDraft({});
@@ -319,10 +316,12 @@ function TelemetryExportForm() {
                   if (checks[key]?.url !== saved[key]) checkEndpoint(key, signal, saved[key]);
                 }
               }}
+              variant="secondary"
+              size="sm"
             >
               <T>Discard</T>
             </Button>
-            <Button type="submit" size="xs" disabled={!changed || saving || !canEdit}>
+            <Button type="submit" disabled={!changed || saving || !canEdit} size="sm">
               {saving ? gt("Saving…") : gt("Save")}
             </Button>
           </div>

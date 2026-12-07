@@ -758,9 +758,15 @@ export const SETTINGS_SEARCH_ITEMS = [
   },
   {
     id: "thread-notifications",
-    title: msg("Thread notifications"),
+    title: msg("System notifications"),
     to: "/settings/general",
-    searchTerms: [msg("notification sound alert completion input approval desktop")],
+    searchTerms: [msg("thread notifications alert completion input approval desktop banner")],
+  },
+  {
+    id: "notification-sound",
+    title: msg("Notification sound"),
+    to: "/settings/general",
+    searchTerms: [msg("thread notifications alert chime audio completion input approval")],
   },
   {
     id: "in-app-notifications",
@@ -1383,6 +1389,16 @@ export const SETTINGS_SEARCH_ITEMS = [
     desktopOnly: true,
   },
   {
+    id: "authorized-clients",
+    title: msg("Who has access"),
+    to: "/settings/access",
+    searchTerms: [
+      msg(
+        "authorized clients sessions devices sign out revoke pairing links qr code desk connect approve deny trusted",
+      ),
+    ],
+  },
+  {
     id: "network-access",
     title: msg("Network access"),
     to: "/settings/access",
@@ -1571,7 +1587,6 @@ const SPLIT_SETTINGS_PATHS: ReadonlySet<string> = new Set([
 ]);
 // Section anchors that moved but are not search results themselves.
 const MOVED_SECTION_ANCHORS: Readonly<Record<string, SettingsPath>> = {
-  "authorized-clients": "/settings/access",
   "text-generation": "/settings/threads",
   about: "/settings/about",
 };

@@ -7,7 +7,8 @@ import { GaugeIcon } from "lucide-react";
 import { m, type MessageResolver } from "../../i18n/messages";
 import { ensureLocalApi } from "../../localApi";
 import { formatUpcomingTimestamp } from "../../timestampFormat";
-import { Button } from "../ui/button";
+import { Button } from "~/components/ui/button-clean";
+import { Button as LinkButton } from "../ui/button";
 import { providerClients } from "../settings/providerDriverMeta";
 import { RedactedSensitiveText } from "../settings/RedactedSensitiveText";
 import { LimitWindows, ResetCredits } from "../usage/UsageLimits";
@@ -117,7 +118,7 @@ export function modelFallbackBannerItem(
         )
       : resolve(msg("{provider} is out of usage", { provider: defaultProviderName })),
     actions: (
-      <Button size="xs" variant="ghost" onClick={onUseDefault}>
+      <Button variant="ghost" size="sm" onClick={onUseDefault}>
         {resolve(msg("Use {model}", { model: defaultModelName }))}
       </Button>
     ),
@@ -137,7 +138,7 @@ function UsageLimitsBannerBody({
   const now = Date.parse(report.createdAt);
   return (
     <ComposerBanner.Scroll>
-      <ComposerBanner.Body className="flex flex-col gap-2 pt-1 pb-1.5 pe-2">
+      <ComposerBanner.Body className="flex flex-col gap-2 pt-1 pb-1.5 pe-2.5">
         {report.accounts.map((account) => {
           const resetCreditInput =
             account.resetCreditInput ??
@@ -154,23 +155,17 @@ function UsageLimitsBannerBody({
               {notice ? (
                 <span className="text-xs text-muted-foreground">{notice}</span>
               ) : (
-                <LimitWindows
-                  compact
-                  driver={account.driver}
-                  accentColor={account.accentColor}
-                  windows={account.limits.windows}
-                  now={now}
-                />
+                <LimitWindows windows={account.limits.windows} now={now} />
               )}
               {externalUsage ? (
-                <Button
+                <LinkButton
                   size="sm"
                   variant="link"
                   className="self-start"
                   onClick={() => void ensureLocalApi().shell.openExternal(externalUsage.url)}
                 >
                   <T>Manage usage</T>
-                </Button>
+                </LinkButton>
               ) : null}
               {resetCreditInput && account.limits.resetCredits ? (
                 <ResetCredits

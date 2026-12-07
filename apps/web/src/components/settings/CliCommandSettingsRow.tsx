@@ -8,7 +8,7 @@ import {
   refreshDesktopCliCommandState,
 } from "~/state/desktopCliCommand";
 import { useEnvironmentQuery } from "~/state/query";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { m } from "../../i18n/messages";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { SettingsRow } from "./settingsLayout";
@@ -101,15 +101,14 @@ export function CliCommandSettingsRow() {
       control={
         <div className="flex gap-2">
           {state.pathSetup && !state.pathSetup.added ? (
-            <Button size="sm" variant="outline" disabled={busy} onClick={() => run("addToPath")}>
+            <Button disabled={busy} onClick={() => run("addToPath")} variant="secondary">
               <T>Add to PATH</T>
             </Button>
           ) : null}
           <Button
-            size="sm"
-            variant="outline"
             disabled={busy || (!installed && Boolean(state.shadowedBy))}
             onClick={() => run(installed ? "uninstall" : "install")}
+            variant="secondary"
           >
             {installed
               ? resolve(msg("Remove", { $context: "verb, uninstalls the desk command" }))

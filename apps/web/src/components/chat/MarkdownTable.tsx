@@ -1,4 +1,4 @@
-import { T, useGT } from "gt-react";
+import { useGT } from "gt-react";
 import { CheckIcon, CopyIcon } from "lucide-react";
 import { useRef, type ComponentProps } from "react";
 
@@ -8,17 +8,31 @@ import {
   serializeTableElementToHtml,
   serializeTableElementToMarkdown,
 } from "../../markdown-clipboard";
-import { Button } from "../ui/button";
-import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../ui/menu";
+import { DropdownMenu, type DropdownMenuTriggerProps } from "../ui/dropdown-menu-clean";
+import { IconButton } from "../ui/icon-button-clean";
 import { ScrollArea } from "../ui/scroll-area";
+import { Tooltip } from "../ui/tooltip-clean";
 import { reportMarkdownActionFailure, type TableCopyFormat } from "./markdownActionFailure";
-import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
 const TABLE_COPY_SERIALIZERS: Record<TableCopyFormat, (table: Element) => string> = {
   markdown: serializeTableElementToMarkdown,
   csv: serializeTableElementToCsv,
   html: serializeTableElementToHtml,
 };
+
+const tableCopyTrigger =
+  (label: string, copied: boolean) =>
+  ({ triggerProps }: { triggerProps: DropdownMenuTriggerProps }) => (
+    <Tooltip content={label}>
+      <IconButton
+        size="sm"
+        label={label}
+        title=""
+        icon={copied ? <CheckIcon /> : <CopyIcon />}
+        {...triggerProps}
+      />
+    </Tooltip>
+  );
 
 export function MarkdownTable({ children, ...props }: ComponentProps<"table">) {
   const gt = useGT();
@@ -50,36 +64,15 @@ export function MarkdownTable({ children, ...props }: ComponentProps<"table">) {
       </ScrollArea>
       {/* Stays within the row's px-1: the chat lane clips sideways overflow. */}
       <div className="mt-0.5 -mx-1 flex items-center justify-end select-none">
-        <Menu>
-          <SharedTooltipTrigger
-            render={
-              <MenuTrigger
-                render={
-                  <Button
-                    type="button"
-                    variant="ghost-muted"
-                    size="icon-xs"
-                    aria-label={copyLabel}
-                  />
-                }
-              />
-            }
-            label={copyLabel}
-          >
-            {copied ? <CheckIcon className="size-3" /> : <CopyIcon className="size-3" />}
-          </SharedTooltipTrigger>
-          <MenuPopup align="end">
-            <MenuItem onClick={() => handleCopy("markdown")}>
-              <T>Copy as Markdown</T>
-            </MenuItem>
-            <MenuItem onClick={() => handleCopy("csv")}>
-              <T>Copy as CSV</T>
-            </MenuItem>
-            <MenuItem onClick={() => handleCopy("html")}>
-              <T>Copy as HTML</T>
-            </MenuItem>
-          </MenuPopup>
-        </Menu>
+        <DropdownMenu
+          align="end"
+          items={[
+            { label: gt("Copy as Markdown"), onSelect: () => handleCopy("markdown") },
+            { label: gt("Copy as CSV"), onSelect: () => handleCopy("csv") },
+            { label: gt("Copy as HTML"), onSelect: () => handleCopy("html") },
+          ]}
+          trigger={tableCopyTrigger(copyLabel, copied)}
+        />
       </div>
     </div>
   );

@@ -6,8 +6,8 @@ import { useEffect, useEffectEvent } from "react";
 import type { ReviewCommentContext } from "~/reviewCommentContext";
 
 import { Alert, AlertAction, AlertDescription } from "../ui/alert";
-import { Button } from "../ui/button";
-import { Spinner } from "../ui/spinner";
+import { Button } from "../ui/button-clean";
+import { Spinner } from "../ui/spinner-clean";
 import type { ExcerptCommenting } from "./guide/GuideExcerpt";
 import { GuideProseContext } from "./guide/GuideProse";
 import { GuideTour } from "./guide/GuideTour";
@@ -96,8 +96,13 @@ export function PullRequestGuideTab({
     runState?._tag === "Failed" && runState.headSha === currentHeadSha ? runState.detail : null;
   const writeButton = (label: string, size: "sm" | "xs") =>
     canWrite ? (
-      <Button size={size} variant="outline" disabled={running} onClick={() => void write()}>
-        {running ? <Spinner /> : <ScrollTextIcon aria-hidden className="size-3.5" />}
+      <Button
+        size={size === "sm" ? "md" : "sm"}
+        variant="secondary"
+        icon={<ScrollTextIcon />}
+        loading={running}
+        onClick={() => void write()}
+      >
         {running ? gt("Reading the change...") : label}
       </Button>
     ) : null;

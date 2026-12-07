@@ -28,7 +28,7 @@ import {
   AlertDialogPopup,
   AlertDialogTitle,
 } from "../ui/alert-dialog";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { toastManager } from "../ui/toast";
 import { SettingsRow, SettingsSection } from "./settingsLayout";
 
@@ -92,9 +92,9 @@ export function DatabaseStorageNotice({
       {visible.map(({ environmentId, status, label, reclaimable }) => {
         const dismiss = (
           <Button
-            variant="ghost"
-            size="xs"
             onClick={() => setDismissed((current) => [...current, environmentId])}
+            variant="ghost"
+            size="sm"
           >
             <T>Dismiss</T>
           </Button>
@@ -118,9 +118,9 @@ export function DatabaseStorageNotice({
             control={
               <div className="flex flex-wrap items-center gap-1.5">
                 <Button
-                  variant="outline"
-                  size="xs"
                   onClick={() => copyToClipboard(status.compactCommand, undefined)}
+                  variant="secondary"
+                  size="sm"
                 >
                   <T>Copy command</T>
                 </Button>
@@ -190,10 +190,10 @@ function ReclaimRow({
       control={
         <div className="flex flex-wrap items-center gap-1.5">
           <Button
-            variant="outline"
-            size="xs"
             disabled={restarting}
             onClick={() => setConfirming(true)}
+            variant="secondary"
+            size="sm"
           >
             {restarting ? gt("Restarting…") : gt("Reclaim")}
           </Button>
@@ -215,10 +215,10 @@ function ReclaimRow({
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogClose render={<Button variant="outline" />}>
+                <AlertDialogClose render={<Button variant="secondary" size="lg" />}>
                   <T>Cancel</T>
                 </AlertDialogClose>
-                <Button onClick={() => void start()}>
+                <Button onClick={() => void start()} size="lg">
                   <T>Restart and reclaim</T>
                 </Button>
               </AlertDialogFooter>

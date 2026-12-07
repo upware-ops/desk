@@ -18,7 +18,7 @@ import * as Option from "effect/Option";
 
 import { cn } from "../../lib/utils";
 import { formatDesktopSshTarget } from "./EnvironmentRow";
-import { Input } from "../ui/input";
+import { TextField } from "../ui/text-field-clean";
 import { CommandShortcut } from "../ui/command";
 import {
   Autocomplete,
@@ -39,7 +39,7 @@ import {
 } from "../ui/dialog";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { Alert, AlertDescription } from "../ui/alert";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { AnimatedHeight } from "../AnimatedHeight";
 import { environmentCatalog } from "~/connection/catalog";
 import {
@@ -420,30 +420,30 @@ export function AddEnvironmentDialog({
   const renderRemoteFields = () => (
     <div className="space-y-3">
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_10rem]">
-        <label className="block">
-          <span className="mb-1.5 block text-xs font-medium text-foreground">
-            <T>Host</T>
-          </span>
-          <Input
-            value={savedBackendHost}
-            onChange={(event) => handleSavedBackendHostChange(event.target.value)}
-            placeholder="backend.example.com"
-            disabled={isAddingSavedBackend}
-            spellCheck={false}
-          />
-        </label>
-        <label className="block">
-          <span className="mb-1.5 block text-xs font-medium text-foreground">
-            <T>Pairing code</T>
-          </span>
-          <Input
-            value={savedBackendPairingCode}
-            onChange={(event) => setSavedBackendPairingCode(event.target.value)}
-            placeholder={gt("PAIRCODE")}
-            disabled={isAddingSavedBackend}
-            spellCheck={false}
-          />
-        </label>
+        <TextField
+          value={savedBackendHost}
+          onChange={(event) => handleSavedBackendHostChange(event.target.value)}
+          placeholder="backend.example.com"
+          disabled={isAddingSavedBackend}
+          spellCheck={false}
+          label={
+            <>
+              <T>Host</T>
+            </>
+          }
+        />
+        <TextField
+          value={savedBackendPairingCode}
+          onChange={(event) => setSavedBackendPairingCode(event.target.value)}
+          placeholder={gt("PAIRCODE")}
+          disabled={isAddingSavedBackend}
+          spellCheck={false}
+          label={
+            <>
+              <T>Pairing code</T>
+            </>
+          }
+        />
       </div>
       <div>
         <span className="mt-1 block text-2xs text-muted-foreground">
@@ -499,10 +499,10 @@ export function AddEnvironmentDialog({
             <T>This machine is on your Desk Connect account. Use it as a fallback route.</T>
           </p>
           <Button
-            size="xs"
-            variant="outline"
             disabled={isAddingSavedBackend}
             onClick={() => void addRelayRoute()}
+            variant="secondary"
+            size="sm"
           >
             <T>Add Desk Connect</T>
           </Button>
@@ -511,12 +511,13 @@ export function AddEnvironmentDialog({
       {renderRemoteFields()}
       {error ? <p className="text-xs text-destructive">{error}</p> : null}
       <Button
-        variant="outline"
         className="w-full"
         disabled={isAddingSavedBackend}
         onClick={() => void handleAddSavedBackend()}
+        variant="secondary"
+        size="lg"
+        icon={<PlusIcon className="size-3.5" />}
       >
-        <PlusIcon className="size-3.5" />
         {isAddingSavedBackend
           ? gt("Adding…")
           : routeTarget
@@ -612,33 +613,33 @@ export function AddEnvironmentDialog({
           </Autocomplete>
         </div>
         <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_7rem]">
-          <label className="block">
-            <span className="mb-1.5 block text-xs font-medium text-foreground">
-              <T>Username</T>
-            </span>
-            <Input
-              value={savedBackendSshUsername}
-              onChange={(event) => setSavedBackendSshUsername(event.target.value)}
-              onKeyDown={handleSavedBackendSshFieldKeyDown}
-              placeholder="root"
-              disabled={isAddingSavedBackend}
-              spellCheck={false}
-            />
-          </label>
-          <label className="block">
-            <span className="mb-1.5 block text-xs font-medium text-foreground">
-              <T>Port</T>
-            </span>
-            <Input
-              value={savedBackendSshPort}
-              onChange={(event) => setSavedBackendSshPort(event.target.value)}
-              onKeyDown={handleSavedBackendSshFieldKeyDown}
-              placeholder="22"
-              inputMode="numeric"
-              disabled={isAddingSavedBackend}
-              spellCheck={false}
-            />
-          </label>
+          <TextField
+            value={savedBackendSshUsername}
+            onChange={(event) => setSavedBackendSshUsername(event.target.value)}
+            onKeyDown={handleSavedBackendSshFieldKeyDown}
+            placeholder="root"
+            disabled={isAddingSavedBackend}
+            spellCheck={false}
+            label={
+              <>
+                <T>Username</T>
+              </>
+            }
+          />
+          <TextField
+            value={savedBackendSshPort}
+            onChange={(event) => setSavedBackendSshPort(event.target.value)}
+            onKeyDown={handleSavedBackendSshFieldKeyDown}
+            placeholder="22"
+            inputMode="numeric"
+            disabled={isAddingSavedBackend}
+            spellCheck={false}
+            label={
+              <>
+                <T>Port</T>
+              </>
+            }
+          />
         </div>
         {error || discoveredSshHostsError ? (
           <Alert variant="error">
@@ -646,12 +647,13 @@ export function AddEnvironmentDialog({
           </Alert>
         ) : null}
         <Button
-          variant="outline"
           className="w-full"
           disabled={isAddingSavedBackend}
           onClick={() => void handleAddSavedBackend()}
+          variant="secondary"
+          size="lg"
+          icon={<PlusIcon className="size-3.5" />}
         >
-          <PlusIcon className="size-3.5" />
           {isAddingSavedBackend
             ? gt("Adding…")
             : routeTarget
@@ -668,8 +670,12 @@ export function AddEnvironmentDialog({
         render={
           <DialogTrigger
             render={
-              <Button size="xs" variant="ghost-muted" aria-label={gt("Add environment")}>
-                <PlusIcon className="size-3" />
+              <Button
+                aria-label={gt("Add environment")}
+                variant="ghost"
+                size="sm"
+                icon={<PlusIcon className="size-3" />}
+              >
                 <span>
                   <T>Add environment</T>
                 </span>

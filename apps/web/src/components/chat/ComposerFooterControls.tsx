@@ -4,8 +4,8 @@ import { T, useGT, useMessages } from "gt-react";
 import { type ComponentProps, memo, use, useId, useRef, useState } from "react";
 
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
+import { Tooltip } from "~/components/ui/tooltip-clean";
 import { Menu, MenuPopup, MenuTrigger } from "../ui/menu";
-import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { ComposerControl, ComposerControlIcon } from "./ComposerControl";
 import { focusRequestedPermission, useComposerMenuProps } from "./composerEventScope";
 import { ComposerPrimaryActions } from "./ComposerPrimaryActions";
@@ -57,20 +57,16 @@ export const ComposerFooterModeControls = memo(function ComposerFooterModeContro
         focusRequestedPermission(isOpen, permissionsChipRef.current)
       }
     >
-      <Tooltip>
-        <TooltipTrigger
+      <Tooltip content={permissionsTooltip}>
+        <MenuTrigger
           render={
-            <MenuTrigger
-              render={
-                <ComposerControl
-                  ref={permissionsChipRef}
-                  data-composer-shortcut="composer.mode"
-                  size={size}
-                  // Mirrors the model trigger's trailing pe-1 so the gaps on both sides of the chip match.
-                  className="ps-1.5"
-                  aria-label={gt("Permissions: {mode}", { mode: runtimeModeOption.label })}
-                />
-              }
+            <ComposerControl
+              ref={permissionsChipRef}
+              data-composer-shortcut="composer.mode"
+              size={size}
+              // Mirrors the model trigger's trailing pe-1 so the gaps on both sides of the chip match.
+              className="ps-1.5"
+              aria-label={gt("Permissions: {mode}", { mode: runtimeModeOption.label })}
             />
           }
         >
@@ -86,8 +82,7 @@ export const ComposerFooterModeControls = memo(function ComposerFooterModeContro
           >
             {runtimeModeOption.label}
           </span>
-        </TooltipTrigger>
-        <TooltipPopup side="top">{permissionsTooltip}</TooltipPopup>
+        </MenuTrigger>
       </Tooltip>
       <MenuPopup align="start" {...composerFloatingLayerProps}>
         <ComposerPermissionsSection

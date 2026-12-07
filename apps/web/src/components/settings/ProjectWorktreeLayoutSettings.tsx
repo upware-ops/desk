@@ -15,8 +15,8 @@ import { useManagedPolicy } from "../../state/managedPolicy";
 import { useEnvironmentQuery } from "../../state/query";
 import { useEnvironmentScope } from "../../state/session";
 import { useAtomCommand } from "../../state/use-atom-command";
-import { Badge } from "../ui/badge";
-import { Button } from "../ui/button";
+import { Badge } from "../ui/badge-clean";
+import { Button } from "../ui/button-clean";
 import { toastManager } from "../ui/toast";
 import { WORKTREE_LAYOUT_COMMAND_LABELS } from "../WorktreeLayoutApprovalDialogHost";
 import { SettingsRow, SettingsSection } from "./settingsLayout";
@@ -81,7 +81,7 @@ function CheckoutWorktreeLayout({
           title={gt("Could not load the worktree layout commands")}
           description={query.error}
           control={
-            <Button size="xs" variant="outline" onClick={query.refresh}>
+            <Button onClick={query.refresh} variant="secondary" size="sm">
               <T>Retry</T>
             </Button>
           }
@@ -137,15 +137,15 @@ function CheckoutWorktreeLayout({
             <span className="flex min-w-0 items-center gap-2">
               <span className="min-w-0 truncate">{m(COMMAND_TITLES[command.kind])}</span>
               {policyDenial !== undefined ? (
-                <Badge size="sm" variant="outline">
+                <Badge>
                   <T>Off</T>
                 </Badge>
               ) : command.approved ? (
-                <Badge size="sm" variant="success">
+                <Badge tone="success">
                   <T>Approved</T>
                 </Badge>
               ) : (
-                <Badge size="sm" variant="warning">
+                <Badge tone="warning">
                   <T>Needs approval</T>
                 </Badge>
               )}
@@ -154,8 +154,8 @@ function CheckoutWorktreeLayout({
           description={m(WORKTREE_LAYOUT_COMMAND_LABELS[command.kind])}
           control={
             <Button
-              size="xs"
-              variant={command.approved ? "ghost" : "outline"}
+              size="sm"
+              variant={command.approved ? "ghost" : "secondary"}
               disabled={
                 !canApprove ||
                 !isConnected ||

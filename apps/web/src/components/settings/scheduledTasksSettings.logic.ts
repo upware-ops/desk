@@ -33,7 +33,11 @@ import {
 } from "@desk/shared/projectSettings";
 import { getActiveLocale, m, type MessageResolver } from "../../i18n/messages";
 import type { ProviderInstanceEntry } from "../../providerInstances";
-import { formatDateTimeTimestamp, formatTimeOfDay } from "../../timestampFormat";
+import {
+  formatDateTimeTimestamp,
+  formatRelativeTime,
+  formatTimeOfDay,
+} from "../../timestampFormat";
 
 import type { ResolvedSettingsScope } from "./settingsScope";
 
@@ -86,6 +90,27 @@ export function scheduleLabel(
     : resolve(msg("{days} at {time} {zone}", { days, time, zone }));
 }
 
+/** formatRelativeTime handles only the past; upcoming runs need future labels. */
+export function relativeLabel(
+  value: string | null,
+  nowMs: number,
+  resolve: MessageResolver = m,
+): string {
+  if (!value) return resolve(msg("Not scheduled"));
+  const diffMs = new Date(value).getTime() - nowMs;
+  if (diffMs <= 0) {
+    const relative = formatRelativeTime(value, nowMs, resolve);
+    if (!relative) return resolve(msg("Not scheduled"));
+    return relative.label;
+  }
+  const minutes = Math.ceil(diffMs / 60_000);
+  if (minutes < 2) return resolve(msg("in under a minute"));
+  if (minutes < 60) return resolve(msg("in {minutes}m", { minutes }));
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return resolve(msg("in {hours}h", { hours }));
+  return resolve(msg("in {days}d", { days: Math.round(hours / 24) }));
+}
+
 export function matchesScheduledTaskScope(
   scope: ResolvedSettingsScope,
   environmentId: EnvironmentId,
@@ -98,6 +123,95 @@ export function matchesScheduledTaskScope(
     );
   }
   return true;
+}
+
+export function scheduledTaskKey(environmentId: EnvironmentId, taskId: ScheduledTaskId): string {
+  return `${environmentId}:${taskId}`;
+}
+
+export function scheduledTaskTriggerId(key: string): string {
+  return `scheduled-task-${key}`;
+}
+
+export interface ScheduledTaskRunLineEntry {
+  readonly key: string;
+  readonly task: Pick<
+    ScheduledTask,
+    "title" | "enabled" | "nextRunAt" | "lastRunAt" | "lastRunStatus" | "blockedByPolicy"
+  >;
+  readonly machine: string | null;
+}
+
+const RUN_LINE_HOURS_BEFORE = 8;
+const RUN_LINE_HOURS = 24;
+const RUN_LINE_LEVELS = 3;
+const RUN_LINE_STACK_MS = 60 * 60_000;
+
+/** While a run dispatches, the server still reports the occurrence it is running as the next run. */
+function upcomingRunMs(task: ScheduledTaskRunLineEntry["task"]): number | null {
+  if (!task.enabled || task.blockedByPolicy !== undefined || task.nextRunAt === null) return null;
+  const nextMs = Date.parse(task.nextRunAt);
+  if (Number.isNaN(nextMs)) return null;
+  return task.lastRunAt === null || nextMs > Date.parse(task.lastRunAt) ? nextMs : null;
+}
+
+export function scheduledTaskRunLine(
+  entries: ReadonlyArray<ScheduledTaskRunLineEntry>,
+  nowMs: number,
+) {
+  const start = new Date(nowMs);
+  start.setMinutes(0, 0, 0);
+  start.setHours(start.getHours() - RUN_LINE_HOURS_BEFORE);
+  const startMs = start.getTime();
+  const endMs = startMs + RUN_LINE_HOURS * 3_600_000;
+  const edgeMs = (endMs - startMs) / 20;
+  const inWindow = (atMs: number) => atMs >= startMs && atMs <= endMs;
+
+  const hours: Array<{ readonly atMs: number; readonly label: "all" | "wide" | null }> = [];
+  const tick = new Date(startMs);
+  while (tick.getTime() <= endMs) {
+    const atMs = tick.getTime();
+    const hour = tick.getHours();
+    const nearEdge = atMs - startMs < edgeMs || endMs - atMs < edgeMs;
+    hours.push({
+      atMs,
+      label: nearEdge || hour % 3 !== 0 ? null : hour % 6 === 0 ? "all" : "wide",
+    });
+    tick.setHours(hour + 1);
+  }
+
+  const marks: Array<{
+    readonly key: string;
+    readonly entry: ScheduledTaskRunLineEntry;
+    readonly atMs: number;
+    readonly kind: "next" | Exclude<ScheduledTask["lastRunStatus"], "never">;
+  }> = [];
+  let next: { readonly entry: ScheduledTaskRunLineEntry; readonly atMs: number } | null = null;
+  for (const entry of entries) {
+    const { task } = entry;
+    const lastMs = task.lastRunAt === null ? Number.NaN : Date.parse(task.lastRunAt);
+    if (task.lastRunStatus !== "never" && inWindow(lastMs)) {
+      marks.push({ key: `${entry.key}:last`, entry, atMs: lastMs, kind: task.lastRunStatus });
+    }
+    const nextMs = upcomingRunMs(task);
+    if (nextMs === null) continue;
+    if (inWindow(nextMs)) {
+      marks.push({ key: `${entry.key}:next`, entry, atMs: nextMs, kind: "next" });
+    }
+    if (next === null || nextMs < next.atMs) next = { entry, atMs: nextMs };
+  }
+
+  const levelEnds = Array.from({ length: RUN_LINE_LEVELS }, () => Number.NEGATIVE_INFINITY);
+  const stacked = marks
+    .toSorted((left, right) => left.atMs - right.atMs)
+    .map((mark) => {
+      const free = levelEnds.findIndex((endAt) => mark.atMs - endAt >= RUN_LINE_STACK_MS);
+      const level = free === -1 ? RUN_LINE_LEVELS - 1 : free;
+      levelEnds[level] = mark.atMs;
+      return { ...mark, level };
+    });
+
+  return { startMs, endMs, hours, marks: stacked, next: next?.entry ?? null };
 }
 
 export function validateScheduledTasksSearch(raw: Record<string, unknown>) {

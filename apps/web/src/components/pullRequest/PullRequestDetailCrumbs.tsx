@@ -7,7 +7,7 @@ import type { MouseEvent as ReactMouseEvent } from "react";
 
 import { useOpenLink } from "~/browser/useOpenLink";
 import { cn } from "~/lib/utils";
-import { Button } from "../ui/button";
+import { IconButton } from "../ui/icon-button-clean";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { openOnHostLabel, showPullRequestLinkContextMenu } from "./pullRequestLinkContextMenu";
 
@@ -38,25 +38,25 @@ const ROW_CLASS_NAME =
 function BackButton({ onBack, focusable }: { onBack: () => void; focusable: boolean }) {
   const gt = useGT();
   return (
-    <SharedTooltipTrigger
-      render={
-        <Button
-          size="icon-micro"
-          variant="ghost-muted"
-          {...(focusable ? {} : { tabIndex: -1 })}
-          onClick={onBack}
-          className="-ml-1.5"
-          aria-label={gt("Back to this thread's pull requests")}
-        >
-          <ArrowLeftIcon aria-hidden className="size-3.5" />
-        </Button>
-      }
-      label={
-        <>
-          <T>Back to pull requests</T>
-        </>
-      }
-    />
+    <span className="-ml-1.5 flex">
+      <SharedTooltipTrigger
+        render={
+          <IconButton
+            size="sm"
+            {...(focusable ? {} : { tabIndex: -1 })}
+            onClick={onBack}
+            label={gt("Back to this thread's pull requests")}
+            title=""
+            icon={<ArrowLeftIcon />}
+          />
+        }
+        label={
+          <>
+            <T>Back to pull requests</T>
+          </>
+        }
+      />
+    </span>
   );
 }
 

@@ -6,6 +6,7 @@ import { isCommandPaletteOpen } from "../commandPaletteBus";
 import { useClientSettings } from "../hooks/useSettings";
 import { resolveShortcutCommand, shortcutLabelForCommand } from "../keybindings";
 import { getTerminalFocusOwner } from "../lib/terminalFocus";
+import { TOP_LAYER_OVERLAY_SELECTOR } from "../lib/topLayerOverlay";
 
 const HOLD_THRESHOLD_MS = 300;
 
@@ -61,7 +62,7 @@ function ownsShortcut(id: symbol) {
 }
 
 const targetScope = (field: HTMLElement | null | undefined) =>
-  field?.closest('[role="dialog"]') ?? field;
+  field?.closest(`[role="dialog"], ${TOP_LAYER_OVERLAY_SELECTOR}`) ?? field;
 
 // Keys an outside editor (the preview guest) relays arrive on window, so remember their editor.
 const relayedFrom = new WeakMap<Event, symbol>();
@@ -84,7 +85,7 @@ function inOtherShortcutTarget(id: symbol, event: Event) {
     if (others.some((field) => scope(field)?.contains(target))) return true;
   }
   const dialog = (target instanceof Element ? target : target.parentElement)?.closest(
-    '[role="dialog"]',
+    `[role="dialog"], ${TOP_LAYER_OVERLAY_SELECTOR}`,
   );
   return !!dialog && !dialog.contains(own ?? null);
 }

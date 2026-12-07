@@ -1,5 +1,5 @@
 import { T, useGT, useMessages } from "gt-react";
-import { CheckIcon, ChevronDownIcon } from "lucide-react";
+import { ChevronDownIcon } from "lucide-react";
 import { useState } from "react";
 
 import {
@@ -10,11 +10,12 @@ import {
 } from "~/composer-code-languages";
 import { syntheticFileNameForLanguageId } from "~/pierre-icons";
 
-import { Button } from "../ui/button";
+import { Button } from "~/components/ui/button-clean";
 import {
   Combobox,
   ComboboxEmpty,
   ComboboxItem,
+  ComboboxItemIndicator,
   ComboboxList,
   ComboboxPopup,
   ComboboxSearchInput,
@@ -73,19 +74,18 @@ export function ComposerCodeBlockLanguagePicker(props: {
         <ComboboxTrigger
           render={
             <Button
-              type="button"
-              variant="ghost-muted"
-              size="xs"
+              variant="ghost"
+              size="sm"
               disabled={props.disabled}
               aria-label={gt("Code language: {language}", {
                 language: codeLanguageLabel(props.language, messages),
               })}
+              icon={<LanguageIcon language={current} theme={props.theme} />}
+              iconRight={<ChevronDownIcon />}
             />
           }
         >
-          <LanguageIcon language={current} theme={props.theme} />
           <span className="max-w-40 truncate">{codeLanguageLabel(props.language, messages)}</span>
-          <ChevronDownIcon className="opacity-60" />
         </ComboboxTrigger>
         <ComboboxPopup align="start" className="w-56">
           <ComboboxSearchInput
@@ -102,7 +102,7 @@ export function ComposerCodeBlockLanguagePicker(props: {
               <ComboboxItem key={entry.id || "plain"} value={entry}>
                 <LanguageIcon language={entry.id} theme={props.theme} />
                 <span className="min-w-0 flex-1 truncate">{entry.label}</span>
-                {entry.id === current ? <CheckIcon className="ml-auto" /> : null}
+                <ComboboxItemIndicator />
               </ComboboxItem>
             )}
           </ComboboxList>

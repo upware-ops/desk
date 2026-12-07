@@ -4,7 +4,8 @@ import { T, useGT, useMessages } from "gt-react";
 
 import { useEnvironmentQuery } from "../../state/query";
 import { EMPTY_SERVER_PROVIDERS, serverEnvironment } from "../../state/server";
-import { Button } from "../ui/button";
+import { Button as DeskButton } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { WizardFooter, WizardPanel } from "../ui/wizard";
 import { ProviderAuthenticationSection } from "./ProviderAuthenticationSection";
 import { SettingsGroup } from "./SettingsGroup";
@@ -69,11 +70,11 @@ export function ProviderWizardAuthenticationStep({
               }
               control={
                 isDiscovering ? (
-                  <Button disabled size="sm" variant="outline">
+                  <Button disabled variant="secondary">
                     <T>Sign in</T>
                   </Button>
                 ) : provider?.setup?.documentationUrl ? (
-                  <Button
+                  <DeskButton
                     size="sm"
                     variant="outline"
                     render={
@@ -81,7 +82,7 @@ export function ProviderWizardAuthenticationStep({
                     }
                   >
                     <T>Open docs</T>
-                  </Button>
+                  </DeskButton>
                 ) : undefined
               }
             />
@@ -89,12 +90,7 @@ export function ProviderWizardAuthenticationStep({
         </SettingsGroup>
       </WizardPanel>
       <WizardFooter>
-        <Button
-          size="sm"
-          variant={signedIn ? "default" : "outline"}
-          disabled={active}
-          onClick={onFinish}
-        >
+        <Button variant={signedIn ? "primary" : "secondary"} disabled={active} onClick={onFinish}>
           {signedIn ? gt("Done") : gt("Skip for now")}
         </Button>
       </WizardFooter>

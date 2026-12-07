@@ -9,7 +9,7 @@ import type { ReactNode } from "react";
 
 import { tickTextContent } from "~/lib/tickTextContent";
 import type { ProviderInstanceEntry } from "../../providerInstances";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { ProviderInstanceIcon } from "./ProviderInstanceIcon";
 import {
   ReadOnlyComposerBar,
@@ -50,8 +50,12 @@ export function ProviderSubagentBar(props: {
           </span>
           {props.actions}
           {props.onOpenParent ? (
-            <Button size="sm" variant="ghost" onClick={props.onOpenParent}>
-              <ArrowUpLeftIcon />
+            <Button
+              size="sm"
+              variant="ghost"
+              icon={<ArrowUpLeftIcon />}
+              onClick={props.onOpenParent}
+            >
               <span className="@max-[320px]/composer-surface:sr-only">
                 <T>Open parent</T>
               </span>

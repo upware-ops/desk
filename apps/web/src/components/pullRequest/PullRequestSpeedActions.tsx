@@ -8,8 +8,7 @@ import { m } from "~/i18n/messages";
 import { useShortcutModifierState } from "~/shortcutModifierState";
 import { pullRequestEnvironment } from "~/state/pullRequests";
 import { useUiStateStore } from "~/uiStateStore";
-import { Button } from "../ui/button";
-import { Spinner } from "../ui/spinner";
+import { Button } from "../ui/button-clean";
 import { resolvePullRequestMergeMethod } from "./pullRequestDetail.logic";
 import { PullRequestGlyph } from "./pullRequestIcons";
 import { pullRequestQuickActions, type EnvironmentPullRequestEntry } from "./pullRequestList.logic";
@@ -106,8 +105,10 @@ export function PullRequestSpeedActions<Entry extends PullRequestSpeedActionEntr
             key={action}
             render={
               <Button
-                variant={action === "close" ? "destructive-outline" : "outline"}
-                size="xs"
+                variant={action === "close" ? "destructive" : "secondary"}
+                size="sm"
+                icon={<Icon />}
+                loading={busy}
                 disabled={!canWrite || busy || (action === "merge" && entry.stack !== undefined)}
                 aria-label={resolve(ACTIONS[action].numbered, { number: entry.number })}
                 onClick={() => void perform(action)}
@@ -129,7 +130,6 @@ export function PullRequestSpeedActions<Entry extends PullRequestSpeedActionEntr
                   : resolve(ACTIONS[action].immediate)
             }
           >
-            {busy ? <Spinner size="xs" /> : <Icon aria-hidden className="size-3" />}
             {label}
           </SharedTooltipTrigger>
         );

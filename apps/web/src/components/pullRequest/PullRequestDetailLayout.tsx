@@ -4,7 +4,7 @@ import { useEffect, useRef, type ComponentProps, type ReactNode } from "react";
 
 import { cn } from "~/lib/utils";
 
-import { Badge } from "../ui/badge";
+import { Badge as CleanBadge } from "../ui/badge-clean";
 import { Toggle, ToggleGroup } from "../ui/toggle-group";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { PullRequestMetaLine } from "./pullRequestPresentation";
@@ -23,12 +23,9 @@ export function PullRequestPrivateMark({ className }: { className?: string }) {
 export function PullRequestPrivateBadge() {
   const gt = useGT();
   return (
-    <Badge size="control" variant="outline">
-      <span className="flex items-center gap-1 text-muted-foreground">
-        <LockIcon className="size-3.5" />
-        {gt("Private")}
-      </span>
-    </Badge>
+    <CleanBadge size="md" icon={<LockIcon />}>
+      {gt("Private")}
+    </CleanBadge>
   );
 }
 

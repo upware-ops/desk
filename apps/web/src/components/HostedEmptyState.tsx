@@ -2,7 +2,7 @@ import { useAuth } from "@clerk/react";
 import type { EnvironmentId } from "@desk/contracts";
 import { Link } from "@tanstack/react-router";
 import { T } from "gt-react";
-import { CheckIcon } from "lucide-react";
+import { CheckIcon, MonitorIcon } from "lucide-react";
 import { type ReactNode, useState } from "react";
 
 import { APP_DISPLAY_NAME, DESKTOP_DOWNLOAD_URL } from "~/branding";
@@ -15,7 +15,8 @@ import { retryClerkLoad, useClerkLoadFailed } from "./clerk/clerkLoadFailure";
 import { useDeskConnectAuthPrompt } from "./clerk/useDeskConnectAuthPrompt";
 import { CloudEnvironmentConnectRows } from "./cloud/CloudEnvironmentConnectList";
 import { Button } from "./ui/button";
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "./ui/empty";
+import { Button as CleanButton } from "./ui/button-clean";
+import { EmptyState } from "./ui/empty-state-clean";
 import { SidebarInset } from "./ui/sidebar";
 import { WorkspacePageHeader } from "./WorkspacePageHeader";
 
@@ -35,33 +36,34 @@ export function HostedEmptyState() {
           </div>
         </WorkspacePageHeader>
 
-        <Empty className="flex-1">
-          <EmptyHeader>
-            <EmptyTitle>
-              {localEnvironmentOff ? <T>This computer is off</T> : <T>No computer connected</T>}
-            </EmptyTitle>
-            <EmptyDescription>
-              {localEnvironmentOff ? (
+        <div className="flex flex-1 flex-col items-center justify-center gap-6 px-6 py-12">
+          <EmptyState
+            bare
+            icon={<MonitorIcon />}
+            title={localEnvironmentOff ? <T>This computer is off</T> : <T>No computer connected</T>}
+            text={
+              localEnvironmentOff ? (
                 <T>Turn it back on, or connect a different computer.</T>
               ) : cloudEnabled ? (
                 <T>Your agents run on your computer.</T>
               ) : (
                 <T>Your agents run on your computer. Start Desk there first.</T>
-              )}
-            </EmptyDescription>
-          </EmptyHeader>
-          <EmptyContent>
-            {localEnvironmentOff ? (
-              <Button render={<Link to="/settings/connections" />} size="sm">
-                <T>Open Environments</T>
-              </Button>
-            ) : (
-              <ol className="w-full space-y-4 text-left">
-                {cloudEnabled ? <DeskConnectSteps /> : <PairingSteps />}
-              </ol>
-            )}
-          </EmptyContent>
-        </Empty>
+              )
+            }
+            action={
+              localEnvironmentOff ? (
+                <Button render={<Link to="/settings/connections" />} size="sm">
+                  <T>Open Environments</T>
+                </Button>
+              ) : null
+            }
+          />
+          {localEnvironmentOff ? null : (
+            <ol className="w-full max-w-sm space-y-4 text-left text-sm">
+              {cloudEnabled ? <DeskConnectSteps /> : <PairingSteps />}
+            </ol>
+          )}
+        </div>
       </div>
     </SidebarInset>
   );
@@ -82,18 +84,18 @@ function DeskConnectSteps() {
     <>
       <SetupStep number={1}>
         {loadFailed ? (
-          <Button size="sm" onClick={retryClerkLoad}>
+          <CleanButton size="sm" onClick={retryClerkLoad}>
             <T>Retry sign-in</T>
-          </Button>
+          </CleanButton>
         ) : isSignedIn ? (
           <p className="flex items-center gap-1.5 text-muted-foreground">
             <CheckIcon className="size-4" />
             <T>Signed in</T>
           </p>
         ) : (
-          <Button size="sm" disabled={!isLoaded} onClick={openAuthPrompt}>
+          <CleanButton size="sm" disabled={!isLoaded} onClick={openAuthPrompt}>
             <T>Sign in</T>
-          </Button>
+          </CleanButton>
         )}
       </SetupStep>
       <SetupStep number={2}>

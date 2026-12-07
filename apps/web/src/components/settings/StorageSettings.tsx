@@ -19,14 +19,14 @@ import { formatRelativeTimeLabel } from "../../timestampFormat";
 import { useNowMinute } from "../../hooks/useNowMinute";
 import { useDebouncedValue } from "../../state/queries";
 import { AnimatedHeight } from "../AnimatedHeight";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { toastManager } from "../ui/toast";
 import { msg, T, useGT, useMessages, Var } from "gt-react";
 import { m, type MessageResolver } from "../../i18n/messages";
 
-import { Input } from "../ui/input";
-import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
-import { Switch } from "../ui/switch";
+import { TextField } from "../ui/text-field-clean";
+import { Select } from "../ui/select-clean";
+import { Switch } from "../ui/switch-clean";
 import {
   NumberField,
   NumberFieldDecrement,
@@ -86,9 +86,10 @@ export function WorktreesDirectoryRow() {
         ) : null
       }
       control={
-        <Input
+        <TextField
           key={`${scopeKey}:${mixed}:${settings.worktreesDirectory}`}
           aria-label={gt("Worktree location")}
+          className="w-full sm:w-64"
           autoCapitalize="none"
           spellCheck={false}
           placeholder={mixed ? gt("Mixed") : gt("Default")}
@@ -255,7 +256,7 @@ function RetentionControl({
         checked={on}
         // Keeps focus in the age field, so switching off never commits an edited age first.
         onMouseDown={(event) => event.preventDefault()}
-        onCheckedChange={(enabled) => {
+        onChange={({ target: { checked: enabled } }) => {
           if (enabled) {
             setDraft(8);
             setEnabling("draft");
@@ -524,10 +525,9 @@ function CleanupSection() {
           }
           control={
             <Button
-              variant="outline"
-              size="sm"
               disabled={pending || !hasRules || !state.some((entry) => entry.allowed)}
               onClick={() => void deleteNow()}
+              variant="secondary"
             >
               {pending ? gt("Deleting…") : gt("Delete now")}
             </Button>
@@ -674,37 +674,23 @@ export function WorktreeCleanupSection() {
             mixed={mixedModes}
             control={
               <Select
+                className="w-full sm:w-40"
+                size="sm"
+                aria-label={gt("Automatic worktree cleanup")}
                 value={mixedModes ? null : mode}
-                onValueChange={(next) => {
+                placeholder={gt("Mixed")}
+                options={[
+                  { value: "inherit", label: gt("Inherit") },
+                  { value: "off", label: gt("Off") },
+                  { value: "custom", label: gt("Custom") },
+                ]}
+                onChange={(next) => {
                   if (next === "inherit") clearSettings(["worktreeCleanup"]);
                   else if (next === "off") updateSettings({ worktreeCleanup: { mode: "off" } });
                   else if (next === "custom")
                     updateSettings({ worktreeCleanup: { mode: "custom", rules: {} } });
                 }}
-              >
-                <SelectTrigger size="sm" aria-label={gt("Automatic worktree cleanup")}>
-                  <SelectValue>
-                    {mixedModes
-                      ? gt("Mixed")
-                      : mode === "inherit"
-                        ? gt("Inherit")
-                        : mode === "off"
-                          ? gt("Off")
-                          : gt("Custom")}
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectPopup align="end" alignItemWithTrigger={false}>
-                  <SelectItem value="inherit">
-                    <T>Inherit</T>
-                  </SelectItem>
-                  <SelectItem value="off">
-                    <T>Off</T>
-                  </SelectItem>
-                  <SelectItem value="custom">
-                    <T>Custom</T>
-                  </SelectItem>
-                </SelectPopup>
-              </Select>
+              />
             }
           />
         )}
@@ -722,7 +708,9 @@ export function WorktreeCleanupSection() {
                 <Switch
                   aria-label={gt("Delete worktrees with deleted threads")}
                   checked={settings.worktreeOnDelete}
-                  onCheckedChange={(worktreeOnDelete) => updateWorktree({ worktreeOnDelete })}
+                  onChange={({ target: { checked: worktreeOnDelete } }) =>
+                    updateWorktree({ worktreeOnDelete })
+                  }
                 />
               }
             />
@@ -738,7 +726,9 @@ export function WorktreeCleanupSection() {
                 <Switch
                   aria-label={gt("Delete merged worktrees")}
                   checked={settings.worktreeOnMerge}
-                  onCheckedChange={(worktreeOnMerge) => updateWorktree({ worktreeOnMerge })}
+                  onChange={({ target: { checked: worktreeOnMerge } }) =>
+                    updateWorktree({ worktreeOnMerge })
+                  }
                 />
               }
             />
@@ -807,7 +797,9 @@ export function WorktreeCleanupSection() {
                   <Switch
                     aria-label={gt("Delete unchanged worktrees")}
                     checked={settings.worktreeUnchanged}
-                    onCheckedChange={(worktreeUnchanged) => updateWorktree({ worktreeUnchanged })}
+                    onChange={({ target: { checked: worktreeUnchanged } }) =>
+                      updateWorktree({ worktreeUnchanged })
+                    }
                   />
                 }
               />
@@ -831,8 +823,16 @@ export function WorktreeCleanupSection() {
                   serverScoped={!isProjectScope}
                   control={
                     <Select
+                      className="w-full sm:w-56"
+                      size="sm"
+                      aria-label={gt("Keep worktrees with local changes")}
                       value={ruleStatus("worktreeKeepWhen") ? null : settings.worktreeKeepWhen}
-                      onValueChange={(next) => {
+                      placeholder={gt("Mixed")}
+                      options={Object.entries(KEEP_WHEN_LABELS).map(([value, label]) => ({
+                        value,
+                        label: messages(label),
+                      }))}
+                      onChange={(next) => {
                         if (
                           next === "any-local-files" ||
                           next === "uncommitted-changes" ||
@@ -840,26 +840,7 @@ export function WorktreeCleanupSection() {
                         )
                           updateWorktree({ worktreeKeepWhen: next });
                       }}
-                    >
-                      <SelectTrigger size="sm" aria-label={gt("Keep worktrees with local changes")}>
-                        <SelectValue>
-                          {ruleStatus("worktreeKeepWhen")
-                            ? gt("Mixed")
-                            : messages(KEEP_WHEN_LABELS[settings.worktreeKeepWhen])}
-                        </SelectValue>
-                      </SelectTrigger>
-                      <SelectPopup align="end" alignItemWithTrigger={false}>
-                        <SelectItem value="any-local-files">
-                          <T>Any local files</T>
-                        </SelectItem>
-                        <SelectItem value="uncommitted-changes">
-                          <T>Uncommitted changes</T>
-                        </SelectItem>
-                        <SelectItem value="tracked-changes">
-                          <T>Edited tracked files</T>
-                        </SelectItem>
-                      </SelectPopup>
-                    </Select>
+                    />
                   }
                 />
               )}

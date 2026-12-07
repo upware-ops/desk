@@ -13,8 +13,8 @@ import { cn } from "~/lib/utils";
 import type { ThreadPanelPresentation } from "../../rightPanelLayout";
 import { PopoverCreateHandle, PopoverTrigger } from "../ui/popover";
 import { useMobileSidebarSheetMounted } from "../ui/sidebar";
-import { Toggle } from "../ui/toggle";
-import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { IconButton } from "../ui/icon-button-clean";
+import { Tooltip } from "../ui/tooltip-clean";
 
 /** Matches the right inset of `ThreadPanelHeaderControl`. */
 const THREAD_PANEL_HEADER_INSET_PX = 12;
@@ -60,33 +60,29 @@ export const PanelLayoutControls = memo(function PanelLayoutControls({
 }: PanelLayoutControlsProps) {
   const gt = useGT();
   const threadPanelToggle = (
-    <Toggle
+    <IconButton
       className="relative shrink-0 [-webkit-app-region:no-drag]"
       pressed={threadPanelOpen}
-      onPressedChange={threadPanelPresentation === "popover" ? undefined : onToggleThreadPanel}
-      aria-label={gt("Toggle thread details panel")}
-      variant="ghost"
-      size="sm"
-    >
-      <SquareMenuIcon className="size-4" />
-    </Toggle>
+      {...(threadPanelPresentation === "popover" ? {} : { onClick: onToggleThreadPanel })}
+      icon={<SquareMenuIcon />}
+      label={gt("Toggle thread details panel")}
+      title=""
+    />
   );
   const threadPanelControl = (
-    <SharedTooltipTrigger
-      render={<span className="flex shrink-0" data-thread-panel-toggle />}
-      label={
-        threadPanelShortcutLabel
-          ? gt("Toggle thread details ({shortcut})", { shortcut: threadPanelShortcutLabel })
-          : gt("Toggle thread details")
-      }
+    <Tooltip
+      content={gt("Toggle thread details")}
+      {...(threadPanelShortcutLabel ? { shortcut: threadPanelShortcutLabel } : {})}
       side="bottom"
     >
-      {threadPanelPresentation === "popover" ? (
-        <PopoverTrigger handle={threadPanelPopoverHandle} render={threadPanelToggle} />
-      ) : (
-        threadPanelToggle
-      )}
-    </SharedTooltipTrigger>
+      <span className="flex shrink-0" data-thread-panel-toggle>
+        {threadPanelPresentation === "popover" ? (
+          <PopoverTrigger handle={threadPanelPopoverHandle} render={threadPanelToggle} />
+        ) : (
+          threadPanelToggle
+        )}
+      </span>
+    </Tooltip>
   );
 
   return (
@@ -96,55 +92,53 @@ export const PanelLayoutControls = memo(function PanelLayoutControls({
     >
       {showThreadPanelControl ? threadPanelControl : null}
       {showTerminalControl ? (
-        <SharedTooltipTrigger
-          render={<span className="flex shrink-0" />}
-          label={
-            terminalAvailable
-              ? terminalShortcutLabel
-                ? gt("Toggle terminal drawer ({shortcut})", { shortcut: terminalShortcutLabel })
-                : gt("Toggle terminal drawer")
-              : gt("Terminal drawer is unavailable")
+        <Tooltip
+          content={
+            terminalAvailable ? gt("Toggle terminal drawer") : gt("Terminal drawer is unavailable")
           }
+          {...(terminalAvailable && terminalShortcutLabel
+            ? { shortcut: terminalShortcutLabel }
+            : {})}
           side="bottom"
         >
-          <Toggle
-            className="shrink-0 [-webkit-app-region:no-drag]"
-            pressed={terminalOpen}
-            onPressedChange={onToggleTerminal}
-            aria-label={gt("Toggle terminal drawer")}
-            variant="ghost"
-            size="sm"
-            disabled={!terminalAvailable}
-          >
-            <PanelBottomIcon className="size-4" />
-          </Toggle>
-        </SharedTooltipTrigger>
+          <span className="flex shrink-0">
+            <IconButton
+              className="shrink-0 [-webkit-app-region:no-drag]"
+              pressed={terminalOpen}
+              onClick={onToggleTerminal}
+              icon={<PanelBottomIcon />}
+              label={gt("Toggle terminal drawer")}
+              title=""
+              disabled={!terminalAvailable}
+            />
+          </span>
+        </Tooltip>
       ) : null}
       {showRightPanelControl ? (
-        <SharedTooltipTrigger
-          render={<span className="flex shrink-0" />}
-          label={
+        <Tooltip
+          content={
             rightPanelAvailable
-              ? rightPanelShortcutLabel
-                ? gt("Toggle right panel ({shortcut})", { shortcut: rightPanelShortcutLabel })
-                : gt("Toggle right panel")
+              ? gt("Toggle right panel")
               : (rightPanelUnavailableLabel ?? gt("Right panel is unavailable"))
           }
+          {...(rightPanelAvailable && rightPanelShortcutLabel
+            ? { shortcut: rightPanelShortcutLabel }
+            : {})}
           side="bottom"
         >
-          <Toggle
-            className="shrink-0 [-webkit-app-region:no-drag]"
-            pressed={rightPanelOpen}
-            onPressedChange={onToggleRightPanel}
-            aria-label={gt("Toggle right panel")}
-            data-right-panel-toggle
-            variant="ghost"
-            size="sm"
-            disabled={!rightPanelAvailable}
-          >
-            <PanelRightIcon className="size-4" />
-          </Toggle>
-        </SharedTooltipTrigger>
+          <span className="flex shrink-0">
+            <IconButton
+              className="shrink-0 [-webkit-app-region:no-drag]"
+              pressed={rightPanelOpen}
+              onClick={onToggleRightPanel}
+              icon={<PanelRightIcon />}
+              label={gt("Toggle right panel")}
+              title=""
+              data-right-panel-toggle
+              disabled={!rightPanelAvailable}
+            />
+          </span>
+        </Tooltip>
       ) : null}
     </div>
   );
@@ -160,22 +154,16 @@ export const RightPanelMaximizeControl = memo(function RightPanelMaximizeControl
   const gt = useGT();
   const label = maximized ? gt("Restore panel size") : gt("Maximize panel");
   return (
-    <SharedTooltipTrigger
-      render={
-        <Toggle
-          className="shrink-0 [-webkit-app-region:no-drag]"
-          pressed={maximized}
-          onPressedChange={onToggle}
-          aria-label={label}
-          variant="ghost"
-          size="sm"
-        >
-          {maximized ? <Minimize2Icon className="size-4" /> : <Maximize2Icon className="size-4" />}
-        </Toggle>
-      }
-      label={label}
-      side="bottom"
-    />
+    <Tooltip content={label} side="bottom">
+      <IconButton
+        className="shrink-0 [-webkit-app-region:no-drag]"
+        pressed={maximized}
+        onClick={onToggle}
+        icon={maximized ? <Minimize2Icon /> : <Maximize2Icon />}
+        label={label}
+        title=""
+      />
+    </Tooltip>
   );
 });
 

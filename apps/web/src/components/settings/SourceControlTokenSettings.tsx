@@ -16,8 +16,9 @@ import {
 } from "@desk/client-runtime/source-control-clients";
 import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
-import { Button, InlineButton } from "../ui/button";
-import { Input } from "../ui/input";
+import { InlineButton } from "../ui/button";
+import { Button } from "../ui/button-clean";
+import { TextField } from "../ui/text-field-clean";
 import { Label } from "../ui/label";
 import { SecretSourceInput, useSecretSources } from "./SecretSourceInput";
 
@@ -123,19 +124,19 @@ export function SourceControlTokenSettings({
           ) : null}
         </p>
         <div className="grid gap-3 sm:grid-cols-[12rem_1fr]">
-          <div className="grid gap-1.5">
-            <Label htmlFor={`${definition.kind}-token-host-${environmentId}`}>
-              <T>Host</T>
-            </Label>
-            <Input
-              id={`${definition.kind}-token-host-${environmentId}`}
-              autoComplete="off"
-              size="sm"
-              placeholder={defaultHost}
-              value={host}
-              onChange={(event) => setHost(event.target.value)}
-            />
-          </div>
+          <TextField
+            id={`${definition.kind}-token-host-${environmentId}`}
+            autoComplete="off"
+            placeholder={defaultHost}
+            value={host}
+            onChange={(event) => setHost(event.target.value)}
+            label={
+              <>
+                <T>Host</T>
+              </>
+            }
+            size="sm"
+          />
           <div className="grid gap-1.5">
             <Label htmlFor={`${definition.kind}-token-${environmentId}`}>
               <T>Token</T>
@@ -165,18 +166,18 @@ export function SourceControlTokenSettings({
           <div className="flex shrink-0 gap-2">
             {isSaved ? (
               <Button
-                size="xs"
-                variant="outline"
                 disabled={saving}
                 onClick={() => void save(normalizedHost, "")}
+                variant="secondary"
+                size="sm"
               >
                 <T>Remove</T>
               </Button>
             ) : null}
             <Button
               type="submit"
-              size="xs"
               disabled={!normalizedHost || submission === "" || saving}
+              size="sm"
             >
               <T>Save</T>
             </Button>

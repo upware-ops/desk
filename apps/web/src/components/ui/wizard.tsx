@@ -1,6 +1,6 @@
 import { useGT } from "gt-react";
-import { CheckIcon } from "lucide-react";
-import type { ComponentProps, ReactNode } from "react";
+import { CheckIcon, MinusIcon } from "lucide-react";
+import { type ComponentProps, type ReactNode, useLayoutEffect, useRef } from "react";
 
 import { cn } from "../../lib/utils";
 import { AnimatedHeight } from "../AnimatedHeight";
@@ -63,6 +63,13 @@ export function WizardFooter({
   );
 }
 
+const STEP_MARK_CLASSES = {
+  done: "bg-primary text-primary-foreground",
+  current: "text-foreground ring-1 ring-primary ring-inset",
+  upcoming: "text-muted-foreground ring-1 ring-(--aui-border-strong) ring-inset",
+  skipped: "border border-dashed border-(--aui-border-strong) text-muted-foreground",
+} as const;
+
 export function WizardSteps({
   steps,
   currentStep,
@@ -70,75 +77,121 @@ export function WizardSteps({
   showSummaries = false,
   onStepChange,
   isStepDisabled,
+  isStepSkipped,
 }: {
   readonly steps: readonly string[];
   readonly currentStep: number;
   readonly summaries?: readonly (string | null)[];
   readonly showSummaries?: boolean;
   readonly isStepDisabled?: (step: number) => boolean;
+  readonly isStepSkipped?: (step: number) => boolean;
   readonly onStepChange?: (step: number) => void;
 }) {
   const gt = useGT();
   const Step = onStepChange ? "button" : "div";
+  const current = steps[currentStep];
   return (
-    <ol
-      className="grid auto-cols-fr grid-flow-col gap-1 rounded-xl bg-background p-1 ring-1 ring-black/5 dark:bg-white/4 dark:ring-white/5"
-      role="list"
-      aria-label={gt("Setup progress")}
-    >
-      {steps.map((step, index) => (
-        <li key={step} className="min-w-0">
-          <Step
-            {...(onStepChange
-              ? { type: "button" as const, disabled: isStepDisabled?.(index) }
-              : {})}
-            className={cn(
-              "flex w-full min-w-0 items-center gap-2 rounded-lg px-2.5 py-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring max-sm:justify-center max-sm:px-2",
-              onStepChange &&
-                "cursor-pointer hover:bg-card disabled:cursor-default disabled:hover:bg-transparent",
-              index === currentStep &&
-                "bg-card text-foreground shadow-xs ring-1 ring-inset ring-black/5 hover:bg-card dark:shadow-none dark:ring-white/5",
-            )}
-            aria-current={index === currentStep ? "step" : undefined}
-            aria-label={
-              index < currentStep && summaries?.[index]
-                ? gt("{step}, step {number}, {summary}", {
-                    step,
-                    number: index + 1,
-                    summary: summaries[index],
-                  })
-                : gt("{step}, step {number}", { step, number: index + 1 })
-            }
-            onClick={onStepChange ? () => onStepChange(index) : undefined}
-          >
-            <span
-              className={cn(
-                "grid size-5 shrink-0 place-items-center rounded-full text-sm font-medium ring-1",
-                index < currentStep
-                  ? "bg-primary text-primary-foreground ring-primary"
-                  : index === currentStep
-                    ? "bg-primary/10 text-primary ring-primary/30"
-                    : "bg-card text-muted-foreground ring-black/10 dark:bg-white/5 dark:ring-white/10",
-              )}
-              aria-hidden
-            >
-              {index < currentStep ? <CheckIcon className="size-4 shrink-0" /> : index + 1}
-            </span>
-            <span
-              className={cn(
-                "min-w-0 truncate text-sm font-medium max-sm:hidden",
-                index === currentStep ? "text-foreground" : "text-muted-foreground",
-              )}
-            >
-              {step}
-              {showSummaries && index < currentStep && summaries?.[index]
-                ? `: ${summaries[index]}`
-                : null}
-            </span>
-          </Step>
-        </li>
-      ))}
-    </ol>
+    <div className="grid gap-1.5">
+      <ol
+        className="grid auto-cols-fr grid-flow-col gap-1"
+        role="list"
+        aria-label={gt("Setup progress")}
+      >
+        {steps.map((step, index) => {
+          const number = index + 1;
+          const state =
+            index === currentStep
+              ? "current"
+              : index > currentStep
+                ? "upcoming"
+                : isStepSkipped?.(index)
+                  ? "skipped"
+                  : "done";
+          const summary = state === "done" ? (summaries?.[index] ?? null) : null;
+          const note =
+            state === "skipped"
+              ? gt("Skipped", { $context: "wizard step the user passed over" })
+              : showSummaries
+                ? summary
+                : null;
+          return (
+            <li key={step} className="min-w-0">
+              <Step
+                {...(onStepChange
+                  ? { type: "button" as const, disabled: isStepDisabled?.(index) }
+                  : {})}
+                className={cn(
+                  "flex w-full min-w-0 flex-col justify-center gap-2 rounded-lg px-1.5 pt-1.5 pb-2 text-start outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring pointer-coarse:min-h-11 max-sm:items-center",
+                  onStepChange &&
+                    "cursor-pointer enabled:hover:bg-foreground/4 disabled:cursor-default",
+                )}
+                aria-current={state === "current" ? "step" : undefined}
+                aria-label={
+                  state === "skipped"
+                    ? gt("{step}, step {number}, skipped", { step, number })
+                    : state !== "done"
+                      ? gt("{step}, step {number}", { step, number })
+                      : summary
+                        ? gt("{step}, step {number}, done, {summary}", { step, number, summary })
+                        : gt("{step}, step {number}, done", { step, number })
+                }
+                onClick={onStepChange ? () => onStepChange(index) : undefined}
+              >
+                <span
+                  className={cn(
+                    "h-0.75 w-full rounded-full transition-colors duration-200 motion-reduce:transition-none",
+                    state === "done" || state === "current" ? "bg-primary" : "bg-foreground/10",
+                  )}
+                  aria-hidden
+                />
+                <span className="flex min-w-0 items-center gap-1.5">
+                  <span
+                    className={cn(
+                      "grid size-4.5 shrink-0 place-items-center rounded-full text-2xs font-medium tabular-nums",
+                      STEP_MARK_CLASSES[state],
+                    )}
+                    aria-hidden
+                  >
+                    {state === "done" ? (
+                      <CheckIcon className="size-3" />
+                    ) : state === "skipped" ? (
+                      <MinusIcon className="size-3" />
+                    ) : (
+                      number
+                    )}
+                  </span>
+                  <span
+                    className={cn(
+                      "min-w-0 truncate text-[13px] max-sm:hidden",
+                      state === "current" ? "font-medium text-foreground" : "text-muted-foreground",
+                    )}
+                  >
+                    {step}
+                    {note ? (
+                      <>
+                        <span className="px-1 opacity-60" aria-hidden>
+                          ·
+                        </span>
+                        <span className="opacity-80">{note}</span>
+                      </>
+                    ) : null}
+                  </span>
+                </span>
+              </Step>
+            </li>
+          );
+        })}
+      </ol>
+      {current === undefined ? null : (
+        <p className="text-xs text-muted-foreground sm:hidden" aria-hidden>
+          {gt("Step {number} of {count}: {step}", {
+            number: currentStep + 1,
+            count: steps.length,
+            step: current,
+          })}
+        </p>
+      )}
+    </div>
   );
 }
 
@@ -146,16 +199,36 @@ export function WizardPanel({
   children,
   holdHeight = false,
   className,
+  label,
 }: {
   readonly children: ReactNode;
   readonly holdHeight?: boolean;
   readonly className?: string;
+  readonly label?: string;
 }) {
+  const panelRef = useRef<HTMLDivElement>(null);
+  const shownLabelRef = useRef(label);
+
+  // oxlint-disable-next-line desk/no-unreasoned-state-sync -- moves DOM focus to the panel when its step changes, inside the commit so Base UI's dialog does not return it to the popup
+  useLayoutEffect(() => {
+    if (shownLabelRef.current === label) return;
+    shownLabelRef.current = label;
+
+    const panel = panelRef.current;
+    const active = document.activeElement;
+    if (panel === null || panel.contains(active)) return;
+    const inDialog = panel.closest('[data-slot="dialog-popup"]')?.contains(active) ?? false;
+    if (active !== document.body && !inDialog) return;
+    panel.focus({ preventScroll: true });
+  }, [label]);
+
   return (
     <div
+      ref={panelRef}
       data-slot="dialog-panel"
+      {...(label === undefined ? {} : { role: "group", "aria-label": label, tabIndex: -1 })}
       className={cn(
-        "min-w-0 space-y-4 bg-background/80 px-6 py-5 ring-1 ring-black/5 dark:bg-white/2 dark:ring-white/5",
+        "min-w-0 space-y-4 bg-(--aui-surface) px-5 py-5 ring-1 ring-(--aui-border) outline-none",
         className,
       )}
     >

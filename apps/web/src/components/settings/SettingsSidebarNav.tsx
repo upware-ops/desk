@@ -38,8 +38,8 @@ import { useLocation, useNavigate } from "@tanstack/react-router";
 import { T, useGT, useMessages } from "gt-react";
 
 import { cn } from "../../lib/utils";
-import { Button } from "../ui/button";
-import { Kbd } from "../ui/kbd";
+import { IconButton } from "../ui/icon-button-clean";
+import { Kbd } from "../ui/kbd-clean";
 import {
   SidebarContent,
   SidebarFooter,
@@ -183,7 +183,7 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
             target.tagName === "TEXTAREA" ||
             target.isContentEditable)) ||
           target.closest(
-            '[role="dialog"]:not([data-app-modal]), [aria-modal="true"]:not([data-app-modal]), [data-slot$="popup"]:not([data-app-modal]), [data-keybinding-capture]',
+            '[role="dialog"]:not([data-app-modal]), [aria-modal="true"]:not([data-app-modal]), [data-slot$="popup"]:not([data-app-modal]), dialog[open]:not([data-app-modal]), [data-keybinding-capture]',
           ) !== null)
       ) {
         return;
@@ -315,19 +315,17 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
                 className="min-w-0 flex-1"
               />
               {isSearching ? (
-                <Button
+                <IconButton
                   type="button"
-                  size="icon-micro"
-                  variant="ghost-muted"
                   className="shrink-0"
-                  aria-label={gt("Clear settings search")}
                   onClick={() => {
                     clearSearch();
                     searchInputRef.current?.focus();
                   }}
-                >
-                  <XIcon className="size-3" />
-                </Button>
+                  size="sm"
+                  label={gt("Clear settings search")}
+                  icon={<XIcon className="size-3" />}
+                />
               ) : (
                 <Kbd>/</Kbd>
               )}

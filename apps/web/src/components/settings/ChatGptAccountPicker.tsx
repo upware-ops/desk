@@ -10,7 +10,7 @@ import {
   DialogDescription,
   DialogFooter,
 } from "../ui/dialog";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { ChatGptConnectionButton } from "./ChatGptConnectionButton";
 
 export function ChatGptAccountPicker({
@@ -89,9 +89,10 @@ export function ChatGptAccountPicker({
         <DialogFooter>
           {profiles.find((profile) => profile.id === selectedMethodId)?.canRemove ? (
             <Button
-              variant="ghost"
               disabled={disabled || !canRemove}
               onClick={() => onRemove(selectedMethodId)}
+              variant="ghost"
+              size="lg"
             >
               <T>Remove connection</T>
             </Button>

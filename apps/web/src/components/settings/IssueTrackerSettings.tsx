@@ -26,9 +26,11 @@ import { useAtomCommand } from "../../state/use-atom-command";
 import { LinearIcon } from "../Icons";
 import { cn } from "~/lib/utils";
 
-import { Badge } from "../ui/badge";
+import { Badge } from "../ui/badge-clean";
 import { CheckboxMark } from "../ui/checkbox";
-import { Button, InlineButton } from "../ui/button";
+import { InlineButton } from "../ui/button";
+import { Button } from "../ui/button-clean";
+import { IconButton } from "../ui/icon-button-clean";
 import { Collapsible, CollapsibleContent } from "../ui/collapsible";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
 import { Skeleton } from "../ui/skeleton";
@@ -76,7 +78,7 @@ export function IssueTrackerSettings({ environmentId }: { readonly environmentId
           title={gt("Could not load issue trackers")}
           description={query.error}
           control={
-            <Button size="xs" variant="outline" onClick={query.refresh}>
+            <Button onClick={query.refresh} variant="secondary" size="sm">
               <T>Retry</T>
             </Button>
           }
@@ -176,24 +178,24 @@ function TrackerRow({
               <span className="truncate text-xs text-muted-foreground">{tracker.workspace}</span>
             ) : null}
             {tracker.connected && tracker.account === null ? (
-              <Badge variant="destructive" size="sm">
+              <Badge tone="danger">
                 <T>Credential rejected</T>
               </Badge>
             ) : null}
           </div>
           <p className="text-xs leading-normal text-muted-foreground/80">{summary}</p>
         </div>
-        <Button
-          size="icon-xs"
-          variant="ghost-muted"
+        <IconButton
           onClick={() => setIsExpanded((open) => !open)}
           aria-expanded={isExpanded}
-          aria-label={gt("Toggle {tracker} details", { tracker: tracker.displayName })}
-        >
-          <ChevronDownIcon
-            className={cn("size-3.5 transition-transform", isExpanded && "rotate-180")}
-          />
-        </Button>
+          size="sm"
+          label={gt("Toggle {tracker} details", { tracker: tracker.displayName })}
+          icon={
+            <ChevronDownIcon
+              className={cn("size-3.5 transition-transform", isExpanded && "rotate-180")}
+            />
+          }
+        />
       </div>
       <Collapsible open={isExpanded} onOpenChange={setIsExpanded}>
         {/* Kept mounted so a pick awaiting its refresh stays locked when the panel is reopened. */}
@@ -239,15 +241,12 @@ function TrackerRow({
                       }}
                     />
                     {tracker.connected ? (
-                      <Button
+                      <IconButton
                         type="button"
-                        size="icon-sm"
-                        variant="ghost-destructive"
                         onClick={() => void submit(null)}
-                        aria-label={gt("Disconnect {tracker}", { tracker: tracker.displayName })}
-                      >
-                        <XIcon className="size-3.5" />
-                      </Button>
+                        label={gt("Disconnect {tracker}", { tracker: tracker.displayName })}
+                        icon={<XIcon className="size-3.5" />}
+                      />
                     ) : null}
                   </div>
                 }
@@ -404,8 +403,13 @@ function AddAccountRow({
           tracker: tracker.displayName,
         })}
         control={
-          <Button type="button" size="xs" variant="outline" onClick={() => setAdding(true)}>
-            <PlusIcon className="size-3.5" />
+          <Button
+            type="button"
+            onClick={() => setAdding(true)}
+            variant="secondary"
+            size="sm"
+            icon={<PlusIcon className="size-3.5" />}
+          >
             <T>Add account</T>
           </Button>
         }

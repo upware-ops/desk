@@ -11,10 +11,10 @@ import { T, useGT, useMessages } from "gt-react";
 
 import { hasCloudPublicConfig } from "~/cloud/publicConfig";
 import { useDeskConnectAuthPrompt } from "../clerk/useDeskConnectAuthPrompt";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { NumberField, NumberFieldGroup, NumberFieldInput } from "../ui/number-field";
-import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
-import { Switch } from "../ui/switch";
+import { Select } from "../ui/select-clean";
+import { Switch } from "../ui/switch-clean";
 import { commitNumberFieldOnEnter } from "./commitNumberFieldOnEnter";
 import { ScopedSwitch } from "./ScopedSwitch";
 import {
@@ -68,7 +68,9 @@ function BoringSidebarRow() {
       control={
         <Switch
           checked={settings.boringSidebarEnabled}
-          onCheckedChange={(checked) => updateSettings({ boringSidebarEnabled: Boolean(checked) })}
+          onChange={({ target: { checked } }) =>
+            updateSettings({ boringSidebarEnabled: Boolean(checked) })
+          }
           aria-label={gt("Boring sidebar (group by project)")}
         />
       }
@@ -98,7 +100,7 @@ function BoringSidebarMultilineRow() {
       control={
         <Switch
           checked={settings.boringSidebarMultilineRows}
-          onCheckedChange={(checked) =>
+          onChange={({ target: { checked } }) =>
             updateSettings({ boringSidebarMultilineRows: Boolean(checked) })
           }
           aria-label={gt("Two-line folder rows")}
@@ -123,7 +125,7 @@ function GuestLinksRowWithSignIn() {
         "Share a thread with a guest who watches it live in a browser and sends messages you approve. Sign in to Desk Connect to use guest links.",
       )}
       control={
-        <Button size="sm" variant="outline" onClick={openAuthPrompt}>
+        <Button onClick={openAuthPrompt} variant="secondary">
           <T>Sign in</T>
         </Button>
       }
@@ -441,26 +443,20 @@ function AgentFeedbackRow() {
       }
       control={
         <Select
+          size="sm"
+          className="w-full sm:w-40"
+          aria-label={gt("Agent feedback")}
           value={mixed ? null : settings.agentFeedback.mode}
-          onValueChange={(mode) => {
-            if (mode !== null) updateSettings({ agentFeedback: { mode } });
+          placeholder={gt("Mixed")}
+          options={AGENT_FEEDBACK_MODES.map((mode) => ({
+            value: mode,
+            label: m(AGENT_FEEDBACK_MODE_LABELS[mode]),
+          }))}
+          onChange={(value) => {
+            const mode = AGENT_FEEDBACK_MODES.find((candidate) => candidate === value);
+            if (mode) updateSettings({ agentFeedback: { mode } });
           }}
-        >
-          <SelectTrigger size="sm" className="w-full sm:w-40" aria-label={gt("Agent feedback")}>
-            <SelectValue>
-              {(mode: AgentFeedbackMode | null) =>
-                mode === null ? gt("Mixed") : m(AGENT_FEEDBACK_MODE_LABELS[mode])
-              }
-            </SelectValue>
-          </SelectTrigger>
-          <SelectPopup align="end" alignItemWithTrigger={false}>
-            {AGENT_FEEDBACK_MODES.map((mode) => (
-              <SelectItem key={mode} hideIndicator value={mode}>
-                {m(AGENT_FEEDBACK_MODE_LABELS[mode])}
-              </SelectItem>
-            ))}
-          </SelectPopup>
-        </Select>
+        />
       }
     />
   );

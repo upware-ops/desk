@@ -1,7 +1,8 @@
 import { T, useGT } from "gt-react";
 import { CircleCheckIcon } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
-import { Button } from "../ui/button";
+import { Badge } from "../ui/badge-clean";
+import { Button } from "../ui/button-clean";
 
 export interface PermissionItem {
   id: string;
@@ -29,12 +30,11 @@ export function PermissionChecklist({
             <p className="text-xs text-muted-foreground">{permission.description}</p>
           </div>
           {permission.granted ? (
-            <span role="status" className="flex items-center gap-1 text-xs text-success">
-              <CircleCheckIcon className="size-4" aria-hidden="true" />
+            <Badge role="status" tone="success" icon={<CircleCheckIcon />}>
               <T context="permission status">Allowed</T>
-            </span>
+            </Badge>
           ) : (
-            <Button size="xs" variant="outline" disabled={busy} onClick={permission.onAllow}>
+            <Button size="sm" variant="secondary" disabled={busy} onClick={permission.onAllow}>
               <T context="verb, grant a permission">Allow</T>
             </Button>
           )}

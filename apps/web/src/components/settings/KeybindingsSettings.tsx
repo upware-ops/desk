@@ -50,13 +50,16 @@ import { cn } from "../../lib/utils";
 import { serverEnvironment } from "../../state/server";
 import { useSettingsScope } from "./SettingsScopeContext";
 import { useClientSettings } from "../../hooks/useSettings";
-import { Badge } from "../ui/badge";
+import { Badge } from "../ui/badge-clean";
 import { Skeleton } from "../ui/skeleton";
-import { Button } from "../ui/button";
-import { Input } from "../ui/input";
+import { Button as DeskButton } from "../ui/button";
+import { Button } from "../ui/button-clean";
+import { IconButton } from "../ui/icon-button-clean";
+import { Input as DeskInput } from "../ui/input";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
-import { Kbd, KbdGroup } from "../ui/kbd";
-import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../ui/menu";
+import { KbdGroup } from "../ui/kbd";
+import { Kbd } from "../ui/kbd-clean";
+import { DropdownMenu } from "../ui/dropdown-menu-clean";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import {
   Combobox,
@@ -66,6 +69,7 @@ import {
   ComboboxEmpty,
   ComboboxList,
   ComboboxItem,
+  ComboboxItemIndicator,
 } from "../ui/combobox";
 import {
   SelectButton,
@@ -109,7 +113,9 @@ function KeybindingPill({ shortcut }: { shortcut: KeybindingShortcut }) {
   return (
     <KbdGroup>
       {parts.map((part, index) => (
-        <Kbd key={index === parts.length - 1 ? "key" : part}>{part}</Kbd>
+        <Kbd key={index === parts.length - 1 ? "key" : part} size="md">
+          {part}
+        </Kbd>
       ))}
     </KbdGroup>
   );
@@ -338,7 +344,7 @@ function WhenExpressionRemoveButton({
       <TooltipTrigger
         delay={200}
         render={
-          <Button
+          <DeskButton
             type="button"
             variant="ghost"
             size="icon-sm"
@@ -529,12 +535,20 @@ function WhenExpressionNodeEditor({
             </SelectItem>
           </SelectContent>
         </Select>
-        <Button type="button" variant="outline" size="compact" onClick={addCondition}>
-          <PlusIcon className="size-3.5" />
+        <Button
+          type="button"
+          onClick={addCondition}
+          variant="secondary"
+          icon={<PlusIcon className="size-3.5" />}
+        >
           {gt("Condition", { $context: "button, adds a when-clause condition" })}
         </Button>
-        <Button type="button" variant="outline" size="compact" onClick={addGroup}>
-          <PlusIcon className="size-3.5" />
+        <Button
+          type="button"
+          onClick={addGroup}
+          variant="secondary"
+          icon={<PlusIcon className="size-3.5" />}
+        >
           {gt("Group", { $context: "button, adds a group of when-clause conditions" })}
         </Button>
         {onRemove ? (
@@ -636,12 +650,20 @@ function WhenExpressionBuilder({
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <Button type="button" variant="outline" size="compact" onClick={addRootCondition}>
-            <PlusIcon className="size-3.5" />
+          <Button
+            type="button"
+            onClick={addRootCondition}
+            variant="secondary"
+            icon={<PlusIcon className="size-3.5" />}
+          >
             {gt("Condition", { $context: "button, adds a when-clause condition" })}
           </Button>
-          <Button type="button" variant="outline" size="compact" onClick={addRootGroup}>
-            <PlusIcon className="size-3.5" />
+          <Button
+            type="button"
+            onClick={addRootGroup}
+            variant="secondary"
+            icon={<PlusIcon className="size-3.5" />}
+          >
             {gt("Group", { $context: "button, adds a group of when-clause conditions" })}
           </Button>
         </div>
@@ -683,12 +705,19 @@ function WhenExpressionBuilder({
         ) : (
           <div className="rounded-md border border-dashed border-border/80 bg-muted/15 p-3">
             <div className="flex flex-wrap gap-2">
-              <Button type="button" size="compact" onClick={addRootCondition}>
-                <PlusIcon className="size-3.5" />
+              <Button
+                type="button"
+                onClick={addRootCondition}
+                icon={<PlusIcon className="size-3.5" />}
+              >
                 {gt("Condition", { $context: "button, adds a when-clause condition" })}
               </Button>
-              <Button type="button" variant="outline" size="compact" onClick={addRootGroup}>
-                <PlusIcon className="size-3.5" />
+              <Button
+                type="button"
+                onClick={addRootGroup}
+                variant="secondary"
+                icon={<PlusIcon className="size-3.5" />}
+              >
                 {gt("Group", { $context: "button, adds a group of when-clause conditions" })}
               </Button>
             </div>
@@ -878,7 +907,6 @@ function KeybindingKeyControl({
     <>
       {isDirty ? (
         <Button
-          size="sm"
           disabled={isSaving || keyDraft.trim().length === 0 || !isWhenDraftValid}
           onClick={save}
         >
@@ -910,7 +938,7 @@ function KeybindingKeyControl({
           )}
         </button>
       ) : (
-        <Input
+        <DeskInput
           data-keybinding-capture=""
           autoFocus={isRecording}
           aria-label={gt("Keybinding for {command}", { command: commandLabel(row.command, m) })}
@@ -954,7 +982,7 @@ function WhenClauseControl({
     <Popover onOpenChange={handleOpenChange}>
       <PopoverTrigger
         render={
-          <Button
+          <DeskButton
             variant={expression ? "ghost" : "ghost-muted"}
             size="micro"
             className="min-w-0 shrink"
@@ -998,38 +1026,46 @@ function KeybindingRowMenu({
   const canRemove = row.source !== "Default" && !row.isUnassigned;
 
   return (
-    <Menu>
-      <MenuTrigger
-        render={
-          <Button
-            type="button"
-            variant="ghost-muted"
-            size="icon-sm"
-            disabled={isSaving}
-            aria-label={gt("Actions for {command}", { command: commandLabel(row.command, m) })}
-          />
-        }
-      >
-        <EllipsisIcon className="size-3.5" />
-      </MenuTrigger>
-      <MenuPopup align="end">
-        {canReset ? (
-          <MenuItem disabled={isSaving} onClick={() => onReset(row)}>
-            <T>Reset to default</T>
-          </MenuItem>
-        ) : null}
-        {canUnassign ? (
-          <MenuItem variant="destructive" disabled={isSaving} onClick={() => onUnassign(row)}>
-            {gt("Unassign", { $context: "verb, removes the key from a keyboard shortcut" })}
-          </MenuItem>
-        ) : null}
-        {canRemove ? (
-          <MenuItem variant="destructive" disabled={isSaving} onClick={() => onRemove(row)}>
-            {gt("Remove", { $context: "verb, removes a keybinding" })}
-          </MenuItem>
-        ) : null}
-      </MenuPopup>
-    </Menu>
+    <DropdownMenu
+      align="end"
+      items={[
+        ...(canReset
+          ? [{ label: gt("Reset to default"), disabled: isSaving, onSelect: () => onReset(row) }]
+          : []),
+        ...(canUnassign
+          ? [
+              {
+                label: gt("Unassign", {
+                  $context: "verb, removes the key from a keyboard shortcut",
+                }),
+                danger: true,
+                disabled: isSaving,
+                onSelect: () => onUnassign(row),
+              },
+            ]
+          : []),
+        ...(canRemove
+          ? [
+              {
+                label: gt("Remove", { $context: "verb, removes a keybinding" }),
+                danger: true,
+                disabled: isSaving,
+                onSelect: () => onRemove(row),
+              },
+            ]
+          : []),
+      ]}
+      // oxlint-disable-next-line react/no-unstable-nested-components -- DropdownMenu calls trigger as a render function.
+      trigger={({ triggerProps }) => (
+        <IconButton
+          {...triggerProps}
+          type="button"
+          disabled={isSaving}
+          label={gt("Actions for {command}", { command: commandLabel(row.command, m) })}
+          icon={<EllipsisIcon />}
+        />
+      )}
+    />
   );
 }
 
@@ -1037,7 +1073,7 @@ function KeybindingSourceBadge({ source }: { source: KeybindingRow["source"] }) 
   const gt = useGT();
   if (source === "Default") return null;
   return (
-    <Badge variant="outline" size="sm">
+    <Badge>
       {source === "Custom"
         ? gt("Custom", { $context: "keybinding source badge" })
         : gt("Project", { $context: "keybinding source badge" })}
@@ -1286,6 +1322,7 @@ function NewKeybindingCommandSelect({
                     </span>
                   )}
                 </div>
+                <ComboboxItemIndicator />
               </ComboboxItem>
             );
           }}
@@ -1306,7 +1343,7 @@ function NewKeybindingKeyInput({
 }) {
   const gt = useGT();
   return (
-    <Input
+    <DeskInput
       data-keybinding-capture=""
       autoFocus={autoFocus}
       aria-label={
@@ -1362,13 +1399,13 @@ function NewKeybindingCancelIcon({
   return (
     <SharedTooltipTrigger
       render={
-        <Button
+        <IconButton
           type="button"
-          variant="ghost-muted"
-          size="icon-sm"
           disabled={isSaving}
-          aria-label={gt("Cancel new keybinding")}
           onClick={onCancel}
+          label={gt("Cancel new keybinding")}
+          icon={<XIcon className="size-3.5" />}
+          title=""
         />
       }
       label={
@@ -1376,9 +1413,7 @@ function NewKeybindingCancelIcon({
           <T>Cancel</T>
         </>
       }
-    >
-      <XIcon className="size-3.5" />
-    </SharedTooltipTrigger>
+    />
   );
 }
 
@@ -1409,7 +1444,7 @@ function NewKeybindingSettingsRow(props: NewKeybindingProps) {
           />
           <KeybindingConflictWarning labels={draft.conflictLabels} />
           <NewKeybindingKeyInput draft={draft} className="w-44" />
-          <Button size="sm" disabled={isSaving || !draft.canSave} onClick={draft.save}>
+          <Button disabled={isSaving || !draft.canSave} onClick={draft.save}>
             {isSaving ? gt("Saving") : gt("Save", { $context: "verb" })}
           </Button>
           <NewKeybindingCancelIcon isSaving={isSaving} onCancel={onCancel} />
@@ -1468,9 +1503,12 @@ function BrowserKeybindingNotice() {
       <TooltipTrigger
         delay={200}
         render={
-          <Button size="icon-micro" variant="ghost-muted" aria-label={message}>
-            <TriangleAlertIcon className="size-3.5 text-warning" />
-          </Button>
+          <IconButton
+            size="sm"
+            label={message}
+            icon={<TriangleAlertIcon className="size-3.5 text-warning" />}
+            title=""
+          />
         }
       />
       <TooltipPopup side="top" className="max-w-72">
@@ -1692,25 +1730,25 @@ export function KeybindingsSettingsPanel() {
           <KeybindingsSearchInput query={query} onChange={setQuery} inputRef={searchInputRef} />
           <Button
             type="button"
-            variant="outline"
             disabled={isAddingBinding || !canWriteSettings}
             onClick={() => setIsAddingBinding(true)}
+            variant="secondary"
+            size="lg"
+            icon={<PlusIcon aria-hidden className="size-4" />}
           >
-            <PlusIcon aria-hidden className="size-4" />
             <T>Add keybinding</T>
           </Button>
           <SharedTooltipTrigger
             render={
-              <Button
+              <IconButton
                 type="button"
-                variant="outline"
-                size="icon"
                 disabled={!keybindingsConfigPath || !canOpenKeybindingsFile}
                 onClick={openKeybindingsFile}
-                aria-label={gt("Open keybindings.json")}
-              >
-                <FileJsonIcon aria-hidden className="size-4" />
-              </Button>
+                variant="secondary"
+                label={gt("Open keybindings.json")}
+                icon={<FileJsonIcon aria-hidden className="size-4" />}
+                title=""
+              />
             }
             label={
               <>

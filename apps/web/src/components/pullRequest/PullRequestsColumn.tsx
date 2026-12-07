@@ -1,12 +1,12 @@
 import type { PullRequestInvolvement, PullRequestListState } from "@desk/contracts";
 import { T, useGT, useMessages } from "gt-react";
-import { Plug2Icon, SearchIcon } from "lucide-react";
+import { Plug2Icon, RefreshCwIcon, SearchIcon } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 
 import { isElectron } from "~/env";
 import { cn } from "~/lib/utils";
-import { Button } from "../ui/button";
-import { RefreshIcon } from "../ui/refresh-icon";
+import { Button } from "../ui/button-clean";
+import { IconButton } from "../ui/icon-button-clean";
 import {
   WorkspaceBreadcrumb,
   WorkspaceBreadcrumbItem,
@@ -63,14 +63,11 @@ function ExpandableSearch({
     );
   }
   return (
-    <Button
-      size="icon-sm"
-      variant="ghost"
-      aria-label={gt("Search pull requests")}
+    <IconButton
+      label={gt("Search pull requests")}
+      icon={<SearchIcon />}
       onClick={() => onOpenChange(true)}
-    >
-      <SearchIcon className="size-4" />
-    </Button>
+    />
   );
 }
 
@@ -292,13 +289,12 @@ function PullRequestRefreshControl({
   const gt = useGT();
   return (
     <Button
-      size={compact ? "icon-sm" : "icon"}
-      variant={compact ? "ghost" : "outline"}
+      size={compact ? "md" : "lg"}
+      variant={compact ? "ghost" : "secondary"}
       aria-label={gt("Refresh pull requests")}
+      icon={<RefreshCwIcon />}
+      loading={refreshing}
       onClick={onRefresh}
-      disabled={refreshing}
-    >
-      <RefreshIcon size="md" refreshing={refreshing} />
-    </Button>
+    />
   );
 }

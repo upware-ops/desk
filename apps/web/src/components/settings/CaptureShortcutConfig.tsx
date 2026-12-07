@@ -16,7 +16,7 @@ import { resolveDiffThemeName } from "../../lib/diffRendering";
 import { PREFERRED_HIGHLIGHTER } from "../../lib/syntaxHighlighting";
 import { useRenderedAppearance } from "../../hooks/useTheme";
 import { useCopyToClipboard } from "../../hooks/useCopyToClipboard";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { toastManager } from "../ui/toast";
 import { shortcutToKeybindingInput } from "./KeybindingsSettings.logic";
 import { useSnapShotShortcutRecorder } from "./useSnapShotShortcutRecorder";
@@ -206,6 +206,7 @@ export function CaptureShortcutConfig({
                 }
                 aria-busy={working === "writing"}
                 onClick={() => void apply()}
+                size="lg"
               >
                 {working === "writing"
                   ? gt("Saving…")
@@ -216,7 +217,12 @@ export function CaptureShortcutConfig({
                     : gt("Done")}
               </Button>
             ) : null}
-            <Button variant="ghost" disabled={actionBusy} onClick={() => setPreview(null)}>
+            <Button
+              disabled={actionBusy}
+              onClick={() => setPreview(null)}
+              variant="ghost"
+              size="lg"
+            >
               <T>Cancel</T>
             </Button>
           </div>
@@ -233,6 +239,7 @@ export function CaptureShortcutConfig({
             disabled={actionBusy || !bridge}
             aria-busy={working === "reading"}
             onClick={() => void read()}
+            size="lg"
           >
             {working === "reading" ? gt("Preparing changes…") : gt("Review changes")}
           </Button>
@@ -287,27 +294,24 @@ export function CaptureShortcutConfig({
           </div>
           <div className="flex flex-wrap gap-2">
             <Button
-              size="sm"
-              variant="outline"
               disabled={actionBusy || !bridge}
               onClick={() => void read(true)}
+              variant="secondary"
             >
               <T>Choose a different file…</T>
             </Button>
             <Button
-              size="sm"
-              variant="ghost"
               disabled={actionBusy || !bridge}
               onClick={() => void read(customFile, "remove")}
+              variant="ghost"
             >
               <T>Remove shortcut…</T>
             </Button>
             {result ? (
               <Button
-                size="sm"
-                variant="outline"
                 disabled={actionBusy || !bridge}
                 onClick={() => void read()}
+                variant="secondary"
               >
                 <T>Review changes</T>
               </Button>
@@ -342,12 +346,11 @@ export function CaptureShortcutConfig({
             {state.shortcutBinding}
           </pre>
           <Button
-            size="sm"
-            variant="outline"
             disabled={actionBusy || !state.shortcutBinding}
             onClick={() => {
               if (state.shortcutBinding) copyToClipboard(state.shortcutBinding);
             }}
+            variant="secondary"
           >
             {isCopied ? gt("Copied") : gt("Copy shortcut")}
           </Button>
@@ -362,10 +365,9 @@ export function CaptureShortcutConfig({
           ) : null}
           {onComplete ? (
             <Button
-              size="sm"
-              variant="outline"
               disabled={actionBusy || state.shortcutActionRegistered === false}
               onClick={() => void onComplete()}
+              variant="secondary"
             >
               <T>I've added the shortcut</T>
             </Button>

@@ -14,9 +14,11 @@ import type { MessageResolver } from "../../i18n/messages";
 import { cn } from "../../lib/utils";
 import { sortModelsForProviderInstance } from "../../modelOrdering";
 import { MAX_CUSTOM_MODEL_LENGTH } from "../../modelSelection";
-import { Button } from "../ui/button";
-import { Input } from "../ui/input";
-import { Switch } from "../ui/switch";
+import { Badge } from "../ui/badge-clean";
+import { IconButton } from "../ui/icon-button-clean";
+import { Button } from "../ui/button-clean";
+import { Input as DeskInput } from "../ui/input";
+import { Switch } from "../ui/switch-clean";
 import { CustomModelEditor } from "./CustomModelEditor";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
@@ -28,9 +30,32 @@ const CUSTOM_MODEL_PLACEHOLDER_BY_KIND: Partial<Record<ProviderDriverKind, strin
   [ProviderDriverKind.make("pi")]: "anthropic/claude-sonnet-5",
 };
 
-const FILTER_THRESHOLD = 8;
-
 const PROVIDER_ALIAS_SLUGS = new Set(["default", "auto"]);
+
+export function modelMatchesQuery(
+  model: Pick<ServerProviderModel, "slug" | "name">,
+  query: string,
+): boolean {
+  const normalized = query.trim().toLowerCase();
+  return (
+    model.name.toLowerCase().includes(normalized) || model.slug.toLowerCase().includes(normalized)
+  );
+}
+
+// A favorite the provider no longer reports (disabled, signed out, model removed)
+// still needs a row, or its star could never be cleared.
+export function listedProviderModels(
+  models: ReadonlyArray<ServerProviderModel>,
+  favoriteModels: ReadonlyArray<string>,
+): ServerProviderModel[] {
+  const reportedSlugs = new Set(models.map((model) => model.slug));
+  return [
+    ...models,
+    ...favoriteModels.flatMap((slug): ServerProviderModel[] =>
+      reportedSlugs.has(slug) ? [] : [{ slug, name: slug, isCustom: false, capabilities: null }],
+    ),
+  ];
+}
 
 function hasReasoningControl(model: ServerProviderModel): boolean {
   return (model.capabilities?.optionDescriptors ?? []).some(isReasoningControl);
@@ -121,6 +146,10 @@ interface ProviderModelsSectionProps {
   readonly onFavoriteModelsChange: (next: ReadonlyArray<string>) => void;
   readonly onToggleFavorite: (model: string) => void;
   readonly onModelOrderChange: (next: ReadonlyArray<string>) => void;
+  readonly query?: string;
+  readonly onClearQuery?: () => void;
+  readonly defaultModel?: string | null;
+  readonly fallbackModel?: string | null;
 }
 
 export function ProviderModelsSection({
@@ -138,13 +167,16 @@ export function ProviderModelsSection({
   onFavoriteModelsChange,
   onToggleFavorite,
   onModelOrderChange,
+  query = "",
+  onClearQuery,
+  defaultModel = null,
+  fallbackModel = null,
 }: ProviderModelsSectionProps) {
   const gt = useGT();
   const [input, setInput] = useState("");
   const [isAdding, setIsAdding] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const addAttemptRef = useRef(0);
-  const [filter, setFilter] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [editingSlug, setEditingSlug] = useState<string | null>(null);
   const editAttemptRef = useRef(0);
@@ -156,13 +188,7 @@ export function ProviderModelsSection({
   );
   const hiddenModelSet = new Set(hiddenModels);
   const favoriteModelSet = new Set(favoriteModels);
-  const reportedSlugs = new Set(models.map((model) => model.slug));
-  // A favorite the provider no longer reports (disabled, signed out, model removed)
-  // still needs a row, or its star could never be cleared.
-  const unreportedFavoriteModels = favoriteModels.flatMap((slug): ServerProviderModel[] =>
-    reportedSlugs.has(slug) ? [] : [{ slug, name: slug, isCustom: false, capabilities: null }],
-  );
-  const listedModels = [...models, ...unreportedFavoriteModels];
+  const listedModels = listedProviderModels(models, favoriteModels);
   const placedHiddenSet = new Set(
     listedModels
       .filter((model) => heldPlacements.get(model.slug) ?? hiddenModelSet.has(model.slug))
@@ -174,19 +200,10 @@ export function ProviderModelsSection({
     modelOrder,
   });
   const favoriteCount = displayModels.filter((model) => favoriteModelSet.has(model.slug)).length;
-  const hiddenCount = displayModels.filter(
-    (model) => !model.isCustom && hiddenModelSet.has(model.slug),
-  ).length;
   const flagMissingReasoning = models.some(hasReasoningControl);
-  const showFilter = models.length > FILTER_THRESHOLD;
-  const normalizedFilter = filter.trim().toLowerCase();
-  const isFiltering = showFilter && normalizedFilter.length > 0;
+  const isFiltering = query.trim().length > 0;
   const visibleModels = isFiltering
-    ? displayModels.filter(
-        (model) =>
-          model.name.toLowerCase().includes(normalizedFilter) ||
-          model.slug.toLowerCase().includes(normalizedFilter),
-      )
+    ? displayModels.filter((model) => model.slug === editingSlug || modelMatchesQuery(model, query))
     : displayModels;
 
   // A model added or moved lands in a later commit, so each commit looks for the pending row.
@@ -240,7 +257,7 @@ export function ProviderModelsSection({
     // Cancel bumps the attempt, so a late save cannot close the draft opened after it.
     if (!saved || attempt !== addAttemptRef.current) return;
     scrollToSlugRef.current = normalized;
-    setFilter("");
+    onClearQuery?.();
     setInput("");
     setError(null);
     setIsAdding(false);
@@ -325,11 +342,14 @@ export function ProviderModelsSection({
     const index = displayModels.indexOf(model);
     const previousModel = displayModels[index - 1];
     const nextModel = displayModels[index + 1];
+    const isHidden = !model.isCustom && hiddenModelSet.has(model.slug);
     return (
       <ProviderModelRow
         key={`${instanceId}:${model.slug}`}
         model={model}
-        isHidden={!model.isCustom && hiddenModelSet.has(model.slug)}
+        isHidden={isHidden}
+        isDefaultModel={!isHidden && model.slug === defaultModel}
+        isFallbackModel={!isHidden && model.slug === fallbackModel}
         isFavorite={group === "favorite"}
         canMoveUp={!isFiltering && previousModel !== undefined && groupOf(previousModel) === group}
         canMoveDown={!isFiltering && nextModel !== undefined && groupOf(nextModel) === group}
@@ -349,32 +369,12 @@ export function ProviderModelsSection({
   );
 
   return (
-    <div className="lg:flex lg:h-full lg:min-h-0 lg:flex-col">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        {showFilter ? (
-          <Input
-            value={filter}
-            onChange={(event) => setFilter(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key !== "Escape" || event.nativeEvent.isComposing || event.keyCode === 229)
-                return;
-              if (!filter && !event.repeat) return;
-              event.stopPropagation();
-              setFilter("");
-            }}
-            placeholder={gt("Filter models")}
-            size="sm"
-            className="w-56 max-w-full"
-            spellCheck={false}
-            aria-label={gt("Filter models")}
-          />
-        ) : null}
-        <div className="flex items-center gap-2">
-          {builtInModels.length > 0 ? (
+    <div>
+      <div className="flex flex-wrap items-center justify-between gap-2 empty:hidden">
+        {builtInModels.length > 0 ? (
+          <span className="-ms-2">
             <Button
               type="button"
-              size="xs"
-              variant="ghost-muted"
               onClick={() => {
                 setHeldPlacements(new Map());
                 onHiddenModelsChange(
@@ -382,42 +382,29 @@ export function ProviderModelsSection({
                   builtInModels.map((model) => model.slug),
                 );
               }}
+              variant="ghost"
+              size="sm"
             >
               {allBuiltInModelsHidden ? gt("Enable all") : gt("Disable all")}
             </Button>
-          ) : null}
-          <span className="text-xs text-muted-foreground">
-            {gt("{count, plural, one {{count} model} other {{count} models}}", {
-              count: models.length,
-            })}
-            {favoriteCount > 0
-              ? ` · ${gt("{count, plural, one {{count} favorite} other {{count} favorites}}", {
-                  count: favoriteCount,
-                })}`
-              : ""}
-            {hiddenCount > 0
-              ? ` · ${gt("{count, plural, other {{count} hidden}}", { count: hiddenCount })}`
-              : ""}
           </span>
-        </div>
+        ) : null}
         {driverKind !== "antigravity" && !isAdding ? (
-          <Button
-            type="button"
-            size="xs"
-            variant="ghost-muted"
-            // The ghost padding would inset the label from the column edge the toggles align to.
-            className="-me-2 ml-auto"
-            onClick={() => setIsAdding(true)}
-          >
-            <PlusIcon className="size-3" />
-            <T>Add custom model</T>
-          </Button>
+          // The ghost padding would inset the label from the column edge the toggles align to.
+          <span className="-me-2 ml-auto">
+            <Button
+              type="button"
+              onClick={() => setIsAdding(true)}
+              variant="ghost"
+              size="sm"
+              icon={<PlusIcon className="size-3" />}
+            >
+              <T>Add custom model</T>
+            </Button>
+          </span>
         ) : null}
       </div>
-      <div
-        ref={listRef}
-        className="mt-2 -mx-2 max-h-64 overflow-y-auto lg:max-h-none lg:min-h-0 lg:flex-1"
-      >
+      <div ref={listRef} className="mt-2 -mx-2 max-h-96 overflow-y-auto">
         {visibleModels.length === 0 ? (
           <p className="px-2 py-2 text-xs text-muted-foreground">
             {isFiltering ? gt("No models match.") : gt("No models reported for this provider yet.")}
@@ -467,7 +454,7 @@ export function ProviderModelsSection({
 
       {driverKind === "antigravity" || !canManageCustomModels ? null : isAdding ? (
         <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-          <Input
+          <DeskInput
             id={`provider-instance-${instanceId}-custom-model`}
             size="sm"
             autoFocus
@@ -493,10 +480,10 @@ export function ProviderModelsSection({
             spellCheck={false}
           />
           <div className="flex shrink-0 gap-2">
-            <Button size="sm" variant="outline" disabled={isSaving} onClick={handleAdd}>
+            <Button disabled={isSaving} onClick={handleAdd} variant="secondary">
               {gt("Add", { $context: "verb, adds a custom model" })}
             </Button>
-            <Button size="sm" variant="ghost" onClick={cancelAdd}>
+            <Button onClick={cancelAdd} variant="ghost">
               <T>Cancel</T>
             </Button>
           </div>
@@ -513,6 +500,8 @@ export function ProviderModelsSection({
 const ProviderModelRow = memo(function ProviderModelRow({
   model,
   isHidden,
+  isDefaultModel,
+  isFallbackModel,
   isFavorite,
   canMoveUp,
   canMoveDown,
@@ -528,6 +517,8 @@ const ProviderModelRow = memo(function ProviderModelRow({
 }: {
   readonly model: ServerProviderModel;
   readonly isHidden: boolean;
+  readonly isDefaultModel: boolean;
+  readonly isFallbackModel: boolean;
   readonly isFavorite: boolean;
   readonly canMoveUp: boolean;
   readonly canMoveDown: boolean;
@@ -555,28 +546,27 @@ const ProviderModelRow = memo(function ProviderModelRow({
     <div
       data-model-slug={model.slug}
       className={cn(
-        "grid h-7 grid-cols-[1.5rem_minmax(0,1fr)_auto_minmax(5.5rem,auto)_auto] items-center gap-2 rounded-md px-2 transition-colors hover:bg-muted/30",
+        "grid h-9 grid-cols-[1.5rem_minmax(0,1fr)_auto_minmax(5.5rem,auto)_auto] items-center gap-2 rounded-md px-2 transition-colors hover:bg-muted/30 sm:h-7 pointer-coarse:min-h-11",
         isHidden && "opacity-50",
       )}
     >
       <SharedTooltipTrigger
         render={
-          <Button
-            size="icon-micro"
-            variant="ghost-muted"
+          <IconButton
             disabled={!canWritePreferences}
             onClick={() => onToggleFavorite(model.slug)}
-            aria-label={
+            size="sm"
+            label={
               isFavorite
                 ? gt("Remove {name} from favorites", { name: model.name })
                 : gt("Add {name} to favorites", { name: model.name })
             }
+            icon={<StarIcon className={cn("size-3", isFavorite && "fill-current text-warning")} />}
+            title=""
           />
         }
         label={isFavorite ? gt("Remove from favorites") : gt("Add to favorites")}
-      >
-        <StarIcon className={cn("size-3", isFavorite && "fill-current text-warning")} />
-      </SharedTooltipTrigger>
+      />
       <span className="flex min-w-0 items-baseline gap-2">
         <SharedTooltipTrigger
           render={
@@ -604,6 +594,22 @@ const ProviderModelRow = memo(function ProviderModelRow({
             {gt("custom", { $context: "badge, user-added model" })}
           </span>
         ) : null}
+        {isDefaultModel ? (
+          <span className="shrink-0">
+            <Badge tone="neutral">
+              {gt("Default", { $context: "badge on the model new threads start with" })}
+            </Badge>
+          </span>
+        ) : null}
+        {isFallbackModel ? (
+          <span className="shrink-0">
+            <Badge tone="neutral">
+              {gt("Fallback", {
+                $context: "badge on the model new threads use when the default is out of usage",
+              })}
+            </Badge>
+          </span>
+        ) : null}
       </span>
       <span className="text-2xs text-muted-foreground/70">
         {capLabels.length > 0 ? (
@@ -615,12 +621,13 @@ const ProviderModelRow = memo(function ProviderModelRow({
           <>
             <SharedTooltipTrigger
               render={
-                <Button
-                  size="icon-micro"
-                  variant="ghost-muted"
+                <IconButton
                   disabled={!canWritePreferences || !canMoveUp}
                   onClick={() => onMove(model.slug, -1)}
-                  aria-label={gt("Move {name} up", { name: model.name })}
+                  size="sm"
+                  label={gt("Move {name} up", { name: model.name })}
+                  icon={<ArrowUpIcon className="size-3" />}
+                  title=""
                 />
               }
               label={
@@ -628,17 +635,16 @@ const ProviderModelRow = memo(function ProviderModelRow({
                   <T>Move up</T>
                 </>
               }
-            >
-              <ArrowUpIcon className="size-3" />
-            </SharedTooltipTrigger>
+            />
             <SharedTooltipTrigger
               render={
-                <Button
-                  size="icon-micro"
-                  variant="ghost-muted"
+                <IconButton
                   disabled={!canWritePreferences || !canMoveDown}
                   onClick={() => onMove(model.slug, 1)}
-                  aria-label={gt("Move {name} down", { name: model.name })}
+                  size="sm"
+                  label={gt("Move {name} down", { name: model.name })}
+                  icon={<ArrowDownIcon className="size-3" />}
+                  title=""
                 />
               }
               label={
@@ -646,21 +652,20 @@ const ProviderModelRow = memo(function ProviderModelRow({
                   <T>Move down</T>
                 </>
               }
-            >
-              <ArrowDownIcon className="size-3" />
-            </SharedTooltipTrigger>
+            />
           </>
         ) : null}
         {model.isCustom ? (
           <>
             <SharedTooltipTrigger
               render={
-                <Button
-                  size="icon-micro"
-                  variant="ghost-muted"
+                <IconButton
                   disabled={!canManageCustomModels}
-                  aria-label={gt("Edit {name}", { name: model.slug })}
                   onClick={() => onToggleEdit(model.slug)}
+                  size="sm"
+                  label={gt("Edit {name}", { name: model.slug })}
+                  icon={<PencilIcon className="size-3" />}
+                  title=""
                 />
               }
               label={
@@ -668,17 +673,16 @@ const ProviderModelRow = memo(function ProviderModelRow({
                   <T>Edit name and options</T>
                 </>
               }
-            >
-              <PencilIcon className="size-3" />
-            </SharedTooltipTrigger>
+            />
             <SharedTooltipTrigger
               render={
-                <Button
-                  size="icon-micro"
-                  variant="ghost-muted"
+                <IconButton
                   disabled={!canManageCustomModels}
-                  aria-label={gt("Remove {name}", { name: model.slug })}
                   onClick={() => onRemove(model.slug)}
+                  size="sm"
+                  label={gt("Remove {name}", { name: model.slug })}
+                  icon={<XIcon className="size-3" />}
+                  title=""
                 />
               }
               label={
@@ -686,9 +690,7 @@ const ProviderModelRow = memo(function ProviderModelRow({
                   <T>Remove custom model</T>
                 </>
               }
-            >
-              <XIcon className="size-3" />
-            </SharedTooltipTrigger>
+            />
           </>
         ) : null}
       </span>
@@ -701,7 +703,7 @@ const ProviderModelRow = memo(function ProviderModelRow({
           size="sm"
           checked={!isHidden}
           disabled={!canWritePreferences || model.isCustom}
-          onCheckedChange={(checked) => onSetHidden(model.slug, !checked)}
+          onChange={({ target: { checked } }) => onSetHidden(model.slug, !checked)}
           aria-label={gt("Show {name} in the model picker", { name: model.name })}
         />
       </SharedTooltipTrigger>

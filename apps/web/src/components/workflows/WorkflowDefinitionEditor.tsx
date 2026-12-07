@@ -23,8 +23,9 @@ import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { DiffWorkerPoolProvider } from "../DiffWorkerPoolProvider";
 import { useEditableAfterHighlight } from "../files/useEditableAfterHighlight";
-import { Button } from "../ui/button";
-import { Input } from "../ui/input";
+import { Button } from "../ui/button-clean";
+import { EmptyState } from "../ui/empty-state-clean";
+import { TextField } from "../ui/text-field-clean";
 import { type DiskChange, diskChange, staleAfterSave } from "./WorkflowDefinitionEditor.logic";
 import { WorkflowsEmpty } from "./WorkflowRunsView";
 
@@ -251,9 +252,9 @@ function Surface({
               </span>
               {canSave && onDelete !== undefined ? (
                 <Button
-                  size="sm"
                   variant="ghost"
                   disabled={saving || deleting || offline}
+                  loading={deleting}
                   onClick={() => void deleteNow()}
                 >
                   <T context="verb, delete the workflow file">Delete</T>
@@ -261,8 +262,8 @@ function Surface({
               ) : null}
               {canSave ? (
                 <Button
-                  size="sm"
                   disabled={!dirty || saving || deleting || offline}
+                  loading={saving}
                   onClick={() => void saveNow()}
                 >
                   <T context="verb, save the workflow file">Save</T>
@@ -276,7 +277,7 @@ function Surface({
           <span className="min-w-0 flex-1 text-muted-foreground">
             <T>The file changed on disk while you were editing. Saving replaces that change.</T>
           </span>
-          <Button size="xs" variant="outline" disabled={saving} onClick={adopt}>
+          <Button size="sm" variant="secondary" disabled={saving} onClick={adopt}>
             <T>Load the file and drop my changes</T>
           </Button>
         </div>
@@ -504,8 +505,7 @@ export default function WorkflowDefinitionEditor({
               </T>
             </p>
             {single || !canChange ? null : naming === null ? (
-              <Button size="sm" variant="outline" onClick={() => setNaming("")}>
-                <PlusIcon />
+              <Button variant="secondary" icon={<PlusIcon />} onClick={() => setNaming("")}>
                 <T>New file</T>
               </Button>
             ) : (
@@ -516,7 +516,7 @@ export default function WorkflowDefinitionEditor({
                   begin();
                 }}
               >
-                <Input
+                <TextField
                   autoFocus
                   size="sm"
                   aria-label={gt("File name")}
@@ -527,19 +527,18 @@ export default function WorkflowDefinitionEditor({
                     if (event.key === "Escape") setNaming(null);
                   }}
                 />
-                <Button size="sm" type="submit" variant="outline">
+                <Button type="submit" variant="secondary">
                   <T context="verb, create the workflow file">Create</T>
                 </Button>
               </form>
             )}
           </div>
           {files.length === 0 ? (
-            <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
-              <T>
-                No workflows yet. Make the first file here, or ask an agent to write one in that
-                folder.
-              </T>
-            </p>
+            <EmptyState
+              icon={<FileCode2Icon />}
+              title={gt("No workflows yet")}
+              text={<T>Make the first file here, or ask an agent to write one in that folder.</T>}
+            />
           ) : (
             <ul className="divide-y rounded-lg border">
               {files.map((candidate) => (

@@ -1,8 +1,8 @@
 import { useGT } from "gt-react";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { ChevronDownIcon, ChevronUpIcon, XIcon } from "lucide-react";
-import { Button } from "../ui/button";
-import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
+import { IconButton } from "../ui/icon-button-clean";
+import { TextField } from "../ui/text-field-clean";
 import { cn } from "~/lib/utils";
 import { previewBridge } from "./previewBridge";
 
@@ -82,28 +82,24 @@ export function PreviewFindBar({ tabId, focusRequestId, onClose }: PreviewFindBa
   const navigationDisabled = !result || result.matches === 0;
 
   return (
-    <div className="pointer-events-auto absolute top-3 right-3 z-40 w-[min(22rem,calc(100%-1.5rem))]">
-      <InputGroup
-        variant="popover"
-        size="lg"
-        role="search"
+    <div
+      role="search"
+      aria-label={gt("Find in page")}
+      className="pointer-events-auto absolute top-3 right-3 z-40 flex w-[min(22rem,calc(100%-1.5rem))] items-center gap-1"
+    >
+      <TextField
+        className="min-w-0 flex-1"
+        ref={inputRef}
+        type="search"
+        value={query}
         aria-label={gt("Find in page")}
-        className="w-full"
-      >
-        <InputGroupInput
-          ref={inputRef}
-          type="search"
-          size="sm"
-          value={query}
-          aria-label={gt("Find in page")}
-          placeholder={gt("Find in page")}
-          maxLength={200}
-          spellCheck={false}
-          autoComplete="off"
-          onChange={(event) => handleQueryChange(event.target.value)}
-          onKeyDown={handleKeyDown}
-        />
-        <InputGroupAddon align="inline-end" inset="pill">
+        placeholder={gt("Find in page")}
+        maxLength={200}
+        spellCheck={false}
+        autoComplete="off"
+        onChange={(event) => handleQueryChange(event.target.value)}
+        onKeyDown={handleKeyDown}
+        suffix={
           <span
             aria-live="polite"
             className={cn(
@@ -113,29 +109,34 @@ export function PreviewFindBar({ tabId, focusRequestId, onClose }: PreviewFindBa
           >
             {label}
           </span>
-          <Button
-            size="icon-xs"
-            variant="ghost"
-            aria-label={gt("Previous match")}
-            disabled={navigationDisabled}
-            onClick={() => step(false)}
-          >
-            <ChevronUpIcon />
-          </Button>
-          <Button
-            size="icon-xs"
-            variant="ghost"
-            aria-label={gt("Next match")}
-            disabled={navigationDisabled}
-            onClick={() => step(true)}
-          >
-            <ChevronDownIcon />
-          </Button>
-          <Button size="icon-xs" variant="ghost" aria-label={gt("Close find")} onClick={onClose}>
-            <XIcon />
-          </Button>
-        </InputGroupAddon>
-      </InputGroup>
+        }
+      />
+      <IconButton
+        title=""
+        size="sm"
+        variant="secondary"
+        icon={<ChevronUpIcon />}
+        label={gt("Previous match")}
+        disabled={navigationDisabled}
+        onClick={() => step(false)}
+      />
+      <IconButton
+        title=""
+        size="sm"
+        variant="secondary"
+        icon={<ChevronDownIcon />}
+        label={gt("Next match")}
+        disabled={navigationDisabled}
+        onClick={() => step(true)}
+      />
+      <IconButton
+        title=""
+        size="sm"
+        variant="secondary"
+        icon={<XIcon />}
+        label={gt("Close find")}
+        onClick={onClose}
+      />
     </div>
   );
 }

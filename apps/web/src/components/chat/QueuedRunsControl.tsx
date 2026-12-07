@@ -42,6 +42,7 @@ import { useEnvironment } from "../../state/environments";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { isImageAttachment, type ChatImageAttachment, type ChatMessage } from "../../types";
 import { cn } from "~/lib/utils";
+import { Button as CleanButton } from "~/components/ui/button-clean";
 import { Button, InlineButton } from "../ui/button";
 import { toastManager } from "../ui/toast";
 import { m } from "../../i18n/messages";
@@ -361,14 +362,14 @@ export function QueuedRunsControl({
                     <span className="px-1 text-foreground">
                       <T>Editing in the composer</T>
                     </span>
-                    <Button
-                      size="xs"
+                    <CleanButton
                       variant="ghost"
+                      size="sm"
                       aria-label={gt("Cancel editing queued message")}
                       onClick={props.onCancelEdit}
                     >
                       <T>Cancel</T>
-                    </Button>
+                    </CleanButton>
                   </>
                 ) : (
                   <>

@@ -3,10 +3,10 @@ import { T, useGT, useMessages } from "gt-react";
 import { SmartphoneIcon } from "lucide-react";
 
 import { useManagedRelayDevices } from "../../cloud/managedRelayState";
-import { Badge } from "../ui/badge";
-import { Button } from "../ui/button";
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "../ui/empty";
-import { Skeleton } from "../ui/skeleton";
+import { Badge } from "../ui/badge-clean";
+import { Button } from "../ui/button-clean";
+import { EmptyState } from "../ui/empty-state-clean";
+import { Skeleton } from "../ui/skeleton-clean";
 import {
   mobileClientNotificationDetail,
   mobileClientPlatformLabel,
@@ -29,7 +29,7 @@ function MobileClientStatusBadge({
 }) {
   const gt = useGT();
   return (
-    <Badge variant={enabled ? "success" : "outline"}>
+    <Badge tone={enabled ? "success" : "neutral"}>
       {enabled
         ? gt("{label}: On", { label, $context: "a setting is on" })
         : gt("{label}: Off", { label, $context: "a setting is off" })}
@@ -79,13 +79,13 @@ function MobileClientsSkeleton() {
       {MOBILE_CLIENT_SKELETON_ROWS.map((row) => (
         <div key={row} className="py-4">
           <div className="flex gap-3">
-            <Skeleton shape="card" className="size-8 shrink-0" />
+            <Skeleton width={32} height={32} />
             <div className="flex-1 space-y-2">
-              <Skeleton className="h-3.5 w-36" />
-              <Skeleton className="h-3 w-28" />
+              <Skeleton width={144} height={14} />
+              <Skeleton width={112} height={12} />
               <div className="flex gap-2">
-                <Skeleton className="h-4.5 w-28" />
-                <Skeleton className="h-4.5 w-24" />
+                <Skeleton width={112} height={18} radius={999} />
+                <Skeleton width={96} height={18} radius={999} />
               </div>
             </div>
           </div>
@@ -97,22 +97,16 @@ function MobileClientsSkeleton() {
 
 function EmptyMobileClients() {
   return (
-    <Empty size="compact">
-      <EmptyMedia variant="icon">
-        <SmartphoneIcon />
-      </EmptyMedia>
-      <EmptyHeader>
-        <EmptyTitle>
-          <T>No mobile clients</T>
-        </EmptyTitle>
-        <EmptyDescription>
-          <T>
-            Install Desk on your phone and sign in to Desk Connect to get push notifications and
-            Live Activities.
-          </T>
-        </EmptyDescription>
-      </EmptyHeader>
-    </Empty>
+    <EmptyState
+      icon={<SmartphoneIcon />}
+      title={<T>No mobile clients</T>}
+      text={
+        <T>
+          Install Desk on your phone and sign in to Desk Connect to get push notifications and Live
+          Activities.
+        </T>
+      }
+    />
   );
 }
 
@@ -147,7 +141,7 @@ export function MobileClientsUserProfilePage() {
               </p>
               <p className="mt-0.5 text-xs text-muted-foreground">{devicesState.error}</p>
             </div>
-            <Button size="xs" variant="outline" onClick={devicesState.refresh}>
+            <Button size="sm" variant="secondary" onClick={devicesState.refresh}>
               <T>Try again</T>
             </Button>
           </div>

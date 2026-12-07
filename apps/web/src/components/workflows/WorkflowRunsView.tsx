@@ -8,11 +8,11 @@ import { useLocalStorage } from "../../hooks/useLocalStorage";
 import { cn } from "../../lib/utils";
 import { useEnvironmentQuery } from "../../state/query";
 import { serverEnvironment } from "../../state/server";
-import { Button } from "../ui/button";
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "../ui/empty";
+import { Button } from "../ui/button-clean";
+import { EmptyState } from "../ui/empty-state-clean";
 import { ScrollArea } from "../ui/scroll-area";
-import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
-import { Toggle, ToggleGroup } from "../ui/toggle-group";
+import { Select } from "../ui/select-clean";
+import { ToggleGroup } from "../ui/toggle-group-clean";
 import {
   RelativeLabel,
   WorkflowChip,
@@ -68,15 +68,7 @@ export function WorkflowsEmpty({
 }) {
   return (
     <div className="flex min-h-0 flex-1 items-center justify-center p-6">
-      <Empty>
-        <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <WorkflowIcon />
-          </EmptyMedia>
-          <EmptyTitle>{title}</EmptyTitle>
-          <EmptyDescription>{description}</EmptyDescription>
-        </EmptyHeader>
-      </Empty>
+      <EmptyState bare icon={<WorkflowIcon />} title={title} text={description} />
     </div>
   );
 }
@@ -136,7 +128,7 @@ export function WorkflowRunsView({
             The last version that did keeps running.
           </T>
         </span>
-        <Button size="xs" variant="outline" onClick={onOpenDefinitions}>
+        <Button size="sm" variant="secondary" onClick={onOpenDefinitions}>
           <T>Open the file</T>
         </Button>
       </div>
@@ -293,82 +285,52 @@ export function WorkflowRunsView({
         >
           <div className="space-y-2 p-2 pb-1">
             <ToggleGroup
+              type="single"
+              variant="tray"
+              size="sm"
               aria-label={gt("Which runs")}
-              className="w-full *:flex-1"
-              value={[tab]}
-              onValueChange={(next) => {
-                const value = TABS.find((candidate) => candidate.value === next[0]);
+              value={tab}
+              onChange={(next) => {
+                const value = TABS.find((candidate) => candidate.value === next);
                 if (value !== undefined) setPickedTab(value.value);
               }}
-            >
-              {TABS.map(({ value, label }) => (
-                <Toggle key={value} value={value}>
-                  {m(label)}
-                </Toggle>
-              ))}
-            </ToggleGroup>
+              items={TABS.map(({ value, label }) => ({ value, label: m(label) }))}
+            />
             {groups.workflows.length > 1 ? (
               <Select
-                value={workflow}
-                onValueChange={(value) => setWorkflow(value ?? EVERY_WORKFLOW)}
-              >
-                <SelectTrigger
-                  size="sm"
-                  aria-label={gt("Workflow", { $context: "picker that filters runs by workflow" })}
-                >
-                  <SelectValue>
-                    {section === null
-                      ? gt("All {count} workflows", { count: groups.workflows.length })
-                      : section.name}
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectPopup>
-                  <SelectItem value={EVERY_WORKFLOW}>
-                    <T>All workflows</T>
-                  </SelectItem>
-                  {groups.workflows.map((candidate) => (
-                    <SelectItem key={candidate.name} value={candidate.name}>
-                      <span className="flex items-center gap-2">
-                        <WorkflowChip name={candidate.name} />
-                        {candidate.name}
-                      </span>
-                    </SelectItem>
-                  ))}
-                </SelectPopup>
-              </Select>
+                size="sm"
+                aria-label={gt("Workflow", { $context: "picker that filters runs by workflow" })}
+                value={section?.name ?? EVERY_WORKFLOW}
+                onChange={setWorkflow}
+                options={[
+                  {
+                    value: EVERY_WORKFLOW,
+                    label: gt("All {count} workflows", { count: groups.workflows.length }),
+                  },
+                  ...groups.workflows.map((candidate) => ({
+                    value: candidate.name,
+                    label: candidate.name,
+                    icon: <WorkflowChip name={candidate.name} />,
+                  })),
+                ]}
+              />
             ) : null}
             {kinds.length === 0 ? null : (
-              <Select value={kind} onValueChange={(value) => pickKind(value ?? EVERY_KIND)}>
-                <SelectTrigger
-                  size="sm"
-                  aria-label={gt("Kind of question", {
-                    $context: "picker that filters workflow runs by the kind of question they ask",
-                  })}
-                >
-                  <SelectValue>
-                    {kind === EVERY_KIND
-                      ? gt("All kinds")
-                      : kinds
-                          .filter((candidate) => candidate.kind === kind)
-                          .map((candidate) => `${kindLabel(candidate)} ${candidate.count}`)}
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectPopup>
-                  <SelectItem value={EVERY_KIND}>
-                    <T>All kinds</T>
-                  </SelectItem>
-                  {kinds.map((candidate) => (
-                    <SelectItem key={candidate.kind} value={candidate.kind}>
-                      <span className="flex w-full items-center gap-2">
-                        <span className="min-w-0 flex-1 truncate">{kindLabel(candidate)}</span>
-                        <span className="text-muted-foreground tabular-nums">
-                          {candidate.count}
-                        </span>
-                      </span>
-                    </SelectItem>
-                  ))}
-                </SelectPopup>
-              </Select>
+              <Select
+                size="sm"
+                aria-label={gt("Kind of question", {
+                  $context: "picker that filters workflow runs by the kind of question they ask",
+                })}
+                value={kind}
+                onChange={pickKind}
+                options={[
+                  { value: EVERY_KIND, label: gt("All kinds") },
+                  ...kinds.map((candidate) => ({
+                    value: candidate.kind,
+                    label: `${kindLabel(candidate)} ${candidate.count}`,
+                  })),
+                ]}
+              />
             )}
             {kinds.length === 0 || kind !== EVERY_KIND ? null : (
               <p className="px-1 text-xs text-muted-foreground">
@@ -409,7 +371,7 @@ export function WorkflowRunsView({
               )}
               {tab === "all" && visible.skipped > 0 && !openedSkipped ? (
                 <div className="flex justify-center pt-2">
-                  <Button size="xs" variant="ghost" onClick={() => setShowSkipped(!showSkipped)}>
+                  <Button size="sm" variant="ghost" onClick={() => setShowSkipped(!showSkipped)}>
                     {showSkipped
                       ? gt("Hide skipped")
                       : gt("Show {count} skipped", { count: visible.skipped })}

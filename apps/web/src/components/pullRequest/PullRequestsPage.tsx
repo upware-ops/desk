@@ -6,7 +6,7 @@ import {
   applyPullRequestFilterChange,
   pullRequestMenuFilters,
 } from "@desk/client-runtime/pull-request-query";
-import { Spinner } from "~/components/ui/spinner";
+import { Spinner } from "~/components/ui/spinner-clean";
 import type { PullRequestSpeedActionResult } from "~/components/pullRequest/PullRequestSpeedActions";
 import { usePullRequestCloseBatch } from "~/components/pullRequest/usePullRequestActions";
 import { SidebarPointerSensor } from "~/components/Sidebar.pointer";
@@ -102,7 +102,7 @@ import { resolveShortcutCommand, shortcutLabelForCommand } from "~/keybindings";
 import { registerCommands } from "~/shortcuts/dispatcher";
 import { isTerminalFocused } from "~/lib/terminalFocus";
 import { PanelLayoutControls, RightPanelMaximizeControl } from "../chat/PanelLayoutControls";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { SidebarInset, useMobileSidebarSheetMounted } from "../ui/sidebar";
 import { useLiveRefresh } from "~/hooks/useLiveRefresh";
 import { useStableCallback } from "~/hooks/useStableCallback";
@@ -1313,7 +1313,7 @@ export function PullRequestsPage() {
       {listError && shownCount > 0 ? (
         <div className="flex items-center justify-between gap-3 rounded-lg border border-warning/30 bg-warning-surface px-3 py-2 text-xs">
           <span>{gt("{error} Showing the last pull requests loaded.", { error: listError })}</span>
-          <Button size="xs" variant="outline" onClick={listQuery.retry}>
+          <Button size="sm" variant="secondary" onClick={listQuery.retry}>
             <T>Retry</T>
           </Button>
         </div>
@@ -1322,13 +1322,12 @@ export function PullRequestsPage() {
         <div className="flex justify-center py-3 text-xs text-muted-foreground">
           {loadingMore ? (
             <span className="flex items-center gap-2">
-              <Spinner aria-hidden size="sm" />
+              <Spinner />
               {sentCursors === null ? gt("Updating pull requests") : gt("Loading more")}
             </span>
           ) : canContinue || pageSize < MAX_PAGE_SIZE ? (
             <Button
-              size="sm"
-              variant="outline"
+              variant="secondary"
               onClick={loadMore}
               disabled={listQuery.isPending || showingCarried}
             >

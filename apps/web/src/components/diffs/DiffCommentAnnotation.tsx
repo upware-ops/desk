@@ -4,7 +4,9 @@ import { reviewCommentRangeText } from "~/lib/composerContextRecords";
 import { MessageCircle, Trash2 } from "lucide-react";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
-import { Button } from "~/components/ui/button";
+import { Button } from "~/components/ui/button-clean";
+import { IconButton } from "~/components/ui/icon-button-clean";
+import { Kbd } from "~/components/ui/kbd-clean";
 import {
   PullRequestMarkdownTextarea,
   type PullRequestCompletionScope,
@@ -97,14 +99,12 @@ export function DiffCommentAnnotation({
         </p>
         {onDelete ? (
           <span className="-my-1 -mr-1 flex shrink-0 opacity-0 transition-opacity group-hover/comment:opacity-100 focus-within:opacity-100 max-sm:opacity-100">
-            <Button
-              variant="ghost-muted"
-              size="icon-xs"
-              aria-label={gt("Delete comment")}
+            <IconButton
+              size="sm"
+              label={gt("Delete comment")}
+              icon={<Trash2 />}
               onClick={onDelete}
-            >
-              <Trash2 className="size-3" />
-            </Button>
+            />
           </span>
         ) : null}
       </div>
@@ -136,7 +136,6 @@ export function DiffCommentAnnotation({
         completionScope={completionScope}
         readOnly={speech?.freezesEditor}
         autoFocus={focusOnMount}
-        size="sm"
         value={displayedText}
         dir={textDirection(displayedText)}
         placeholder={placeholder ?? gt("Add a comment…")}
@@ -168,16 +167,19 @@ export function DiffCommentAnnotation({
       />
       <div className="mt-1.5 flex flex-wrap items-center gap-1">
         <span className="mr-auto text-3xs text-muted-foreground/70">
-          <T>⌘/Ctrl Enter to send</T>
+          <T>
+            <Kbd keys={["mod", "enter"]} /> to send
+          </T>
         </span>
         {speech ? <TextFieldSpeechControls speech={speech} disabled={pending} /> : null}
-        <Button variant="ghost-muted" size="xs" onClick={onCancel}>
+        <Button variant="ghost" size="sm" onClick={onCancel}>
           <T>Cancel</T>
         </Button>
         {secondaryAction ? (
           <Button
-            size="xs"
-            variant="outline"
+            size="sm"
+            variant="secondary"
+            icon={secondaryAction.icon}
             disabled={
               speech?.preparing ||
               pending ||
@@ -185,12 +187,11 @@ export function DiffCommentAnnotation({
             }
             onClick={() => submit(speech, secondaryAction.onAction, secondaryAction.allowEmpty)}
           >
-            {secondaryAction.icon}
             {secondaryAction.label}
           </Button>
         ) : null}
         <Button
-          size="xs"
+          size="sm"
           disabled={speech?.preparing || pending || (!speech?.blocksSubmission && !trimmedText)}
           onClick={() => submit(speech, onComment)}
         >

@@ -45,8 +45,8 @@ import { useAtomCommand } from "~/state/use-atom-command";
 
 import { usePullRequestHandoffs } from "../pullRequest/usePullRequestActions";
 import { sortScopedProjectsForSidebar } from "../Sidebar.logic";
-import { Button } from "../ui/button";
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "../ui/empty";
+import { Button } from "../ui/button-clean";
+import { EmptyState } from "../ui/empty-state-clean";
 import { SidebarInset } from "../ui/sidebar";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { suggestAppAccessForRemote } from "../sourceControlAppAccessToast";
@@ -367,8 +367,7 @@ export function NewThreadLinkView({ link }: { readonly link: NewThreadLink }) {
       return (
         <LinkPage title={gt("This link is open")}>
           <Button
-            size="sm"
-            variant="outline"
+            variant="secondary"
             onClick={() => {
               openedLinkKeys.delete(locationKey);
               setStarted(false);
@@ -393,10 +392,10 @@ export function NewThreadLinkView({ link }: { readonly link: NewThreadLink }) {
           title={gt("You don't have {repository}", { repository: name })}
           description={gt("Clone it to work on it here, or start without a project.")}
         >
-          <Button size="sm" onClick={() => void cloneRepository(state.repository)}>
+          <Button onClick={() => void cloneRepository(state.repository)}>
             {gt("Clone {repository}", { repository: name })}
           </Button>
-          <Button size="sm" variant="outline" onClick={openWithoutProject}>
+          <Button variant="secondary" onClick={openWithoutProject}>
             <T>Use without project</T>
           </Button>
         </LinkPage>
@@ -442,8 +441,8 @@ function PullRequestLinkCheckout({
       )}
     >
       <Button
-        size="sm"
         disabled={handoff !== null}
+        loading={handoff !== null}
         onClick={() =>
           void startHandoff(
             "prompt-link",
@@ -469,13 +468,17 @@ function LinkPage({
   return (
     <SidebarInset className="h-dvh min-h-0 overflow-hidden overscroll-y-none">
       {isElectron ? <WorkspacePageHeader electron /> : null}
-      <Empty className="flex-1">
-        <EmptyHeader className="max-w-md">
-          <EmptyTitle>{title}</EmptyTitle>
-          {description ? <EmptyDescription>{description}</EmptyDescription> : null}
-          {children ? <div className="mt-5 flex justify-center gap-2">{children}</div> : null}
-        </EmptyHeader>
-      </Empty>
+      <div className="flex min-h-0 flex-1 flex-col p-6 md:p-12">
+        <EmptyState
+          bare
+          tall
+          className="flex-1"
+          icon={null}
+          title={title}
+          text={description}
+          action={children}
+        />
+      </div>
     </SidebarInset>
   );
 }

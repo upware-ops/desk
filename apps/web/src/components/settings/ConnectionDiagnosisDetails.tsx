@@ -19,7 +19,7 @@ import { useCopyToClipboard } from "../../hooks/useCopyToClipboard";
 import { useDeadlinePassed } from "../../hooks/useDeadline";
 import { useNowSecond } from "../../hooks/useNowSecond";
 import { cn } from "../../lib/utils";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 
 /**
@@ -209,22 +209,22 @@ export function ConnectionDiagnosisPanel({
         ))}
       </dl>
       <div className="flex flex-wrap gap-2">
-        <Button type="button" size="xs" variant="outline" onClick={onRetry}>
+        <Button type="button" onClick={onRetry} variant="secondary" size="sm">
           <T>Retry now</T>
         </Button>
         <Button
           type="button"
-          size="xs"
-          variant="outline"
           onClick={() => {
             const text = connectionDiagnosisText(hostLabel, diagnosis);
             copyToClipboard(text, undefined);
           }}
+          variant="secondary"
+          size="sm"
         >
           <T>Copy diagnostics</T>
         </Button>
         {onAddRoute ? (
-          <Button type="button" size="xs" variant="outline" onClick={onAddRoute}>
+          <Button type="button" onClick={onAddRoute} variant="secondary" size="sm">
             <T>Add direct route</T>
           </Button>
         ) : null}

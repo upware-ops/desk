@@ -9,7 +9,8 @@ import { memo } from "react";
 import { m } from "../../i18n/messages";
 import { writeTextToClipboard } from "../../hooks/useCopyToClipboard";
 import { Alert, AlertAction, AlertDescription } from "../ui/alert";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
+import { IconButton } from "../ui/icon-button-clean";
 import { toastManager } from "../ui/toast";
 import { CircleAlertIcon, XIcon } from "lucide-react";
 import { OpenAI } from "../Icons";
@@ -124,21 +125,19 @@ export const ThreadErrorBanner = memo(function ThreadErrorBanner({
         {(chatGptLimit || onDismiss) && (
           <AlertAction>
             {workspaceLimit ? (
-              <Button variant="default" size="sm" onClick={copyAdminRequest}>
+              <Button size="sm" onClick={copyAdminRequest}>
                 <T>Copy request for admin</T>
               </Button>
             ) : chatGptLimit ? (
               <ChatGptUsageButton variant="default" size="sm" />
             ) : null}
             {onDismiss ? (
-              <Button
-                variant="ghost"
-                size="icon-xs"
-                aria-label={gt("Dismiss error")}
+              <IconButton
+                size="sm"
+                label={gt("Dismiss error")}
                 onClick={onDismiss}
-              >
-                <XIcon />
-              </Button>
+                icon={<XIcon />}
+              />
             ) : null}
           </AlertAction>
         )}

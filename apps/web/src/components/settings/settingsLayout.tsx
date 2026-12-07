@@ -20,7 +20,7 @@ import {
 } from "../../hooks/useSettings";
 import { cn } from "../../lib/utils";
 import { WorkspacePageContainer, type WorkspacePageWidth } from "../WorkspacePageContainer";
-import { Button } from "../ui/button";
+import { IconButton } from "../ui/icon-button-clean";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { useOptionalSettingsScope } from "./SettingsScopeContext";
@@ -197,13 +197,12 @@ export function PolicyTooltip({ children }: { readonly children: string }) {
       <TooltipTrigger
         delay={200}
         render={
-          <Button
-            size="icon-micro"
-            variant="ghost-muted"
-            aria-label={gt("Background policy details")}
-          >
-            <InfoIcon className="size-3.5" />
-          </Button>
+          <IconButton
+            size="sm"
+            label={gt("Background policy details")}
+            icon={<InfoIcon className="size-3.5" />}
+            title=""
+          />
         }
       />
       <TooltipPopup side="top">{children}</TooltipPopup>
@@ -597,10 +596,7 @@ export function SettingResetButton({
     <Tooltip>
       <TooltipTrigger
         render={
-          <Button
-            size="icon-micro"
-            variant="ghost-muted"
-            aria-label={ariaLabel}
+          <IconButton
             disabled={disabled}
             onClick={(event) => {
               event.stopPropagation();
@@ -611,9 +607,11 @@ export function SettingResetButton({
                 ?.focus({ preventScroll: true });
               onClick();
             }}
-          >
-            <Undo2Icon className="size-3" />
-          </Button>
+            size="sm"
+            label={ariaLabel}
+            icon={<Undo2Icon className="size-3" />}
+            title=""
+          />
         }
       />
       <TooltipPopup side="top">{tooltip ?? gt("Reset to default")}</TooltipPopup>

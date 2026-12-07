@@ -36,7 +36,8 @@ import { cn } from "~/lib/utils";
 import type { EnvironmentPresentation } from "~/state/environments";
 import { usePreparedConnection } from "~/state/session";
 import { useAtomCommand } from "~/state/use-atom-command";
-import { Button } from "../ui/button";
+import { IconButton } from "../ui/icon-button-clean";
+import { Button } from "../ui/button-clean";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
 export function EnvironmentRoutesList({
@@ -130,8 +131,12 @@ export function EnvironmentRoutesList({
         </SortableContext>
       </DndContext>
       <div className="-ml-1.5 pt-1">
-        <Button size="xs" variant="ghost-muted" onClick={onAddRoute}>
-          <PlusIcon className="size-3" />
+        <Button
+          onClick={onAddRoute}
+          variant="ghost"
+          size="sm"
+          icon={<PlusIcon className="size-3" />}
+        >
           <T>Add route</T>
         </Button>
       </div>
@@ -217,12 +222,13 @@ function SortableRouteRow({
       {removable ? (
         <SharedTooltipTrigger
           render={
-            <Button
+            <IconButton
               type="button"
-              variant="ghost-muted"
-              size="icon-xs"
-              aria-label={gt("Remove {route} route", { route: label })}
               onClick={onRemove}
+              size="sm"
+              label={gt("Remove {route} route", { route: label })}
+              icon={<XIcon className="size-3" />}
+              title=""
             />
           }
           label={
@@ -230,9 +236,7 @@ function SortableRouteRow({
               <T>Remove route</T>
             </>
           }
-        >
-          <XIcon className="size-3" />
-        </SharedTooltipTrigger>
+        />
       ) : null}
     </li>
   );

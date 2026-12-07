@@ -12,8 +12,8 @@ import {
 } from "../../environments/primary";
 import { readHostedPairingRequest } from "../../hostedPairing";
 import { resolveRemotePairingTarget } from "@desk/shared/remote";
-import { Button } from "../ui/button";
-import { Input } from "../ui/input";
+import { Button } from "../ui/button-clean";
+import { TextField } from "../ui/text-field-clean";
 import { StandalonePage, StandalonePageHeader } from "../ui/standalone-page";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { m, type MessageResolver } from "../../i18n/messages";
@@ -96,23 +96,18 @@ export function PairingRouteSurface({
       />
 
       <form className="mt-6 space-y-4" onSubmit={(event) => void handleSubmit(event)}>
-        <div className="space-y-2">
-          <label className="text-sm font-medium" htmlFor="pairing-token">
-            <T>Pairing token</T>
-          </label>
-          <Input
-            id="pairing-token"
-            autoCapitalize="none"
-            autoComplete="off"
-            autoCorrect="off"
-            disabled={isSubmitting}
-            nativeInput
-            onChange={(event) => setCredential(event.currentTarget.value)}
-            placeholder={gt("Paste a one-time token or pairing secret")}
-            spellCheck={false}
-            value={credential}
-          />
-        </div>
+        <TextField
+          id="pairing-token"
+          label={<T>Pairing token</T>}
+          autoCapitalize="none"
+          autoComplete="off"
+          autoCorrect="off"
+          disabled={isSubmitting}
+          onChange={(event) => setCredential(event.currentTarget.value)}
+          placeholder={gt("Paste a one-time token or pairing secret")}
+          spellCheck={false}
+          value={credential}
+        />
 
         {errorMessage ? (
           <Alert variant="error">
@@ -121,14 +116,13 @@ export function PairingRouteSurface({
         ) : null}
 
         <div className="flex flex-wrap gap-2">
-          <Button disabled={isSubmitting} size="sm" type="submit">
+          <Button loading={isSubmitting} type="submit">
             {isSubmitting ? gt("Pairing...") : gt("Continue")}
           </Button>
           <Button
             disabled={isSubmitting}
             onClick={() => window.location.reload()}
-            size="sm"
-            variant="outline"
+            variant="secondary"
           >
             <T>Reload app</T>
           </Button>
@@ -262,12 +256,11 @@ export function HostedPairingRouteSurface() {
       <div className="mt-6 flex flex-wrap gap-2">
         {status === "confirm" ? (
           <>
-            <Button size="sm" onClick={() => void submitHostedPairingRequest()}>
+            <Button onClick={() => void submitHostedPairingRequest()}>
               <T>Add backend</T>
             </Button>
             <Button
-              size="sm"
-              variant="outline"
+              variant="secondary"
               onClick={() => {
                 stripPairingTokenFromUrl();
                 window.location.href = "/";
@@ -277,16 +270,14 @@ export function HostedPairingRouteSurface() {
             </Button>
           </>
         ) : status === "pairing" ? (
-          <Button disabled size="sm">
-            <T>Pairing...</T>
-          </Button>
+          <Button loading>{gt("Pairing...")}</Button>
         ) : canRetry ? (
-          <Button size="sm" onClick={() => void submitHostedPairingRequest()}>
+          <Button onClick={() => void submitHostedPairingRequest()}>
             <T>Try again</T>
           </Button>
         ) : null}
         {status === "paired" ? (
-          <Button size="sm" variant="outline" onClick={() => (window.location.href = "/")}>
+          <Button variant="secondary" onClick={() => (window.location.href = "/")}>
             <T>Open app</T>
           </Button>
         ) : null}

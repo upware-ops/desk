@@ -6,9 +6,10 @@ import { T, useGT, Var } from "gt-react";
 import { useEnvironmentSettings } from "../../hooks/useSettings";
 import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
-import { Button } from "../ui/button";
+import { Button as DeskButton } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
-import { Switch } from "../ui/switch";
+import { Switch } from "../ui/switch-clean";
 import { groupHostAccounts, nextHostAccountChoices } from "./SourceControlAccountSettings.logic";
 import {
   readHostCredentialSettings,
@@ -109,7 +110,7 @@ export function SourceControlAccountSettings({
             login each <Var>{label}</Var> host uses, or turn a host off.
           </T>
         </p>
-        <Button
+        <DeskButton
           size="icon-xs"
           variant="ghost-muted"
           onClick={() => setRevealed((current) => !current)}
@@ -121,7 +122,7 @@ export function SourceControlAccountSettings({
           aria-pressed={revealed}
         >
           {revealed ? <EyeOffIcon /> : <EyeIcon />}
-        </Button>
+        </DeskButton>
       </div>
       {groups.map((group) => {
         const choice = hosts[group.host];
@@ -147,7 +148,7 @@ export function SourceControlAccountSettings({
                 checked={enabled}
                 disabled={saving}
                 aria-label={gt("Use {label} on {host}", { label, host: group.host })}
-                onCheckedChange={(checked) => void save(group.host, { enabled: checked })}
+                onChange={({ target: { checked } }) => void save(group.host, { enabled: checked })}
               />
             </div>
             {group.selectable.length > 1 ? (
@@ -233,10 +234,10 @@ export function SourceControlAccountSettings({
                   </T>
                 </p>
                 <Button
-                  size="xs"
-                  variant="outline"
                   disabled={saving}
                   onClick={() => void save(group.host, { account: null })}
+                  variant="secondary"
+                  size="sm"
                 >
                   <T>Use active login</T>
                 </Button>

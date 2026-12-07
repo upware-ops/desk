@@ -65,7 +65,7 @@ import { announce } from "~/lib/announce";
 import { cn } from "~/lib/utils";
 import { getVirtualizedScrollFadeClassName } from "../ui/scroll-area";
 import { InlineButton } from "../ui/button";
-import { Badge } from "../ui/badge";
+import { Badge } from "~/components/ui/badge-clean";
 import {
   isProviderInstancePickerReady,
   isProviderInstancePickerVisible,
@@ -1180,7 +1180,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
                             {subProviderSection.name}
                           </div>
                           {unavailable ? (
-                            <Badge variant="outline" size="sm">
+                            <Badge>
                               {gt("Unavailable", { $context: "backend cannot be used right now" })}
                             </Badge>
                           ) : null}

@@ -42,6 +42,7 @@ import { SidebarUpdateArchitectureWarning, SidebarUpdatePill } from "./SidebarUp
 import { PullRequestGlyph } from "~/components/pullRequest/pullRequestIcons";
 import { observeResize } from "~/lib/observeResize";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { Tooltip } from "../ui/tooltip-clean";
 
 export const SidebarChromeHeader = memo(function SidebarChromeHeader({
   isElectron,
@@ -141,30 +142,21 @@ function HistoryNavigationButton({
   );
   const Icon = direction === "back" ? ArrowLeftIcon : ArrowRightIcon;
   return (
-    <SharedTooltipTrigger
-      render={
-        <Button
-          aria-label={label}
-          className={cn(
-            "[-webkit-app-region:no-drag]",
-            onBackdrop && "relative top-auto translate-y-0",
-          )}
-          disabled={!enabled}
-          onClick={() => navigateHistory(direction)}
-          size="icon-sm"
-          variant={onBackdrop ? "media-navigation" : "ghost"}
-        />
-      }
-      label={
-        <>
-          {label}
-          {shortcutLabel ? ` (${shortcutLabel})` : ""}
-        </>
-      }
-      side="bottom"
-    >
-      <Icon className="size-3.5" />
-    </SharedTooltipTrigger>
+    <Tooltip content={label} {...(shortcutLabel ? { shortcut: shortcutLabel } : {})} side="bottom">
+      <Button
+        aria-label={label}
+        className={cn(
+          "[-webkit-app-region:no-drag]",
+          onBackdrop && "relative top-auto translate-y-0",
+        )}
+        disabled={!enabled}
+        onClick={() => navigateHistory(direction)}
+        size="icon-sm"
+        variant={onBackdrop ? "media-navigation" : "ghost"}
+      >
+        <Icon className="size-3.5" />
+      </Button>
+    </Tooltip>
   );
 }
 

@@ -37,7 +37,8 @@ import {
   AlertDialogPopup,
   AlertDialogTitle,
 } from "../ui/alert-dialog";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
+import { IconButton } from "../ui/icon-button-clean";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { ThemeImportDialog } from "./ThemeImportDialog";
@@ -354,17 +355,16 @@ function ThemeLibraryCard({
                 {onDuplicate ? (
                   <SharedTooltipTrigger
                     render={
-                      <Button
-                        aria-label={gt("Duplicate {label}", { label: theme.label })}
-                        size="icon-xs"
-                        variant="ghost"
+                      <IconButton
                         onClick={(event) => {
                           event.stopPropagation();
                           onDuplicate();
                         }}
-                      >
-                        <CopyIcon />
-                      </Button>
+                        size="sm"
+                        label={gt("Duplicate {label}", { label: theme.label })}
+                        icon={<CopyIcon />}
+                        title=""
+                      />
                     }
                     label={
                       <>
@@ -376,17 +376,16 @@ function ThemeLibraryCard({
                 {onEdit ? (
                   <SharedTooltipTrigger
                     render={
-                      <Button
-                        aria-label={gt("Edit {label}", { label: theme.label })}
-                        size="icon-xs"
-                        variant="ghost"
+                      <IconButton
                         onClick={(event) => {
                           event.stopPropagation();
                           onEdit();
                         }}
-                      >
-                        <PenLineIcon />
-                      </Button>
+                        size="sm"
+                        label={gt("Edit {label}", { label: theme.label })}
+                        icon={<PenLineIcon />}
+                        title=""
+                      />
                     }
                     label={
                       <>
@@ -398,17 +397,16 @@ function ThemeLibraryCard({
                 {onDownload ? (
                   <SharedTooltipTrigger
                     render={
-                      <Button
-                        aria-label={gt("Export {label}", { label: theme.label })}
-                        size="icon-xs"
-                        variant="ghost"
+                      <IconButton
                         onClick={(event) => {
                           event.stopPropagation();
                           onDownload();
                         }}
-                      >
-                        <UploadIcon />
-                      </Button>
+                        size="sm"
+                        label={gt("Export {label}", { label: theme.label })}
+                        icon={<UploadIcon />}
+                        title=""
+                      />
                     }
                     label={
                       <>
@@ -420,23 +418,22 @@ function ThemeLibraryCard({
                 {onRemove ? (
                   <SharedTooltipTrigger
                     render={
-                      <Button
-                        aria-label={
+                      <IconButton
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          onRemove();
+                        }}
+                        size="sm"
+                        label={
                           variantNavigation
                             ? gt("Remove themes from {collectionLabel}", {
                                 collectionLabel: variantNavigation.collectionLabel,
                               })
                             : gt("Remove {label}", { label: theme.label })
                         }
-                        size="icon-xs"
-                        variant="ghost-destructive"
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          onRemove();
-                        }}
-                      >
-                        <Trash2Icon />
-                      </Button>
+                        icon={<Trash2Icon />}
+                        title=""
+                      />
                     }
                     label={variantNavigation ? gt("Remove themes") : gt("Remove theme")}
                   />
@@ -885,8 +882,6 @@ export function ThemeLibrary({
         <h3 className="text-base font-semibold text-foreground">{setting("theme").title}</h3>
         <div className="flex flex-wrap items-center justify-end gap-2">
           <Button
-            size="xs"
-            variant="outline"
             onClick={() =>
               openThemeEditor({
                 editingThemeId: null,
@@ -895,12 +890,18 @@ export function ThemeLibrary({
                 initialAppearance,
               })
             }
+            variant="secondary"
+            size="sm"
+            icon={<PaintbrushIcon />}
           >
-            <PaintbrushIcon />
             <T>Create theme</T>
           </Button>
-          <Button size="xs" variant="outline" onClick={() => onImportOpenChange(true)}>
-            <PlusIcon />
+          <Button
+            onClick={() => onImportOpenChange(true)}
+            variant="secondary"
+            size="sm"
+            icon={<PlusIcon />}
+          >
             <T>Add theme</T>
           </Button>
         </div>
@@ -1024,13 +1025,14 @@ export function ThemeLibrary({
             </div>
           ) : null}
           <AlertDialogFooter>
-            <AlertDialogClose render={<Button variant="outline" />}>
+            <AlertDialogClose render={<Button variant="secondary" size="lg" />}>
               <T>Cancel</T>
             </AlertDialogClose>
             <Button
               disabled={themeIdsToRemove.length === 0}
-              variant="destructive"
               onClick={handleConfirmRemoveTheme}
+              variant="destructive"
+              size="lg"
             >
               {canRemoveCollection
                 ? themeIdsToRemove.length > 0

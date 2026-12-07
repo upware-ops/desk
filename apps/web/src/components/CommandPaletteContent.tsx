@@ -1,9 +1,13 @@
 import { T } from "gt-react";
-import { ArrowDownIcon, ArrowUpIcon } from "lucide-react";
 import { type ComponentProps, type ReactNode, type RefObject } from "react";
 
-import { Command, CommandFooter, CommandInput, CommandPanel } from "./ui/command";
-import { Kbd, KbdGroup } from "./ui/kbd";
+import {
+  Command,
+  CommandFooter,
+  CommandFooterHint,
+  CommandInput,
+  CommandPanel,
+} from "./ui/command";
 
 /**
  * A view replacing another inside an open dialog mounts with focus on the body,
@@ -91,37 +95,20 @@ export function CommandPaletteContent({
         >
           {children}
         </CommandPanel>
-        <CommandFooter className="max-sm:flex-col max-sm:items-start">
-          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5">
-            <KbdGroup>
-              <Kbd>
-                <ArrowUpIcon />
-              </Kbd>
-              <Kbd>
-                <ArrowDownIcon />
-              </Kbd>
-              <span>
-                <T>Navigate</T>
-              </span>
-            </KbdGroup>
+        <CommandFooter className="max-sm:flex-col max-sm:items-start pointer-coarse:not-has-[button]:hidden">
+          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5 pointer-coarse:hidden">
+            <CommandFooterHint keys={["up", "down"]}>
+              <T>Navigate</T>
+            </CommandFooterHint>
             {footerActionLabel !== undefined ? (
-              <KbdGroup>
-                <Kbd>Enter</Kbd>
-                <span>{footerActionLabel}</span>
-              </KbdGroup>
+              <CommandFooterHint keys={["enter"]}>{footerActionLabel}</CommandFooterHint>
             ) : null}
             {showBackHint ? (
-              <KbdGroup>
-                <Kbd>Backspace</Kbd>
-                <span>
-                  <T>Back</T>
-                </span>
-              </KbdGroup>
+              <CommandFooterHint keys={["backspace"]}>
+                <T>Back</T>
+              </CommandFooterHint>
             ) : null}
-            <KbdGroup>
-              <Kbd>Esc</Kbd>
-              <span>{escapeLabel ?? <T>Close</T>}</span>
-            </KbdGroup>
+            <CommandFooterHint keys={["esc"]}>{escapeLabel ?? <T>Close</T>}</CommandFooterHint>
           </div>
           {footerTrailing}
         </CommandFooter>

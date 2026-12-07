@@ -17,8 +17,9 @@ import {
   hasSpecificPierreIconForFileName,
   syntheticFileNameForLanguageId,
 } from "../../pierre-icons";
-import { Button } from "../ui/button";
+import { IconButton } from "../ui/icon-button-clean";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { Tooltip } from "../ui/tooltip-clean";
 import { HighlightedCodeLines } from "./HighlightedCodeLines";
 import {
   createHighlightCacheKey,
@@ -185,20 +186,15 @@ export function MarkdownCodeBlock({
   const handleCopy = () => copyToClipboard(code.endsWith("\n") ? code.slice(0, -1) : code);
 
   const copyButton = (
-    <SharedTooltipTrigger
-      label={copyLabel}
-      render={
-        <Button
-          type="button"
-          variant="ghost-muted"
-          size="icon-xs"
-          onClick={handleCopy}
-          aria-label={copyLabel}
-        />
-      }
-    >
-      {copied ? <CheckIcon className="size-3" /> : <CopyIcon className="size-3" />}
-    </SharedTooltipTrigger>
+    <Tooltip content={copyLabel}>
+      <IconButton
+        size="sm"
+        label={copyLabel}
+        title=""
+        onClick={handleCopy}
+        icon={copied ? <CheckIcon /> : <CopyIcon />}
+      />
+    </Tooltip>
   );
 
   if (diagram) {
@@ -227,37 +223,27 @@ export function MarkdownCodeBlock({
           aria-label={gt("Code block actions")}
         >
           {canWrap ? (
-            <SharedTooltipTrigger
-              label={wrapLabel}
-              render={
-                <Button
-                  type="button"
-                  variant={wrapped ? "secondary" : "ghost-muted"}
-                  size="icon-xs"
-                  aria-pressed={wrapped}
-                  onClick={() => setWrapOverride(!wrapped)}
-                  aria-label={wrapLabel}
-                />
-              }
-            >
-              <WrapTextIcon className="size-3" />
-            </SharedTooltipTrigger>
+            <Tooltip content={wrapLabel}>
+              <IconButton
+                size="sm"
+                label={wrapLabel}
+                title=""
+                pressed={wrapped}
+                onClick={() => setWrapOverride(!wrapped)}
+                icon={<WrapTextIcon />}
+              />
+            </Tooltip>
           ) : null}
           {canRun ? (
-            <SharedTooltipTrigger
-              label={gt("Run in terminal")}
-              render={
-                <Button
-                  type="button"
-                  variant="ghost-muted"
-                  size="icon-xs"
-                  onClick={() => onRunShellCommand(command)}
-                  aria-label={gt("Run in terminal")}
-                />
-              }
-            >
-              <PlayIcon className="size-3" />
-            </SharedTooltipTrigger>
+            <Tooltip content={gt("Run in terminal")}>
+              <IconButton
+                size="sm"
+                label={gt("Run in terminal")}
+                title=""
+                onClick={() => onRunShellCommand(command)}
+                icon={<PlayIcon />}
+              />
+            </Tooltip>
           ) : null}
           {viewToggle}
           {copyButton}

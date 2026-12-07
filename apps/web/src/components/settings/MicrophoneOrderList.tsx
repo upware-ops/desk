@@ -21,7 +21,7 @@ import {
   moveMicrophone,
   preferredMicrophone,
 } from "../../speech/microphoneOrder";
-import { Button } from "../ui/button";
+import { IconButton } from "../ui/icon-button-clean";
 
 /** The saved microphone order. Keyboard users reorder with the step buttons. */
 export function MicrophoneOrderList(props: {
@@ -138,38 +138,32 @@ function MicrophoneRow(props: {
         <GripVerticalIcon className="size-3.5" />
       </span>
       <span className="flex items-center gap-0.5">
-        <Button
+        <IconButton
           type="button"
-          size="icon-xs"
-          variant="ghost-muted"
           disabled={props.position === 1}
-          aria-label={gt("Move {name} up", { name })}
           onClick={() => props.onMove(-1)}
-        >
-          <ArrowUpIcon />
-        </Button>
-        <Button
+          size="sm"
+          label={gt("Move {name} up", { name })}
+          icon={<ArrowUpIcon />}
+        />
+        <IconButton
           type="button"
-          size="icon-xs"
-          variant="ghost-muted"
           disabled={props.position === props.count}
-          aria-label={gt("Move {name} down", { name })}
           onClick={() => props.onMove(1)}
-        >
-          <ArrowDownIcon />
-        </Button>
+          size="sm"
+          label={gt("Move {name} down", { name })}
+          icon={<ArrowDownIcon />}
+        />
         {props.onForget ? (
-          <Button
+          <IconButton
             type="button"
-            size="icon-xs"
-            variant="ghost-muted"
-            aria-label={gt("Forget {name}", { name })}
             onClick={props.onForget}
-          >
-            <XIcon />
-          </Button>
+            size="sm"
+            label={gt("Forget {name}", { name })}
+            icon={<XIcon />}
+          />
         ) : (
-          <span aria-hidden className="size-7 sm:size-6" />
+          <span aria-hidden className="size-6" />
         )}
       </span>
     </li>

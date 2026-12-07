@@ -1,5 +1,5 @@
 import { AuthMcpClientAccess } from "@desk/contracts";
-import { T, useMessages } from "gt-react";
+import { T, useGT, useMessages } from "gt-react";
 import { useId } from "react";
 
 import { accessConfig } from "../auth/ConnectAgentSurface";
@@ -16,12 +16,13 @@ export function LinkAccessPicker({
   readonly disabled?: boolean;
 }) {
   const labelId = useId();
+  const gt = useGT();
   const m = useMessages();
   const selected = accessConfig[value];
   return (
     <div className="space-y-1.5">
       <span id={labelId} className="block text-xs font-medium">
-        <T>What agents here may do there</T>
+        {gt("What agents here may do there")}
       </span>
       <Select
         value={value}

@@ -16,8 +16,8 @@ import {
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
-import { Button } from "~/components/ui/button";
-import { Spinner } from "~/components/ui/spinner";
+import { Button } from "~/components/ui/button-clean";
+import { Spinner } from "~/components/ui/spinner-clean";
 import { MiddleTruncate } from "../ui/middle-truncate";
 import { observeVisibleAnimation } from "~/lib/visibleAnimation";
 import { cn } from "~/lib/utils";
@@ -65,12 +65,13 @@ function Elapsed({
 }
 
 function StageIcon({ status }: { status: WorktreeSetupStage["status"] }) {
+  const gt = useGT();
   const className = "size-4 shrink-0 stroke-2";
   switch (status) {
     case "done":
       return <CheckIcon aria-hidden className={className} />;
     case "running":
-      return <Spinner size="md" className="shrink-0" />;
+      return <Spinner size={16} label={gt("Loading")} className="shrink-0" />;
     case "failed":
       return <XIcon aria-hidden className={className} />;
     case "warning":
@@ -374,30 +375,26 @@ export function WorktreeSetupCard({
 
       <div className="mt-0.5 ml-[calc(--spacing(6)+2px-(--spacing(2)-1px))] flex flex-wrap items-center gap-0.5">
         <Button
-          type="button"
-          size="xs"
-          variant="ghost-muted"
+          variant="ghost"
+          size="sm"
           aria-expanded={detailsOpen}
           onClick={() => setDetailsOpen((open) => !open)}
+          icon={detailsOpen ? <ChevronDownIcon /> : <ChevronRightIcon />}
         >
-          {detailsOpen ? <ChevronDownIcon aria-hidden /> : <ChevronRightIcon aria-hidden />}
           <T>Details</T>
         </Button>
         {showTerminal ? (
-          <Button type="button" size="xs" variant="ghost-muted" onClick={onOpenTerminal}>
-            <TerminalIcon aria-hidden />
+          <Button variant="ghost" size="sm" onClick={onOpenTerminal} icon={<TerminalIcon />}>
             <T>Open terminal</T>
           </Button>
         ) : null}
         {onWorkLocally ? (
-          <Button type="button" size="xs" variant="ghost-muted" onClick={onWorkLocally}>
-            <LaptopIcon aria-hidden />
+          <Button variant="ghost" size="sm" onClick={onWorkLocally} icon={<LaptopIcon />}>
             <T>Work locally</T>
           </Button>
         ) : null}
         {onCancel && running ? (
-          <Button type="button" size="xs" variant="ghost-muted" onClick={onCancel}>
-            <XIcon aria-hidden />
+          <Button variant="ghost" size="sm" onClick={onCancel} icon={<XIcon />}>
             <T>Cancel</T>
           </Button>
         ) : null}

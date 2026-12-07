@@ -1,5 +1,5 @@
 import { msg, T, useMessages } from "gt-react";
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 
 import {
   completeConfirmDialogClose,
@@ -7,17 +7,8 @@ import {
   respondToConfirmDialog,
   subscribeConfirmDialogHost,
 } from "../confirmDialog";
-import {
-  AlertDialog,
-  AlertDialogClose,
-  AlertDialogAction,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogPopup,
-  AlertDialogTitle,
-} from "./ui/alert-dialog";
-import { Button } from "./ui/button";
+import { Button } from "./ui/button-clean";
+import { Dialog } from "./ui/dialog-clean";
 import type { MessageResolver } from "../i18n/messages";
 
 type ConfirmationCopy = {
@@ -56,6 +47,12 @@ function resolveConfirmDialogCopy(message: string, resolve: MessageResolver): Co
   };
 }
 
+function CloseCompleteSignal() {
+  // oxlint-disable-next-line desk/no-unreasoned-state-sync -- dialog-clean has no close-complete callback; its footer unmounts when the exit animation ends, which releases the next queued confirmation
+  useEffect(() => completeConfirmDialogClose, []);
+  return null;
+}
+
 export function ConfirmDialogHost() {
   const m = useMessages();
   const state = useSyncExternalStore(
@@ -71,39 +68,34 @@ export function ConfirmDialogHost() {
   const onConfirm = () => respondToConfirmDialog(true);
 
   return (
-    <AlertDialog
+    <Dialog
+      role="alertdialog"
+      size="sm"
+      closeButton={false}
+      closeOnBackdrop={false}
       open={state.status === "confirming"}
       onOpenChange={(open) => {
         if (!open) onCancel();
       }}
-      onOpenChangeComplete={(open) => {
-        if (!open) completeConfirmDialogClose();
-      }}
-    >
-      <AlertDialogPopup>
-        <AlertDialogHeader>
-          <AlertDialogTitle>{copy.title}</AlertDialogTitle>
-          {copy.description ? (
-            <AlertDialogDescription className="whitespace-pre-line">
-              {copy.description}
-            </AlertDialogDescription>
-          ) : null}
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogClose render={<Button variant="outline" />}>
+      title={copy.title}
+      description={
+        copy.description ? <span className="whitespace-pre-line">{copy.description}</span> : null
+      }
+      footer={
+        <>
+          <CloseCompleteSignal />
+          <Button variant="secondary" onClick={onCancel}>
             <T>Cancel</T>
-          </AlertDialogClose>
-          {focusConfirm && confirmVariant === "default" ? (
-            <AlertDialogAction onClick={onConfirm}>
-              <T>Confirm</T>
-            </AlertDialogAction>
-          ) : (
-            <Button variant={confirmVariant} onClick={onConfirm}>
-              <T>Confirm</T>
-            </Button>
-          )}
-        </AlertDialogFooter>
-      </AlertDialogPopup>
-    </AlertDialog>
+          </Button>
+          <Button
+            variant={confirmVariant === "destructive" ? "destructive" : "primary"}
+            data-autofocus={(focusConfirm && confirmVariant === "default") || undefined}
+            onClick={onConfirm}
+          >
+            <T>Confirm</T>
+          </Button>
+        </>
+      }
+    />
   );
 }

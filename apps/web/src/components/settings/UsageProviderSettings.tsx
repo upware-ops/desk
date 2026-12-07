@@ -13,7 +13,7 @@ import {
   AlertDialogPopup,
   AlertDialogTitle,
 } from "../ui/alert-dialog";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { AddUsageLimitSourceDialog } from "./AddUsageLimitSourceDialog";
 import { useSearchableSetting } from "./settingsSearch";
 import { SettingsRow, SettingsSection } from "./settingsLayout";
@@ -44,12 +44,20 @@ export function UsageProviderSettings({
         headerAction={
           !readOnly ? (
             <div className="flex gap-2">
-              <Button size="xs" variant="outline" onClick={() => setAdding("cliproxy")}>
-                <PlusIcon className="size-3" aria-hidden />
+              <Button
+                onClick={() => setAdding("cliproxy")}
+                variant="secondary"
+                size="sm"
+                icon={<PlusIcon className="size-3" aria-hidden />}
+              >
                 <T>Add hub</T>
               </Button>
-              <Button size="xs" variant="outline" onClick={() => setAdding("http")}>
-                <PlusIcon className="size-3" aria-hidden />
+              <Button
+                onClick={() => setAdding("http")}
+                variant="secondary"
+                size="sm"
+                icon={<PlusIcon className="size-3" aria-hidden />}
+              >
                 <T>Add HTTP source</T>
               </Button>
             </div>
@@ -111,7 +119,7 @@ function RemoveUsageProviderButton({
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button size="xs" variant="ghost" onClick={() => setOpen(true)}>
+      <Button onClick={() => setOpen(true)} variant="ghost" size="sm">
         <T>Remove</T>
       </Button>
       <AlertDialog open={open} onOpenChange={setOpen}>
@@ -127,15 +135,16 @@ function RemoveUsageProviderButton({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogClose render={<Button variant="outline" />}>
+            <AlertDialogClose render={<Button variant="secondary" size="lg" />}>
               <T>Cancel</T>
             </AlertDialogClose>
             <Button
-              variant="destructive"
               onClick={() => {
                 setOpen(false);
                 onConfirm();
               }}
+              variant="destructive"
+              size="lg"
             >
               <T>Remove</T>
             </Button>

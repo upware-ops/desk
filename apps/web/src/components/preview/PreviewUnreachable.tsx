@@ -1,7 +1,8 @@
 import { T, useGT, useMessages, Var } from "gt-react";
 import { useState } from "react";
 
-import { Button } from "~/components/ui/button";
+import { Button as LinkButton } from "~/components/ui/button";
+import { Button } from "~/components/ui/button-clean";
 
 import { describePreviewError } from "./errorCodeMessages";
 
@@ -42,13 +43,17 @@ export function PreviewFileNotShown({
         </p>
         <div className="mt-auto flex items-center gap-2 pt-8">
           <div className="flex-1" />
-          <Button type="button" variant="outline" size="sm" onClick={onOpen}>
+          <Button variant="secondary" onClick={onOpen}>
             <T>Open in browser</T>
           </Button>
           {downloadUrl ? (
-            <Button type="button" size="sm" render={<a href={downloadUrl} download={fileName} />}>
+            <LinkButton
+              type="button"
+              size="sm"
+              render={<a href={downloadUrl} download={fileName} />}
+            >
               <T context="verb">Download</T>
-            </Button>
+            </LinkButton>
           ) : null}
         </div>
       </div>
@@ -109,21 +114,16 @@ export function PreviewUnreachable({ url, code, description, onReload, move }: P
         </div>
 
         <div className="mt-auto flex items-center gap-2 pt-8">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => setShowDetails((value) => !value)}
-          >
+          <Button variant="secondary" onClick={() => setShowDetails((value) => !value)}>
             {showDetails ? gt("Hide details") : gt("Details")}
           </Button>
           <div className="flex-1" />
           {move ? (
-            <Button type="button" variant="outline" size="sm" onClick={move.onMove}>
+            <Button variant="secondary" onClick={move.onMove}>
               {move.label}
             </Button>
           ) : null}
-          <Button type="button" size="sm" onClick={onReload}>
+          <Button onClick={onReload}>
             <T>Reload</T>
           </Button>
         </div>

@@ -25,7 +25,7 @@ import { environmentProjects } from "../../state/projects";
 import { primaryServerConfigAtom, primaryServerWelcomeAtom } from "../../state/server";
 import { environmentShell } from "../../state/shell";
 import { environmentThreadShells } from "../../state/threads";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 
 /** Pending blocks all rendering, including EventRouter welcome navigation. */
 
@@ -201,22 +201,22 @@ function FirstRunRecovery({
             ? gt("Your saved settings could not be loaded.")
             : gt("Desk could not confirm this workspace.")}
         </p>
-        <Button
-          className="mt-5"
-          size="sm"
-          variant="outline"
-          disabled={retrying}
-          onClick={() => {
-            if (settingsReadFailed) {
-              void ensureClientSettingsHydrated().catch(() => undefined);
-            } else {
-              window.location.reload();
-            }
-          }}
-        >
-          <RefreshIcon refreshing={retrying} />
-          {settingsReadFailed ? gt("Retry") : gt("Reload")}
-        </Button>
+        <div className="mt-5">
+          <Button
+            variant="secondary"
+            icon={<RefreshIcon refreshing={retrying} />}
+            disabled={retrying}
+            onClick={() => {
+              if (settingsReadFailed) {
+                void ensureClientSettingsHydrated().catch(() => undefined);
+              } else {
+                window.location.reload();
+              }
+            }}
+          >
+            {settingsReadFailed ? gt("Retry") : gt("Reload")}
+          </Button>
+        </div>
       </div>
     </main>
   );

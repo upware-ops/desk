@@ -13,9 +13,9 @@ import {
   AlertDialogPopup,
   AlertDialogTitle,
 } from "../ui/alert-dialog";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { Spinner } from "../ui/spinner";
-import { Switch } from "../ui/switch";
+import { Switch } from "../ui/switch-clean";
 import { SettingsRow } from "./settingsLayout";
 import { useSearchableSetting } from "./settingsSearch";
 
@@ -58,7 +58,7 @@ export function LocalEnvironmentSetting() {
           <Switch
             checked={enabled}
             disabled={isUpdating}
-            onCheckedChange={() => setConfirmOpen(true)}
+            onChange={() => setConfirmOpen(true)}
             aria-label={gt("Local environment")}
           />
         }
@@ -86,19 +86,21 @@ export function LocalEnvironmentSetting() {
           </AlertDialogHeader>
           {error ? <p className="px-6 pb-4 text-sm text-destructive">{error}</p> : null}
           <AlertDialogFooter>
-            <AlertDialogClose disabled={isUpdating} render={<Button variant="outline" />}>
+            <AlertDialogClose
+              disabled={isUpdating}
+              render={<Button variant="secondary" size="lg" />}
+            >
               <T>Cancel</T>
             </AlertDialogClose>
             <Button
-              variant={enabled ? "destructive" : "default"}
+              size="lg"
+              variant={enabled ? "destructive" : "primary"}
               disabled={isUpdating}
               onClick={() => void applyChange()}
+              icon={isUpdating ? <Spinner size="sm" /> : undefined}
             >
               {isUpdating ? (
-                <>
-                  <Spinner size="sm" />
-                  <T>Restarting…</T>
-                </>
+                <T>Restarting…</T>
               ) : enabled ? (
                 gt("Restart and turn off")
               ) : (

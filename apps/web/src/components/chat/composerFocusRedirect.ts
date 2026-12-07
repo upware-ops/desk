@@ -1,4 +1,5 @@
 import { surfaceShortcutKey } from "~/lib/surfaceShortcutKey";
+import { TOP_LAYER_OVERLAY_SELECTOR } from "~/lib/topLayerOverlay";
 
 export const TYPE_TO_FOCUS_EDITABLE_SELECTOR = [
   "input",
@@ -16,6 +17,8 @@ const TYPE_TO_FOCUS_INTERACTIVE_SELECTOR = [
   '[role="application"]',
   '[role="button"]',
   '[role="checkbox"]',
+  '[role="listbox"]',
+  '[role="menu"]',
   '[role="menuitem"]',
   '[role="option"]',
   '[role="radio"]',
@@ -35,6 +38,7 @@ export const TYPE_TO_FOCUS_FLOATING_LAYER_SELECTOR = [
   '[data-slot="popover-popup"]:is([data-open],[data-ending-style])',
   '[data-slot="combobox-popup"]:is([data-open],[data-ending-style])',
   '[data-slot="autocomplete-popup"]:is([data-open],[data-ending-style])',
+  TOP_LAYER_OVERLAY_SELECTOR,
 ].join(",");
 
 export function eventPathContainsSelector(event: Event, selector: string): boolean {

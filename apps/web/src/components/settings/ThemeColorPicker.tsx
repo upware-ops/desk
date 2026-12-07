@@ -5,7 +5,7 @@ import { isThemeColor, themeColorToHex, type ThemeColorRole } from "../../themeP
 import { cn } from "../../lib/utils";
 import { hexToHsv, hsvToHex, type HsvColor } from "../../lib/color";
 import { ColorHueSlider, ColorSaturationValuePlane } from "../ui/color-picker";
-import { Input } from "../ui/input";
+import { Input as DeskInput } from "../ui/input";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 const THEME_ROLE_LABELS: Partial<Record<ThemeColorRole, string>> = {
@@ -402,7 +402,7 @@ export const ThemeColorField = memo(function ThemeColorField({
           onInteract={() => onSelect?.(role)}
           value={swatchValue}
         />
-        <Input
+        <DeskInput
           aria-invalid={!isThemeColor(hexText)}
           aria-label={gt("{label} hex value", { label })}
           className="w-28 shrink-0"

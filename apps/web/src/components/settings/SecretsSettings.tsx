@@ -16,7 +16,7 @@ import {
   AlertDialogPopup,
   AlertDialogTitle,
 } from "../ui/alert-dialog";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { SecretProviderDialog } from "./SecretProviderDialog";
 import { classifySecretProvider } from "./SecretProviderDialog.logic";
 import { secretProviderUses } from "./SecretsSettings.logic";
@@ -110,8 +110,12 @@ function EnvironmentSecretProviders({
         {...setting("secret-providers")}
         headerAction={
           !readOnly ? (
-            <Button size="xs" variant="outline" onClick={() => setDialog({ mode: "add" })}>
-              <PlusIcon className="size-3" aria-hidden />
+            <Button
+              onClick={() => setDialog({ mode: "add" })}
+              variant="secondary"
+              size="sm"
+              icon={<PlusIcon className="size-3" aria-hidden />}
+            >
               <T>Add provider</T>
             </Button>
           ) : null
@@ -168,9 +172,9 @@ function EnvironmentSecretProviders({
                     <div className="flex items-center gap-1">
                       {kind ? (
                         <Button
-                          size="xs"
-                          variant="ghost"
                           onClick={() => setDialog({ mode: "edit", id })}
+                          variant="ghost"
+                          size="sm"
                         >
                           <T>Edit</T>
                         </Button>
@@ -216,7 +220,7 @@ function RemoveSecretProviderButton({
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button size="xs" variant="ghost" onClick={() => setOpen(true)}>
+      <Button onClick={() => setOpen(true)} variant="ghost" size="sm">
         <T>Remove</T>
       </Button>
       <AlertDialog open={open} onOpenChange={setOpen}>
@@ -230,15 +234,16 @@ function RemoveSecretProviderButton({
             <SecretProviderUses environmentId={environmentId} id={id} label={label} />
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogClose render={<Button variant="outline" />}>
+            <AlertDialogClose render={<Button variant="secondary" size="lg" />}>
               <T>Cancel</T>
             </AlertDialogClose>
             <Button
-              variant="destructive"
               onClick={() => {
                 setOpen(false);
                 onConfirm();
               }}
+              variant="destructive"
+              size="lg"
             >
               <T>Remove provider</T>
             </Button>

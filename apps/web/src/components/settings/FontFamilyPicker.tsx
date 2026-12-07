@@ -1,7 +1,6 @@
 import { useLegendListRef } from "~/hooks/useLegendListRef";
 import { LegendList, type LegendListRef } from "@legendapp/list/react";
 import { T, useGT } from "gt-react";
-import { CheckIcon } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
   displayFontFamily,
@@ -13,6 +12,7 @@ import {
   ComboboxEmpty,
   ComboboxSearchInput,
   ComboboxItem,
+  ComboboxItemIndicator,
   ComboboxListVirtualized,
   ComboboxPopup,
   ComboboxTrigger,
@@ -161,7 +161,7 @@ export function FontFamilyPicker({
     const isDefault = item === DEFAULT_FONT_VALUE;
     const family = isDefault ? defaultFamily : item;
     return (
-      <ComboboxItem hideIndicator index={index} key={item} value={item}>
+      <ComboboxItem index={index} key={item} value={item}>
         <div className="flex w-full min-w-0 items-center justify-between gap-2">
           <span className="min-w-0 truncate" style={{ fontFamily: displayFontFamily(family) }}>
             {family}
@@ -172,9 +172,7 @@ export function FontFamilyPicker({
                 {gt("default", { $context: "marks the default font" })}
               </span>
             ) : null}
-            {item === selectedValue ? (
-              <CheckIcon className="size-3.5 text-muted-foreground" />
-            ) : null}
+            <ComboboxItemIndicator />
           </span>
         </div>
       </ComboboxItem>
@@ -226,7 +224,7 @@ export function FontFamilyPicker({
                 extraData={extraData}
                 keyExtractor={(item) => item}
                 renderItem={({ item, index }) => renderItem(item, index)}
-                estimatedItemSize={30}
+                estimatedItemSize={32}
                 drawDistance={360}
                 onScroll={handleMetricsChange}
                 onLayout={handleMetricsChange}

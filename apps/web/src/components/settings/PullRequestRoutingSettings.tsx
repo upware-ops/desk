@@ -12,7 +12,7 @@ import { environmentCatalog } from "~/connection/catalog";
 import type { MessageResolver } from "~/i18n/messages";
 import type { EnvironmentPresentation } from "~/state/environments";
 import { useAtomCommand } from "~/state/use-atom-command";
-import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
+import { Select } from "../ui/select-clean";
 import { toastManager } from "../ui/toast";
 import { EnvironmentRow, EnvironmentTransportLabel } from "./EnvironmentRow";
 import { FoldedSettingsSection } from "./FoldedSettingsSection";
@@ -95,15 +95,21 @@ export function PullRequestRoutingSettings({
           subtitle={<EnvironmentTransportLabel environment={environment} />}
         >
           <Select
-            items={items}
+            size="sm"
+            className="w-32"
+            aria-label={gt("{environment} pull request routing", {
+              environment: environment.label,
+            })}
+            options={items.map(({ value, label }) => ({ value, label }))}
             value={pullRequestRoutingPermissionFor(environment.entry, permissions)}
             disabled={
               !catalog.isReady ||
               saving ||
               pullRequestRoutingConnectionKey(environment.entry) === null
             }
-            onValueChange={(permission) => {
-              if (permission === null) return;
+            onChange={(value) => {
+              const permission = items.find((item) => item.value === value)?.value;
+              if (permission === undefined) return;
               setSaving(true);
               void update({ environmentId: environment.environmentId, permission }).then(
                 (result) => {
@@ -116,24 +122,7 @@ export function PullRequestRoutingSettings({
                 },
               );
             }}
-          >
-            <SelectTrigger
-              size="xs"
-              className="w-32"
-              aria-label={gt("{environment} pull request routing", {
-                environment: environment.label,
-              })}
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectPopup align="end" alignItemWithTrigger={false}>
-              {items.map(({ value, label }) => (
-                <SelectItem key={value} value={value}>
-                  {label}
-                </SelectItem>
-              ))}
-            </SelectPopup>
-          </Select>
+          />
         </EnvironmentRow>
       ))}
     </FoldedSettingsSection>

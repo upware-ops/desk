@@ -36,7 +36,7 @@ import {
   AlertDialogPopup,
   AlertDialogTitle,
 } from "../ui/alert-dialog";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 
 /** Moves this app and every connected machine to `channel`. */
@@ -78,7 +78,7 @@ export function UpdateTrackSwitchDialog({
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogClose render={<Button variant="outline" />}>
+          <AlertDialogClose render={<Button variant="secondary" size="lg" />}>
             <T>Cancel</T>
           </AlertDialogClose>
         </AlertDialogFooter>

@@ -9,7 +9,8 @@ import { ensureLocalApi } from "../../localApi";
 import { formatEnvironmentQueryError } from "../../state/query";
 import { threadEnvironment } from "../../state/threads";
 import { useAtomCommand } from "../../state/use-atom-command";
-import { Button, InlineButton } from "../ui/button";
+import { InlineButton } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import {
   Dialog,
   DialogDescription,
@@ -19,7 +20,7 @@ import {
   DialogPopup,
   DialogTitle,
 } from "../ui/dialog";
-import { Input } from "../ui/input";
+import { TextField } from "../ui/text-field-clean";
 import { toastManager } from "../ui/toast";
 
 type SignIn =
@@ -154,31 +155,33 @@ export function McpSignInAction({
               >
                 <div className="flex flex-wrap gap-2">
                   <Button
-                    variant="outline"
+                    variant="secondary"
                     size="sm"
+                    icon={<ExternalLinkIcon aria-hidden />}
                     onClick={() => void ensureLocalApi().shell.openExternal(url)}
                   >
-                    <ExternalLinkIcon aria-hidden />
                     <T>Open sign-in page</T>
                   </Button>
-                  <Button variant="ghost" size="sm" onClick={() => copyToClipboard(url)}>
-                    {isCopied ? <CheckIcon aria-hidden /> : <CopyIcon aria-hidden />}
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    icon={isCopied ? <CheckIcon aria-hidden /> : <CopyIcon aria-hidden />}
+                    onClick={() => copyToClipboard(url)}
+                  >
                     <T>Copy link</T>
                   </Button>
                 </div>
-                <label className="grid gap-1.5 text-sm">
-                  <T>Address of the page your browser opened</T>
-                  <Input
-                    // Browsers can hide `http://`, which the environment adds back.
-                    inputMode="url"
-                    autoComplete="off"
-                    spellCheck={false}
-                    value={callbackUrl}
-                    maxLength={16_384}
-                    disabled={signIn?.phase === "finishing"}
-                    onChange={(event) => setCallbackUrl(event.target.value)}
-                  />
-                </label>
+                <TextField
+                  label={<T>Address of the page your browser opened</T>}
+                  // Browsers can hide `http://`, which the environment adds back.
+                  inputMode="url"
+                  autoComplete="off"
+                  spellCheck={false}
+                  value={callbackUrl}
+                  maxLength={16_384}
+                  disabled={signIn?.phase === "finishing"}
+                  onChange={(event) => setCallbackUrl(event.target.value)}
+                />
               </form>
             ) : null}
             {signIn?.phase === "failed" ? (
@@ -188,15 +191,16 @@ export function McpSignInAction({
             ) : null}
           </DialogPanel>
           <DialogFooter variant="bare">
-            <Button variant="outline" onClick={close}>
+            <Button variant="secondary" size="lg" onClick={close}>
               <T>Cancel</T>
             </Button>
             {url === null && signIn?.phase === "failed" ? (
-              <Button onClick={() => void begin()}>
+              <Button size="lg" onClick={() => void begin()}>
                 <T>Try again</T>
               </Button>
             ) : (
               <Button
+                size="lg"
                 type="submit"
                 form={formId}
                 disabled={

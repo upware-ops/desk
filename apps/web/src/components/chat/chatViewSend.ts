@@ -113,6 +113,7 @@ export async function startFanoutThread(input: {
       uncertainSubmissions.set(retryKey, targetThreadId);
     }
     const retainedThreadId = uncertainSubmissions.get(retryKey);
+    let confirming = false;
     const failureToastId = toastManager.add(
       stackedThreadToast({
         type: "error",
@@ -125,26 +126,28 @@ export async function startFanoutThread(input: {
                 secondaryActionProps: {
                   children: m(msg("Allow retry")),
                   onClick: () => {
-                    void readLocalApi()
-                      ?.dialogs.confirm(
-                        m(
-                          msg(
-                            "The previous request may already be running. Check its thread first. Allow another send that could create a duplicate thread?",
-                          ),
+                    if (confirming) return;
+                    const confirmation = readLocalApi()?.dialogs.confirm(
+                      m(
+                        msg(
+                          "The previous request may already be running. Check its thread first. Allow another send that could create a duplicate thread?",
                         ),
-                      )
-                      .then(
-                        (confirmed) => {
-                          if (
-                            confirmed &&
-                            uncertainSubmissions.get(retryKey) === retainedThreadId
-                          ) {
-                            uncertainSubmissions.delete(retryKey);
-                            toastManager.close(failureToastId);
-                          }
-                        },
-                        () => undefined,
-                      );
+                      ),
+                    );
+                    if (!confirmation) return;
+                    confirming = true;
+                    void confirmation.then(
+                      (confirmed) => {
+                        confirming = false;
+                        if (confirmed && uncertainSubmissions.get(retryKey) === retainedThreadId) {
+                          uncertainSubmissions.delete(retryKey);
+                          toastManager.close(failureToastId);
+                        }
+                      },
+                      () => {
+                        confirming = false;
+                      },
+                    );
                   },
                 },
               },

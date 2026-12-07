@@ -13,8 +13,9 @@ import { isHostedStaticApp } from "~/hostedPairing";
 import { useEnvironments } from "~/state/environments";
 
 import { Alert, AlertDescription, AlertTitle } from "../ui/alert";
-import { Button } from "../ui/button";
-import { Checkbox } from "../ui/checkbox";
+import { Button as LinkButton } from "../ui/button";
+import { Button } from "../ui/button-clean";
+import { Checkbox } from "../ui/checkbox-clean";
 import { StandalonePage, StandalonePageHeader } from "../ui/standalone-page";
 
 const OPENER_STORAGE_KEY = "desk:prompt-link-opener";
@@ -183,22 +184,24 @@ function HostedPromptLinkLanding({
         <p className="mt-3 text-xs text-muted-foreground">{details.join(" · ")}</p>
       ) : null}
       <div className="mt-6 flex flex-wrap gap-2">
-        <Button render={<a href={deepLink} />} onClick={() => onChoose("app", remember)}>
+        <LinkButton render={<a href={deepLink} />} onClick={() => onChoose("app", remember)}>
           {onPhone ? gt("Open in app") : gt("Open in desktop app")}
-        </Button>
+        </LinkButton>
         {canContinue ? (
-          <Button variant="outline" onClick={() => onChoose("browser", remember)}>
+          <Button variant="secondary" onClick={() => onChoose("browser", remember)}>
             <T>Continue here</T>
           </Button>
         ) : null}
-        <Button variant="ghost" render={<a href={DESKTOP_DOWNLOAD_URL} />}>
+        <LinkButton variant="ghost" render={<a href={DESKTOP_DOWNLOAD_URL} />}>
           <T>Get Desk</T>
-        </Button>
+        </LinkButton>
       </div>
-      <label className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
-        <Checkbox checked={remember} onCheckedChange={(checked) => setRemember(checked === true)} />
-        <T>Remember my choice</T>
-      </label>
+      <Checkbox
+        className="mt-4"
+        label={<T>Remember my choice</T>}
+        checked={remember}
+        onChange={(event) => setRemember(event.currentTarget.checked)}
+      />
     </StandalonePage>
   );
 }

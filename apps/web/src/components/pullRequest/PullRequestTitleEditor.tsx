@@ -7,8 +7,8 @@ import { sourceControlClients } from "@desk/client-runtime/source-control-client
 import { m } from "~/i18n/messages";
 import { pullRequestEnvironment } from "~/state/pullRequests";
 import { useAtomCommand } from "~/state/use-atom-command";
-import { Button } from "../ui/button";
-import { Input } from "../ui/input";
+import { Button } from "../ui/button-clean";
+import { TextField } from "../ui/text-field-clean";
 import { toastManager } from "../ui/toast";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { PullRequestDetailTitleRow } from "./PullRequestDetailLayout";
@@ -88,7 +88,7 @@ export function PullRequestTitleEditor({
   }
   return (
     <div className="space-y-2">
-      <Input
+      <TextField
         autoFocus
         size="sm"
         disabled={titleSaving}
@@ -114,7 +114,7 @@ export function PullRequestTitleEditor({
       />
       <div className="flex justify-end gap-2">
         <Button
-          size="xs"
+          size="sm"
           variant="ghost"
           disabled={titleSaving}
           onClick={() => setTitleScope(null)}
@@ -122,8 +122,8 @@ export function PullRequestTitleEditor({
           <T>Cancel</T>
         </Button>
         <Button
-          size="xs"
-          variant="outline"
+          size="sm"
+          variant="secondary"
           disabled={!canWriteSourceControl || titleSaving || titleDraft.trim().length === 0}
           onClick={() => void saveTitle(titleDraft)}
         >

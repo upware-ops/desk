@@ -23,9 +23,16 @@ import { ProviderModelPicker } from "../chat/ProviderModelPicker";
 import { runtimeModeConfig, runtimeModeOptions } from "../chat/runtimeModeConfig";
 import { PULL_REQUEST_MERGE_METHOD_LABELS } from "../pullRequest/pullRequestDetail.logic";
 import { TraitsPicker } from "../chat/TraitsPicker";
-import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
+import {
+  Select as DeskSelect,
+  SelectItem,
+  SelectPopup,
+  SelectTrigger,
+  SelectValue,
+} from "../ui/select";
+import { Select } from "../ui/select-clean";
 import { toastManager } from "../ui/toast";
-import { Switch } from "../ui/switch";
+import { MixedSwitch } from "./ScopedSwitch";
 import { resolveDefaultModelSettingsPresentation } from "./ProjectDefaultsSettings.logic";
 import type { ProjectSettingsCategory } from "./ProjectSettingsPanel";
 import { useSearchableSetting } from "./settingsSearch";
@@ -243,28 +250,24 @@ export function ProjectDefaultsSettings({ category }: { category: ProjectSetting
       }
       control={
         <Select
+          className="w-full sm:w-40"
+          size="sm"
+          aria-label={gt("Default workspace")}
           value={mixedWorkspace ? null : (effective?.defaultThreadEnvMode ?? null)}
-          onValueChange={(value) => {
+          placeholder={
+            unavailable
+              ? gt("Unavailable", { $context: "setting value cannot be read" })
+              : gt("Mixed", { $context: "values differ across targets" })
+          }
+          options={[
+            { value: "local", label: resolveEnvModeLabel("local", m) },
+            { value: "worktree", label: resolveEnvModeLabel("worktree", m) },
+          ]}
+          onChange={(value) => {
             if (value === "local" || value === "worktree")
               updateSettings({ defaultThreadEnvMode: value });
           }}
-        >
-          <SelectTrigger size="sm" aria-label={gt("Default workspace")}>
-            <SelectValue>
-              {(value: string | null) =>
-                value === "local" || value === "worktree"
-                  ? resolveEnvModeLabel(value, m)
-                  : unavailable
-                    ? gt("Unavailable", { $context: "setting value cannot be read" })
-                    : gt("Mixed", { $context: "values differ across targets" })
-              }
-            </SelectValue>
-          </SelectTrigger>
-          <SelectPopup align="end" alignItemWithTrigger={false}>
-            <SelectItem value="local">{resolveEnvModeLabel("local", m)}</SelectItem>
-            <SelectItem value="worktree">{resolveEnvModeLabel("worktree", m)}</SelectItem>
-          </SelectPopup>
-        </Select>
+        />
       }
     />
   );
@@ -388,7 +391,7 @@ export function ProjectDefaultsSettings({ category }: { category: ProjectSetting
               ) : null
             }
             control={
-              <Select
+              <DeskSelect
                 value={mixedPermissions ? null : settings.defaultRuntimeMode}
                 onValueChange={(value) => {
                   if (value) updateSettings({ defaultRuntimeMode: value });
@@ -434,7 +437,7 @@ export function ProjectDefaultsSettings({ category }: { category: ProjectSetting
                     );
                   })}
                 </SelectPopup>
-              </Select>
+              </DeskSelect>
             }
           />
           {workspaceRow}
@@ -466,7 +469,7 @@ export function ProjectDefaultsSettings({ category }: { category: ProjectSetting
               ) : null
             }
             control={
-              <Switch
+              <MixedSwitch
                 aria-label={gt("Default automatic pull")}
                 mixed={mixedAutoPull}
                 checked={mixedAutoPull ? false : settings.defaultAutoPull}
@@ -492,7 +495,7 @@ export function ProjectDefaultsSettings({ category }: { category: ProjectSetting
               ) : null
             }
             control={
-              <Switch
+              <MixedSwitch
                 aria-label={gt("Remove agent credits when merging")}
                 mixed={mixedAgentCredits}
                 checked={mixedAgentCredits ? false : settings.removeAgentCreditsOnMerge}
@@ -525,37 +528,23 @@ export function ProjectDefaultsSettings({ category }: { category: ProjectSetting
             }
             control={
               <Select
+                className="w-full sm:w-56"
+                size="sm"
+                aria-label={gt("Default pull request merge method")}
                 value={mixedMergeMethod ? null : (settings.pullRequestMergeMethod ?? "last")}
-                onValueChange={(value) => {
+                placeholder={gt("Mixed", { $context: "values differ across targets" })}
+                options={[
+                  { value: "last", label: gt("Last selected") },
+                  { value: "merge", label: m(PULL_REQUEST_MERGE_METHOD_LABELS.merge) },
+                  { value: "squash", label: m(PULL_REQUEST_MERGE_METHOD_LABELS.squash) },
+                  { value: "rebase", label: m(PULL_REQUEST_MERGE_METHOD_LABELS.rebase) },
+                ]}
+                onChange={(value) => {
                   if (value === "last") updateSettings({ pullRequestMergeMethod: null });
                   else if (value === "merge" || value === "squash" || value === "rebase")
                     updateSettings({ pullRequestMergeMethod: value });
                 }}
-              >
-                <SelectTrigger size="sm" aria-label={gt("Default pull request merge method")}>
-                  <SelectValue>
-                    {(value: string | null) =>
-                      value === "merge" || value === "squash" || value === "rebase"
-                        ? m(PULL_REQUEST_MERGE_METHOD_LABELS[value])
-                        : value === "last"
-                          ? gt("Last selected")
-                          : gt("Mixed", { $context: "values differ across targets" })
-                    }
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectPopup align="end" alignItemWithTrigger={false}>
-                  <SelectItem value="last">
-                    <T>Last selected</T>
-                  </SelectItem>
-                  <SelectItem value="merge">{m(PULL_REQUEST_MERGE_METHOD_LABELS.merge)}</SelectItem>
-                  <SelectItem value="squash">
-                    {m(PULL_REQUEST_MERGE_METHOD_LABELS.squash)}
-                  </SelectItem>
-                  <SelectItem value="rebase">
-                    {m(PULL_REQUEST_MERGE_METHOD_LABELS.rebase)}
-                  </SelectItem>
-                </SelectPopup>
-              </Select>
+              />
             }
           />
         </>
@@ -601,30 +590,23 @@ export function WorktreeSubmodulesRow() {
       }
       control={
         <Select
+          className="w-full sm:w-40"
+          size="sm"
+          aria-label={gt("Worktree submodules")}
           value={mixedSubmodules ? null : (effective?.worktreeSubmodules ?? null)}
-          onValueChange={(value) => {
+          placeholder={
+            unavailable
+              ? gt("Unavailable", { $context: "setting value cannot be read" })
+              : gt("Mixed", { $context: "values differ across targets" })
+          }
+          options={WORKTREE_SUBMODULES_OPTIONS.map((option) => ({
+            value: option,
+            label: m(WORKTREE_SUBMODULES_LABELS[option]),
+          }))}
+          onChange={(value) => {
             if (isWorktreeSubmodules(value)) updateSettings({ worktreeSubmodules: value });
           }}
-        >
-          <SelectTrigger size="sm" aria-label={gt("Worktree submodules")}>
-            <SelectValue>
-              {(value: string | null) =>
-                isWorktreeSubmodules(value)
-                  ? m(WORKTREE_SUBMODULES_LABELS[value])
-                  : unavailable
-                    ? gt("Unavailable", { $context: "setting value cannot be read" })
-                    : gt("Mixed", { $context: "values differ across targets" })
-              }
-            </SelectValue>
-          </SelectTrigger>
-          <SelectPopup align="end" alignItemWithTrigger={false}>
-            {WORKTREE_SUBMODULES_OPTIONS.map((option) => (
-              <SelectItem key={option} value={option}>
-                {m(WORKTREE_SUBMODULES_LABELS[option])}
-              </SelectItem>
-            ))}
-          </SelectPopup>
-        </Select>
+        />
       }
     />
   );

@@ -86,7 +86,8 @@ import { RelativeTime } from "~/components/RelativeTime";
 import { useUiStateStore } from "~/uiStateStore";
 
 import { Alert, AlertAction, AlertDescription } from "../ui/alert";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
+import { IconButton } from "../ui/icon-button-clean";
 import { toastManager } from "../ui/toast";
 import { MiddleTruncate } from "../ui/middle-truncate";
 import {
@@ -1615,7 +1616,7 @@ export function PullRequestDetailPanel({
                 />
               ) : null}
               {!nativeStack && supportsStackActions && nativeStackQuery.error ? (
-                <Button variant="ghost" size="xs" onClick={nativeStackQuery.refresh}>
+                <Button variant="ghost" size="sm" onClick={nativeStackQuery.refresh}>
                   <T>Retry stack lookup</T>
                 </Button>
               ) : null}
@@ -1712,17 +1713,15 @@ export function PullRequestDetailPanel({
             </>
           ) : null}
           {onClose ? (
-            <Button
-              size="icon-xs"
-              variant="ghost"
-              aria-label={gt(
+            <IconButton
+              size="sm"
+              label={gt(
                 "Collapse {term, select, mr {merge request} cr {change request} other {pull request}} panel",
                 { term: changeRequestTermKind(terminology) },
               )}
+              icon={<PanelRightIcon />}
               onClick={onClose}
-            >
-              <PanelRightIcon className="size-3.5" />
-            </Button>
+            />
           ) : null}
         </div>
 
@@ -1943,9 +1942,9 @@ export function PullRequestDetailPanel({
               </AlertDescription>
               <AlertAction>
                 <Button
-                  size="xs"
-                  variant="outline"
-                  disabled={isInvalidating}
+                  size="sm"
+                  variant="secondary"
+                  loading={isInvalidating}
                   onClick={() => {
                     // The pin moves once the host read that reloads the diff has been asked for.
                     void refetchFromHost().then(() =>
@@ -2069,8 +2068,9 @@ export function PullRequestDetailPanel({
                   ) : null}
                 </PullRequestMetaLine>
                 <Button
-                  size="xs"
-                  variant="ghost-muted"
+                  size="sm"
+                  variant="ghost"
+                  icon={<ArrowDownUpIcon />}
                   aria-label={
                     timelineOrder === "newest"
                       ? gt("Show oldest activity first")
@@ -2080,7 +2080,6 @@ export function PullRequestDetailPanel({
                     setTimelineOrder((value) => (value === "newest" ? "oldest" : "newest"))
                   }
                 >
-                  <ArrowDownUpIcon aria-hidden className="size-3" />
                   {timelineOrder === "newest" ? gt("Newest first") : gt("Oldest first")}
                 </Button>
               </div>

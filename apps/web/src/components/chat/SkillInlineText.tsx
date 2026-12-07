@@ -8,7 +8,7 @@ import { matchInlineSkills } from "@desk/shared/inlineSkills";
 import { useRightPanelStore } from "~/rightPanelStore";
 import { SKILL_CHIP_ICON_SVG } from "../composerInlineChip";
 import { ContextChipPopover } from "../contextChipParts";
-import { Button } from "../ui/button";
+import { Button } from "~/components/ui/button-clean";
 import { PopoverClose } from "../ui/popover";
 import { ModelMentionChip } from "./ModelMentionChip";
 
@@ -138,10 +138,7 @@ export function SkillChipPopover(props: {
         <p className="font-medium">{props.label}</p>
         <p>{props.description || gt("No description is available for this skill.")}</p>
         {props.onViewInstructions ? (
-          <PopoverClose
-            render={<Button variant="outline" size="sm" />}
-            onClick={props.onViewInstructions}
-          >
+          <PopoverClose render={<Button variant="secondary" />} onClick={props.onViewInstructions}>
             <T>View instructions</T>
           </PopoverClose>
         ) : null}

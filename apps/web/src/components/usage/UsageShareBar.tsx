@@ -1,12 +1,67 @@
 import { formatPercent } from "@desk/shared/usageFormat";
 import { useMessages } from "gt-react";
 import type { ReactNode } from "react";
-import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { cn } from "~/lib/utils";
+import { Tooltip } from "../ui/tooltip-clean";
 
 export interface ShareSegment {
   readonly label: string;
   readonly value: number;
   readonly color: string;
+}
+
+export function ShareSwatch({
+  color,
+  className,
+}: {
+  readonly color: string;
+  readonly className?: string;
+}) {
+  return (
+    <span
+      aria-hidden
+      className={cn("size-2 shrink-0 rounded-xs", className)}
+      style={{ backgroundColor: color }}
+    />
+  );
+}
+
+/** Takes display-ready labels; a legend beside it carries every figure, as its tooltips are pointer-only. */
+export function ShareStrip({
+  segments,
+  format,
+  width,
+}: {
+  readonly segments: readonly ShareSegment[];
+  readonly format: (value: number) => string;
+  readonly width?: string;
+}) {
+  const visible = segments.filter((segment) => segment.value > 0);
+  const total = visible.reduce((sum, segment) => sum + segment.value, 0);
+  const scaled = width !== undefined;
+  return (
+    <div
+      aria-hidden
+      className={scaled ? "flex h-2 min-w-1 overflow-hidden rounded-full" : "flex h-2 gap-0.5"}
+      style={scaled ? { width } : undefined}
+    >
+      {visible.map((segment) => (
+        <Tooltip
+          key={segment.label}
+          content={`${segment.label} · ${format(segment.value)} · ${formatPercent(segment.value / total)}`}
+        >
+          <div
+            className={
+              scaled
+                ? "h-full"
+                : "h-full min-w-1 rounded-xs first-of-type:rounded-s-full last-of-type:rounded-e-full"
+            }
+            style={{ flex: `${segment.value / total} 1 0`, backgroundColor: segment.color }}
+          />
+        </Tooltip>
+      ))}
+    </div>
+  );
 }
 
 export function UsageShareBar({
@@ -21,7 +76,9 @@ export function UsageShareBar({
   readonly aside?: ReactNode;
 }) {
   const m = useMessages();
-  const visible = segments.filter((segment) => segment.value > 0);
+  const visible = segments
+    .filter((segment) => segment.value > 0)
+    .map((segment) => ({ ...segment, label: m(segment.label) }));
   const total = visible.reduce((sum, segment) => sum + segment.value, 0);
   if (total <= 0) return null;
 
@@ -31,35 +88,12 @@ export function UsageShareBar({
         <h3 className="text-sm font-medium text-foreground">{label}</h3>
         {aside}
       </div>
-      {/* The legend below carries every figure; the bar's tooltips are pointer-only. */}
-      <div aria-hidden className="flex h-2 gap-0.5">
-        {visible.map((segment) => (
-          <SharedTooltipTrigger
-            key={segment.label}
-            render={
-              <div
-                className="h-full min-w-1 rounded-xs first:rounded-l-full last:rounded-r-full"
-                style={{ flex: `${segment.value} 1 0`, backgroundColor: segment.color }}
-              />
-            }
-            label={
-              <>
-                {m(segment.label)} · {format(segment.value)} ·{" "}
-                {formatPercent(segment.value / total)}
-              </>
-            }
-          />
-        ))}
-      </div>
+      <ShareStrip segments={visible} format={format} />
       <ul aria-label={label} className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
         {visible.map((segment) => (
           <li key={segment.label} className="flex items-center gap-1.5">
-            <span
-              aria-hidden
-              className="size-2 rounded-xs"
-              style={{ backgroundColor: segment.color }}
-            />
-            <span className="text-muted-foreground">{m(segment.label)}</span>{" "}
+            <ShareSwatch color={segment.color} />
+            <span className="text-muted-foreground">{segment.label}</span>{" "}
             <span className="text-foreground tabular-nums">{format(segment.value)}</span>
             <span className="sr-only">, {formatPercent(segment.value / total)}</span>
           </li>

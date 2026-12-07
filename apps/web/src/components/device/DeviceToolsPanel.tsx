@@ -5,19 +5,14 @@ import { useAtomValue } from "@effect/atom-react";
 import { msg, T, useGT, useMessages } from "gt-react";
 import { useState } from "react";
 
-import { Button } from "~/components/ui/button";
+import { Button } from "~/components/ui/button-clean";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "~/components/ui/collapsible";
+import { IconButton } from "~/components/ui/icon-button-clean";
 import { Input } from "~/components/ui/input";
-import {
-  Select,
-  SelectItem,
-  SelectPopup,
-  SelectTrigger,
-  SelectValue,
-} from "~/components/ui/select";
-import { Spinner } from "~/components/ui/spinner";
-import { Switch } from "~/components/ui/switch";
-import { Toggle, ToggleGroup } from "~/components/ui/toggle-group";
+import { Select } from "~/components/ui/select-clean";
+import { Spinner } from "~/components/ui/spinner-clean";
+import { Switch } from "~/components/ui/switch-clean";
+import { ToggleGroup } from "~/components/ui/toggle-group-clean";
 import { cn } from "~/lib/utils";
 import type { DeviceControls } from "./useDeviceControls";
 import { deviceEventLogAtom } from "./deviceHubAtoms";
@@ -105,16 +100,16 @@ export function DeviceToolsPanel(props: {
         <span className="font-medium">
           <T>Tools</T>
         </span>
-        {pending ? <Spinner size="sm" /> : null}
-        <Button
-          size="icon-xs"
-          variant="ghost-muted"
-          aria-label={gt("Close tools")}
-          className="ml-auto"
-          onClick={props.onClose}
-        >
-          <X />
-        </Button>
+        {pending ? <Spinner size={12} /> : null}
+        <span className="ml-auto flex">
+          <IconButton
+            title=""
+            size="sm"
+            icon={<X />}
+            label={gt("Close tools")}
+            onClick={props.onClose}
+          />
+        </span>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto">
         {error ? (
@@ -122,7 +117,7 @@ export function DeviceToolsPanel(props: {
         ) : null}
         {detail === null && !error ? (
           <div className="flex items-center gap-2 px-3 py-3 text-xs text-muted-foreground">
-            <Spinner size="sm" /> <T>Reading device settings…</T>
+            <Spinner size={12} /> <T>Reading device settings…</T>
           </div>
         ) : null}
 
@@ -141,16 +136,16 @@ export function DeviceToolsPanel(props: {
           {foregroundApp ? (
             <div className="flex gap-1.5">
               <Button
-                size="xs"
-                variant="outline"
+                size="sm"
+                variant="secondary"
                 disabled={disabled}
                 onClick={() => void act({ type: "terminateApp", appId: foregroundApp.id })}
               >
                 <T>Terminate</T>
               </Button>
               <Button
-                size="xs"
-                variant="outline"
+                size="sm"
+                variant="secondary"
                 disabled={disabled}
                 onClick={() => void act({ type: "launchApp", appId: foregroundApp.id })}
               >
@@ -175,22 +170,21 @@ export function DeviceToolsPanel(props: {
         <Section title={isIos ? gt("Simulator") : gt("Emulator")}>
           <Row label={gt("Appearance")}>
             <ToggleGroup
+              type="single"
+              variant="tray"
+              size="sm"
               aria-label={gt("Appearance")}
-              value={settings?.appearance ? [settings.appearance] : []}
+              value={settings?.appearance ?? null}
               disabled={disabled}
-              onValueChange={(value) => {
-                const next = value[0];
+              onChange={(next) => {
                 if (next === "light" || next === "dark")
                   void act({ type: "setAppearance", value: next });
               }}
-            >
-              <Toggle value="light">
-                <T context="appearance mode">Light</T>
-              </Toggle>
-              <Toggle value="dark">
-                <T context="appearance mode">Dark</T>
-              </Toggle>
-            </ToggleGroup>
+              items={[
+                { value: "light", label: <T context="appearance mode">Light</T> },
+                { value: "dark", label: <T context="appearance mode">Dark</T> },
+              ]}
+            />
           </Row>
           <Row label={gt("Text size")}>
             <ChoiceSelect
@@ -205,23 +199,22 @@ export function DeviceToolsPanel(props: {
             <>
               <Row label="Liquid Glass">
                 <ToggleGroup
+                  type="single"
+                  variant="tray"
+                  size="sm"
                   aria-label="Liquid Glass"
-                  value={settings?.liquidGlass ? [settings.liquidGlass] : []}
+                  value={settings?.liquidGlass ?? null}
                   disabled={disabled || settings?.liquidGlass === undefined}
-                  onValueChange={(value) => {
-                    const next = value[0];
+                  onChange={(next) => {
                     if (next === "clear" || next === "tinted") {
                       void act({ type: "setLiquidGlass", value: next });
                     }
                   }}
-                >
-                  <Toggle value="clear">
-                    <T context="Liquid Glass style">Clear</T>
-                  </Toggle>
-                  <Toggle value="tinted">
-                    <T context="Liquid Glass style">Tinted</T>
-                  </Toggle>
-                </ToggleGroup>
+                  items={[
+                    { value: "clear", label: <T context="Liquid Glass style">Clear</T> },
+                    { value: "tinted", label: <T context="Liquid Glass style">Tinted</T> },
+                  ]}
+                />
               </Row>
               <Row label={gt("Color filter")}>
                 <ChoiceSelect
@@ -376,7 +369,7 @@ function SwitchRow(props: {
         aria-label={props.label}
         checked={props.checked ?? false}
         disabled={props.disabled || props.checked === undefined}
-        onCheckedChange={(checked) => void props.onChange(checked)}
+        onChange={(event) => void props.onChange(event.currentTarget.checked)}
       />
     </Row>
   );
@@ -392,32 +385,19 @@ function ChoiceSelect<V extends string>(props: {
 }) {
   const gt = useGT();
   const m = useMessages();
-  const current = props.options.find((option) => option.value === props.value);
   return (
     <Select
+      size="sm"
+      className="w-40"
+      aria-label={props.ariaLabel}
       value={props.value}
       disabled={props.disabled}
-      onValueChange={(value) => {
-        if (value !== null && value !== props.value) void props.onChange(value as V);
+      placeholder={props.placeholder ?? gt("Unknown")}
+      onChange={(value) => {
+        if (value !== props.value) void props.onChange(value as V);
       }}
-    >
-      <SelectTrigger size="xs" className="w-40" aria-label={props.ariaLabel}>
-        <SelectValue>
-          {current ? (
-            m(current.label)
-          ) : (
-            <span className="text-muted-foreground">{props.placeholder ?? gt("Unknown")}</span>
-          )}
-        </SelectValue>
-      </SelectTrigger>
-      <SelectPopup align="end" alignItemWithTrigger={false}>
-        {props.options.map((option) => (
-          <SelectItem key={option.value} value={option.value}>
-            {m(option.label)}
-          </SelectItem>
-        ))}
-      </SelectPopup>
-    </Select>
+      options={props.options.map((option) => ({ value: option.value, label: m(option.label) }))}
+    />
   );
 }
 
@@ -454,8 +434,8 @@ function SubmitRow(props: {
       />
       <Button
         type="submit"
-        size="xs"
-        variant="outline"
+        size="sm"
+        variant="secondary"
         disabled={props.disabled || value.trim().length === 0}
       >
         {props.action}
@@ -505,35 +485,28 @@ function LocationSection(props: {
         />
       </div>
       <div className="flex flex-wrap items-center gap-1.5">
-        <Select<string | null>
+        <Select
+          size="sm"
+          className="w-32"
+          aria-label={gt("Location preset")}
           value={null}
           disabled={props.disabled}
-          onValueChange={(value) => {
+          placeholder={gt("Preset…")}
+          onChange={(value) => {
             const preset = LOCATION_PRESETS.find((candidate) => candidate.label === value);
             if (!preset) return;
             setLatitude(String(preset.latitude));
             setLongitude(String(preset.longitude));
             void props.onSet(preset.latitude, preset.longitude);
           }}
-        >
-          <SelectTrigger size="xs" className="w-32" aria-label={gt("Location preset")}>
-            <SelectValue>
-              <span className="text-muted-foreground">
-                <T>Preset…</T>
-              </span>
-            </SelectValue>
-          </SelectTrigger>
-          <SelectPopup align="start" alignItemWithTrigger={false}>
-            {LOCATION_PRESETS.map((preset) => (
-              <SelectItem key={preset.label} value={preset.label}>
-                {m(preset.label)}
-              </SelectItem>
-            ))}
-          </SelectPopup>
-        </Select>
+          options={LOCATION_PRESETS.map((preset) => ({
+            value: preset.label,
+            label: m(preset.label),
+          }))}
+        />
         <Button
-          size="xs"
-          variant="outline"
+          size="sm"
+          variant="secondary"
           disabled={props.disabled || !valid}
           onClick={() => void props.onSet(parsed.latitude, parsed.longitude)}
         >
@@ -541,7 +514,7 @@ function LocationSection(props: {
         </Button>
         {props.canClear ? (
           <Button
-            size="xs"
+            size="sm"
             variant="ghost"
             disabled={props.disabled}
             onClick={() => {
@@ -597,16 +570,16 @@ function PermissionsSection(props: {
           }}
         />
         <Button
-          size="xs"
-          variant="outline"
+          size="sm"
+          variant="secondary"
           disabled={props.disabled || !resolvedAppId}
           onClick={() => decide("grant")}
         >
           <T>Grant</T>
         </Button>
         <Button
-          size="xs"
-          variant="outline"
+          size="sm"
+          variant="secondary"
           disabled={props.disabled || !resolvedAppId}
           onClick={() => decide("revoke")}
         >
@@ -614,7 +587,7 @@ function PermissionsSection(props: {
         </Button>
         {props.canReset ? (
           <Button
-            size="xs"
+            size="sm"
             variant="ghost"
             disabled={props.disabled || !resolvedAppId}
             onClick={() => decide("reset")}

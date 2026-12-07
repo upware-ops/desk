@@ -15,8 +15,8 @@ import { primaryServerProvidersAtom } from "../state/server";
 import { threadEnvironment } from "../state/threads";
 import { useOrchestrationCommand } from "../state/use-orchestration-command";
 import { buildThreadRouteParams, resolveThreadRouteTarget } from "../threadRoutes";
-import { Button } from "./ui/button";
-import { Dialog, DialogHeader, DialogPanel, DialogPopup, DialogTitle } from "./ui/dialog";
+import { Button } from "./ui/button-clean";
+import { Dialog } from "./ui/dialog-clean";
 import { toastManager } from "./ui/toast";
 
 // Dev servers register this free ACP agent; see ProviderInstanceRegistryHydration.ts.
@@ -126,35 +126,34 @@ export function DevReplayHost() {
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogPopup className="sm:max-w-sm">
-        <DialogHeader>
-          <DialogTitle>
-            {project === undefined ? (
-              <T>Replay a recorded turn</T>
-            ) : (
-              <T>
-                Replay in <Var>{project.title}</Var>
-              </T>
-            )}
-          </DialogTitle>
-        </DialogHeader>
-        <DialogPanel>
-          {scenarios.length === 0 || project === undefined ? (
-            <p className="text-sm text-muted-foreground">
-              <T>Needs a project and the Replay (dev) provider, which dev servers start.</T>
-            </p>
-          ) : (
-            <div className="flex flex-col items-start gap-1">
-              {scenarios.map((scenario) => (
-                <Button key={scenario.slug} variant="ghost" onClick={() => start(scenario.slug)}>
-                  {scenario.name}
-                </Button>
-              ))}
-            </div>
-          )}
-        </DialogPanel>
-      </DialogPopup>
+    <Dialog
+      open={open}
+      onOpenChange={setOpen}
+      size="sm"
+      closeLabel={gt("Close")}
+      title={
+        project === undefined ? (
+          <T>Replay a recorded turn</T>
+        ) : (
+          <T>
+            Replay in <Var>{project.title}</Var>
+          </T>
+        )
+      }
+    >
+      {scenarios.length === 0 || project === undefined ? (
+        <p className="text-sm text-muted-foreground">
+          <T>Needs a project and the Replay (dev) provider, which dev servers start.</T>
+        </p>
+      ) : (
+        <div className="flex flex-col items-start gap-1">
+          {scenarios.map((scenario) => (
+            <Button key={scenario.slug} variant="ghost" onClick={() => start(scenario.slug)}>
+              {scenario.name}
+            </Button>
+          ))}
+        </div>
+      )}
     </Dialog>
   );
 }

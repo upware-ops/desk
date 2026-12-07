@@ -17,13 +17,14 @@ import { PlusIcon, XIcon } from "lucide-react";
 
 import { m, type MessageResolver } from "../../i18n/messages";
 import { cn } from "../../lib/utils";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
+import { IconButton } from "../ui/icon-button-clean";
 import { DraftInput } from "../ui/draft-input";
 import { Input } from "../ui/input";
 import { SecretInput } from "./SecretInput";
 import { SecretSourceInput, useSecretSources } from "./SecretSourceInput";
-import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
-import { Switch } from "../ui/switch";
+import { Select } from "../ui/select-clean";
+import { Switch } from "../ui/switch-clean";
 import { Textarea } from "../ui/textarea";
 import type { ProviderClientDefinition } from "@desk/provider-core/client";
 
@@ -450,11 +451,10 @@ function ProviderCommandArguments({
       control={
         <Button
           type="button"
-          size="sm"
-          variant="outline"
           onClick={() => updateArguments([...rows, makeCommandArgumentDraftRow("")])}
+          variant="secondary"
+          icon={<PlusIcon />}
         >
-          <PlusIcon />
           <T>Add argument</T>
         </Button>
       }
@@ -482,17 +482,15 @@ function ProviderCommandArguments({
                   aria-label={gt("Argument {number}", { number: index + 1 })}
                   spellCheck={false}
                 />
-                <Button
+                <IconButton
                   type="button"
-                  size="icon-micro"
-                  variant="ghost-destructive"
                   onClick={() =>
                     updateArguments(rows.filter((current) => current.id !== argument.id))
                   }
-                  aria-label={gt("Remove argument {number}", { number: index + 1 })}
-                >
-                  <XIcon />
-                </Button>
+                  size="sm"
+                  label={gt("Remove argument {number}", { number: index + 1 })}
+                  icon={<XIcon />}
+                />
               </div>
             ),
           )}
@@ -599,15 +597,12 @@ function SecretSettingsControl({
         }
       />
       {configured ? (
-        <Button
+        <IconButton
           type="button"
-          size="icon-sm"
-          variant="ghost-destructive"
           onClick={() => onChange(nextProviderConfigWithFieldValue(value, field, ""))}
-          aria-label={gt("Clear {field}", { field: field.label })}
-        >
-          <XIcon className="size-3.5" />
-        </Button>
+          label={gt("Clear {field}", { field: field.label })}
+          icon={<XIcon className="size-3.5" />}
+        />
       ) : null}
     </div>
   );
@@ -617,40 +612,31 @@ function ProviderSettingsSelect({
   field,
   value,
   inputId,
-  size,
   className,
   onChange,
 }: {
   readonly field: ProviderSettingsFieldModel;
   readonly value: unknown;
   readonly inputId: string;
-  readonly size: "sm" | "xs";
-  readonly className?: string | undefined;
+  readonly className: string;
   readonly onChange: ProviderSettingsFormProps["onChange"];
 }) {
   const options = field.options ?? [];
   const fallback = options[0]?.value ?? "";
   const current = readSelectValue(value, field.key, options);
-  const label = options.find((option) => option.value === current)?.label ?? current;
   return (
     <Select
+      id={inputId}
+      size="sm"
+      className={className}
+      aria-label={field.label}
       value={current}
-      onValueChange={(next) => {
-        if (typeof next !== "string") return;
+      placeholder={current}
+      options={options.map((option) => ({ value: option.value, label: option.label }))}
+      onChange={(next) => {
         onChange(nextProviderConfigWithFieldValue(value, field, next === fallback ? "" : next));
       }}
-    >
-      <SelectTrigger id={inputId} size={size} className={className} aria-label={field.label}>
-        <SelectValue>{label}</SelectValue>
-      </SelectTrigger>
-      <SelectPopup align="start" alignItemWithTrigger={false}>
-        {options.map((option) => (
-          <SelectItem key={option.value} value={option.value}>
-            {option.label}
-          </SelectItem>
-        ))}
-      </SelectPopup>
-    </Select>
+    />
   );
 }
 
@@ -748,7 +734,7 @@ function ProviderSettingsFieldRow({
       field.control === "switch" ? (
         <Switch
           checked={readProviderConfigBoolean(value, field.key, field.defaultBooleanValue)}
-          onCheckedChange={(checked) =>
+          onChange={({ target: { checked } }) =>
             onChange(nextProviderConfigWithFieldValue(value, field, Boolean(checked)))
           }
           aria-label={field.label}
@@ -759,7 +745,6 @@ function ProviderSettingsFieldRow({
           field={field}
           value={value}
           inputId={inputId}
-          size="sm"
           className="w-full max-w-full @min-[32rem]/settings-row:w-56"
           onChange={onChange}
         />
@@ -796,15 +781,12 @@ function ProviderSettingsFieldRow({
             onCommit={(next) => onChange(nextProviderConfigWithFieldValue(value, field, next))}
           />
           {secretConfigured ? (
-            <Button
+            <IconButton
               type="button"
-              size="icon-sm"
-              variant="ghost-destructive"
               onClick={() => onChange(nextProviderConfigWithFieldValue(value, field, ""))}
-              aria-label={gt("Clear {field}", { field: field.label })}
-            >
-              <XIcon className="size-3.5" />
-            </Button>
+              label={gt("Clear {field}", { field: field.label })}
+              icon={<XIcon className="size-3.5" />}
+            />
           ) : null}
         </div>
       ) : (
@@ -841,7 +823,7 @@ function ProviderSettingsFieldRow({
           </div>
           <Switch
             checked={readProviderConfigBoolean(value, field.key, field.defaultBooleanValue)}
-            onCheckedChange={(checked) =>
+            onChange={({ target: { checked } }) =>
               onChange(nextProviderConfigWithFieldValue(value, field, Boolean(checked)))
             }
             aria-label={field.label}
@@ -860,7 +842,6 @@ function ProviderSettingsFieldRow({
             field={field}
             value={value}
             inputId={inputId}
-            size="sm"
             className={cn("w-full", variant === "card" && "mt-1.5")}
             onChange={onChange}
           />

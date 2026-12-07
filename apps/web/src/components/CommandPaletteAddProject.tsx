@@ -10,9 +10,14 @@ import { T, useGT } from "gt-react";
 
 import { sourceControlIcon } from "~/sourceControlPresentation";
 import { ITEM_ICON_CLASS } from "./CommandPalette.logic";
-import { CommandPaletteTitleIcon } from "./CommandPaletteResults";
 import { Button } from "./ui/button";
-import { Kbd, KbdGroup } from "./ui/kbd";
+import {
+  CommandItemDescription,
+  CommandItemIcon,
+  CommandItemLabel,
+  CommandItemText,
+} from "./ui/command";
+import { Kbd } from "./ui/kbd-clean";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "./ui/select";
 import { SharedTooltipTrigger } from "./ui/shared-tooltip";
 
@@ -62,9 +67,9 @@ export function CommandPaletteSubmitButton(props: {
       label={props.tooltip}
     >
       <span>{props.label}</span>
-      <KbdGroup className="pointer-events-none -me-0.5">
+      <span className="pointer-events-none -me-0.5 flex pointer-coarse:hidden">
         <Kbd>{props.shortcutLabel}</Kbd>
-      </KbdGroup>
+      </span>
     </SharedTooltipTrigger>
   );
 }
@@ -133,14 +138,16 @@ export function NewProjectSummary(props: {
   return (
     <div className="p-2 pb-0">
       <div className="flex min-h-8 items-center gap-2 rounded-sm px-2 py-1.5">
-        <CommandPaletteTitleIcon>
+        <CommandItemIcon>
           <FolderGit2Icon className={ITEM_ICON_CLASS} />
-        </CommandPaletteTitleIcon>
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate text-foreground text-sm">
-            {props.name.length > 0 ? props.name : gt("New project")}
-          </span>
-          <span className="truncate text-muted-foreground/85 text-xs">
+        </CommandItemIcon>
+        <CommandItemText>
+          <CommandItemLabel>
+            <span className="truncate">
+              {props.name.length > 0 ? props.name : gt("New project")}
+            </span>
+          </CommandItemLabel>
+          <CommandItemDescription>
             {props.name.length > 0
               ? environment === null
                 ? gt("Creates {path}", { path: props.pathPreview })
@@ -151,8 +158,8 @@ export function NewProjectSummary(props: {
                     root: String(props.projectsRoot),
                     environment,
                   })}
-          </span>
-        </span>
+          </CommandItemDescription>
+        </CommandItemText>
       </div>
     </div>
   );
@@ -169,13 +176,13 @@ export function RemoteRepositorySummary(props: {
         <T>Repository</T>
       </div>
       <div className="flex min-h-8 items-center gap-2 rounded-sm px-2 py-1.5">
-        <CommandPaletteTitleIcon>
-          {remoteProjectSourceIcon(props.source, ITEM_ICON_CLASS)}
-        </CommandPaletteTitleIcon>
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate text-foreground text-sm">{props.title}</span>
-          <span className="truncate text-muted-foreground/85 text-xs">{props.description}</span>
-        </span>
+        <CommandItemIcon>{remoteProjectSourceIcon(props.source, ITEM_ICON_CLASS)}</CommandItemIcon>
+        <CommandItemText>
+          <CommandItemLabel>
+            <span className="truncate">{props.title}</span>
+          </CommandItemLabel>
+          <CommandItemDescription>{props.description}</CommandItemDescription>
+        </CommandItemText>
       </div>
     </div>
   );

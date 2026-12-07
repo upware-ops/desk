@@ -38,7 +38,7 @@ import {
   useServerPictureInPictureKey,
 } from "~/browser/serverPictureInPicture";
 import { useBrowserLayoutZoomFactor } from "~/browser/useBrowserLayoutZoomFactor";
-import { Button } from "~/components/ui/button";
+import { IconButton } from "~/components/ui/icon-button-clean";
 import { toastManager } from "~/components/ui/toast";
 import { cn } from "~/lib/utils";
 import { useThreadPreviewState } from "~/previewStateStore";
@@ -74,7 +74,7 @@ import {
   resolveDeviceMiniPlayerSourceSize,
   resolvePreviewMiniPlayerSourceSize,
 } from "./previewMiniPlayerLayout";
-import { SharedTooltipTrigger } from "~/components/ui/shared-tooltip";
+import { Tooltip } from "~/components/ui/tooltip-clean";
 
 interface Props {
   readonly threadRef: ScopedThreadRef;
@@ -291,25 +291,22 @@ function BrowserMiniPlayer({ threadRef, tabId, miniPlayer }: Props & { readonly 
       onOpenInPanel={openInPanel}
       pillActions={
         canPopOut ? (
-          <SharedTooltipTrigger
-            render={
-              <Button
-                variant={poppedOut ? "secondary" : "ghost"}
-                size="icon-xs"
-                aria-label={
-                  poppedOut
-                    ? gt("Close popped-out preview")
-                    : gt("Pop preview into separate window")
-                }
-                disabled={!serverTab && !desktopOverlay?.hasWebContents}
-                onPointerDown={(event) => event.stopPropagation()}
-                onClick={toggleNativePictureInPicture}
-              />
-            }
-            label={poppedOut ? gt("Close separate window") : gt("Pop into separate window")}
+          <Tooltip
+            content={poppedOut ? gt("Close separate window") : gt("Pop into separate window")}
           >
-            <PictureInPicture2 />
-          </SharedTooltipTrigger>
+            <IconButton
+              size="sm"
+              variant={poppedOut ? "secondary" : "ghost"}
+              icon={<PictureInPicture2 />}
+              label={
+                poppedOut ? gt("Close popped-out preview") : gt("Pop preview into separate window")
+              }
+              title=""
+              disabled={!serverTab && !desktopOverlay?.hasWebContents}
+              onPointerDown={(event) => event.stopPropagation()}
+              onClick={toggleNativePictureInPicture}
+            />
+          </Tooltip>
         ) : null
       }
     >
@@ -643,43 +640,27 @@ function MiniPlayerShell({
                   <span className="size-2 rounded-full bg-destructive motion-safe:animate-status-pulse" />
                 </span>
               ) : null}
-              <SharedTooltipTrigger
-                render={
-                  <Button
-                    variant="ghost"
-                    size="icon-xs"
-                    aria-label={gt("Open preview in right panel")}
-                    onPointerDown={(event) => event.stopPropagation()}
-                    onClick={onOpenInPanel}
-                  />
-                }
-                label={
-                  <>
-                    <T>Open in right panel</T>
-                  </>
-                }
-              >
-                <PanelRightIcon />
-              </SharedTooltipTrigger>
+              <Tooltip content={gt("Open in right panel")}>
+                <IconButton
+                  size="sm"
+                  icon={<PanelRightIcon />}
+                  label={gt("Open preview in right panel")}
+                  title=""
+                  onPointerDown={(event) => event.stopPropagation()}
+                  onClick={onOpenInPanel}
+                />
+              </Tooltip>
               {pillActions}
-              <SharedTooltipTrigger
-                render={
-                  <Button
-                    variant="ghost"
-                    size="icon-xs"
-                    aria-label={gt("Close floating preview")}
-                    onPointerDown={(event) => event.stopPropagation()}
-                    onClick={close}
-                  />
-                }
-                label={
-                  <>
-                    <T>Close floating preview</T>
-                  </>
-                }
-              >
-                <XIcon />
-              </SharedTooltipTrigger>
+              <Tooltip content={gt("Close floating preview")}>
+                <IconButton
+                  size="sm"
+                  icon={<XIcon />}
+                  label={gt("Close floating preview")}
+                  title=""
+                  onPointerDown={(event) => event.stopPropagation()}
+                  onClick={close}
+                />
+              </Tooltip>
             </div>
           </div>
 

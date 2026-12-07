@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { T, useGT } from "gt-react";
 import { ChevronDownIcon, ChevronUpIcon, XIcon } from "lucide-react";
-import { Button } from "../ui/button";
-import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
+import { Button } from "../ui/button-clean";
+import { IconButton } from "../ui/icon-button-clean";
+import { TextField } from "../ui/text-field-clean";
 import { cn } from "~/lib/utils";
 import {
   formatThreadFindCount,
@@ -81,76 +82,61 @@ export function ThreadFindBar(props: ThreadFindBarProps) {
   return (
     <div
       data-thread-find-bar
-      className="absolute top-3 right-3 z-40 w-[min(var(--thread-details-panel-width),calc(100%-1.5rem))] transition-opacity duration-150 ease-out starting:opacity-0 motion-reduce:transition-none"
+      role="search"
+      aria-label={gt("Find in thread")}
+      aria-busy={props.status === "loading" || props.counting === true}
+      onContextMenu={(event) => event.stopPropagation()}
+      className="absolute top-3 right-3 z-40 flex w-[min(var(--thread-details-panel-width),calc(100%-1.5rem))] items-center gap-1 transition-opacity duration-150 ease-out starting:opacity-0 motion-reduce:transition-none"
     >
-      <InputGroup
-        variant="popover"
+      <TextField
+        ref={inputRef}
+        className="min-w-0 flex-1"
         size="lg"
-        onContextMenu={(event) => event.stopPropagation()}
-        role="search"
+        type="search"
+        value={props.query}
         aria-label={gt("Find in thread")}
-        aria-busy={props.status === "loading" || props.counting === true}
-        className="w-full"
-      >
-        <InputGroupInput
-          ref={inputRef}
-          type="search"
-          size="sm"
-          value={props.query}
-          aria-label={gt("Find in thread")}
-          placeholder={gt("Find in thread")}
-          maxLength={200}
-          spellCheck={false}
-          autoComplete="off"
-          onChange={(event) => props.onQueryChange(event.target.value)}
-          onKeyDown={handleKeyDown}
-        />
-        <InputGroupAddon align="inline-end" inset="pill">
-          <span aria-live="polite" className="sr-only">
-            {announcement.text}
-          </span>
-          <span
-            aria-hidden
-            className={cn(
-              "min-w-10 text-center text-xs tabular-nums",
-              noResults ? "text-destructive" : "text-muted-foreground",
-            )}
-          >
-            {label}
-          </span>
-          {props.status === "error" ? (
-            <Button size="xs" variant="ghost" onClick={props.onRetry}>
-              <T>Retry</T>
-            </Button>
-          ) : null}
-          <Button
-            size="icon-xs"
-            variant="ghost"
-            aria-label={gt("Previous match")}
-            disabled={navigationDisabled}
-            onClick={props.onPrevious}
-          >
-            <ChevronUpIcon />
-          </Button>
-          <Button
-            size="icon-xs"
-            variant="ghost"
-            aria-label={gt("Next match")}
-            disabled={navigationDisabled}
-            onClick={props.onNext}
-          >
-            <ChevronDownIcon />
-          </Button>
-          <Button
-            size="icon-xs"
-            variant="ghost"
-            aria-label={gt("Close find")}
-            onClick={props.onClose}
-          >
-            <XIcon />
-          </Button>
-        </InputGroupAddon>
-      </InputGroup>
+        placeholder={gt("Find in thread")}
+        maxLength={200}
+        spellCheck={false}
+        autoComplete="off"
+        onChange={(event) => props.onQueryChange(event.target.value)}
+        onKeyDown={handleKeyDown}
+        suffix={
+          label ? (
+            <span aria-hidden className={cn("tabular-nums", noResults && "text-destructive")}>
+              {label}
+            </span>
+          ) : undefined
+        }
+      />
+      <span aria-live="polite" className="sr-only">
+        {announcement.text}
+      </span>
+      {props.status === "error" ? (
+        <Button size="md" variant="secondary" onClick={props.onRetry}>
+          <T>Retry</T>
+        </Button>
+      ) : null}
+      <IconButton
+        variant="secondary"
+        label={gt("Previous match")}
+        disabled={navigationDisabled}
+        onClick={props.onPrevious}
+        icon={<ChevronUpIcon />}
+      />
+      <IconButton
+        variant="secondary"
+        label={gt("Next match")}
+        disabled={navigationDisabled}
+        onClick={props.onNext}
+        icon={<ChevronDownIcon />}
+      />
+      <IconButton
+        variant="secondary"
+        label={gt("Close find")}
+        onClick={props.onClose}
+        icon={<XIcon />}
+      />
     </div>
   );
 }

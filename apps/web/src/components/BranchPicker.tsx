@@ -4,6 +4,7 @@ import { LegendList, type LegendListRef } from "@legendapp/list/react";
 import { useId, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { T, useGT } from "gt-react";
 
+import { Badge as CleanBadge } from "./ui/badge-clean";
 import { MiddleTruncate } from "./ui/middle-truncate";
 import { cn } from "../lib/utils";
 import { RefreshIcon } from "./ui/refresh-icon";
@@ -141,7 +142,7 @@ export function BranchPicker({
                 {...(getItemType ? { getItemType } : {})}
                 renderItem={({ item, index }) => renderItem(item, index)}
                 extraData={renderItem}
-                estimatedItemSize={28}
+                estimatedItemSize={32}
                 drawDistance={336}
                 onScroll={updateBranchListScrollFades}
                 onLayout={updateBranchListScrollFades}
@@ -242,7 +243,7 @@ export function BranchPickerRefItem({
     >
       <div className="flex w-full min-w-0 items-center justify-between gap-2">
         <MiddleTruncate value={itemValue} className="flex-1" />
-        {badge && <span className="shrink-0 text-3xs text-muted-foreground/45">{badge}</span>}
+        {badge && <CleanBadge className="shrink-0">{badge}</CleanBadge>}
       </div>
     </ComboboxItem>
   );

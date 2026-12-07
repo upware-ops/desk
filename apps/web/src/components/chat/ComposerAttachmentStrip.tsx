@@ -34,6 +34,8 @@ import { getRestingComposerImagePreviewCounts } from "../composerFooterLayout";
 import { RefreshIcon } from "~/components/ui/refresh-icon";
 import { AttachmentFilePreview } from "../files/AttachmentFilePreview";
 import { AttachmentImage } from "../media/AttachmentImage";
+import { IconButton } from "~/components/ui/icon-button-clean";
+import { Tooltip } from "~/components/ui/tooltip-clean";
 import { Button } from "../ui/button";
 import { Dialog, DialogPopup, DialogTitle } from "../ui/dialog";
 import { ComposerImageThumbnail } from "./ComposerImageThumbnail";
@@ -50,7 +52,6 @@ import {
   SnapShotAttachmentDetails,
 } from "./SnapShotAttachmentDetails";
 import { prepareVideoFirstFrame } from "../../lib/videoFirstFrame";
-import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
 function ComposerAttachmentUploadProgress({
   id,
@@ -271,24 +272,21 @@ export function ComposerAttachmentMediaRow({
                 />
               ) : null}
               {nonPersistedImageIdSet.has(image.id) && (
-                <SharedTooltipTrigger
-                  render={
-                    <span
-                      role="img"
-                      aria-label={gt("Draft attachment may not persist")}
-                      className="absolute left-1 top-1 inline-flex items-center justify-center rounded bg-background/85 p-0.5 text-warning-foreground"
-                    >
-                      <CircleAlertIcon className="size-3" />
-                    </span>
+                <Tooltip
+                  content={
+                    <T>
+                      Draft attachment could not be saved locally and may be lost on navigation.
+                    </T>
                   }
-                  label={
-                    <>
-                      <T>
-                        Draft attachment could not be saved locally and may be lost on navigation.
-                      </T>
-                    </>
-                  }
-                />
+                >
+                  <span
+                    role="img"
+                    aria-label={gt("Draft attachment may not persist")}
+                    className="absolute left-1 top-1 inline-flex items-center justify-center rounded bg-background/85 p-0.5 text-warning-foreground"
+                  >
+                    <CircleAlertIcon className="size-3" />
+                  </span>
+                </Tooltip>
               )}
               {(!ready || upload?.status === "uploading") && (
                 <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-background/85 px-1 text-center text-3xs text-foreground">
@@ -302,27 +300,24 @@ export function ComposerAttachmentMediaRow({
                 </span>
               )}
               {ready && upload?.status === "failed" && (
-                <SharedTooltipTrigger
-                  render={
-                    <Button
-                      variant="overlay"
-                      size="icon-xs"
-                      className="absolute bottom-1 left-1"
-                      onClick={() =>
-                        retryAttachmentUpload({
-                          environmentId,
-                          image: ready,
-                          draftTarget: attachmentDraftTarget,
-                        })
-                      }
-                      disabled={!canOperateThread}
-                      aria-label={gt("Retry upload for {name}", { name: image.name })}
-                    />
-                  }
-                  label={attachmentUploadFailureText(upload, messages)}
-                >
-                  <RefreshIcon />
-                </SharedTooltipTrigger>
+                <Tooltip content={attachmentUploadFailureText(upload, messages)}>
+                  <Button
+                    variant="overlay"
+                    size="icon-xs"
+                    className="absolute bottom-1 left-1"
+                    onClick={() =>
+                      retryAttachmentUpload({
+                        environmentId,
+                        image: ready,
+                        draftTarget: attachmentDraftTarget,
+                      })
+                    }
+                    disabled={!canOperateThread}
+                    aria-label={gt("Retry upload for {name}", { name: image.name })}
+                  >
+                    <RefreshIcon />
+                  </Button>
+                </Tooltip>
               )}
               <span
                 className={cn(
@@ -398,27 +393,24 @@ export function ComposerAttachmentMediaRow({
               </span>
             )}
             {upload?.status === "failed" && (
-              <SharedTooltipTrigger
-                render={
-                  <Button
-                    variant="overlay"
-                    size="icon-xs"
-                    className="absolute bottom-1 left-1"
-                    onClick={() =>
-                      retryAttachmentUpload({
-                        environmentId,
-                        image: file,
-                        draftTarget: attachmentDraftTarget,
-                      })
-                    }
-                    disabled={!canOperateThread}
-                    aria-label={gt("Retry upload for {name}", { name: file.name })}
-                  />
-                }
-                label={attachmentUploadFailureText(upload, messages)}
-              >
-                <RefreshIcon />
-              </SharedTooltipTrigger>
+              <Tooltip content={attachmentUploadFailureText(upload, messages)}>
+                <Button
+                  variant="overlay"
+                  size="icon-xs"
+                  className="absolute bottom-1 left-1"
+                  onClick={() =>
+                    retryAttachmentUpload({
+                      environmentId,
+                      image: file,
+                      draftTarget: attachmentDraftTarget,
+                    })
+                  }
+                  disabled={!canOperateThread}
+                  aria-label={gt("Retry upload for {name}", { name: file.name })}
+                >
+                  <RefreshIcon />
+                </Button>
+              </Tooltip>
             )}
             <Button
               variant="media-close"
@@ -505,35 +497,29 @@ export function ComposerAttachmentFileList({
               )}
             </span>
             {!needsReattach && upload?.status === "failed" ? (
-              <SharedTooltipTrigger
-                render={
-                  <Button
-                    variant="ghost"
-                    size="icon-xs"
-                    onClick={() =>
-                      retryAttachmentUpload({
-                        environmentId,
-                        image: file,
-                        draftTarget: attachmentDraftTarget,
-                      })
-                    }
-                    disabled={!canOperateThread}
-                    aria-label={gt("Retry upload for {name}", { name: file.name })}
-                  />
-                }
-                label={attachmentUploadFailureText(upload, messages)}
-              >
-                <RefreshIcon />
-              </SharedTooltipTrigger>
+              <Tooltip content={attachmentUploadFailureText(upload, messages)}>
+                <IconButton
+                  size="sm"
+                  icon={<RefreshIcon />}
+                  label={gt("Retry upload for {name}", { name: file.name })}
+                  title=""
+                  onClick={() =>
+                    retryAttachmentUpload({
+                      environmentId,
+                      image: file,
+                      draftTarget: attachmentDraftTarget,
+                    })
+                  }
+                  disabled={!canOperateThread}
+                />
+              </Tooltip>
             ) : null}
-            <Button
-              variant="ghost"
-              size="icon-xs"
+            <IconButton
+              size="sm"
+              icon={<XIcon />}
+              label={gt("Remove {name}", { name: file.name })}
               onClick={() => onRemoveFile(file.id)}
-              aria-label={gt("Remove {name}", { name: file.name })}
-            >
-              <XIcon />
-            </Button>
+            />
           </div>
         );
       })}
@@ -753,25 +739,15 @@ export function ComposerAttachInput({
 export function ComposerAttachButton({ onOpenPicker }: { readonly onOpenPicker: () => void }) {
   const gt = useGT();
   return (
-    <SharedTooltipTrigger
-      render={
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-sm"
-          onPointerDown={(event) => event.preventDefault()}
-          onClick={onOpenPicker}
-          aria-label={gt("Attach files")}
-        />
-      }
-      label={
-        <>
-          <T>Attach files</T>
-        </>
-      }
-    >
-      {/* The clip's weight sits in its upper loop; 1px down reads as centered on the row. */}
-      <PaperclipIcon className="translate-y-px" />
-    </SharedTooltipTrigger>
+    <Tooltip content={gt("Attach files")}>
+      <IconButton
+        // The clip's weight sits in its upper loop; 1px down reads as centered on the row.
+        icon={<PaperclipIcon className="translate-y-px" />}
+        label={gt("Attach files")}
+        title=""
+        onPointerDown={(event) => event.preventDefault()}
+        onClick={onOpenPicker}
+      />
+    </Tooltip>
   );
 }

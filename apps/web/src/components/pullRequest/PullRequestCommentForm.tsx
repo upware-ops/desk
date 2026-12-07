@@ -10,7 +10,7 @@ import { m } from "~/i18n/messages";
 import { TextFieldSpeechControls, useTextFieldSpeech } from "~/speech/useTextFieldSpeech";
 import { pullRequestEnvironment } from "~/state/pullRequests";
 
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { toastManager } from "../ui/toast";
 import { PullRequestGlyph } from "./pullRequestIcons";
 import {
@@ -124,7 +124,7 @@ export function PullRequestCommentForm({
         disabled={locked}
         readOnly={speech.freezesEditor}
         value={body}
-        rows={3}
+        minRows={3}
         placeholder={gt("Leave a comment")}
         aria-label={gt(
           "Comment on this {term, select, mr {merge request} cr {change request} other {pull request}}",
@@ -151,18 +151,17 @@ export function PullRequestCommentForm({
         <TextFieldSpeechControls speech={speech} disabled={locked} />
         {followUpAction === null ? null : (
           <Button
-            size="xs"
-            variant={followUpAction === "close" ? "destructive-outline" : "outline"}
+            size="sm"
+            variant={followUpAction === "close" ? "destructive" : "secondary"}
+            icon={
+              followUpAction === "close" ? <PullRequestGlyph.closed /> : <PullRequestGlyph.reopen />
+            }
+            loading={submitting === followUpAction}
             disabled={submitDisabled}
             {...(followUpAction === "close"
               ? inlineConfirm.props("close", () => submitAfterDictation("close"))
               : { onClick: () => submitAfterDictation("reopen") })}
           >
-            {followUpAction === "close" ? (
-              <PullRequestGlyph.closed className="size-3.5" />
-            ) : (
-              <PullRequestGlyph.reopen className="size-3.5" />
-            )}
             {followUpAction === "close" ? (
               // The longest label holds the width, so the confirming click lands on the button.
               <span className="inline-grid">
@@ -185,12 +184,13 @@ export function PullRequestCommentForm({
           </Button>
         )}
         <Button
-          size="xs"
-          variant="outline"
+          size="sm"
+          variant="secondary"
+          icon={<SendIcon />}
+          loading={submitting === "comment"}
           disabled={submitDisabled}
           onClick={() => submitAfterDictation("comment")}
         >
-          <SendIcon className="size-3.5" />
           {submitting === "comment"
             ? gt("Posting...")
             : gt("Comment", { $context: "verb, submit button" })}

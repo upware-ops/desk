@@ -124,7 +124,9 @@ function writeTextWithExecCommand(
     event.preventDefault();
     copiedHtml = Boolean(extraFlavors["text/html"]);
   };
-  document.body.appendChild(textarea);
+  // Everything outside a modal <dialog> is inert, and an inert textarea can't take focus to copy.
+  const host = [...document.querySelectorAll("dialog:modal")].at(-1) ?? document.body;
+  host.appendChild(textarea);
   textarea.addEventListener("copy", copy);
   try {
     textarea.focus({ preventScroll: true });

@@ -1,10 +1,11 @@
 import { Combobox as ComboboxPrimitive } from "@base-ui/react/combobox";
-import { ChevronsUpDownIcon, SearchIcon, XIcon } from "lucide-react";
+import { CheckIcon, ChevronsUpDownIcon, SearchIcon, XIcon } from "lucide-react";
 import * as React from "react";
 
 import { cn } from "~/lib/utils";
 import { Input } from "~/components/ui/input";
 import { ScrollArea } from "~/components/ui/scroll-area";
+import { SearchFieldRow } from "~/components/ui/search-field-row";
 
 const ComboboxContext = React.createContext<{
   chipsRef: React.RefObject<Element | null> | null;
@@ -45,7 +46,7 @@ function ComboboxInput({
   const sizeValue = (size ?? "default") as "sm" | "default" | "lg" | number;
 
   return (
-    <div className="relative not-has-[>*.w-full]:w-fit w-full text-foreground has-disabled:opacity-64">
+    <div className="relative not-has-[>*.w-full]:w-fit w-full text-foreground has-disabled:opacity-55">
       {startAddon && (
         <div
           aria-hidden="true"
@@ -106,21 +107,23 @@ function ComboboxInput({
 
 function ComboboxSearchInput(props: React.ComponentProps<typeof ComboboxInput>) {
   return (
-    <label className="block min-w-0 shrink-0 cursor-text px-3 pt-2.5">
-      <div className="relative -translate-y-px border-b border-border/70 pb-1.5 transition-colors focus-within:border-ring">
-        <SearchIcon
-          aria-hidden="true"
-          className="pointer-events-none absolute top-1.5 left-0 size-4 shrink-0 text-muted-foreground/55"
-        />
-        <ComboboxInput
-          {...props}
-          className="flex w-full [&_input]:h-6.5 [&_input]:ps-5 [&_input]:font-sans [&_input]:leading-6.5"
-          showTrigger={false}
-          size="sm"
-          unstyled
-        />
-      </div>
-    </label>
+    <SearchFieldRow clearClassName="end-3 top-2.5">
+      <label className="block cursor-text px-3 pt-2.5">
+        <div className="relative -translate-y-px border-b border-border/70 pb-1.5 transition-colors focus-within:border-ring">
+          <SearchIcon
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1.5 left-0 size-4 shrink-0 text-muted-foreground/55"
+          />
+          <ComboboxInput
+            {...props}
+            className="flex w-full [&_input]:h-6.5 [&_input]:ps-5 [&_input]:pe-6 [&_input]:font-sans [&_input]:leading-6.5"
+            showTrigger={false}
+            size="sm"
+            unstyled
+          />
+        </div>
+      </label>
+    </SearchFieldRow>
   );
 }
 
@@ -167,7 +170,7 @@ function ComboboxPopup({
       >
         <span
           className={cn(
-            "dropdown-glass relative flex max-h-full min-w-(--anchor-width) max-w-(--available-width) origin-(--transform-origin) rounded-lg shadow-[0_16px_40px_-18px_rgb(0_0_0/55%)] transition-[scale,opacity] dark:shadow-[0_18px_44px_-18px_rgb(0_0_0/80%)]",
+            "clean-popup-glass relative flex max-h-full min-w-(--anchor-width) max-w-(--available-width) origin-(--transform-origin) rounded-(--clean-radius-popup) shadow-(--clean-shadow-popup) transition-[scale,opacity]",
             className,
           )}
         >
@@ -199,7 +202,7 @@ function ComboboxItem({
   return (
     <ComboboxPrimitive.Item
       className={cn(
-        "flex min-h-8 in-data-[side=none]:min-w-[calc(var(--anchor-width)+1.25rem)] cursor-pointer items-center rounded-sm px-2 py-1 text-base outline-none not-data-disabled:hover:bg-foreground/[0.09] data-disabled:pointer-events-none data-disabled:cursor-not-allowed data-selected:text-foreground data-highlighted:bg-foreground/[0.09] data-highlighted:text-accent-foreground [&[data-highlighted][data-selected]]:bg-foreground/[0.09] [&[data-highlighted][data-selected]]:text-accent-foreground data-disabled:opacity-64 sm:min-h-7 sm:text-sm [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        "flex min-h-8 in-data-[side=none]:min-w-[calc(var(--anchor-width)+1.25rem)] cursor-pointer items-center rounded-(--clean-radius-row) px-2.5 py-1 text-base outline-none not-data-disabled:hover:bg-accent data-disabled:pointer-events-none data-disabled:cursor-not-allowed data-selected:text-foreground data-highlighted:bg-accent data-highlighted:text-accent-foreground [&[data-highlighted][data-selected]]:bg-foreground/[0.08] [&[data-highlighted][data-selected]]:text-accent-foreground data-disabled:opacity-40 sm:text-[13px] [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
         selectedFill && "data-selected:bg-foreground/[0.06]",
         className,
       )}
@@ -216,11 +219,78 @@ function ComboboxItem({
   );
 }
 
+function ComboboxItemLabel({
+  className,
+  children,
+  description,
+  ...props
+}: React.ComponentProps<"span"> & { description?: React.ReactNode }) {
+  return (
+    <span
+      className={cn("flex min-w-0 flex-1 flex-col", className)}
+      data-slot="combobox-item-label"
+      {...props}
+    >
+      <span className="truncate">{children}</span>
+      {description ? (
+        <span
+          className="truncate text-muted-foreground text-xs"
+          data-slot="combobox-item-description"
+        >
+          {description}
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
+// The span keeps the column; Base UI's keepMounted would run transition hooks on every row.
+function ComboboxItemIndicator({ className, ...props }: React.ComponentProps<"span">) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn("flex size-4 shrink-0 items-center justify-center", className)}
+      data-slot="combobox-item-indicator"
+      {...props}
+    >
+      <ComboboxPrimitive.ItemIndicator className="flex">
+        <CheckIcon className="size-3.5" />
+      </ComboboxPrimitive.ItemIndicator>
+    </span>
+  );
+}
+
+function ComboboxGroup(props: ComboboxPrimitive.Group.Props) {
+  return <ComboboxPrimitive.Group data-slot="combobox-group" {...props} />;
+}
+
+function ComboboxGroupLabel({ className, ...props }: ComboboxPrimitive.GroupLabel.Props) {
+  return (
+    <ComboboxPrimitive.GroupLabel
+      className={cn("px-2.5 pt-1.5 pb-1 font-medium text-muted-foreground text-xs", className)}
+      data-slot="combobox-group-label"
+      {...props}
+    />
+  );
+}
+
+const ComboboxCollection = ComboboxPrimitive.Collection;
+
+function ComboboxSeparator({ className, ...props }: ComboboxPrimitive.Separator.Props) {
+  return (
+    <ComboboxPrimitive.Separator
+      className={cn("mx-1.5 my-1 h-px bg-border", className)}
+      data-slot="combobox-separator"
+      {...props}
+    />
+  );
+}
+
 function ComboboxEmpty({ className, ...props }: ComboboxPrimitive.Empty.Props) {
   return (
     <ComboboxPrimitive.Empty
       className={cn(
-        "not-empty:p-2 text-center text-base text-muted-foreground sm:text-sm",
+        "not-empty:p-2 text-center text-base text-muted-foreground sm:text-[13px]",
         className,
       )}
       data-slot="combobox-empty"
@@ -285,6 +355,12 @@ export {
   ComboboxTrigger,
   ComboboxPopup,
   ComboboxItem,
+  ComboboxItemLabel,
+  ComboboxItemIndicator,
+  ComboboxGroup,
+  ComboboxGroupLabel,
+  ComboboxCollection,
+  ComboboxSeparator,
   ComboboxEmpty,
   ComboboxList,
   ComboboxListVirtualized,

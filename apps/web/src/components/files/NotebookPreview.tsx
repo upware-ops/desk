@@ -4,7 +4,7 @@ import { T, useGT, useMessages } from "gt-react";
 import { useEffect, useRef, useState } from "react";
 import ChatMarkdown from "~/components/ChatMarkdown";
 import type { MarkdownExtensions } from "~/markdown/wordsHast";
-import { Button } from "~/components/ui/button";
+import { Button } from "~/components/ui/button-clean";
 import ReadOnlySourcePreview from "./ReadOnlySourcePreview";
 import DocumentPages from "./DocumentPages";
 import { FileSurfaceNotice } from "./fileSurfaceChrome";
@@ -172,7 +172,7 @@ export default function NotebookPreview(props: {
             </p>
           ) : null}
           {visible < props.notebook.cells.length ? (
-            <Button variant="outline" size="sm" onClick={() => setVisible((count) => count + 20)}>
+            <Button variant="secondary" onClick={() => setVisible((count) => count + 20)}>
               {gt(
                 "{count, plural, one {Show more cells ({count} remaining)} other {Show more cells ({count} remaining)}}",
                 { count: props.notebook.cells.length - visible },

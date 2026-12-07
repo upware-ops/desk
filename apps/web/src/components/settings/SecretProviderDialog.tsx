@@ -4,7 +4,7 @@ import { useState } from "react";
 import { T, useGT, useMessages, Var } from "gt-react";
 
 import { useUpdateEnvironmentSettings } from "../../hooks/useSettings";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import {
   Dialog,
   DialogDescription,
@@ -14,8 +14,7 @@ import {
   DialogPopup,
   DialogTitle,
 } from "../ui/dialog";
-import { Input } from "../ui/input";
-import { Label } from "../ui/label";
+import { TextField } from "../ui/text-field-clean";
 import {
   draftFromSecretProvider,
   secretProviderFromDraft,
@@ -91,74 +90,43 @@ export function SecretProviderDialog({
               save();
             }}
           >
-            <div className="grid gap-1.5">
-              <Label htmlFor="secret-provider-name">
-                <T>Name</T>
-              </Label>
-              <Input
-                id="secret-provider-name"
-                placeholder={gt("Personal")}
-                value={draft.name}
-                onChange={(event) => update({ name: event.target.value })}
-                maxLength={64}
-                aria-invalid={nameError !== undefined}
-                aria-describedby={
-                  nameError !== undefined ? "secret-provider-name-error" : undefined
-                }
-                autoFocus
-              />
-              {nameError !== undefined ? (
-                <p
-                  id="secret-provider-name-error"
-                  role="alert"
-                  className="text-xs text-destructive"
-                >
-                  {nameError}
-                </p>
-              ) : null}
-            </div>
-            <div className="grid gap-1.5">
-              <Label htmlFor="secret-provider-account">
-                <T>Account</T>
-              </Label>
-              <Input
-                id="secret-provider-account"
-                placeholder="my.1password.com"
-                value={draft.account}
-                onChange={(event) => update({ account: event.target.value })}
-                maxLength={253}
-                spellCheck={false}
-                aria-invalid={accountError !== undefined}
-                aria-describedby={
-                  accountError !== undefined ? "secret-provider-account-error" : undefined
-                }
-              />
-              {accountError !== undefined ? (
-                <p
-                  id="secret-provider-account-error"
-                  role="alert"
-                  className="text-xs text-destructive"
-                >
-                  {accountError}
-                </p>
-              ) : null}
-              <p className="text-xs text-muted-foreground">
+            <TextField
+              id="secret-provider-name"
+              label={<T>Name</T>}
+              placeholder={gt("Personal")}
+              value={draft.name}
+              onChange={(event) => update({ name: event.target.value })}
+              maxLength={64}
+              error={nameError}
+              autoFocus
+            />
+            <TextField
+              id="secret-provider-account"
+              label={<T>Account</T>}
+              placeholder="my.1password.com"
+              value={draft.account}
+              onChange={(event) => update({ account: event.target.value })}
+              maxLength={253}
+              spellCheck={false}
+              error={accountError}
+              hint={
                 <T>
                   The account shorthand, sign-in address without https://, or ID that op account
                   list shows.
                 </T>
-              </p>
-            </div>
+              }
+            />
           </form>
         </DialogPanel>
         <DialogFooter variant="bare">
-          <Button variant="outline" onClick={onClose}>
+          <Button onClick={onClose} variant="secondary" size="lg">
             <T>Cancel</T>
           </Button>
           <Button
             type="submit"
             form="secret-provider-form"
             disabled={submitted && Result.isFailure(result)}
+            size="lg"
           >
             {existing ? gt("Save changes") : gt("Add provider")}
           </Button>

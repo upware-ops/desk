@@ -33,7 +33,7 @@ import { cn } from "~/lib/utils";
 import { pullRequestEnvironment } from "~/state/pullRequests";
 import { RelativeTime } from "~/components/RelativeTime";
 
-import { Button } from "../ui/button";
+import { IconButton } from "../ui/icon-button-clean";
 import { PullRequestEditButton } from "./PullRequestEditButton";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "../ui/collapsible";
 import { toastManager } from "../ui/toast";
@@ -198,24 +198,24 @@ function AddToChatButton({
   const gt = useGT();
   const onAddToChat = reactions.onAddToChat;
   return onAddToChat === undefined ? null : (
-    <SharedTooltipTrigger
-      render={
-        <Button
-          size="icon-xs"
-          variant="ghost-muted"
-          className="-mt-1 shrink-0"
-          aria-label={gt("Add to chat")}
-          onClick={() => onAddToChat(comment)}
-        />
-      }
-      label={
-        <>
-          <T>Add to chat</T>
-        </>
-      }
-    >
-      <MessageSquarePlusIcon className="size-3" />
-    </SharedTooltipTrigger>
+    <span className="-mt-1 flex shrink-0">
+      <SharedTooltipTrigger
+        render={
+          <IconButton
+            size="sm"
+            label={gt("Add to chat")}
+            title=""
+            icon={<MessageSquarePlusIcon />}
+            onClick={() => onAddToChat(comment)}
+          />
+        }
+        label={
+          <>
+            <T>Add to chat</T>
+          </>
+        }
+      />
+    </span>
   );
 }
 
@@ -227,15 +227,14 @@ type OpenOnHost = (
 function OpenOnHostButton({ url, onOpen }: { url: string | null; onOpen: OpenOnHost }) {
   const gt = useGT();
   return url === null ? null : (
-    <Button
-      size="icon-xs"
-      variant="ghost-muted"
-      className="-mr-1 shrink-0"
-      aria-label={gt("Open activity on host")}
-      onClick={(event) => onOpen(url, event)}
-    >
-      <ExternalLinkIcon className="size-3" />
-    </Button>
+    <span className="-mr-1 flex shrink-0">
+      <IconButton
+        size="sm"
+        label={gt("Open activity on host")}
+        icon={<ExternalLinkIcon />}
+        onClick={(event) => onOpen(url, event)}
+      />
+    </span>
   );
 }
 

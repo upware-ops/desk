@@ -35,11 +35,12 @@ import {
 import { useOpenThreadFamily } from "../ThreadRouteView";
 import { useAtomCommand } from "../../state/use-atom-command";
 import ChatView from "../ChatView";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
+import { IconButton } from "../ui/icon-button-clean";
 import { toastManager } from "../ui/toast";
 import { BackgroundThreadContext } from "./backgroundThread";
 import { closeThreadFindIn } from "./threadFindStore";
-import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { Tooltip } from "../ui/tooltip-clean";
 
 /**
  * A side chat or a subagent as a tab: the thread's own chat, which decides its bottom, the
@@ -160,41 +161,36 @@ export default function SideThreadPane(props: {
       {isSideChat ? (
         <div className="flex h-9 shrink-0 items-center gap-1 border-b border-border pr-1 pl-3">
           <h2 className="min-w-0 flex-1 truncate text-xs font-medium">{title}</h2>
-          <SharedTooltipTrigger
-            render={
-              <Button
-                variant="ghost"
-                size="xs"
-                aria-disabled={!canAddToChat || undefined}
-                onClick={addToChat}
-              >
-                <T>Add to chat</T>
-              </Button>
-            }
-            label={
+          <Tooltip
+            content={
               canAddToChat
                 ? gt("Adds this side chat to the main thread's next message.")
                 : gt("Available after the first message.")
             }
             side="bottom"
-          />
-          <Button
-            variant="ghost"
-            size="icon-xs"
-            aria-label={gt("Delete side chat")}
+          >
+            <Button
+              variant="ghost"
+              size="sm"
+              aria-disabled={!canAddToChat || undefined}
+              onClick={addToChat}
+            >
+              <T>Add to chat</T>
+            </Button>
+          </Tooltip>
+          <IconButton
+            size="sm"
+            icon={<Trash2Icon />}
+            label={gt("Delete side chat")}
             disabled={!canOperate || shell === null || deleting}
             onClick={() => void deleteSideChat()}
-          >
-            <Trash2Icon />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon-xs"
-            aria-label={gt("Close side chat")}
+          />
+          <IconButton
+            size="sm"
+            icon={<XIcon />}
+            label={gt("Close side chat")}
             onClick={props.onClose}
-          >
-            <XIcon />
-          </Button>
+          />
         </div>
       ) : null}
       {renderState === "missing" ? (

@@ -13,7 +13,7 @@ import { TextLayer, type PDFDocumentProxy } from "pdfjs-dist";
 import { msg, useGT } from "gt-react";
 import { m } from "~/i18n/messages";
 import { ChevronDownIcon, ChevronUpIcon, MinusIcon, PlusIcon, ScanIcon } from "lucide-react";
-import { Input } from "~/components/ui/input";
+import { TextField } from "~/components/ui/text-field-clean";
 import { observeResize } from "~/lib/observeResize";
 import { FileSurfaceAction, FileSurfaceFailure, FileSurfaceLoading } from "./fileSurfaceChrome";
 import { readBoundedDocument } from "./readBoundedDocument";
@@ -523,9 +523,9 @@ export default function PdfViewer(props: {
         </FileSurfaceAction>
         <div className="w-28">
           {/* Native search inputs clear on Escape even during IME composition. */}
-          <Input
+          <TextField
             ref={find}
-            size="compact"
+            size="sm"
             type="text"
             role="searchbox"
             aria-label={gt("Find in PDF")}

@@ -1,10 +1,10 @@
 import type { AnyRouter } from "@tanstack/react-router";
 import { dismissContextMenu } from "../contextMenuFallback";
 import { useRightPanelStore } from "../rightPanelStore";
+import { TOP_LAYER_OVERLAY_SELECTOR } from "./topLayerOverlay";
 
 const AREA_SELECTOR = "[data-workspace-area]";
-const FOCUS_BOUNDARY_SELECTOR =
-  '[role="dialog"], [role="alertdialog"], [aria-modal="true"], dialog[open], [data-slot$="-popup"]:not([data-slot="tooltip-popup"]):not([role="tooltip"])';
+const FOCUS_BOUNDARY_SELECTOR = `[role="dialog"], [role="alertdialog"], [aria-modal="true"], ${TOP_LAYER_OVERLAY_SELECTOR}, [data-slot$="-popup"]:not([data-slot="tooltip-popup"]):not([role="tooltip"])`;
 const FOCUSABLE_SELECTOR =
   'button:not(:disabled), a[href], input:not(:disabled), textarea:not(:disabled), select:not(:disabled), [contenteditable="true"], [tabindex]';
 

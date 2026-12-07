@@ -22,7 +22,7 @@ import { useEnvironmentQuery } from "~/state/query";
 import { readEnvironmentScope, useEnvironmentScope } from "~/state/session";
 import { vcsEnvironment } from "~/state/vcs";
 import { offHeadPullRequestCheckoutToast } from "./pullRequest/pullRequestCheckoutToast";
-import { Button } from "./ui/button";
+import { Button } from "./ui/button-clean";
 import {
   Dialog,
   DialogDescription,
@@ -32,8 +32,8 @@ import {
   DialogPopup,
   DialogTitle,
 } from "./ui/dialog";
-import { Input } from "./ui/input";
-import { Spinner } from "./ui/spinner";
+import { Spinner } from "./ui/spinner-clean";
+import { TextField } from "./ui/text-field-clean";
 import { toastManager } from "./ui/toast";
 
 interface PullRequestThreadDialogProps {
@@ -230,40 +230,40 @@ export function PullRequestThreadDialog({
           </DialogDescription>
         </DialogHeader>
         <DialogPanel>
-          <label className="grid gap-1.5">
-            <span className="text-xs font-medium text-foreground capitalize">
-              {gt("{term, select, mr {merge request} cr {change request} other {pull request}}", {
-                term,
-                $context: "field label, capitalized by CSS",
-              })}
-            </span>
-            <Input
-              ref={referenceInputRef}
-              placeholder={gt(
-                "{term, select, mr {MR} cr {change request} other {PR}} URL, checkout command, or #42",
-                {
+          <TextField
+            label={
+              <span className="capitalize">
+                {gt("{term, select, mr {merge request} cr {change request} other {pull request}}", {
                   term,
-                },
-              )}
-              value={reference}
-              onChange={(event) => {
-                setReferenceDirty(true);
-                setReference(event.target.value);
-              }}
-              onKeyDown={(event) => {
-                if (event.key !== "Enter") {
-                  return;
-                }
-                if (event.nativeEvent.isComposing || event.keyCode === 229) {
-                  return;
-                }
-                event.preventDefault();
-                if (!isResolving && !preparePullRequestThreadAction.isPending) {
-                  void handleConfirm("worktree");
-                }
-              }}
-            />
-          </label>
+                  $context: "field label, capitalized by CSS",
+                })}
+              </span>
+            }
+            ref={referenceInputRef}
+            placeholder={gt(
+              "{term, select, mr {MR} cr {change request} other {PR}} URL, checkout command, or #42",
+              {
+                term,
+              },
+            )}
+            value={reference}
+            onChange={(event) => {
+              setReferenceDirty(true);
+              setReference(event.target.value);
+            }}
+            onKeyDown={(event) => {
+              if (event.key !== "Enter") {
+                return;
+              }
+              if (event.nativeEvent.isComposing || event.keyCode === 229) {
+                return;
+              }
+              event.preventDefault();
+              if (!isResolving && !preparePullRequestThreadAction.isPending) {
+                void handleConfirm("worktree");
+              }
+            }}
+          />
 
           {resolvedPullRequest ? (
             <div className="rounded-xl border border-border/70 bg-muted/24 p-3">
@@ -293,7 +293,7 @@ export function PullRequestThreadDialog({
 
           {isResolving ? (
             <div className="flex items-center gap-2 text-muted-foreground text-xs">
-              <Spinner size="sm" />
+              <Spinner />
               {gt(
                 "Resolving {term, select, mr {merge request} cr {change request} other {pull request}}...",
                 { term },
@@ -305,18 +305,15 @@ export function PullRequestThreadDialog({
         </DialogPanel>
         <DialogFooter>
           <Button
-            type="button"
-            variant="outline"
-            size="sm"
+            variant="secondary"
             onClick={() => onOpenChange(false)}
             disabled={preparePullRequestThreadAction.isPending}
           >
             {gt("Cancel")}
           </Button>
           <Button
-            type="button"
-            size="sm"
-            variant="outline"
+            variant="secondary"
+            loading={preparingMode === "local"}
             onClick={() => handleConfirm("local")}
             disabled={
               !preparePullRequestThreadAction.isAllowed ||
@@ -331,8 +328,7 @@ export function PullRequestThreadDialog({
               : gt("Local", { $context: "checkout in the main repo" })}
           </Button>
           <Button
-            type="button"
-            size="sm"
+            loading={preparingMode === "worktree"}
             onClick={() => handleConfirm("worktree")}
             disabled={
               !preparePullRequestThreadAction.isAllowed ||

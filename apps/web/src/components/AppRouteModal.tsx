@@ -76,8 +76,12 @@ export function AppRouteModal({
       disablePointerDismissal
       onOpenChange={(nextOpen, eventDetails) => {
         if (nextOpen) return;
-        // Base UI's dismiss handler fires on held Esc repeats after a nested popup closes.
-        if (eventDetails.reason === "escape-key" && eventDetails.event.repeat) {
+        // Base UI's dismiss handler fires on held Esc repeats after a nested popup closes, and on
+        // an Esc a control inside already handled (affectUI's select, date picker, field clear).
+        if (
+          eventDetails.reason === "escape-key" &&
+          (eventDetails.event.repeat || eventDetails.event.defaultPrevented)
+        ) {
           return eventDetails.cancel();
         }
         // Esc from a layer outside Base UI (Clerk's modals) is that layer's to handle.

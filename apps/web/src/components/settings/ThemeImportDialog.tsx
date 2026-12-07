@@ -20,7 +20,7 @@ import {
   resolveThemeLabelCollisions,
 } from "../../vscodeThemeImport";
 import { Alert } from "../ui/alert";
-import { Button } from "../ui/button";
+import { Button } from "../ui/button-clean";
 import { Dialog, DialogHeader, DialogPanel, DialogPopup, DialogTitle } from "../ui/dialog";
 import { ThemeSearchSection } from "./ThemeSearchSection";
 import { msg, T, useGT } from "gt-react";
@@ -481,8 +481,12 @@ function ThemeImportBody({
           />
         );
         const chooseButton = (label = gt("Choose files")) => (
-          <Button disabled={isReading} size="sm" variant="outline" onClick={openFilePicker}>
-            <DownloadIcon />
+          <Button
+            disabled={isReading}
+            onClick={openFilePicker}
+            variant="secondary"
+            icon={<DownloadIcon />}
+          >
             {isReading ? gt("Reading…") : label}
           </Button>
         );
@@ -508,16 +512,16 @@ function ThemeImportBody({
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <Button size="sm" onClick={() => resolveConflicts("update")}>
+                <Button onClick={() => resolveConflicts("update")}>
                   <T>Update existing</T>
                 </Button>
-                <Button size="sm" variant="outline" onClick={() => resolveConflicts("copy")}>
+                <Button onClick={() => resolveConflicts("copy")} variant="secondary">
                   <T>Keep both</T>
                 </Button>
-                <Button size="sm" variant="ghost" onClick={() => setConflicts(null)}>
+                <Button onClick={() => setConflicts(null)} variant="ghost">
                   <T>Back</T>
                 </Button>
-                <Button size="sm" variant="ghost" onClick={() => onClose()}>
+                <Button onClick={() => onClose()} variant="ghost">
                   <T>Cancel</T>
                 </Button>
               </div>
@@ -546,11 +550,15 @@ function ThemeImportBody({
             </div>
             {editorSection()}
             <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-              <Button variant="ghost" onClick={() => onClose()}>
+              <Button onClick={() => onClose()} variant="ghost" size="lg">
                 <T>Cancel</T>
               </Button>
-              <Button disabled={!json.trim() || isReading} onClick={handleSubmit}>
-                <PlusIcon />
+              <Button
+                disabled={!json.trim() || isReading}
+                onClick={handleSubmit}
+                size="lg"
+                icon={<PlusIcon />}
+              >
                 <T>Add theme</T>
               </Button>
             </div>

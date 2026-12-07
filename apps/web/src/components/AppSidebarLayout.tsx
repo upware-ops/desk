@@ -46,6 +46,7 @@ import { SidebarBrandWidthProbe } from "./sidebar/SidebarChrome";
 import { isAppModalPage } from "./sidebar/mainAppLocation";
 import type { SidebarRouteReveal } from "./sidebar/routeReveal";
 import { useSidebarStageBackdropVariant } from "./SidebarStageBackdrop";
+import { ThreadActivityPill } from "./ThreadActivityPill";
 import {
   clampThreadSidebarWidth,
   resolveInitialThreadSidebarWidth,
@@ -384,35 +385,48 @@ function SidebarControl({ showSidebar }: { readonly showSidebar: boolean }) {
   );
 
   return (
-    <div
-      ref={appShellCommandsRef}
-      className={cn(
-        "pointer-events-none fixed left-[var(--workspace-controls-left)] top-[var(--workspace-controls-top)] z-50 ml-px flex h-[var(--workspace-topbar-height)] items-center",
-        mobileSidebarSheetMounted && "hidden",
-      )}
-      data-sidebar-control=""
-    >
-      {showSidebar ? (
-        <SharedTooltipTrigger
-          render={
-            <SidebarTrigger
-              variant={isSidebarVisible && stageBackdropVariant ? "media-navigation" : "ghost"}
-              className={cn(
-                "pointer-events-auto",
-                isSidebarVisible && stageBackdropVariant && "relative top-auto translate-y-0",
-              )}
-              aria-label={gt("Toggle main sidebar")}
-            />
-          }
-          label={
-            shortcutLabel
-              ? gt("Toggle main sidebar ({shortcut})", { shortcut: shortcutLabel })
-              : gt("Toggle main sidebar")
-          }
-          side="bottom"
-        />
+    <>
+      <div
+        ref={appShellCommandsRef}
+        className={cn(
+          "pointer-events-none fixed left-[var(--workspace-controls-left)] top-[var(--workspace-controls-top)] z-50 ml-px flex h-[var(--workspace-topbar-height)] items-center",
+          mobileSidebarSheetMounted && "hidden",
+        )}
+        data-sidebar-control=""
+      >
+        {showSidebar ? (
+          <SharedTooltipTrigger
+            render={
+              <SidebarTrigger
+                variant={isSidebarVisible && stageBackdropVariant ? "media-navigation" : "ghost"}
+                className={cn(
+                  "pointer-events-auto",
+                  isSidebarVisible && stageBackdropVariant && "relative top-auto translate-y-0",
+                )}
+                aria-label={gt("Toggle main sidebar")}
+              />
+            }
+            label={
+              shortcutLabel
+                ? gt("Toggle main sidebar ({shortcut})", { shortcut: shortcutLabel })
+                : gt("Toggle main sidebar")
+            }
+            side="bottom"
+          />
+        ) : null}
+      </div>
+      {showSidebar && !isSidebarVisible ? (
+        // Below --z-sheet (46), so the right panel's sheet covers it on narrow screens.
+        <div
+          className={cn(
+            "pointer-events-none fixed left-[var(--workspace-titlebar-content-left)] top-[var(--workspace-controls-top)] z-40 ml-px flex h-[var(--workspace-topbar-height)] items-center",
+            mobileSidebarSheetMounted && "hidden",
+          )}
+        >
+          <ThreadActivityPill surface="titlebar" />
+        </div>
       ) : null}
-    </div>
+    </>
   );
 }
 

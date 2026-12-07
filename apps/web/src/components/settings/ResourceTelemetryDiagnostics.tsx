@@ -50,9 +50,11 @@ import { serverEnvironment } from "../../state/server";
 import { readEnvironmentScope, useEnvironmentScope } from "../../state/session";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { useRelativeTimeState } from "../../hooks/useRelativeTimeState";
-import { Button } from "../ui/button";
+import { Button as DeskButton } from "../ui/button";
+import { Button } from "../ui/button-clean";
+import { IconButton } from "../ui/icon-button-clean";
 import { ScrollArea } from "../ui/scroll-area";
-import { Toggle, ToggleGroup } from "../ui/toggle-group";
+import { ToggleGroup } from "../ui/toggle-group-clean";
 import { toastManager } from "../ui/toast";
 import {
   formatCpuTime,
@@ -378,20 +380,19 @@ function HistoryWindowSelector({
   const gt = useGT();
   return (
     <ToggleGroup
+      type="single"
       aria-label={gt("Resource history period")}
-      variant="segmented"
-      value={[String(selectedWindowMs)]}
-      onValueChange={(next) => {
-        const selected = HISTORY_WINDOWS.find((option) => String(option.windowMs) === next[0]);
+      variant="tray"
+      value={String(selectedWindowMs)}
+      items={HISTORY_WINDOWS.map((option) => ({
+        value: String(option.windowMs),
+        label: option.label,
+      }))}
+      onChange={(next) => {
+        const selected = HISTORY_WINDOWS.find((option) => String(option.windowMs) === next);
         if (selected) onSelect(selected.windowMs);
       }}
-    >
-      {HISTORY_WINDOWS.map((option) => (
-        <Toggle key={option.windowMs} value={String(option.windowMs)}>
-          {option.label}
-        </Toggle>
-      ))}
-    </ToggleGroup>
+    />
   );
 }
 
@@ -494,7 +495,7 @@ function ProcessTreeName({
       style={{ paddingLeft: `${Math.min(process.depth, 7) * 10}px` }}
     >
       {hasChildren ? (
-        <Button
+        <DeskButton
           size="icon-micro"
           variant="ghost-muted"
           onClick={() => onToggle(process)}
@@ -505,7 +506,7 @@ function ProcessTreeName({
           ) : (
             <ChevronDownIcon className="size-3.5" />
           )}
-        </Button>
+        </DeskButton>
       ) : (
         <span className="size-5" aria-hidden />
       )}
@@ -1068,15 +1069,14 @@ function ResourceTelemetryDiagnosticsBody({
             <LastSampleLabel sampledAt={snapshot?.readAt ?? null} />
             <SharedTooltipTrigger
               render={
-                <Button
-                  size="icon-micro"
-                  variant="ghost"
+                <IconButton
                   disabled={telemetry.isPending}
                   onClick={telemetry.refresh}
-                  aria-label={gt("Refresh resource telemetry")}
-                >
-                  <RefreshIcon size="xs" refreshing={telemetry.isPending} />
-                </Button>
+                  size="sm"
+                  label={gt("Refresh resource telemetry")}
+                  icon={<RefreshIcon size="xs" refreshing={telemetry.isPending} />}
+                  title=""
+                />
               }
               label={
                 <>
@@ -1224,8 +1224,13 @@ function ResourceTelemetryDiagnosticsBody({
         icon={<GaugeIcon className="size-4 text-muted-foreground" />}
         headerAction={
           collectorNeedsRetry ? (
-            <Button size="xs" variant="outline" disabled={isRetrying} onClick={retryCollector}>
-              <RefreshIcon size="xs" refreshing={isRetrying} />
+            <Button
+              disabled={isRetrying}
+              onClick={retryCollector}
+              variant="secondary"
+              size="sm"
+              icon={<RefreshIcon size="xs" refreshing={isRetrying} />}
+            >
               <T>Retry monitor</T>
             </Button>
           ) : null
@@ -1371,15 +1376,13 @@ function ResourceTelemetryDiagnosticsBody({
         headerAction={
           <div className="flex items-center gap-2">
             <HistoryWindowSelector selectedWindowMs={windowMs} onSelect={setWindowMs} />
-            <Button
-              size="icon-micro"
-              variant="ghost"
+            <IconButton
               disabled={history.isPending}
               onClick={history.refresh}
-              aria-label={gt("Refresh resource history")}
-            >
-              <RefreshIcon size="xs" refreshing={history.isPending} />
-            </Button>
+              size="sm"
+              label={gt("Refresh resource history")}
+              icon={<RefreshIcon size="xs" refreshing={history.isPending} />}
+            />
           </div>
         }
       >
