@@ -165,7 +165,8 @@ export const PairingLinkListRow = memo(function PairingLinkListRow({
   const m = useMessages();
   const nameId = useId();
   const [isRevealDialogOpen, setIsRevealDialogOpen] = useState(false);
-  const [isQrPanelOpen, setIsQrPanelOpen] = useState(defaultShareOpen);
+  const [qrPanelToggled, setQrPanelToggled] = useState<boolean | null>(null);
+  const isQrPanelOpen = qrPanelToggled ?? defaultShareOpen;
   const [qrEndpointId, setQrEndpointId] = useState<string | null>(null);
   const qrPanelId = useId();
 
@@ -324,7 +325,7 @@ export const PairingLinkListRow = memo(function PairingLinkListRow({
               aria-expanded={isQrPanelOpen}
               aria-controls={qrPanelId}
               aria-describedby={nameId}
-              onClick={() => setIsQrPanelOpen((open) => !open)}
+              onClick={() => setQrPanelToggled(!isQrPanelOpen)}
               variant="secondary"
               size="sm"
               icon={<QrCodeIcon aria-hidden />}
