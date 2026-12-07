@@ -261,21 +261,23 @@ function CommandPaletteRowBody({
   const hasSecondLine = Boolean(item.description || item.threadContentMatch);
   return (
     <>
-      <CommandItemIcon>{item.icon}</CommandItemIcon>
-      <CommandItemText>
-        <CommandItemLabel>
-          {item.titleLeadingContent}
-          <CommandPaletteTitle item={item} />
-          {hasSecondLine ? <ThreadRowContext item={item} /> : null}
-        </CommandItemLabel>
-        {item.threadContentMatch ? (
-          <ThreadSearchMatchExcerpt match={item.threadContentMatch} />
-        ) : item.matchHint && item.description ? (
-          <SearchMatchHintLine hint={item.matchHint} />
-        ) : item.description ? (
-          <CommandItemDescription>{item.description}</CommandItemDescription>
-        ) : null}
-      </CommandItemText>
+      <span className="flex min-w-0 flex-1 items-start gap-2">
+        <CommandItemIcon>{item.icon}</CommandItemIcon>
+        <CommandItemText>
+          <CommandItemLabel>
+            {item.titleLeadingContent}
+            <CommandPaletteTitle item={item} />
+            {hasSecondLine ? <ThreadRowContext item={item} /> : null}
+          </CommandItemLabel>
+          {item.threadContentMatch ? (
+            <ThreadSearchMatchExcerpt match={item.threadContentMatch} />
+          ) : item.matchHint && item.description ? (
+            <SearchMatchHintLine hint={item.matchHint} />
+          ) : item.description ? (
+            <CommandItemDescription>{item.description}</CommandItemDescription>
+          ) : null}
+        </CommandItemText>
+      </span>
       {item.titleTrailingContent}
     </>
   );
