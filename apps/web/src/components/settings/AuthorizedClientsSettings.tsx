@@ -596,7 +596,8 @@ export const ConnectedClientListRow = memo(function ConnectedClientListRow({
             ) : (
               gt("Not connected")
             )}
-            <AccessList.Separator />
+          </AccessList.Description>
+          <AccessList.Note>
             <AccessScopeSummary scopes={clientSession.scopes} label={gt("Client scopes")} />
             {facts.length > 0 ? (
               <>
@@ -604,7 +605,7 @@ export const ConnectedClientListRow = memo(function ConnectedClientListRow({
                 {facts.join(" · ")}
               </>
             ) : null}
-          </AccessList.Description>
+          </AccessList.Note>
         </AccessList.Body>
         {current ? null : (
           <AccessList.Actions>
