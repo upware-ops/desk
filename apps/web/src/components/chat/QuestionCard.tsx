@@ -19,7 +19,9 @@ function Hint({ className, ...props }: ComponentProps<"p">) {
 }
 
 function Options({ className, ...props }: ComponentProps<"div">) {
-  return <div role="group" className={cn("mt-1 grid gap-px", className)} {...props} />;
+  return (
+    <div role="group" className={cn("mt-1 grid gap-px wrap-anywhere", className)} {...props} />
+  );
 }
 
 function Option({
