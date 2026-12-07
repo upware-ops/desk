@@ -100,7 +100,7 @@ function Label({ className, ...props }: ComponentProps<"span">) {
     <span
       data-slot="limit-meter-label"
       className={cn(
-        "max-w-28 min-w-0 truncate text-muted-foreground group-hover/limit-meter-row:text-foreground",
+        "max-w-28 min-w-0 truncate text-muted-foreground group-hover/limit-meter-row:text-foreground @sm/limit-meters:max-w-64",
         className,
       )}
       {...props}
@@ -182,7 +182,7 @@ function Value({
     <span
       data-slot="limit-meter-value"
       className={cn(
-        "inline-flex min-w-0 items-center justify-end gap-1 text-end font-medium whitespace-nowrap tabular-nums",
+        "inline-flex items-center justify-end gap-1 text-end font-medium whitespace-nowrap tabular-nums",
         muted ? "text-muted-foreground" : TONE_TEXT[tone],
         className,
       )}
@@ -199,8 +199,8 @@ function Aside({ className, ...props }: ComponentProps<"span">) {
     <span
       data-slot="limit-meter-aside"
       className={cn(
-        "flex min-w-0 items-center gap-x-1.5 whitespace-nowrap text-muted-foreground tabular-nums",
-        "@max-sm/limit-meters:col-span-2 @max-sm/limit-meters:col-start-2 @max-sm/limit-meters:row-start-2 @max-sm/limit-meters:flex-wrap",
+        "flex items-center gap-x-1.5 whitespace-nowrap text-muted-foreground tabular-nums",
+        "@max-sm/limit-meters:col-span-2 @max-sm/limit-meters:col-start-2 @max-sm/limit-meters:row-start-2 @max-sm/limit-meters:min-w-0 @max-sm/limit-meters:flex-wrap",
         className,
       )}
       {...props}
