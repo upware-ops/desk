@@ -4,7 +4,7 @@ import { useStableCallback } from "~/hooks/useStableCallback";
 import { type ResolvedKeybindingsConfig } from "@desk/contracts";
 import { LegendList, type LegendListRef } from "@legendapp/list/react";
 import { ChevronRightIcon } from "lucide-react";
-import { type ReactNode, type RefObject, useState } from "react";
+import { type RefObject, useState } from "react";
 import { T } from "gt-react";
 import { cn } from "~/lib/utils";
 import { textDirection } from "~/textDirection";
@@ -20,11 +20,15 @@ import {
   CommandGroup,
   CommandGroupLabel,
   CommandItem,
+  CommandItemDescription,
+  CommandItemIcon,
+  CommandItemLabel,
+  CommandItemText,
   CommandList,
   CommandListHeading,
   CommandListVirtualized,
+  CommandShortcut,
 } from "./ui/command";
-import { Kbd } from "./ui/kbd-clean";
 import { getVirtualizedScrollFadeClassName } from "./ui/scroll-area";
 import { ProjectPinButton } from "./ProjectPinButton";
 import { SearchMatchHintLine, ThreadSearchMatchExcerpt } from "./ThreadSearchMatch";
@@ -188,10 +192,6 @@ export function CommandPaletteVirtualizedResults(props: CommandPaletteVirtualize
   );
 }
 
-export function CommandPaletteTitleIcon(props: { children: ReactNode }) {
-  return <span className="flex h-5 shrink-0 items-center self-start pt-0.5">{props.children}</span>;
-}
-
 function CommandPaletteTitle({
   item,
 }: {
@@ -226,36 +226,40 @@ function ThreadRowContext({
   ) : null;
 }
 
+function CommandPaletteRowBody({
+  item,
+}: {
+  item: CommandPaletteActionItem | CommandPaletteSubmenuItem;
+}) {
+  const hasSecondLine = Boolean(item.description || item.threadContentMatch);
+  return (
+    <>
+      <CommandItemIcon>{item.icon}</CommandItemIcon>
+      <CommandItemText>
+        <CommandItemLabel>
+          {item.titleLeadingContent}
+          <CommandPaletteTitle item={item} />
+          {hasSecondLine ? <ThreadRowContext item={item} /> : null}
+        </CommandItemLabel>
+        {item.threadContentMatch ? (
+          <ThreadSearchMatchExcerpt match={item.threadContentMatch} />
+        ) : item.matchHint && item.description ? (
+          <SearchMatchHintLine hint={item.matchHint} />
+        ) : item.description ? (
+          <CommandItemDescription>{item.description}</CommandItemDescription>
+        ) : null}
+      </CommandItemText>
+      {item.titleTrailingContent}
+    </>
+  );
+}
+
 function DisabledCommandPaletteResultRow(props: {
   item: CommandPaletteActionItem | CommandPaletteSubmenuItem;
 }) {
   return (
-    <div className="flex min-h-8 select-none items-center gap-2 rounded-sm px-2 py-1.5 text-base opacity-64 sm:min-h-7 sm:text-sm">
-      <CommandPaletteTitleIcon>{props.item.icon}</CommandPaletteTitleIcon>
-      {props.item.description || props.item.threadContentMatch ? (
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="flex min-w-0 items-center gap-1.5 text-sm text-foreground">
-            {props.item.titleLeadingContent}
-            <CommandPaletteTitle item={props.item} />
-            <ThreadRowContext item={props.item} />
-          </span>
-          {props.item.threadContentMatch ? (
-            <ThreadSearchMatchExcerpt match={props.item.threadContentMatch} />
-          ) : props.item.matchHint ? (
-            <SearchMatchHintLine hint={props.item.matchHint} />
-          ) : props.item.description ? (
-            <span className="min-w-0 text-muted-foreground/70 text-xs">
-              {props.item.description}
-            </span>
-          ) : null}
-        </span>
-      ) : (
-        <span className="flex min-w-0 flex-1 items-center gap-1.5 text-sm text-foreground">
-          {props.item.titleLeadingContent}
-          <CommandPaletteTitle item={props.item} />
-        </span>
-      )}
-      {props.item.titleTrailingContent}
+    <div className="flex min-h-8 select-none items-center gap-2 rounded-sm px-2 py-1.5 text-base opacity-64 pointer-coarse:min-h-11 sm:min-h-7 sm:text-sm">
+      <CommandPaletteRowBody item={props.item} />
     </div>
   );
 }
@@ -274,6 +278,7 @@ function CommandPaletteResultRow(props: {
   return (
     <CommandItem
       {...(props.index === undefined ? {} : { index: props.index })}
+      className="pointer-coarse:min-h-11"
       value={props.item.value}
       active={props.isActive}
       {...(props.item.kind === "action" && props.item.checked !== undefined
@@ -296,31 +301,7 @@ function CommandPaletteResultRow(props: {
         props.onExecuteItem(props.item);
       }}
     >
-      <CommandPaletteTitleIcon>{props.item.icon}</CommandPaletteTitleIcon>
-      {props.item.description || props.item.threadContentMatch ? (
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="flex min-w-0 items-center gap-1.5 text-sm text-foreground">
-            {props.item.titleLeadingContent}
-            <CommandPaletteTitle item={props.item} />
-            <ThreadRowContext item={props.item} />
-          </span>
-          {props.item.threadContentMatch ? (
-            <ThreadSearchMatchExcerpt match={props.item.threadContentMatch} />
-          ) : props.item.matchHint ? (
-            <SearchMatchHintLine hint={props.item.matchHint} />
-          ) : props.item.description ? (
-            <span className="min-w-0 text-muted-foreground/70 text-xs">
-              {props.item.description}
-            </span>
-          ) : null}
-        </span>
-      ) : (
-        <span className="flex min-w-0 flex-1 items-center gap-1.5 text-sm text-foreground">
-          {props.item.titleLeadingContent}
-          <CommandPaletteTitle item={props.item} />
-        </span>
-      )}
-      {props.item.titleTrailingContent}
+      <CommandPaletteRowBody item={props.item} />
       {props.item.kind === "action" && props.item.pin ? (
         <ProjectPinButton
           name={props.item.pin.name}
@@ -334,11 +315,7 @@ function CommandPaletteResultRow(props: {
           {props.item.timestamp}
         </span>
       ) : null}
-      {shortcutLabel ? (
-        <span className="ms-auto flex">
-          <Kbd>{shortcutLabel}</Kbd>
-        </span>
-      ) : null}
+      {shortcutLabel ? <CommandShortcut>{shortcutLabel}</CommandShortcut> : null}
       {props.item.kind === "submenu" ? (
         <ChevronRightIcon className="-me-0.5 ms-auto size-4 shrink-0 text-muted-foreground/70" />
       ) : null}

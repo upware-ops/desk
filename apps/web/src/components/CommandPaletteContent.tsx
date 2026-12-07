@@ -1,8 +1,14 @@
 import { T } from "gt-react";
 import { type ComponentProps, type ReactNode, type RefObject } from "react";
 
-import { Command, CommandFooter, CommandInput, CommandPanel } from "./ui/command";
-import { Kbd } from "./ui/kbd-clean";
+import { cn } from "~/lib/utils";
+import {
+  Command,
+  CommandFooter,
+  CommandFooterHint,
+  CommandInput,
+  CommandPanel,
+} from "./ui/command";
 
 /**
  * A view replacing another inside an open dialog mounts with focus on the body,
@@ -90,33 +96,25 @@ export function CommandPaletteContent({
         >
           {children}
         </CommandPanel>
-        <CommandFooter className="max-sm:flex-col max-sm:items-start">
+        <CommandFooter
+          className={cn(
+            "max-sm:flex-col max-sm:items-start",
+            footerTrailing == null && "pointer-coarse:hidden",
+          )}
+        >
           <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5">
-            <span className="inline-flex items-center gap-1">
-              <Kbd keys="up" />
-              <Kbd keys="down" />
-              <span>
-                <T>Navigate</T>
-              </span>
-            </span>
+            <CommandFooterHint keys={["up", "down"]}>
+              <T>Navigate</T>
+            </CommandFooterHint>
             {footerActionLabel !== undefined ? (
-              <span className="inline-flex items-center gap-1">
-                <Kbd keys="enter" />
-                <span>{footerActionLabel}</span>
-              </span>
+              <CommandFooterHint keys={["enter"]}>{footerActionLabel}</CommandFooterHint>
             ) : null}
             {showBackHint ? (
-              <span className="inline-flex items-center gap-1">
-                <Kbd keys="backspace" />
-                <span>
-                  <T>Back</T>
-                </span>
-              </span>
+              <CommandFooterHint keys={["backspace"]}>
+                <T>Back</T>
+              </CommandFooterHint>
             ) : null}
-            <span className="inline-flex items-center gap-1">
-              <Kbd keys="esc" />
-              <span>{escapeLabel ?? <T>Close</T>}</span>
-            </span>
+            <CommandFooterHint keys={["esc"]}>{escapeLabel ?? <T>Close</T>}</CommandFooterHint>
           </div>
           {footerTrailing}
         </CommandFooter>

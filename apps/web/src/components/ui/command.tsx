@@ -17,6 +17,7 @@ import {
 } from "~/components/ui/autocomplete";
 import { DIALOG_BACKDROP_CLASS, DIALOG_POPUP_CLASS } from "~/components/ui/dialog-styles";
 import { Button } from "~/components/ui/button";
+import { Kbd } from "~/components/ui/kbd-clean";
 
 const CommandDialog = CommandDialogPrimitive.Root;
 
@@ -208,16 +209,55 @@ function CommandItem({
   );
 }
 
-function CommandShortcut({ className, ...props }: React.ComponentProps<"kbd">) {
+function CommandItemIcon({ className, ...props }: React.ComponentProps<"span">) {
   return (
-    <kbd
-      className={cn(
-        "ms-auto ps-4 font-sans text-secondary-label text-xs tracking-[0.04em]",
-        className,
-      )}
-      data-slot="command-shortcut"
+    <span
+      className={cn("flex h-5 shrink-0 items-center self-start pt-0.5", className)}
+      data-slot="command-item-icon"
       {...props}
     />
+  );
+}
+
+function CommandItemText({ className, ...props }: React.ComponentProps<"span">) {
+  return (
+    <span
+      className={cn("flex min-w-0 flex-1 flex-col", className)}
+      data-slot="command-item-text"
+      {...props}
+    />
+  );
+}
+
+function CommandItemLabel({ className, ...props }: React.ComponentProps<"span">) {
+  return (
+    <span
+      className={cn("flex min-w-0 items-center gap-1.5 text-foreground text-sm", className)}
+      data-slot="command-item-label"
+      {...props}
+    />
+  );
+}
+
+function CommandItemDescription({ className, ...props }: React.ComponentProps<"span">) {
+  return (
+    <span
+      className={cn("truncate text-muted-foreground text-xs", className)}
+      data-slot="command-item-description"
+      {...props}
+    />
+  );
+}
+
+function CommandShortcut({ className, children, ...props }: React.ComponentProps<"span">) {
+  return (
+    <span
+      className={cn("ms-auto flex shrink-0 pointer-coarse:hidden", className)}
+      data-slot="command-shortcut"
+      {...props}
+    >
+      <Kbd>{children}</Kbd>
+    </span>
   );
 }
 
@@ -231,6 +271,26 @@ function CommandFooter({ className, ...props }: React.ComponentProps<"div">) {
       data-slot="command-footer"
       {...props}
     />
+  );
+}
+
+function CommandFooterHint({
+  className,
+  children,
+  keys,
+  ...props
+}: React.ComponentProps<"span"> & { keys: ReadonlyArray<string> }) {
+  return (
+    <span
+      className={cn("inline-flex items-center gap-1 pointer-coarse:hidden", className)}
+      data-slot="command-footer-hint"
+      {...props}
+    >
+      {keys.map((key) => (
+        <Kbd key={key} keys={key} />
+      ))}
+      <span>{children}</span>
+    </span>
   );
 }
 
@@ -256,10 +316,15 @@ export {
   CommandDialogTrigger,
   CommandFooter,
   CommandFooterAction,
+  CommandFooterHint,
   CommandGroup,
   CommandGroupLabel,
   CommandInput,
   CommandItem,
+  CommandItemDescription,
+  CommandItemIcon,
+  CommandItemLabel,
+  CommandItemText,
   CommandList,
   CommandListHeading,
   CommandListVirtualized,
