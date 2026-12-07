@@ -118,6 +118,7 @@ function ConfiguredConnectOnboardingDialog() {
   const [requireDeviceApproval, setRequireDeviceApproval] = useState(false);
   const [dontShowAgain, setDontShowAgain] = useState(false);
   const [isApplying, setIsApplying] = useState(false);
+  const [published, setPublished] = useState(false);
   const [prefilledFromLinkState, setPrefilledFromLinkState] = useState(false);
   // Start undefined so an existing account never looks like a fresh sign-in.
   const [observedAccount, setObservedAccount] = useState<string | null | undefined>(undefined);
@@ -160,19 +161,21 @@ function ConfiguredConnectOnboardingDialog() {
       setPublishAgentActivity(true);
       setRequireDeviceApproval(false);
       setDontShowAgain(false);
+      setPublished(false);
       setStep(canManageRelay && controller.linkState.target !== null ? "publish" : "devices");
       setOpenForAccount(requestedAccount);
     }
   }
 
   const linkStateData = controller.linkState.data;
+  const linkedToAccount =
+    linkStateData !== null &&
+    linkStateData.linked &&
+    linkStateData.linkRevoked !== true &&
+    linkStateData.cloudUserId === openForAccount;
   if (openForAccount !== null && !prefilledFromLinkState && linkStateData !== null) {
     setPrefilledFromLinkState(true);
-    if (
-      linkStateData.linked &&
-      linkStateData.linkRevoked !== true &&
-      linkStateData.cloudUserId === openForAccount
-    ) {
+    if (linkedToAccount) {
       setExposeEnvironment(linkStateData.managedTunnelActive ?? linkStateData.linked);
       setPublishAgentActivity(linkStateData.publishAgentActivity);
     }
@@ -189,6 +192,11 @@ function ConfiguredConnectOnboardingDialog() {
           : { optOutAccounts: [...state.optOutAccounts, account] },
       );
     }
+  };
+
+  const goToStep = (next: OnboardingStep) => {
+    if (next === "publish" && !canPublishOnEnvironment(primaryEnvironmentId)) return;
+    setStep(next);
   };
 
   const applyPublishSelection = async () => {
@@ -223,6 +231,7 @@ function ConfiguredConnectOnboardingDialog() {
     });
     setIsApplying(false);
     if (!ok) return;
+    setPublished(true);
     toastManager.add({
       type: "success",
       title: gt("Desk Connect enabled"),
@@ -264,15 +273,17 @@ function ConfiguredConnectOnboardingDialog() {
               steps={steps.map((id) => m(STEP_LABELS[id]))}
               currentStep={steps.indexOf(step)}
               isStepDisabled={() => isApplying}
+              isStepSkipped={(index) =>
+                steps[index] === "publish" && !published && !linkedToAccount
+              }
               onStepChange={(index) => {
                 const next = steps[index];
-                if (next === "publish" && !canPublishOnEnvironment(primaryEnvironmentId)) return;
-                if (next) setStep(next);
+                if (next) goToStep(next);
               }}
             />
           ) : null}
         </WizardHeader>
-        <WizardPanel>
+        <WizardPanel label={m(STEP_LABELS[step])}>
           {step === "publish" ? (
             <PublishStep
               exposeEnvironment={exposeEnvironment}
@@ -308,18 +319,22 @@ function ConfiguredConnectOnboardingDialog() {
           }
         >
           {step === "publish" ? (
-            <>
-              <Button variant="ghost" disabled={isApplying} onClick={() => setStep("devices")}>
-                <T>Not now</T>
-              </Button>
-              <Button
-                disabled={isApplying || !canManageRelay || linkStateData === null}
-                loading={isApplying}
-                onClick={() => void applyPublishSelection()}
-              >
-                {isApplying ? gt("Enabling…") : gt("Continue")}
-              </Button>
-            </>
+            <Button variant="ghost" disabled={isApplying} onClick={() => setStep("devices")}>
+              <T>Not now</T>
+            </Button>
+          ) : steps.length > 1 ? (
+            <Button variant="ghost" disabled={isApplying} onClick={() => goToStep("publish")}>
+              <T>Back</T>
+            </Button>
+          ) : null}
+          {step === "publish" ? (
+            <Button
+              disabled={isApplying || !canManageRelay || linkStateData === null}
+              loading={isApplying}
+              onClick={() => void applyPublishSelection()}
+            >
+              {isApplying ? gt("Enabling…") : gt("Continue")}
+            </Button>
           ) : (
             <Button disabled={isApplying} onClick={complete}>
               <T>Done</T>
@@ -398,7 +413,11 @@ function PublishStep({
           />
         ) : null}
       </div>
-      {operationError ? <p className="text-xs text-destructive">{operationError}</p> : null}
+      {operationError ? (
+        <p role="alert" className="text-xs text-destructive">
+          {operationError}
+        </p>
+      ) : null}
       {tunnelLimit !== null ? (
         <OnboardingTunnelLimitAlert onOpenAccountPage={onOpenAccountPage} />
       ) : null}
