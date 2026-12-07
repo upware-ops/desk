@@ -94,6 +94,7 @@ function ViewportPresetPicker({
     <Combobox
       items={PRESET_GROUPS}
       autoHighlight
+      defaultInputValue=""
       disabled={disabled}
       filter={matches}
       itemToStringLabel={label}
