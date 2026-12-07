@@ -170,6 +170,14 @@ function keepEscapeInToast(event: KeyboardEvent<HTMLDivElement>) {
   event.stopPropagation();
 }
 
+// React drops the blur of a dialog it removes, so a rebuilt stack tells Base UI focus has left it.
+function releaseStaleToastFocus(viewport: HTMLDivElement | null) {
+  if (!viewport || viewport.contains(document.activeElement)) return;
+  viewport.dispatchEvent(
+    new FocusEvent("focusout", { bubbles: true, relatedTarget: document.activeElement }),
+  );
+}
+
 function CopyErrorButton({ text }: { text: string }) {
   const { copyToClipboard, isCopied } = useCopyToClipboard({
     target: {
@@ -678,6 +686,7 @@ function Toasts({ position }: { position: ToastPosition }) {
         )}
         data-position={position}
         data-slot="toast-viewport"
+        ref={releaseStaleToastFocus}
         style={
           {
             "--toast-frontmost-height": `${visibleToastLayout.frontmostHeight}px`,
@@ -830,6 +839,7 @@ function AnchoredToasts() {
         aria-label={undefined}
         className="outline-none"
         data-slot="toast-viewport-anchored"
+        ref={releaseStaleToastFocus}
         role={undefined}
       >
         {toasts
