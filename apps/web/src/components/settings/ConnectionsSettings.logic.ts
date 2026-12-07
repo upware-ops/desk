@@ -325,7 +325,6 @@ export function sortDesktopPairingLinks(links: ReadonlyArray<ServerPairingLinkRe
 // Sessions Desk Connect minted for a device signed in to the linked account.
 export const CLOUD_CONNECT_SESSION_SUBJECT = "cloud-connect";
 
-/** What a client's row and its revoke dialog call it: its label, else what it runs on. */
 export function clientSessionName({
   client,
   subject,
@@ -525,7 +524,6 @@ export function connectDeviceType({
   return client?.deviceType;
 }
 
-/** What a trusted Desk Connect device's row and its revoke dialog call it. */
 export function trustedConnectDeviceName({
   client,
   verificationCode,

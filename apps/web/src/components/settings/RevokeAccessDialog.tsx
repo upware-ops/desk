@@ -17,7 +17,6 @@ import { Spinner } from "../ui/spinner";
 export interface AccessRevokeRequest {
   readonly title: string;
   readonly description: string;
-  /** Approval for new Desk Connect devices is off, so the revoked device could sign straight back in. */
   readonly offerApproval: boolean;
   /** Resolves true once the access is gone; a failure is already reported. */
   readonly revoke: () => Promise<boolean>;
