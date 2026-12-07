@@ -407,6 +407,7 @@ function SubagentPhaseItem(props: {
   const gt = useGT();
   const m = useMessages();
   const listId = useId();
+  const countId = useId();
   const status = phaseStatusLabel(phase);
   const words = { title: phase.title, status: m(PHASE_STATUS_LABEL[status]) };
   return (
@@ -416,6 +417,7 @@ function SubagentPhaseItem(props: {
         tone={phase.state === "running" ? "emphasized" : "muted"}
         expanded={props.open}
         aria-controls={props.open ? listId : undefined}
+        aria-describedby={countId}
         aria-label={
           props.open
             ? gt("Collapse {title} phase, {status}", words)
@@ -429,7 +431,7 @@ function SubagentPhaseItem(props: {
                 <T context="workflow phase status">Failed</T>
               </SectionHeaderStatus>
             ) : null}
-            <span className="shrink-0 text-2xs font-normal tabular-nums">
+            <span id={countId} className="shrink-0 text-2xs font-normal tabular-nums">
               {gt(
                 "{count, plural, one {{settled}/{count} agent} other {{settled}/{count} agents}}",
                 { count: phase.members.length, settled: phase.settledCount },
@@ -467,6 +469,7 @@ export function SubagentTreeItem(props: {
   const { node, shared, depth = 1 } = props;
   const gt = useGT();
   const listId = useId();
+  const countsId = useId();
   const [toggled, setToggled] = useState<boolean | null>(null);
   const [phaseOpen, setPhaseOpen] = useState<ReadonlyMap<number, boolean>>(() => new Map());
   const branch = node.childCount > 0;
@@ -494,6 +497,7 @@ export function SubagentTreeItem(props: {
               className="w-auto min-w-8"
               aria-expanded={expanded}
               aria-controls={expanded ? listId : undefined}
+              aria-describedby={expanded ? undefined : countsId}
               aria-label={
                 expanded
                   ? gt("Collapse {label}", { label: node.title })
@@ -503,7 +507,7 @@ export function SubagentTreeItem(props: {
             >
               <span className="flex items-center gap-1 px-1.5">
                 {expanded ? null : (
-                  <>
+                  <span id={countsId} className="flex items-center gap-1">
                     {node.failedBelow > 0 ? (
                       <SectionHeaderStatus>
                         <T>
@@ -514,7 +518,7 @@ export function SubagentTreeItem(props: {
                     <span className="text-xs font-normal tabular-nums text-muted-foreground">
                       {node.childCount}
                     </span>
-                  </>
+                  </span>
                 )}
                 <ChevronDownIcon
                   aria-hidden
