@@ -127,20 +127,39 @@ function errorDescriptionClampClass(type: unknown, description: unknown): string
   return "line-clamp-4";
 }
 
-const toastCornerDismissClass = "absolute z-20 -top-1.5 -right-1.5";
 const toastCornerOrbClass = cn(
-  "inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full bg-popover text-muted-foreground shadow-(--clean-shadow-control) outline-none",
+  "inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full bg-popover text-muted-foreground shadow-(--clean-shadow-control) outline-none pointer-coarse:after:absolute pointer-coarse:after:size-11",
   "transition-[color,box-shadow] duration-140 hover:text-foreground hover:shadow-(--clean-shadow-control-hover)",
   "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
 );
 
-function handleToastDismissClick(
-  manager: typeof toastManager | typeof anchoredToastManager,
-  toastId: ToastId,
-  onClose: (() => void) | undefined,
-) {
-  onClose?.();
-  manager.close(toastId);
+function ToastDismissButton({
+  manager,
+  toastId,
+  onClose,
+}: {
+  manager: typeof toastManager | typeof anchoredToastManager;
+  toastId: ToastId;
+  onClose: (() => void) | undefined;
+}) {
+  const gt = useGT();
+
+  return (
+    <div className="absolute z-20 -top-1.5 -right-1.5">
+      <button
+        aria-label={gt("Dismiss notification")}
+        className={toastCornerOrbClass}
+        data-slot="toast-close"
+        onClick={() => {
+          onClose?.();
+          manager.close(toastId);
+        }}
+        type="button"
+      >
+        <XIcon className="size-3" strokeWidth={2.25} />
+      </button>
+    </div>
+  );
 }
 
 // Base UI closes the focused toast; a dialog or overlay behind it must not close with it.
@@ -342,7 +361,7 @@ function deriveToastBodyDescriptor(toast: {
     hasVisibleToastAction(toast.actionProps) ||
     hasAdditionalActions ||
     hasSecondaryAction;
-  const inlineContentEndPad = hasTrailingControls ? "pr-6" : "pr-3.5";
+  const inlineContentEndPad = hasTrailingControls ? "pr-6 pointer-coarse:pr-8" : "pr-3.5";
   return {
     Icon,
     stackedActionLayout,
@@ -695,19 +714,11 @@ function Toasts({ position }: { position: ToastPosition }) {
                 dismissAfterVisibleMs={toast.data?.dismissAfterVisibleMs}
                 toastId={toast.id}
               />
-              <div className={toastCornerDismissClass}>
-                <button
-                  aria-label={gt("Dismiss notification")}
-                  className={toastCornerOrbClass}
-                  data-slot="toast-close"
-                  onClick={() =>
-                    handleToastDismissClick(toastManager, toast.id, toast.data?.onClose)
-                  }
-                  type="button"
-                >
-                  <XIcon className="size-3" strokeWidth={2.25} />
-                </button>
-              </div>
+              <ToastDismissButton
+                manager={toastManager}
+                onClose={toast.data?.onClose}
+                toastId={toast.id}
+              />
               <Toast.Content
                 className={cn(
                   // overflow-x:clip preserves visible vertical overflow; hidden would force overflow-y:auto
@@ -749,7 +760,6 @@ function AnchoredToasts() {
   const { toasts } = Toast.useToastManager<ThreadToastData>();
   const activeThreadRef = useActiveThreadRefFromRoute();
   const topModalDialog = useTopModalDialog();
-  const gt = useGT();
 
   return (
     <Toast.Portal container={topModalDialog ?? undefined} data-slot="toast-portal-anchored">
@@ -794,23 +804,11 @@ function AnchoredToasts() {
                     </Toast.Content>
                   ) : (
                     <>
-                      <div className={toastCornerDismissClass}>
-                        <button
-                          aria-label={gt("Dismiss notification")}
-                          className={toastCornerOrbClass}
-                          data-slot="toast-close"
-                          onClick={() =>
-                            handleToastDismissClick(
-                              anchoredToastManager,
-                              toast.id,
-                              toast.data?.onClose,
-                            )
-                          }
-                          type="button"
-                        >
-                          <XIcon className="size-3" strokeWidth={2.25} />
-                        </button>
-                      </div>
+                      <ToastDismissButton
+                        manager={anchoredToastManager}
+                        onClose={toast.data?.onClose}
+                        toastId={toast.id}
+                      />
                       <Toast.Content
                         className={cn(
                           "pointer-events-auto min-h-0 overflow-y-visible pl-3.5 text-[13px] [overflow-x:clip]",
