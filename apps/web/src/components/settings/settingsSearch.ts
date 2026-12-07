@@ -1383,6 +1383,16 @@ export const SETTINGS_SEARCH_ITEMS = [
     desktopOnly: true,
   },
   {
+    id: "authorized-clients",
+    title: msg("Who has access"),
+    to: "/settings/access",
+    searchTerms: [
+      msg(
+        "authorized clients sessions devices sign out revoke pairing links qr code desk connect approve deny trusted",
+      ),
+    ],
+  },
+  {
     id: "network-access",
     title: msg("Network access"),
     to: "/settings/access",
@@ -1571,7 +1581,6 @@ const SPLIT_SETTINGS_PATHS: ReadonlySet<string> = new Set([
 ]);
 // Section anchors that moved but are not search results themselves.
 const MOVED_SECTION_ANCHORS: Readonly<Record<string, SettingsPath>> = {
-  "authorized-clients": "/settings/access",
   "text-generation": "/settings/threads",
   about: "/settings/about",
 };
