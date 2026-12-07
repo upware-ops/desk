@@ -456,9 +456,11 @@ export function WhoHasAccess({
   const content =
     !connected && (snapshot === null || disconnectHeld) ? (
       <AccessList.Message>
-        {gt("Connect to {environment} to see who has access.", {
-          environment: environment?.label ?? gt("This machine"),
-        })}
+        {environment === null
+          ? gt("Connect to this machine to see who has access.")
+          : gt("Connect to {environment} to see who has access.", {
+              environment: environment.label,
+            })}
       </AccessList.Message>
     ) : canRead ? (
       snapshot !== null ? (

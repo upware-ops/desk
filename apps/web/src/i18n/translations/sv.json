@@ -11771,6 +11771,7 @@
   "cdde0638ab14cebf": "Pairing links",
   "448b0246b3c62537": "No pairing links.",
   "7fa46f77359ce0f6": "Desk Connect-enheter",
+  "043edcd169c0a771": "Connect to this machine to see who has access.",
   "137d68b77b53f5fd": "Connect to {environment} to see who has access.",
   "5efa21c55ba2ac54": "Den här anslutningen kan skapa åtkomstlänkar men kan inte visa auktoriserade klienter.",
   "ae0b91ed52736998": "Använder den senaste commiten i basgrenens spårade fjärrgren, även om namnet skiljer sig. Annars används grenen med samma namn på origin. Använder din lokala gren om fjärrgrenen saknas.",

@@ -11714,6 +11714,7 @@
   "cdde0638ab14cebf": "Pairing links",
   "448b0246b3c62537": "No pairing links.",
   "7fa46f77359ce0f6": "Desk Connect のデバイス",
+  "043edcd169c0a771": "Connect to this machine to see who has access.",
   "137d68b77b53f5fd": "Connect to {environment} to see who has access.",
   "5efa21c55ba2ac54": "この接続ではアクセスリンクを作成できますが、承認済みクライアントは表示できません。",
   "ae0b91ed52736998": "ベースブランチが追跡しているリモートブランチの最新コミットを使用します (名前が異なる場合も含む)。それ以外の場合は origin 上の同名ブランチを使用します。そのリモートブランチがない場合はローカルブランチを使用します。",

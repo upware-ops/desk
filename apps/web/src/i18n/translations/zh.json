@@ -11786,6 +11786,7 @@
   "cdde0638ab14cebf": "Pairing links",
   "448b0246b3c62537": "No pairing links.",
   "7fa46f77359ce0f6": "Desk Connect 设备",
+  "043edcd169c0a771": "Connect to this machine to see who has access.",
   "137d68b77b53f5fd": "Connect to {environment} to see who has access.",
   "5efa21c55ba2ac54": "此连接可以创建访问链接，但无法查看已授权的客户端。",
   "ae0b91ed52736998": "使用基准分支所跟踪的远程分支的最新提交，即使名称不同。未跟踪远程分支时，使用 origin 上的同名分支。远程分支不存在时，使用本地分支。",

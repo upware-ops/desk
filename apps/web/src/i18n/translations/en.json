@@ -11772,6 +11772,7 @@
   "cdde0638ab14cebf": "Pairing links",
   "448b0246b3c62537": "No pairing links.",
   "7fa46f77359ce0f6": "Desk Connect devices",
+  "043edcd169c0a771": "Connect to this machine to see who has access.",
   "137d68b77b53f5fd": "Connect to {environment} to see who has access.",
   "5efa21c55ba2ac54": "This connection can create access links but cannot view authorized clients.",
   "ae0b91ed52736998": "Uses the latest commit of the base branch’s tracked remote branch, even if its name differs. Otherwise uses the same-named branch on origin. Uses your local branch if that remote branch is missing.",
