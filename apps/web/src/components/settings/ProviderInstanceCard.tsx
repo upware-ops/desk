@@ -1314,7 +1314,7 @@ export function ProviderInstanceCard({
       >
         <div
           className={cn(
-            "pointer-events-none flex min-w-0 flex-1 items-start gap-3 text-left transition-opacity",
+            "pointer-events-none flex min-w-0 flex-1 items-start gap-3 rounded-[inherit] text-left transition-opacity",
             !enabled && !open && "opacity-60 group-hover:opacity-100",
           )}
         >
@@ -1343,26 +1343,28 @@ export function ProviderInstanceCard({
               {versionAdvisoryNode}
             </span>
             <span className="mt-0.5 flex flex-wrap items-start gap-x-1.5 text-xs leading-normal text-muted-foreground/80">
-              {statusDotNode && !updateProgress ? (
-                <span className="flex h-[1.45em] shrink-0 items-center">{statusDotNode}</span>
-              ) : null}
-              <ProviderStatusDiagnostic detail={statusDiagnostic}>
-                <span
-                  id={statusId}
-                  tabIndex={statusDiagnostic ? 0 : undefined}
-                  aria-live="polite"
-                  className="pointer-events-auto line-clamp-2 [overflow-wrap:anywhere]"
-                >
-                  {updateProgress ? (
-                    gt("Updating · {progress}", { progress: updateProgress })
-                  ) : (
-                    <>
-                      {summary.headline}
-                      {needsAttention && inlineStatusDetail ? ` · ${inlineStatusDetail}` : null}
-                    </>
-                  )}
-                </span>
-              </ProviderStatusDiagnostic>
+              <span className="flex min-w-0 items-start gap-1.5">
+                {statusDotNode && !updateProgress ? (
+                  <span className="flex h-[1.45em] shrink-0 items-center">{statusDotNode}</span>
+                ) : null}
+                <ProviderStatusDiagnostic detail={statusDiagnostic}>
+                  <span
+                    id={statusId}
+                    tabIndex={statusDiagnostic ? 0 : undefined}
+                    aria-live="polite"
+                    className="pointer-events-auto line-clamp-2 [overflow-wrap:anywhere]"
+                  >
+                    {updateProgress ? (
+                      gt("Updating · {progress}", { progress: updateProgress })
+                    ) : (
+                      <>
+                        {summary.headline}
+                        {needsAttention && inlineStatusDetail ? ` · ${inlineStatusDetail}` : null}
+                      </>
+                    )}
+                  </span>
+                </ProviderStatusDiagnostic>
+              </span>
               {modelsSummary ? (
                 <span className="tabular-nums">
                   <span aria-hidden>· </span>
