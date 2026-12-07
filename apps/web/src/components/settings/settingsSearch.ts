@@ -760,13 +760,13 @@ export const SETTINGS_SEARCH_ITEMS = [
     id: "thread-notifications",
     title: msg("System notifications"),
     to: "/settings/general",
-    searchTerms: [msg("thread notification alert completion input approval desktop banner")],
+    searchTerms: [msg("thread notifications alert completion input approval desktop banner")],
   },
   {
     id: "notification-sound",
     title: msg("Notification sound"),
     to: "/settings/general",
-    searchTerms: [msg("thread notification alert chime audio completion input approval")],
+    searchTerms: [msg("thread notifications alert chime audio completion input approval")],
   },
   {
     id: "in-app-notifications",
