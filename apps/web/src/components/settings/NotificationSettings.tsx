@@ -1,15 +1,17 @@
 import { settlePromise } from "@desk/client-runtime/state/runtime";
 import type { NotificationMode } from "@desk/contracts/settings";
-import { T, useGT } from "gt-react";
-import { TriangleAlertIcon } from "lucide-react";
-import { type ReactNode, useState, useSyncExternalStore } from "react";
+import { msg, T, useGT, useMessages } from "gt-react";
+import { CheckIcon, MinusIcon, TriangleAlertIcon } from "lucide-react";
+import { type ReactNode, useId, useState, useSyncExternalStore } from "react";
 
+import { useEnvironments } from "../../state/environments";
 import {
   hasDesktopNotifications,
   hasNotificationSound,
   unlockNotificationAudio,
 } from "../../threadNotifications";
 import { Switch } from "../ui/switch-clean";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../ui/table";
 import { SettingsRow } from "./settingsLayout";
 import { useSearchableSetting } from "./settingsSearch";
 import { useScopedSettings, useUpdateScopedSettings } from "./useScopedSettings";
@@ -60,6 +62,122 @@ function PermissionWarning({
   );
 }
 
+type NotificationSource = "thread" | "guest-link" | "review-guide";
+
+const NOTIFICATION_EVENT_GROUPS: ReadonlyArray<{
+  readonly label: string;
+  readonly events: ReadonlyArray<{ readonly title: string; readonly source: NotificationSource }>;
+}> = [
+  {
+    label: msg("When work finishes"),
+    events: [
+      { title: msg("Thread completed"), source: "thread" },
+      { title: msg("Review guide ready"), source: "review-guide" },
+    ],
+  },
+  {
+    label: msg("When something needs you"),
+    events: [
+      { title: msg("Approval needed"), source: "thread" },
+      { title: msg("Input needed"), source: "thread" },
+      { title: msg("Guest request"), source: "guest-link" },
+      { title: msg("Usage limit reached"), source: "thread" },
+      { title: msg("Thread failed"), source: "thread" },
+      { title: msg("Review guide failed"), source: "review-guide" },
+    ],
+  },
+];
+
+function NotificationEventsTable({
+  system,
+  sound,
+  inApp,
+  reviewGuides,
+  guestLinks,
+}: {
+  readonly system: boolean;
+  readonly sound: boolean;
+  readonly inApp: boolean;
+  readonly reviewGuides: boolean;
+  readonly guestLinks: boolean;
+}) {
+  const gt = useGT();
+  const m = useMessages();
+  const headingId = useId();
+
+  const shown = (source: NotificationSource) =>
+    source === "thread" || (source === "guest-link" ? guestLinks : reviewGuides);
+  const mark = (on: boolean) =>
+    on ? (
+      <>
+        <CheckIcon aria-hidden className="mx-auto size-4" />
+        <span className="sr-only">{gt("On", { $context: "setting state" })}</span>
+      </>
+    ) : (
+      <>
+        <MinusIcon aria-hidden className="mx-auto size-4 text-muted-foreground" />
+        <span className="sr-only">{gt("Off", { $context: "setting state" })}</span>
+      </>
+    );
+  const channelHead = (label: string) => (
+    <TableHead scope="col" className="whitespace-normal text-center">
+      <span className="block py-2 text-balance hyphens-auto wrap-anywhere">{label}</span>
+    </TableHead>
+  );
+
+  return (
+    <div className="space-y-2 px-3 py-3 sm:px-4">
+      <h3 id={headingId} className="text-sm font-medium text-foreground">
+        {gt("What notifies you")}
+      </h3>
+      <div className="-mx-2">
+        <Table aria-labelledby={headingId}>
+          <TableHeader>
+            <TableRow>
+              <TableHead scope="col">
+                {gt("Event", { $context: "column of notification types" })}
+              </TableHead>
+              {channelHead(gt("System notifications"))}
+              {channelHead(gt("Notification sound"))}
+              {channelHead(gt("In-app notifications"))}
+            </TableRow>
+          </TableHeader>
+          {NOTIFICATION_EVENT_GROUPS.map((group) => (
+            <TableBody key={group.label}>
+              <TableRow>
+                <TableHead scope="rowgroup" colSpan={4}>
+                  {m(group.label)}
+                </TableHead>
+              </TableRow>
+              {group.events
+                .filter((event) => shown(event.source))
+                .map((event) => (
+                  <TableRow key={event.title}>
+                    <TableHead scope="row" className="h-auto whitespace-normal">
+                      <span className="font-normal text-foreground wrap-anywhere">
+                        {m(event.title)}
+                      </span>
+                    </TableHead>
+                    <TableCell>{mark(system)}</TableCell>
+                    <TableCell>{mark(sound)}</TableCell>
+                    <TableCell className="text-center">
+                      {event.source === "review-guide" ? gt("Always") : mark(inApp)}
+                    </TableCell>
+                  </TableRow>
+                ))}
+            </TableBody>
+          ))}
+        </Table>
+      </div>
+      <p className="text-xs leading-normal text-muted-foreground">
+        {gt(
+          "These apply to this device while Desk is open. Snoozed threads stay quiet when they finish, but still tell you when they need you.",
+        )}
+      </p>
+    </div>
+  );
+}
+
 export function NotificationSettings() {
   const setting = useSearchableSetting();
   const gt = useGT();
@@ -70,11 +188,18 @@ export function NotificationSettings() {
     subscribeNotificationPermission,
     readNotificationPermission,
   );
+  const { environments } = useEnvironments();
   const [requestMessage, setRequestMessage] = useState<string | null>(null);
   const [requesting, setRequesting] = useState(false);
 
   const system = hasDesktopNotifications(mode);
   const sound = hasNotificationSound(mode);
+  const reviewGuides = environments.some(
+    (environment) => environment.serverConfig?.settings.reviewGuidesEnabled === true,
+  );
+  const guestLinks = environments.some(
+    (environment) => environment.serverConfig?.settings.guestSharingEnabled === true,
+  );
   const unsupportedMessage = gt(
     "Notifications need a supported browser over HTTPS, or the desktop app. Notification sound still works.",
   );
@@ -172,6 +297,13 @@ export function NotificationSettings() {
             aria-label={gt("In-app notifications")}
           />
         }
+      />
+      <NotificationEventsTable
+        system={system && permission === "granted"}
+        sound={sound}
+        inApp={inApp}
+        reviewGuides={reviewGuides}
+        guestLinks={guestLinks}
       />
     </>
   );
