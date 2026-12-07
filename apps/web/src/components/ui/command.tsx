@@ -17,6 +17,7 @@ import {
 } from "~/components/ui/autocomplete";
 import { DIALOG_BACKDROP_CLASS, DIALOG_POPUP_CLASS } from "~/components/ui/dialog-styles";
 import { Button } from "~/components/ui/button";
+import { EmptyState } from "~/components/ui/empty-state-clean";
 import { Kbd } from "~/components/ui/kbd-clean";
 
 const CommandDialog = CommandDialogPrimitive.Root;
@@ -170,6 +171,27 @@ function CommandPanel({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+function CommandEmpty({
+  className,
+  icon,
+  title,
+  ...props
+}: Omit<React.ComponentProps<"div">, "title"> & {
+  icon: React.ReactNode;
+  title: React.ReactNode;
+}) {
+  return (
+    <div
+      className={cn("flex min-h-40 flex-col justify-center px-6 py-6", className)}
+      data-slot="command-empty"
+      role="status"
+      {...props}
+    >
+      <EmptyState bare icon={icon} title={title} />
+    </div>
+  );
+}
+
 function CommandGroup({ className, ...props }: React.ComponentProps<typeof AutocompleteGroup>) {
   return <AutocompleteGroup className={className} data-slot="command-group" {...props} />;
 }
@@ -314,6 +336,7 @@ export {
   CommandDialog,
   CommandDialogPopup,
   CommandDialogTrigger,
+  CommandEmpty,
   CommandFooter,
   CommandFooterAction,
   CommandFooterHint,

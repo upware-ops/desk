@@ -3,8 +3,8 @@ import { useLegendListRef } from "~/hooks/useLegendListRef";
 import { useStableCallback } from "~/hooks/useStableCallback";
 import { type ResolvedKeybindingsConfig } from "@desk/contracts";
 import { LegendList, type LegendListRef } from "@legendapp/list/react";
-import { ChevronRightIcon } from "lucide-react";
-import { type RefObject, useState } from "react";
+import { ChevronRightIcon, CircleAlertIcon, SearchIcon } from "lucide-react";
+import { type ReactNode, type RefObject, useState } from "react";
 import { T } from "gt-react";
 import { cn } from "~/lib/utils";
 import { textDirection } from "~/textDirection";
@@ -17,6 +17,7 @@ import {
 } from "./CommandPalette.logic";
 import {
   CommandCollection,
+  CommandEmpty,
   CommandGroup,
   CommandGroupLabel,
   CommandItem,
@@ -30,11 +31,18 @@ import {
   CommandShortcut,
 } from "./ui/command";
 import { getVirtualizedScrollFadeClassName } from "./ui/scroll-area";
+import { Spinner } from "./ui/spinner-clean";
 import { ProjectPinButton } from "./ProjectPinButton";
 import { SearchMatchHintLine, ThreadSearchMatchExcerpt } from "./ThreadSearchMatch";
 
+export interface CommandPaletteEmptyState {
+  readonly message: string;
+  readonly tone?: "info" | "danger";
+  readonly icon?: ReactNode;
+}
+
 interface CommandPaletteResultsProps {
-  emptyStateMessage?: string;
+  emptyState?: CommandPaletteEmptyState;
   groups: ReadonlyArray<CommandPaletteGroup>;
   highlightedItemValue?: string | null;
   isActionsOnly: boolean;
@@ -42,22 +50,39 @@ interface CommandPaletteResultsProps {
   onExecuteItem: (item: CommandPaletteActionItem | CommandPaletteSubmenuItem) => void;
 }
 
-function CommandPaletteEmptyState(props: { emptyStateMessage?: string; isActionsOnly: boolean }) {
+function CommandPaletteEmpty(props: {
+  emptyState: CommandPaletteEmptyState | undefined;
+  isActionsOnly: boolean;
+}) {
+  const { emptyState } = props;
   return (
-    <div className="py-10 text-center text-sm text-muted-foreground">
-      {props.emptyStateMessage ??
+    <CommandEmpty
+      icon={
+        emptyState?.tone === "info" ? (
+          <Spinner size={18} />
+        ) : emptyState?.tone === "danger" ? (
+          <CircleAlertIcon />
+        ) : (
+          (emptyState?.icon ?? <SearchIcon />)
+        )
+      }
+      title={
+        emptyState?.message ??
         (props.isActionsOnly ? (
           <T>No matching actions.</T>
         ) : (
           <T>No matching commands, projects, or threads.</T>
-        ))}
-    </div>
+        ))
+      }
+    />
   );
 }
 
 export function CommandPaletteResults(props: CommandPaletteResultsProps) {
   if (props.groups.length === 0) {
-    return <CommandPaletteEmptyState {...props} />;
+    return (
+      <CommandPaletteEmpty emptyState={props.emptyState} isActionsOnly={props.isActionsOnly} />
+    );
   }
 
   return (
@@ -145,7 +170,9 @@ export function CommandPaletteVirtualizedResults(props: CommandPaletteVirtualize
   };
 
   if (props.rows.length === 0) {
-    return <CommandPaletteEmptyState {...props} />;
+    return (
+      <CommandPaletteEmpty emptyState={props.emptyState} isActionsOnly={props.isActionsOnly} />
+    );
   }
 
   return (

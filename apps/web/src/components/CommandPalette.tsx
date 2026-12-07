@@ -267,6 +267,7 @@ import {
 import {
   CommandPaletteVirtualizedResults,
   scrollCommandPaletteRowIntoView,
+  type CommandPaletteEmptyState,
 } from "./CommandPaletteResults";
 import { EnvironmentMachineIcon } from "./EnvironmentMachineIcon";
 import { Checkbox } from "./ui/checkbox";
@@ -3102,6 +3103,35 @@ function OpenCommandPaletteDialog(props: {
     </span>
   ) : null;
 
+  const emptyState: CommandPaletteEmptyState | undefined =
+    addProjectCloneFlow?.step === "repository"
+      ? {
+          message:
+            addProjectCloneFlow.source === "url"
+              ? gt("Enter a Git clone URL and press Enter to continue.")
+              : gt("Enter a repository path and press Enter to look it up."),
+          icon: currentView?.addonIcon,
+        }
+      : relativePathNeedsActiveProject
+        ? { message: gt("Relative paths require an active project."), tone: "danger" }
+        : isCloneDestinationStep
+          ? {
+              message: gt("Choose a destination path and press Enter to clone."),
+              icon: currentView?.addonIcon,
+            }
+          : willCreateProjectPath
+            ? {
+                message: gt("Press Enter to create this folder and add it as a project."),
+                icon: <FolderPlusIcon />,
+              }
+            : isThreadSearchPending
+              ? { message: gt("Searching thread messages…"), tone: "info" }
+              : isThreadSearchFailed
+                ? { message: gt("Couldn't search thread messages."), tone: "danger" }
+                : undefined;
+  const showsBrowseInstruction =
+    resultRows.itemValues.length === 0 && (willCreateProjectPath || isCloneDestinationStep);
+
   return (
     <CommandPaletteContent
       key={`${viewStack.length}-${browseGeneration}-${isBrowsing}-${newProjectFlow ? "new-project" : (addProjectCloneFlow?.step ?? "none")}`}
@@ -3190,34 +3220,13 @@ function OpenCommandPaletteDialog(props: {
       ) : null}
       <CommandPaletteThreadQueryContext value={threadSearchQuery}>
         <CommandPaletteVirtualizedResults
-          rows={resultRows.rows}
+          rows={showsBrowseInstruction ? [] : resultRows.rows}
           listRef={resultListRef}
           highlightedItemValue={highlightedItemValue}
           isActionsOnly={isActionsOnly}
           keybindings={keybindings}
           onExecuteItem={executeItem}
-          {...(addProjectCloneFlow?.step === "repository"
-            ? {
-                emptyStateMessage:
-                  addProjectCloneFlow.source === "url"
-                    ? gt("Enter a Git clone URL and press Enter to continue.")
-                    : gt("Enter a repository path and press Enter to look it up."),
-              }
-            : addProjectCloneFlow?.step === "confirm"
-              ? { emptyStateMessage: gt("Choose a destination path and press Enter to clone.") }
-              : relativePathNeedsActiveProject
-                ? { emptyStateMessage: gt("Relative paths require an active project.") }
-                : willCreateProjectPath
-                  ? {
-                      emptyStateMessage: gt(
-                        "Press Enter to create this folder and add it as a project.",
-                      ),
-                    }
-                  : isThreadSearchPending
-                    ? { emptyStateMessage: gt("Searching thread messages…") }
-                    : isThreadSearchFailed
-                      ? { emptyStateMessage: gt("Couldn't search thread messages.") }
-                      : {})}
+          {...(emptyState ? { emptyState } : {})}
         />
       </CommandPaletteThreadQueryContext>
     </CommandPaletteContent>
