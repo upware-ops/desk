@@ -14,10 +14,10 @@ import type { MessageResolver } from "../../i18n/messages";
 import { cn } from "../../lib/utils";
 import { sortModelsForProviderInstance } from "../../modelOrdering";
 import { MAX_CUSTOM_MODEL_LENGTH } from "../../modelSelection";
+import { Badge } from "../ui/badge-clean";
 import { IconButton } from "../ui/icon-button-clean";
 import { Button } from "../ui/button-clean";
 import { Input as DeskInput } from "../ui/input";
-import { TextField } from "../ui/text-field-clean";
 import { Switch } from "../ui/switch-clean";
 import { CustomModelEditor } from "./CustomModelEditor";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
@@ -30,9 +30,32 @@ const CUSTOM_MODEL_PLACEHOLDER_BY_KIND: Partial<Record<ProviderDriverKind, strin
   [ProviderDriverKind.make("pi")]: "anthropic/claude-sonnet-5",
 };
 
-const FILTER_THRESHOLD = 8;
-
 const PROVIDER_ALIAS_SLUGS = new Set(["default", "auto"]);
+
+export function modelMatchesQuery(
+  model: Pick<ServerProviderModel, "slug" | "name">,
+  query: string,
+): boolean {
+  const normalized = query.trim().toLowerCase();
+  return (
+    model.name.toLowerCase().includes(normalized) || model.slug.toLowerCase().includes(normalized)
+  );
+}
+
+// A favorite the provider no longer reports (disabled, signed out, model removed)
+// still needs a row, or its star could never be cleared.
+export function listedProviderModels(
+  models: ReadonlyArray<ServerProviderModel>,
+  favoriteModels: ReadonlyArray<string>,
+): ServerProviderModel[] {
+  const reportedSlugs = new Set(models.map((model) => model.slug));
+  return [
+    ...models,
+    ...favoriteModels.flatMap((slug): ServerProviderModel[] =>
+      reportedSlugs.has(slug) ? [] : [{ slug, name: slug, isCustom: false, capabilities: null }],
+    ),
+  ];
+}
 
 function hasReasoningControl(model: ServerProviderModel): boolean {
   return (model.capabilities?.optionDescriptors ?? []).some(isReasoningControl);
@@ -123,6 +146,10 @@ interface ProviderModelsSectionProps {
   readonly onFavoriteModelsChange: (next: ReadonlyArray<string>) => void;
   readonly onToggleFavorite: (model: string) => void;
   readonly onModelOrderChange: (next: ReadonlyArray<string>) => void;
+  readonly query?: string;
+  readonly onClearQuery?: () => void;
+  readonly defaultModel?: string | null;
+  readonly fallbackModel?: string | null;
 }
 
 export function ProviderModelsSection({
@@ -140,13 +167,16 @@ export function ProviderModelsSection({
   onFavoriteModelsChange,
   onToggleFavorite,
   onModelOrderChange,
+  query = "",
+  onClearQuery,
+  defaultModel = null,
+  fallbackModel = null,
 }: ProviderModelsSectionProps) {
   const gt = useGT();
   const [input, setInput] = useState("");
   const [isAdding, setIsAdding] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const addAttemptRef = useRef(0);
-  const [filter, setFilter] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [editingSlug, setEditingSlug] = useState<string | null>(null);
   const editAttemptRef = useRef(0);
@@ -158,13 +188,7 @@ export function ProviderModelsSection({
   );
   const hiddenModelSet = new Set(hiddenModels);
   const favoriteModelSet = new Set(favoriteModels);
-  const reportedSlugs = new Set(models.map((model) => model.slug));
-  // A favorite the provider no longer reports (disabled, signed out, model removed)
-  // still needs a row, or its star could never be cleared.
-  const unreportedFavoriteModels = favoriteModels.flatMap((slug): ServerProviderModel[] =>
-    reportedSlugs.has(slug) ? [] : [{ slug, name: slug, isCustom: false, capabilities: null }],
-  );
-  const listedModels = [...models, ...unreportedFavoriteModels];
+  const listedModels = listedProviderModels(models, favoriteModels);
   const placedHiddenSet = new Set(
     listedModels
       .filter((model) => heldPlacements.get(model.slug) ?? hiddenModelSet.has(model.slug))
@@ -176,19 +200,10 @@ export function ProviderModelsSection({
     modelOrder,
   });
   const favoriteCount = displayModels.filter((model) => favoriteModelSet.has(model.slug)).length;
-  const hiddenCount = displayModels.filter(
-    (model) => !model.isCustom && hiddenModelSet.has(model.slug),
-  ).length;
   const flagMissingReasoning = models.some(hasReasoningControl);
-  const showFilter = models.length > FILTER_THRESHOLD;
-  const normalizedFilter = filter.trim().toLowerCase();
-  const isFiltering = showFilter && normalizedFilter.length > 0;
+  const isFiltering = query.trim().length > 0;
   const visibleModels = isFiltering
-    ? displayModels.filter(
-        (model) =>
-          model.name.toLowerCase().includes(normalizedFilter) ||
-          model.slug.toLowerCase().includes(normalizedFilter),
-      )
+    ? displayModels.filter((model) => model.slug === editingSlug || modelMatchesQuery(model, query))
     : displayModels;
 
   // A model added or moved lands in a later commit, so each commit looks for the pending row.
@@ -242,7 +257,7 @@ export function ProviderModelsSection({
     // Cancel bumps the attempt, so a late save cannot close the draft opened after it.
     if (!saved || attempt !== addAttemptRef.current) return;
     scrollToSlugRef.current = normalized;
-    setFilter("");
+    onClearQuery?.();
     setInput("");
     setError(null);
     setIsAdding(false);
@@ -327,11 +342,14 @@ export function ProviderModelsSection({
     const index = displayModels.indexOf(model);
     const previousModel = displayModels[index - 1];
     const nextModel = displayModels[index + 1];
+    const isHidden = !model.isCustom && hiddenModelSet.has(model.slug);
     return (
       <ProviderModelRow
         key={`${instanceId}:${model.slug}`}
         model={model}
-        isHidden={!model.isCustom && hiddenModelSet.has(model.slug)}
+        isHidden={isHidden}
+        isDefaultModel={!isHidden && model.slug === defaultModel}
+        isFallbackModel={!isHidden && model.slug === fallbackModel}
         isFavorite={group === "favorite"}
         canMoveUp={!isFiltering && previousModel !== undefined && groupOf(previousModel) === group}
         canMoveDown={!isFiltering && nextModel !== undefined && groupOf(nextModel) === group}
@@ -351,28 +369,10 @@ export function ProviderModelsSection({
   );
 
   return (
-    <div className="lg:flex lg:h-full lg:min-h-0 lg:flex-col">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        {showFilter ? (
-          <TextField
-            value={filter}
-            onChange={(event) => setFilter(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key !== "Escape" || event.nativeEvent.isComposing || event.keyCode === 229)
-                return;
-              if (!filter && !event.repeat) return;
-              event.stopPropagation();
-              setFilter("");
-            }}
-            placeholder={gt("Filter models")}
-            spellCheck={false}
-            aria-label={gt("Filter models")}
-            size="sm"
-            className="w-56 max-w-full"
-          />
-        ) : null}
-        <div className="flex items-center gap-2">
-          {builtInModels.length > 0 ? (
+    <div>
+      <div className="flex flex-wrap items-center justify-between gap-2 empty:hidden">
+        {builtInModels.length > 0 ? (
+          <span className="-ms-2">
             <Button
               type="button"
               onClick={() => {
@@ -387,21 +387,8 @@ export function ProviderModelsSection({
             >
               {allBuiltInModelsHidden ? gt("Enable all") : gt("Disable all")}
             </Button>
-          ) : null}
-          <span className="text-xs text-muted-foreground">
-            {gt("{count, plural, one {{count} model} other {{count} models}}", {
-              count: models.length,
-            })}
-            {favoriteCount > 0
-              ? ` · ${gt("{count, plural, one {{count} favorite} other {{count} favorites}}", {
-                  count: favoriteCount,
-                })}`
-              : ""}
-            {hiddenCount > 0
-              ? ` · ${gt("{count, plural, other {{count} hidden}}", { count: hiddenCount })}`
-              : ""}
           </span>
-        </div>
+        ) : null}
         {driverKind !== "antigravity" && !isAdding ? (
           // The ghost padding would inset the label from the column edge the toggles align to.
           <span className="-me-2 ml-auto">
@@ -417,10 +404,7 @@ export function ProviderModelsSection({
           </span>
         ) : null}
       </div>
-      <div
-        ref={listRef}
-        className="mt-2 -mx-2 max-h-64 overflow-y-auto lg:max-h-none lg:min-h-0 lg:flex-1"
-      >
+      <div ref={listRef} className="mt-2 -mx-2 max-h-96 overflow-y-auto">
         {visibleModels.length === 0 ? (
           <p className="px-2 py-2 text-xs text-muted-foreground">
             {isFiltering ? gt("No models match.") : gt("No models reported for this provider yet.")}
@@ -516,6 +500,8 @@ export function ProviderModelsSection({
 const ProviderModelRow = memo(function ProviderModelRow({
   model,
   isHidden,
+  isDefaultModel,
+  isFallbackModel,
   isFavorite,
   canMoveUp,
   canMoveDown,
@@ -531,6 +517,8 @@ const ProviderModelRow = memo(function ProviderModelRow({
 }: {
   readonly model: ServerProviderModel;
   readonly isHidden: boolean;
+  readonly isDefaultModel: boolean;
+  readonly isFallbackModel: boolean;
   readonly isFavorite: boolean;
   readonly canMoveUp: boolean;
   readonly canMoveDown: boolean;
@@ -558,7 +546,7 @@ const ProviderModelRow = memo(function ProviderModelRow({
     <div
       data-model-slug={model.slug}
       className={cn(
-        "grid h-7 grid-cols-[1.5rem_minmax(0,1fr)_auto_minmax(5.5rem,auto)_auto] items-center gap-2 rounded-md px-2 transition-colors hover:bg-muted/30",
+        "grid h-9 grid-cols-[1.5rem_minmax(0,1fr)_auto_minmax(5.5rem,auto)_auto] items-center gap-2 rounded-md px-2 transition-colors hover:bg-muted/30 sm:h-7 pointer-coarse:min-h-11",
         isHidden && "opacity-50",
       )}
     >
@@ -604,6 +592,22 @@ const ProviderModelRow = memo(function ProviderModelRow({
         {model.isCustom ? (
           <span className="shrink-0 text-2xs text-muted-foreground/70">
             {gt("custom", { $context: "badge, user-added model" })}
+          </span>
+        ) : null}
+        {isDefaultModel ? (
+          <span className="shrink-0">
+            <Badge tone="neutral">
+              {gt("Default", { $context: "badge on the model new threads start with" })}
+            </Badge>
+          </span>
+        ) : null}
+        {isFallbackModel ? (
+          <span className="shrink-0">
+            <Badge tone="neutral">
+              {gt("Fallback", {
+                $context: "badge on the model new threads use when the default is out of usage",
+              })}
+            </Badge>
           </span>
         ) : null}
       </span>

@@ -40,8 +40,8 @@ import {
 import * as Arr from "effect/Array";
 import * as Duration from "effect/Duration";
 import * as Result from "effect/Result";
-import { PlusIcon } from "lucide-react";
-import { useRef, useState, type ReactNode } from "react";
+import { PlusIcon, SearchIcon, XIcon } from "lucide-react";
+import { useDeferredValue, useRef, useState, type ReactNode } from "react";
 import { msg, T, useGT, useMessages, Var } from "gt-react";
 import { m as resolveNow, type MessageResolver } from "../../i18n/messages";
 
@@ -87,13 +87,19 @@ import { Button } from "../ui/button-clean";
 import { IconButton } from "../ui/icon-button-clean";
 import { EmptyState } from "../ui/empty-state-clean";
 import { ScrollArea } from "../ui/scroll-area";
+import { TextField } from "../ui/text-field-clean";
 import { Toggle, ToggleGroup } from "../ui/toggle-group";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { AddProviderInstanceDialog } from "./AddProviderInstanceDialog";
 import { useManagedPolicy } from "~/state/managedPolicy";
 import { ExpandableText } from "./ExpandableText";
 import { IntervalSecondsField } from "./IntervalSecondsField";
-import { ProviderInstanceCard } from "./ProviderInstanceCard";
+import {
+  deriveProviderModelsForDisplay,
+  instanceCustomModels,
+  ProviderInstanceCard,
+} from "./ProviderInstanceCard";
+import { listedProviderModels, modelMatchesQuery } from "./ProviderModelsSection";
 import { useSecretSources } from "./SecretSourceInput";
 import { TextGeneratorsSettings } from "./TextGeneratorsSettings";
 import { UsageProviderSettings } from "./UsageProviderSettings";
@@ -230,9 +236,6 @@ function providerEnvironmentDetail(
   return environment.displayUrl ?? resolve(msg("Remote device"));
 }
 
-const providerCardHeightClassName =
-  "@min-[48rem]/providers:h-[min(44rem,calc(100dvh-11rem))] @min-[48rem]/providers:min-h-[32rem]";
-
 function ProviderSettingsPlaceholder({
   deviceTabs,
   icon,
@@ -252,14 +255,8 @@ function ProviderSettingsPlaceholder({
       {deviceTabs ? (
         <div className="flex min-h-11 min-w-0 items-center px-3 sm:px-4">{deviceTabs}</div>
       ) : null}
-      <SettingsGroup
-        divided={false}
-        className={cn(
-          providerCardHeightClassName,
-          "scrollbar-gutter-both flex overflow-x-hidden overflow-y-auto",
-        )}
-      >
-        <div className="flex flex-1 flex-col justify-center p-6">
+      <SettingsGroup divided={false}>
+        <div className="p-6">
           <EmptyState bare icon={icon} title={title} text={description} action={children} />
         </div>
       </SettingsGroup>
@@ -321,7 +318,7 @@ interface ProviderSettingsTarget {
 
 export function ProviderSettingsPanel(target: ProviderSettingsTarget) {
   return (
-    <SettingsPageContainer className="@container/providers gap-8">
+    <SettingsPageContainer className="gap-8">
       <ProviderSettingsPanelContent
         key={`${target.environmentId ?? ""}:${target.instanceId ?? ""}`}
         {...target}
@@ -549,6 +546,50 @@ function AccessGatedProviderSettings({
 
 const NO_PROJECT_IDS: readonly ProjectId[] = [];
 const NO_FAVORITES: UnifiedSettings["favorites"] = [];
+const MODEL_FILTER_THRESHOLD = 8;
+
+function ProviderModelFilter({
+  value,
+  onChange,
+}: {
+  readonly value: string;
+  readonly onChange: (next: string) => void;
+}) {
+  const gt = useGT();
+  const inputRef = useRef<HTMLInputElement>(null);
+  return (
+    <TextField
+      ref={inputRef}
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+      onKeyDown={(event) => {
+        if (event.key !== "Escape" || event.nativeEvent.isComposing || event.keyCode === 229)
+          return;
+        if (!value && !event.repeat) return;
+        event.stopPropagation();
+        onChange("");
+      }}
+      placeholder={gt("Filter models")}
+      spellCheck={false}
+      aria-label={gt("Filter models")}
+      size="sm"
+      prefix={<SearchIcon aria-hidden className="size-3.5" />}
+      suffix={
+        value ? (
+          <IconButton
+            size="sm"
+            label={gt("Clear model filter")}
+            icon={<XIcon className="size-3" />}
+            onClick={() => {
+              onChange("");
+              inputRef.current?.focus();
+            }}
+          />
+        ) : undefined
+      }
+    />
+  );
+}
 
 export function EnvironmentProviderSettings({
   environmentId,
@@ -599,9 +640,23 @@ export function EnvironmentProviderSettings({
   });
   const [isRefreshingProviders, setIsRefreshingProviders] = useState(false);
   const [isAddInstanceDialogOpen, setIsAddInstanceDialogOpen] = useState(false);
-  const [selectedInstanceId, setSelectedInstanceId] = useState<ProviderInstanceId | null>(
+  const [openInstanceIds, setOpenInstanceIds] = useState<ReadonlySet<ProviderInstanceId>>(
+    () => new Set(targetInstanceId === undefined ? [] : [targetInstanceId]),
+  );
+  const [closedWhileFiltering, setClosedWhileFiltering] = useState<ReadonlySet<ProviderInstanceId>>(
+    () => new Set(),
+  );
+  const [revealInstanceId, setRevealInstanceId] = useState<ProviderInstanceId | null>(
     targetInstanceId ?? null,
   );
+  const [animateCards, setAnimateCards] = useState(false);
+  const [modelQuery, setModelQuery] = useState("");
+  const deferredModelQuery = useDeferredValue(modelQuery);
+  const [closedForQuery, setClosedForQuery] = useState(deferredModelQuery);
+  if (closedForQuery !== deferredModelQuery) {
+    setClosedForQuery(deferredModelQuery);
+    setClosedWhileFiltering((current) => (current.size === 0 ? current : new Set()));
+  }
   const [updatingProviderInstanceIds, setUpdatingProviderInstanceIds] = useState<
     ReadonlySet<ProviderInstanceId>
   >(() => new Set());
@@ -800,12 +855,7 @@ export function EnvironmentProviderSettings({
   }
 
   const targetInstanceMissing =
-    targetInstanceId !== undefined &&
-    selectedInstanceId === targetInstanceId &&
-    !rows.some((row) => row.instanceId === targetInstanceId);
-  const selectedRow =
-    rows.find((row) => row.instanceId === selectedInstanceId) ??
-    (targetInstanceMissing ? null : (rows[0] ?? null));
+    targetInstanceId !== undefined && !rows.some((row) => row.instanceId === targetInstanceId);
 
   const persistInstance = async (
     instanceId: ProviderInstanceId,
@@ -951,6 +1001,39 @@ export function EnvironmentProviderSettings({
     },
   );
 
+  const changeModelQuery = useStableCallback((next: string) => {
+    setModelQuery(next);
+    setAnimateCards(false);
+  });
+
+  const setInstanceOpen = useStableCallback((instanceId: ProviderInstanceId, open: boolean) => {
+    setAnimateCards(true);
+    setOpenInstanceIds((current) => {
+      const next = new Set(current);
+      if (open) next.add(instanceId);
+      else next.delete(instanceId);
+      return next;
+    });
+    setClosedWhileFiltering((current) => {
+      const next = new Set(current);
+      if (open) next.delete(instanceId);
+      else next.add(instanceId);
+      return next;
+    });
+  });
+
+  const clearModelQuery = useStableCallback((instanceId: ProviderInstanceId) => {
+    if (modelQuery === "") return;
+    setOpenInstanceIds((current) =>
+      current.has(instanceId) ? current : new Set(current).add(instanceId),
+    );
+    changeModelQuery("");
+  });
+
+  const revealed = useStableCallback((instanceId: ProviderInstanceId) => {
+    setRevealInstanceId((current) => (current === instanceId ? null : current));
+  });
+
   const stableUpdateModelPreferences = useStableCallback(updateModelPreferences);
   const stableToggleModelFavorite = useStableCallback(toggleModelFavorite);
   const actions: ProviderInstanceRowActions = {
@@ -963,52 +1046,125 @@ export function EnvironmentProviderSettings({
     writeProjectOverride,
     updateModelPreferences: stableUpdateModelPreferences,
     toggleModelFavorite: stableToggleModelFavorite,
-    selectInstance: setSelectedInstanceId,
+    setInstanceOpen,
+    clearModelQuery,
+    revealed,
   };
   // resolveModelPreferences falls back to a fresh `[]`; keep it stable for the rows.
   const favorites = settings.favorites.length > 0 ? settings.favorites : NO_FAVORITES;
 
+  const listedModelsByInstance = new Map(
+    rows.flatMap((row) =>
+      providerClients.get(row.driver) === undefined
+        ? []
+        : [
+            [
+              row.instanceId,
+              listedProviderModels(
+                deriveProviderModelsForDisplay({
+                  liveModels: serverProviders.find(
+                    (provider) => provider.instanceId === row.instanceId,
+                  )?.models,
+                  customModels: instanceCustomModels(
+                    row.explicitInstance ?? { driver: row.driver },
+                  ),
+                }),
+                Arr.filterMap(favorites, (favorite) =>
+                  favorite.provider === row.instanceId
+                    ? Result.succeed(favorite.model)
+                    : Result.failVoid,
+                ),
+              ),
+            ] as const,
+          ],
+    ),
+  );
+  const listedModelCount = [...listedModelsByInstance.values()].reduce(
+    (total, models) => total + models.length,
+    0,
+  );
+  const showModelFilter = listedModelCount > MODEL_FILTER_THRESHOLD || modelQuery !== "";
+  const modelFilterActive = deferredModelQuery.trim().length > 0;
+  const matchingModelCounts = new Map(
+    modelFilterActive
+      ? [...listedModelsByInstance].map(
+          ([instanceId, models]) =>
+            [
+              instanceId,
+              models.filter((model) => modelMatchesQuery(model, deferredModelQuery)).length,
+            ] as const,
+        )
+      : [],
+  );
+  const matchingModelCount = [...matchingModelCounts.values()].reduce(
+    (total, count) => total + count,
+    0,
+  );
+
+  const defaultModelSelection = projectIds.length === 0 ? settings.defaultModelSelection : null;
+  const fallbackModelSelection = settings.fallbackModelSelection;
+
   const representativeProjectId = projectIds[0];
-  const renderProviderInstance = (row: InstanceRow, mode: "list" | "editor") => {
+  const renderProviderInstance = (row: InstanceRow) => {
     const showProjectOverride =
       representativeProjectId !== undefined && supportsProjectProviderOverrides;
+    const openedByUser = openInstanceIds.has(row.instanceId);
+    const matches = (matchingModelCounts.get(row.instanceId) ?? 0) > 0;
+    const open = openedByUser || (matches && !closedWhileFiltering.has(row.instanceId));
     return (
-      <ProviderInstanceRow
-        key={row.instanceId}
-        environmentId={environmentId}
-        environmentLabel={environmentLabel}
-        instanceId={row.instanceId}
-        driver={row.driver}
-        explicitInstance={row.explicitInstance}
-        isDefault={row.isDefault}
-        isDirty={row.isDirty === true}
-        mode={mode}
-        selected={mode === "list" && selectedRow?.instanceId === row.instanceId}
-        readOnly={readOnly}
-        canWriteSettings={canWriteSettings}
-        liveProvider={serverProviders.find((candidate) => candidate.instanceId === row.instanceId)}
-        isUpdateDispatching={updatingProviderInstanceIds.has(row.instanceId)}
-        showProjectOverride={showProjectOverride}
-        projectOverrideValue={
-          showProjectOverride
-            ? settings.projectSettingsOverrides[representativeProjectId]?.providerInstances?.[
-                row.instanceId
-              ]?.enabled
-            : undefined
-        }
-        projectOverrideEffectiveEnabled={
-          showProjectOverride
-            ? resolveProjectProviderInstanceEnabled(
-                settings,
-                representativeProjectId,
-                row.instanceId,
-              )
-            : false
-        }
-        modelPreferences={settings.providerModelPreferences?.[row.instanceId]}
-        favorites={favorites}
-        actions={actions}
-      />
+      <li key={row.instanceId}>
+        <ProviderInstanceRow
+          environmentId={environmentId}
+          environmentLabel={environmentLabel}
+          instanceId={row.instanceId}
+          driver={row.driver}
+          explicitInstance={row.explicitInstance}
+          isDefault={row.isDefault}
+          isDirty={row.isDirty === true}
+          open={open}
+          openedByFilter={!openedByUser && matches}
+          narrowed={matches}
+          animate={animateCards}
+          modelQuery={deferredModelQuery}
+          reveal={revealInstanceId === row.instanceId}
+          defaultModel={
+            defaultModelSelection?.instanceId === row.instanceId
+              ? defaultModelSelection.model
+              : null
+          }
+          fallbackModel={
+            fallbackModelSelection?.instanceId === row.instanceId
+              ? fallbackModelSelection.model
+              : null
+          }
+          readOnly={readOnly}
+          canWriteSettings={canWriteSettings}
+          liveProvider={serverProviders.find(
+            (candidate) => candidate.instanceId === row.instanceId,
+          )}
+          isUpdateDispatching={updatingProviderInstanceIds.has(row.instanceId)}
+          showProjectOverride={showProjectOverride}
+          projectOverrideValue={
+            showProjectOverride
+              ? settings.projectSettingsOverrides[representativeProjectId]?.providerInstances?.[
+                  row.instanceId
+                ]?.enabled
+              : undefined
+          }
+          projectOverrideEffectiveEnabled={
+            showProjectOverride
+              ? resolveProjectProviderInstanceEnabled(
+                  settings,
+                  representativeProjectId,
+                  row.instanceId,
+                )
+              : false
+          }
+          modelPreferences={settings.providerModelPreferences?.[row.instanceId]}
+          favorites={favorites}
+          actions={actions}
+        />
+      </li>
     );
   };
 
@@ -1086,52 +1242,50 @@ export function EnvironmentProviderSettings({
             />
           </SettingsGroup>
         ) : null}
-        <SettingsGroup
-          divided={false}
-          className={cn(
-            providerCardHeightClassName,
-            "overflow-hidden @min-[48rem]/providers:grid @min-[48rem]/providers:grid-cols-[17rem_minmax(0,1fr)]",
-          )}
-        >
-          <div className="border-b border-border/60 bg-muted/10 @min-[48rem]/providers:flex @min-[48rem]/providers:min-h-0 @min-[48rem]/providers:flex-col @min-[48rem]/providers:border-r @min-[48rem]/providers:border-b-0">
-            <ScrollArea
-              scrollFade
-              chainVerticalScroll
-              className="@min-[48rem]/providers:min-h-0 @min-[48rem]/providers:flex-1"
-            >
-              <div className="divide-y divide-border/50">
-                {rows.map((row) => renderProviderInstance(row, "list"))}
-                {canAddProvider ? (
-                  <button
-                    type="button"
-                    className="flex w-full cursor-pointer items-center gap-3 px-3 py-3 text-left text-sm text-muted-foreground transition-colors outline-none hover:bg-muted/25 hover:text-foreground focus-visible:bg-muted/25 focus-visible:text-foreground sm:px-4"
-                    onClick={() => setIsAddInstanceDialogOpen(true)}
-                  >
-                    <PlusIcon className="size-4 shrink-0" />
-                    <T>Add provider</T>
-                  </button>
-                ) : null}
-              </div>
-            </ScrollArea>
+        {targetInstanceMissing ? (
+          <SettingsGroup divided={false}>
+            <p className="px-3 py-3 text-sm text-muted-foreground sm:px-4">
+              {gt("This provider instance is no longer available on this device.")}
+            </p>
+          </SettingsGroup>
+        ) : null}
+        {showModelFilter ? (
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 py-1">
+            <div className="w-full sm:w-72">
+              <ProviderModelFilter value={modelQuery} onChange={changeModelQuery} />
+            </div>
+            {modelFilterActive && matchingModelCount === 0 ? (
+              <p className="text-xs text-muted-foreground">{gt("No models match.")}</p>
+            ) : null}
           </div>
-
-          <div data-provider-detail className="min-w-0 @min-[48rem]/providers:min-h-0">
-            {selectedRow ? (
-              <ScrollArea scrollFade chainVerticalScroll className="@min-[48rem]/providers:h-full">
-                {/* Flat sections run dividers edge to edge and inset text like the list beside them. */}
-                <div className="space-y-6 py-4">
-                  {renderProviderInstance(selectedRow, "editor")}
-                </div>
-              </ScrollArea>
-            ) : (
-              <div className="p-6 text-sm text-muted-foreground">
-                {targetInstanceMissing
-                  ? gt("This provider instance is no longer available on this device.")
-                  : gt("No providers configured.")}
-              </div>
-            )}
-          </div>
-        </SettingsGroup>
+        ) : null}
+        <p role="status" className="sr-only">
+          {modelFilterActive
+            ? gt("{count, plural, one {{count} model matches} other {{count} models match}}", {
+                count: matchingModelCount,
+              })
+            : null}
+        </p>
+        {rows.length === 0 ? (
+          <SettingsGroup divided={false}>
+            <p className="p-6 text-sm text-muted-foreground">{gt("No providers configured.")}</p>
+          </SettingsGroup>
+        ) : null}
+        <ul role="list" className="flex flex-col gap-2">
+          {rows.map(renderProviderInstance)}
+          {canAddProvider ? (
+            <li>
+              <button
+                type="button"
+                className="flex w-full cursor-pointer items-center gap-3 rounded-xl border border-dashed border-border px-3 py-3 text-left text-sm text-muted-foreground transition-colors outline-none hover:bg-muted/25 hover:text-foreground focus-visible:bg-muted/25 focus-visible:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:px-4 pointer-coarse:min-h-11"
+                onClick={() => setIsAddInstanceDialogOpen(true)}
+              >
+                <PlusIcon className="size-4 shrink-0" />
+                <T>Add provider</T>
+              </button>
+            </li>
+          ) : null}
+        </ul>
       </SettingsSection>
 
       <UsageProviderSettings
@@ -1234,7 +1388,11 @@ export function EnvironmentProviderSettings({
           environmentId={environmentId}
           environmentLabel={environmentLabel}
           onOpenChange={setIsAddInstanceDialogOpen}
-          onCreated={setSelectedInstanceId}
+          onCreated={(instanceId) => {
+            setOpenInstanceIds((current) => new Set(current).add(instanceId));
+            setRevealInstanceId(instanceId);
+            setAnimateCards(false);
+          }}
         />
       ) : null}
     </>
@@ -1270,7 +1428,9 @@ interface ProviderInstanceRowActions {
   ) => void;
   readonly updateModelPreferences: ReturnType<typeof useUpdateEnvironmentModelPreferences>;
   readonly toggleModelFavorite: ReturnType<typeof useToggleEnvironmentModelFavorite>;
-  readonly selectInstance: (instanceId: ProviderInstanceId) => void;
+  readonly setInstanceOpen: (instanceId: ProviderInstanceId, open: boolean) => void;
+  readonly clearModelQuery: (instanceId: ProviderInstanceId) => void;
+  readonly revealed: (instanceId: ProviderInstanceId) => void;
 }
 
 const NO_MODELS: ReadonlyArray<string> = [];
@@ -1284,8 +1444,14 @@ function ProviderInstanceRow({
   explicitInstance,
   isDefault,
   isDirty,
-  mode,
-  selected,
+  open,
+  openedByFilter,
+  narrowed,
+  animate,
+  modelQuery,
+  reveal,
+  defaultModel,
+  fallbackModel,
   readOnly,
   canWriteSettings,
   liveProvider,
@@ -1304,8 +1470,14 @@ function ProviderInstanceRow({
   readonly explicitInstance: ProviderInstanceConfig | undefined;
   readonly isDefault: boolean;
   readonly isDirty: boolean;
-  readonly mode: "list" | "editor";
-  readonly selected: boolean;
+  readonly open: boolean;
+  readonly openedByFilter: boolean;
+  readonly narrowed: boolean;
+  readonly animate: boolean;
+  readonly modelQuery: string;
+  readonly reveal: boolean;
+  readonly defaultModel: string | null;
+  readonly fallbackModel: string | null;
   readonly readOnly: boolean;
   readonly canWriteSettings: boolean;
   readonly liveProvider: ServerProvider | undefined;
@@ -1322,8 +1494,9 @@ function ProviderInstanceRow({
   const gt = useGT();
   const allProjects = useProjects();
   const secretSources = useSecretSources(environmentId);
+  const fullBody = !openedByFilter;
   const acpProjects =
-    mode === "editor" && liveProvider?.driver === "acpRegistry"
+    fullBody && liveProvider?.driver === "acpRegistry"
       ? allProjects.filter((project) => project.environmentId === environmentId)
       : undefined;
   const instance = explicitInstance ?? { driver };
@@ -1370,12 +1543,20 @@ function ProviderInstanceRow({
       instance={instance}
       driverOption={driverOption}
       liveProvider={liveProvider}
-      mode={mode}
-      selected={selected}
-      onSelect={mode === "list" ? () => actions.selectInstance(instanceId) : undefined}
+      open={open}
+      openedByFilter={openedByFilter}
+      narrowed={narrowed}
+      onOpenChange={(next) => actions.setInstanceOpen(instanceId, next)}
+      animate={animate}
+      modelQuery={modelQuery}
+      onClearModelQuery={() => actions.clearModelQuery(instanceId)}
+      reveal={reveal}
+      onRevealed={() => actions.revealed(instanceId)}
+      defaultModel={defaultModel}
+      fallbackModel={fallbackModel}
       readOnly={readOnly}
       runtime={
-        mode === "editor" && codexSetupMode === "managed" ? (
+        fullBody && codexSetupMode === "managed" ? (
           <CodexManagedRuntimeFields
             environmentId={environmentId}
             instanceId={instanceId}
@@ -1385,7 +1566,7 @@ function ProviderInstanceRow({
       }
       canWriteSettings={canWriteSettings}
       setup={
-        mode === "editor" && driver === "antigravity" ? (
+        fullBody && driver === "antigravity" ? (
           <ProviderSetupSection
             environmentId={environmentId}
             environmentLabel={environmentLabel}
@@ -1397,7 +1578,7 @@ function ProviderInstanceRow({
             readOnly={readOnly}
             onEnable={() => actions.enableInstance(instanceId, { ...instance, enabled: true })}
           />
-        ) : mode === "editor" && codexSetupMode === "managed" ? (
+        ) : fullBody && codexSetupMode === "managed" ? (
           <CodexSetupSection
             environmentId={environmentId}
             instanceId={instanceId}
@@ -1419,7 +1600,7 @@ function ProviderInstanceRow({
               })
             }
           />
-        ) : mode === "editor" &&
+        ) : fullBody &&
           !readOnly &&
           liveProvider &&
           (liveProvider.setup?.canAuthenticate ||
@@ -1432,7 +1613,7 @@ function ProviderInstanceRow({
             provider={liveProvider}
             readOnly={readOnly}
           />
-        ) : mode === "editor" &&
+        ) : fullBody &&
           !readOnly &&
           driver === "cursor" &&
           liveProvider?.setup?.canAuthenticate === false ? (
@@ -1445,13 +1626,9 @@ function ProviderInstanceRow({
         ) : null
       }
       onUpdate={(next) => actions.updateInstance(instanceId, instance, next)}
-      onDelete={
-        mode === "editor" && !isDefault
-          ? () => actions.deleteInstance(instanceId, instance)
-          : undefined
-      }
+      onDelete={!isDefault ? () => actions.deleteInstance(instanceId, instance) : undefined}
       headerAction={
-        mode === "editor" && isDefault && isDirty ? (
+        isDefault && isDirty ? (
           <SettingResetButton
             ariaLabel={gt("Reset {provider} provider settings to default", {
               provider: resetLabel,
