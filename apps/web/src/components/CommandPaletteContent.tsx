@@ -102,7 +102,7 @@ export function CommandPaletteContent({
             footerTrailing == null && "pointer-coarse:hidden",
           )}
         >
-          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5">
+          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5 pointer-coarse:hidden">
             <CommandFooterHint keys={["up", "down"]}>
               <T>Navigate</T>
             </CommandFooterHint>
