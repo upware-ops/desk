@@ -16,6 +16,7 @@ Desk supports running parallel agents—either spawned natively by a provider or
 ## Follow and manage subagents
 
 - **Inspect**: Click a subagent card in the conversation or open **Agents** in the thread to view its timeline.
+- **Lineage**: On web and desktop, **Thread details → Lineage** lists the subagents a thread started. Each row shows the agent's state, what it is doing when its provider reports it, what it asks or why it failed, and how long it has run; **Expand** shows the subagents it started in turn. Click a row to open that subagent.
 - **Side panel vs. main view**: On web and desktop, subagents open as a tab in the right panel by default (`Cmd`/`Ctrl`-click or middle-click opens in the main view). Change the default in **Settings → Chat → Open subagents and side chats in**.
 - **Stopping & archiving**: Pressing **Stop** on a parent thread also stops its delegated subagents. Wait for or cancel active delegated tasks before archiving the parent thread.
 - **Permissions**: A delegated subagent can never exceed its parent thread's [permission mode](./permission-modes.md).
