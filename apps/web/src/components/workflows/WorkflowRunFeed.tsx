@@ -873,7 +873,11 @@ function WorkflowTimeline({
               />
               <StepTrail.Name
                 strong={running > 0}
-                lead={running > 0 ? undefined : <StepTrail.Fold open={open} />}
+                lead={
+                  <span className={running > 0 ? "invisible" : undefined}>
+                    <StepTrail.Fold open={open} />
+                  </span>
+                }
               >
                 {gt("{count} in parallel", { count: row.beats.length })}
               </StepTrail.Name>
