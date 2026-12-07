@@ -1233,10 +1233,14 @@ function UsageProviderFilter({
 function UsageSkeleton() {
   const gt = useGT();
   const figures = [
-    { label: gt("Cost"), trend: true },
-    { label: gt("Processed tokens"), trend: true },
-    { label: gt("Sessions", { $context: "usage figure, number of agent sessions" }), trend: false },
-    { label: gt("Cache savings"), trend: false },
+    { label: gt("Cost"), detail: true, trend: true },
+    { label: gt("Processed tokens"), detail: false, trend: true },
+    {
+      label: gt("Sessions", { $context: "usage figure, number of agent sessions" }),
+      detail: false,
+      trend: false,
+    },
+    { label: gt("Cache savings"), detail: true, trend: false },
   ];
   return (
     <Loading label={gt("Loading usage")}>
@@ -1248,6 +1252,11 @@ function UsageSkeleton() {
               <StatCard.Value>
                 <Skeleton width={96} height={24} line />
               </StatCard.Value>
+              {figure.detail ? (
+                <StatCard.Detail>
+                  <Skeleton width={72} height={10} line />
+                </StatCard.Detail>
+              ) : null}
               {figure.trend ? <StatCard.Trend values={[]} /> : null}
             </StatCard.Root>
           ))}
