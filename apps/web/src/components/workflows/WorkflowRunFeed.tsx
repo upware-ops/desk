@@ -26,16 +26,8 @@ import {
   MoonIcon,
   SquareIcon,
 } from "lucide-react";
-import { secondTick } from "@desk/client-runtime/clock";
 import { THREAD_STATUS_TEXT } from "@desk/client-runtime/state/thread-activity-announcement";
-import {
-  createContext,
-  useContext,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type ReactNode,
-} from "react";
+import { createContext, useContext, useRef, useState, type ReactNode } from "react";
 
 import { requestConfirmDialog } from "../../confirmDialog";
 import { useNowMinute } from "../../hooks/useNowMinute";
@@ -120,24 +112,14 @@ function useNowMs(): number {
 const wholeSeconds = (ms: number) => Math.max(1000, Math.round(ms / 1000) * 1000);
 const elapsedOf = (beat: WorkflowBeat) =>
   beat.status === "running" ? wholeSeconds(beat.endMs - beat.startMs) : beat.endMs - beat.startMs;
+const wakeText = (gt: ReturnType<typeof useGT>, wakes: number, atMs: number) =>
+  Number.isFinite(wakes) && wakes > atMs
+    ? gt("wakes in {duration}", { duration: formatDuration(wholeSeconds(wakes - atMs)) })
+    : gt("about to wake");
 /** A step's time for a span: counted on the shared clock while `live`, else as the feed has it. */
 const stepClock =
   (beat: WorkflowBeat, live: boolean, format: (ms: number) => string) => (atMs: number) =>
     format(live ? wholeSeconds(Math.max(atMs, beat.startMs) - beat.startMs) : elapsedOf(beat));
-
-const never = () => () => {};
-const noTick = () => 0;
-
-/** The clock a run is told by: to the second while it is under way, to the minute after. */
-function useRunNowMs(live: boolean): number {
-  const minute = useNowMs();
-  const second = useSyncExternalStore(
-    live ? secondTick.subscribe : never,
-    live ? secondTick.getSnapshot : noTick,
-    live ? secondTick.getSnapshot : noTick,
-  );
-  return live ? second : minute;
-}
 
 export function RelativeLabel({ value }: { readonly value: string }) {
   return formatRelativeTimeLabel(value, useNowMs());
@@ -242,7 +224,7 @@ export function WorkflowRunFeed({
 }) {
   const { run } = node;
   const gt = useGT();
-  const clockMs = useRunNowMs(node.run.endedAt === null);
+  const clockMs = useNowMs();
   // An ended run's last step can still read as running for a moment; it ran until the run ended.
   const nowMs = node.run.endedAt === null ? clockMs : Date.parse(node.run.endedAt);
   const panel = useRef<HTMLElement | null>(null);
@@ -290,9 +272,7 @@ export function WorkflowRunFeed({
     reportFailure(gt("Could not cancel the run"), result);
   };
   const ended = run.endedAt !== null;
-  const ranMs = ended
-    ? Date.parse(run.endedAt) - Date.parse(run.startedAt)
-    : wholeSeconds(nowMs - Date.parse(run.startedAt));
+  const startedMs = Date.parse(run.startedAt);
   const steps = detail.data?.steps;
   const references = detail.data?.references ?? [];
   // An open transcript is one thread in one environment; `env` is absent for the run's own.
@@ -340,7 +320,6 @@ export function WorkflowRunFeed({
       name={name}
       attempts={attempts}
       reason={reason}
-      nowMs={nowMs}
       disabled={busy || !canResume || run.retired}
       onResume={() => void resumeRun()}
       kept={(steps ?? []).some((step) => step.status === "completed")}
@@ -364,6 +343,7 @@ export function WorkflowRunFeed({
       beat={beat}
       child={node.children.find((child) => child.run.runId === beat.childRun?.runId) ?? null}
       nowMs={nowMs}
+      live={!ended}
       open={
         beat.thread !== null &&
         openThread !== null &&
@@ -521,11 +501,23 @@ export function WorkflowRunFeed({
             {run.status === "paused" ? null : (
               <>
                 <span aria-hidden>·</span>
-                <span>
-                  {ended
-                    ? gt("took {duration}", { duration: formatDuration(ranMs) })
-                    : gt("{duration} so far", { duration: formatDuration(ranMs) })}
-                </span>
+                {ended ? (
+                  <span>
+                    {gt("took {duration}", {
+                      duration: formatDuration(Date.parse(run.endedAt) - startedMs),
+                    })}
+                  </span>
+                ) : (
+                  <span
+                    ref={tickTextContent(
+                      (atMs) =>
+                        gt("{duration} so far", {
+                          duration: formatDuration(wholeSeconds(atMs - startedMs)),
+                        }),
+                      true,
+                    )}
+                  />
+                )}
               </>
             )}
             {run.retired ? (
@@ -1009,10 +1001,6 @@ function WorkflowBeatRow({
         : beat.kind === "run" && child !== null && ENDED_EARLY.has(child.run.status)
           ? "ended"
           : "done";
-  const wakeText = (atMs: number) =>
-    Number.isFinite(wakes) && wakes > atMs
-      ? gt("wakes in {duration}", { duration: formatDuration(wholeSeconds(wakes - atMs)) })
-      : gt("about to wake");
   const verb = (() => {
     if (!under) return null;
     if (agentAsks !== null) return agentAsks;
@@ -1025,7 +1013,11 @@ function WorkflowBeatRow({
         // Without its question it was just answered, and the step is about to say so.
         return asks ? m(STEP_WORD.input) : null;
       case "sleep":
-        return <span ref={tickTextContent((atMs) => wakeText(ticking ? atMs : nowMs), ticking)} />;
+        return (
+          <span
+            ref={tickTextContent((atMs) => wakeText(gt, wakes, ticking ? atMs : nowMs), ticking)}
+          />
+        );
       case "wait":
         return m(STEP_WORD.quiet);
       case "queue":
@@ -1257,6 +1249,7 @@ function WorkflowBeatCard({
   beat,
   child,
   nowMs,
+  live,
   open,
   onSelect,
   onOpenThread,
@@ -1265,6 +1258,8 @@ function WorkflowBeatCard({
   readonly beat: WorkflowBeat;
   readonly child: WorkflowRunNode | null;
   readonly nowMs: number;
+  /** The run has not ended. */
+  readonly live: boolean;
   readonly open: boolean;
   readonly onSelect: (runId: string | null) => void;
   readonly onOpenThread: (thread: WorkflowThreadTarget) => void;
@@ -1273,7 +1268,16 @@ function WorkflowBeatCard({
   const m = useMessages();
   const sessionId = useEnvironmentSessionId(environmentId);
   const under = beat.status === "running";
+  const ticking = live && under;
   const length = formatDuration(elapsedOf(beat));
+  const counting = (format: (duration: string) => string) => (
+    <span
+      ref={tickTextContent(
+        stepClock(beat, ticking, (ms) => format(formatDuration(ms))),
+        ticking,
+      )}
+    />
+  );
   const tries = beat.attempts > 1 ? ` · ${nthTry(beat.attempts, m)}` : "";
   switch (beat.kind) {
     case "agent":
@@ -1281,6 +1285,7 @@ function WorkflowBeatCard({
         <WorkflowAgentCard
           environmentId={environmentId}
           beat={beat}
+          live={live}
           open={open}
           onOpenThread={onOpenThread}
         />
@@ -1368,11 +1373,12 @@ function WorkflowBeatCard({
             mark={<MoonIcon className="size-3.5 text-muted-foreground" />}
             name={beat.name}
             sub={
-              Number.isFinite(wakes) && wakes > nowMs
-                ? gt("wakes in {duration}", {
-                    duration: formatDuration(wholeSeconds(wakes - nowMs)),
-                  })
-                : gt("about to wake")
+              <span
+                ref={tickTextContent(
+                  (atMs) => wakeText(gt, wakes, ticking ? atMs : nowMs),
+                  ticking,
+                )}
+              />
             }
           />
         </FeedCard>
@@ -1385,7 +1391,7 @@ function WorkflowBeatCard({
           <CardHead
             mark={<HourglassIcon className="size-3.5 text-muted-foreground" />}
             name={beat.name}
-            sub={gt("{duration} so far", { duration: length })}
+            sub={counting((duration) => gt("{duration} so far", { duration }))}
           />
         </FeedCard>
       );
@@ -1396,7 +1402,11 @@ function WorkflowBeatCard({
           <CardHead
             mark={<HourglassIcon className="size-3.5 text-muted-foreground" />}
             name={beat.name}
-            sub={`${queuedText(beat, m)} · ${length}`}
+            sub={
+              <>
+                {queuedText(beat, m)} · {counting((duration) => duration)}
+              </>
+            }
           />
         </FeedCard>
       );
@@ -1408,9 +1418,13 @@ function WorkflowBeatCard({
             mark={<WorkflowChip name={beat.childRun?.workflow ?? beat.name} />}
             name={title}
             sub={
-              child === null
-                ? `${beat.childRun?.workflow ?? ""} · ${length}`
-                : `${child.run.workflow} · ${workflowRunNow(child, m)}`
+              child === null ? (
+                <>
+                  {beat.childRun?.workflow ?? ""} · {counting((duration) => duration)}
+                </>
+              ) : (
+                `${child.run.workflow} · ${workflowRunNow(child, m)}`
+              )
             }
             action={
               <>
@@ -1435,7 +1449,12 @@ function WorkflowBeatCard({
             <CardHead
               mark={<span aria-hidden className="size-1.5 rounded-full bg-info" />}
               name={beat.name}
-              sub={`${gt("running for {duration}", { duration: length })}${tries}`}
+              sub={
+                <>
+                  {counting((duration) => gt("running for {duration}", { duration }))}
+                  {tries}
+                </>
+              }
             />
           </FeedCard>
         );
@@ -1454,11 +1473,14 @@ function WorkflowBeatCard({
 function WorkflowAgentCard({
   environmentId,
   beat,
+  live,
   open,
   onOpenThread,
 }: {
   readonly environmentId: EnvironmentId;
   readonly beat: WorkflowBeat;
+  /** The run has not ended. */
+  readonly live: boolean;
   readonly open: boolean;
   readonly onOpenThread: (thread: WorkflowThreadTarget) => void;
 }) {
@@ -1480,7 +1502,7 @@ function WorkflowAgentCard({
     .get(threadEnvironmentId)
     ?.find((candidate) => candidate.instanceId === shell?.modelSelection.instanceId);
   const under = beat.status === "running";
-  const length = formatDuration(elapsedOf(beat));
+  const ticking = live && under;
   const summary = workflowAgentSummary(beat);
   const start = summary.said === null ? null : workflowSaidStart(summary.said, SAID_SHOWN);
   const liveWord = !under
@@ -1492,10 +1514,10 @@ function WorkflowAgentCard({
         : shell?.runtime?.status === "preparing" || shell?.runtime?.status === "starting"
           ? gt("starting")
           : gt("working");
-  const sub = [
-    shell === null ? null : formatModelSlugName(shell.modelSelection.model),
-    liveWord,
-    length,
+  const before = [shell === null ? null : formatModelSlugName(shell.modelSelection.model), liveWord]
+    .filter((part) => part !== null)
+    .join(" · ");
+  const after = [
     beat.attempts > 1 ? nthTry(beat.attempts, m) : null,
     elsewhere
       ? gt("on {environment}", { environment: threadOpen.label ?? threadEnvironmentId })
@@ -1503,6 +1525,13 @@ function WorkflowAgentCard({
   ]
     .filter((part) => part !== null)
     .join(" · ");
+  const sub = (
+    <>
+      {before === "" ? null : `${before} · `}
+      <span ref={tickTextContent(stepClock(beat, ticking, formatDuration), ticking)} />
+      {after === "" ? null : ` · ${after}`}
+    </>
+  );
   return (
     <FeedCard label={beat.name}>
       <CardHead
@@ -1581,7 +1610,6 @@ function WorkflowPauseCard({
   name,
   attempts,
   reason,
-  nowMs,
   disabled,
   onResume,
   kept,
@@ -1591,7 +1619,6 @@ function WorkflowPauseCard({
   readonly name: string | null;
   readonly attempts: number;
   readonly reason: string | null;
-  readonly nowMs: number;
   readonly disabled: boolean;
   readonly onResume: () => void;
   /** Steps before it finished, and resuming keeps them. */
@@ -1600,13 +1627,23 @@ function WorkflowPauseCard({
   const gt = useGT();
   const m = useMessages();
   const resumes = run.resumesAt === null ? Number.NaN : Date.parse(run.resumesAt);
-  const next = run.retired
-    ? gt("cannot go on until its workflow version is registered again")
-    : !Number.isFinite(resumes)
-      ? gt("waits for you to resume it")
-      : resumes > nowMs
-        ? gt("tries again by itself in {duration}", { duration: formatDuration(resumes - nowMs) })
-        : gt("about to try again by itself");
+  const next = run.retired ? (
+    gt("cannot go on until its workflow version is registered again")
+  ) : !Number.isFinite(resumes) ? (
+    gt("waits for you to resume it")
+  ) : (
+    <span
+      ref={tickTextContent(
+        (atMs) =>
+          resumes > atMs
+            ? gt("tries again by itself in {duration}", {
+                duration: formatDuration(resumes - atMs),
+              })
+            : gt("about to try again by itself"),
+        run.endedAt === null,
+      )}
+    />
+  );
   return (
     <FeedCard tone="failed" label={gt("Why it paused")} reveal>
       <CardHead
