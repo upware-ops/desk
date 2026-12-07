@@ -9,6 +9,8 @@ import {
 import {
   ORCHESTRATION_V2_WORKSPACE_PREPARATION_FAILURE_CODE,
   type EnvironmentId,
+  type ProviderApprovalOption,
+  type RuntimeRequestId,
   ThreadId,
 } from "@desk/contracts";
 import { scopeThreadRef } from "@desk/client-runtime/environment";
@@ -50,7 +52,8 @@ import { Button, InlineButton } from "../ui/button";
 import { Button as CleanButton } from "../ui/button-clean";
 import { useAssetUrls } from "../../assets/assetUrls";
 import { observeResize } from "../../lib/observeResize";
-import { useThreadShell } from "../../state/entities";
+import { useQuietThreadProjection, useThreadShell } from "../../state/entities";
+import { approvalAnswer } from "./ApprovalCard";
 import {
   threadReadTargetId,
   threadReadTargetTitle,
@@ -232,6 +235,7 @@ type WorkEntryRowProps = {
   workEntry: TimelineWorkEntry;
   workspaceRoot: string | undefined;
   displayLabel?: string | undefined;
+  answer?: ReturnType<typeof approvalAnswer> | undefined;
   onToggleEntry?: ((collapsed: boolean) => void) | undefined;
   onContentReady?: (() => void) | undefined;
 };
@@ -239,6 +243,9 @@ type WorkEntryRowProps = {
 export const SimpleWorkEntryRow = memo(function SimpleWorkEntryRow(props: WorkEntryRowProps) {
   const ctx = use(TimelineRowCtx);
   const item = props.workEntry.projectedItem?.item;
+  if (item?.type === "approval_request") {
+    return <ApprovalWorkEntryRow {...props} requestId={item.requestId} options={item.options} />;
+  }
   const childThreadId =
     item?.type === "notification" ? notificationChildThreadId(item.source) : undefined;
   if (item?.type !== "notification" || childThreadId === undefined) {
@@ -257,6 +264,27 @@ export const SimpleWorkEntryRow = memo(function SimpleWorkEntryRow(props: WorkEn
     />
   );
 });
+
+function ApprovalWorkEntryRow({
+  requestId,
+  options,
+  ...props
+}: WorkEntryRowProps & {
+  requestId: RuntimeRequestId;
+  options: ReadonlyArray<ProviderApprovalOption> | undefined;
+}) {
+  const { threadRef } = use(TimelineRowCtx);
+  const m = useMessages();
+  const request = useQuietThreadProjection(threadRef)?.projection.runtimeRequests.find(
+    (candidate) => candidate.id === requestId,
+  );
+  return (
+    <WorkEntryLogRow
+      {...props}
+      answer={request === undefined ? null : approvalAnswer(request, options, m)}
+    />
+  );
+}
 
 export function ViewedImagesTimelineRow({
   row,
@@ -291,7 +319,7 @@ export function ViewedImagesTimelineRow({
 }
 
 function WorkEntryLogRow(props: WorkEntryRowProps) {
-  const { workEntry, workspaceRoot, displayLabel } = props;
+  const { workEntry, workspaceRoot, displayLabel, answer } = props;
   const ctx = use(TimelineRowCtx);
   const gt = useGT();
   const m = useMessages();
@@ -447,8 +475,12 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
         ? gt("Thinking")
         : gt("Thought")
       : questionHeading || (displayLabel ?? workEntryDisplayLabel(workEntry, workspaceRoot, m));
-  const answerPreview =
-    workEntry.questionAnswer && hasQuestionAnswer(workEntry.questionAnswer)
+  const answerGiven = answer
+    ? answer.answered
+    : Boolean(workEntry.questionAnswer && hasQuestionAnswer(workEntry.questionAnswer));
+  const answerPreview = answer
+    ? answer.label
+    : workEntry.questionAnswer && hasQuestionAnswer(workEntry.questionAnswer)
       ? getQuestionAnswerPreview(workEntry.questionAnswer)
       : null;
   const viewedImagePath = workEntryViewedImagePath(workEntry);
@@ -627,12 +659,8 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
             {answerPreview ? (
               <span
                 className={cn(
-                  "min-w-0 truncate",
-                  !expanded &&
-                    workEntry.questionAnswer &&
-                    hasQuestionAnswer(workEntry.questionAnswer)
-                    ? "text-foreground"
-                    : "text-muted-foreground",
+                  answer ? "max-w-1/2 shrink-0 truncate" : "min-w-0 truncate",
+                  !expanded && answerGiven ? "text-foreground" : "text-muted-foreground",
                 )}
               >
                 {answerPreview}
