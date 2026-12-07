@@ -476,6 +476,9 @@ function makeRowFocusKeeper() {
       const focused = document.activeElement;
       carryFocus = body?.contains(focused) === true && focused?.matches(":focus-visible") === true;
       body = null;
+      queueMicrotask(() => {
+        carryFocus = false;
+      });
       return;
     }
     body = node;
