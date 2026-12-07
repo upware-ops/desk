@@ -143,6 +143,13 @@ function handleToastDismissClick(
   manager.close(toastId);
 }
 
+// Base UI closes the focused toast; a dialog or overlay behind it must not close with it.
+function keepEscapeInToast(event: KeyboardEvent<HTMLDivElement>) {
+  if (event.key !== "Escape") return;
+  event.preventDefault();
+  event.stopPropagation();
+}
+
 function CopyErrorButton({ text }: { text: string }) {
   const { copyToClipboard, isCopied } = useCopyToClipboard({
     target: {
@@ -668,6 +675,7 @@ function Toasts({ position }: { position: ToastPosition }) {
               )}
               data-position={position}
               key={toast.id}
+              onKeyDown={keepEscapeInToast}
               style={
                 {
                   "--toast-index": visibleIndex,
@@ -777,6 +785,7 @@ function AnchoredToasts() {
                     tooltipStyle ? "rounded-(--aui-radius)" : "rounded-(--aui-radius-lg)",
                   )}
                   data-slot="toast-popup"
+                  onKeyDown={keepEscapeInToast}
                   toast={toast}
                 >
                   {tooltipStyle ? (
