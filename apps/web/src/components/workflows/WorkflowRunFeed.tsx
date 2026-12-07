@@ -783,7 +783,7 @@ function WorkflowTimeline({
       />
     </StepTrail.Body>
   );
-  const beatRow = (beat: WorkflowBeat, sub = false) => (
+  const beatRow = (beat: WorkflowBeat, sub = false, animate = true) => (
     <WorkflowBeatRow
       environmentId={environmentId}
       beat={beat}
@@ -795,6 +795,7 @@ function WorkflowTimeline({
       current={current === `step:${beat.name}`}
       onPick={() => onPick(`step:${beat.name}`)}
       sub={sub}
+      animate={animate}
       openedAtMs={openedAtMs}
     />
   );
@@ -913,7 +914,7 @@ function WorkflowTimeline({
                         first={index === 0}
                         last={index === row.beats.length - 1}
                       >
-                        {beatRow(beat, true)}
+                        {beatRow(beat, true, running > 0)}
                         {asked === null ? null : ask(asked)}
                       </StepTrail.Item>
                     );
@@ -1017,6 +1018,7 @@ function WorkflowBeatRow({
   selected,
   onPick,
   sub,
+  animate,
   openedAtMs,
   current,
 }: {
@@ -1031,6 +1033,8 @@ function WorkflowBeatRow({
   readonly selected: boolean;
   readonly onPick: () => void;
   readonly sub: boolean;
+  /** A row that can be folded away and back must not arrive again when it is shown. */
+  readonly animate: boolean;
   readonly openedAtMs: number;
   readonly current: boolean;
 }) {
@@ -1145,7 +1149,7 @@ function WorkflowBeatRow({
     <StepTrail.Row
       sub={sub}
       selected={selected}
-      arrives={beat.startMs > openedAtMs}
+      arrives={animate && beat.startMs > openedAtMs}
       onClick={onPick}
     >
       <StepTrail.Mark
