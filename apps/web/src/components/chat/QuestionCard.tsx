@@ -9,7 +9,7 @@ import { CheckboxMark } from "../ui/checkbox";
 const ROW_COLUMNS = "grid-cols-[var(--composer-banner-icon-column,1.75rem)_minmax(0,1fr)_auto]";
 
 const ROW = cn(
-  "grid w-full min-w-0 items-start gap-x-1 rounded-(--clean-radius-row) py-1.5 pe-1.5 text-start outline-none transition-colors duration-150 motion-reduce:transition-none pointer-coarse:min-h-11",
+  "grid w-full min-w-0 items-start gap-x-1 rounded-(--clean-radius-row) py-1.5 pe-1.5 text-start outline-none transition-colors duration-150 motion-reduce:transition-none pointer-coarse:min-h-11 pointer-coarse:content-center",
   ROW_COLUMNS,
   "enabled:cursor-pointer enabled:hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-40",
 );
