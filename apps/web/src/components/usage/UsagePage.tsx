@@ -67,6 +67,7 @@ import { EmptyState } from "../ui/empty-state-clean";
 import { IconButton } from "../ui/icon-button-clean";
 import { ScrollArea } from "../ui/scroll-area";
 import { Select } from "../ui/select-clean";
+import { StatCard } from "../ui/stat-card";
 import { AppRouteModal, AppRouteModalClose } from "../AppRouteModal";
 import { Loading, Skeleton } from "../ui/skeleton-clean";
 import { ToggleGroup } from "../ui/toggle-group-clean";
@@ -84,6 +85,7 @@ import { UsageProviderChart } from "./UsageProviderChart";
 import { SpeedPremium, UsageModelDialog } from "./UsageModelDialog";
 import { UsageShareBar } from "./UsageShareBar";
 import {
+  cacheHitRate,
   costTypeSegments,
   modelShare,
   sortModelsByTokens,
@@ -629,9 +631,17 @@ function UsageOverview({
     ),
     m,
   );
-  const breakdownPeriods: readonly (DailyTotals | HourlyTotals)[] = (
-    shownHourly ? merged.hourly : merged.daily
-  ).toReversed();
+  const periodTotals: readonly (DailyTotals | HourlyTotals)[] = shownHourly
+    ? merged.hourly
+    : merged.daily;
+  const totalsByPeriod = new Map(
+    periodTotals.map((entry) => ["hourStart" in entry ? entry.hourStart : entry.day, entry]),
+  );
+  const trendPeriods = shownHourly ? hours : days;
+  const costTrend = trendPeriods.map((period) => totalsByPeriod.get(period)?.costUsd ?? 0);
+  const tokenTrend = trendPeriods.map((period) => totalsByPeriod.get(period)?.totalTokens ?? 0);
+  const hitRate = cacheHitRate({ tokens: merged });
+  const breakdownPeriods = periodTotals.toReversed();
   const breakdownModels =
     breakdown === "model" && metric === "tokens"
       ? sortModelsByTokens(merged.models)
@@ -649,49 +659,58 @@ function UsageOverview({
           {message}
         </p>
       ))}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatCard.Root pending={loadingPartial}>
+          <StatCard.Label>{gt("Cost")}</StatCard.Label>
+          <StatCard.Value>{formatUsd(merged.costUsd, locale)}</StatCard.Value>
+          <StatCard.Detail>
+            {gt("API estimate")}
+            {merged.costQuality.unpricedShare > 0 ? (
+              <Popover>
+                <PopoverTrigger
+                  openOnHover
+                  render={<InlineButton tone="muted" />}
+                  aria-label={gt("Unpriced usage details")}
+                >
+                  <InfoIcon className="size-3" aria-hidden />
+                </PopoverTrigger>
+                <PopoverPopup side="top" tooltipStyle>
+                  <T>
+                    API estimate excludes{" "}
+                    <Var>{formatPercent(merged.costQuality.unpricedShare)}</Var> unpriced records.
+                  </T>
+                </PopoverPopup>
+              </Popover>
+            ) : null}
+          </StatCard.Detail>
+          <StatCard.Trend values={costTrend} />
+        </StatCard.Root>
+        <StatCard.Root pending={loadingPartial}>
+          <StatCard.Label>{gt("Processed tokens")}</StatCard.Label>
+          <StatCard.Value>{formatTokens(merged.totalTokens)}</StatCard.Value>
+          <StatCard.Trend values={tokenTrend} />
+        </StatCard.Root>
+        <StatCard.Root pending={loadingPartial}>
+          <StatCard.Label>
+            {gt("Sessions", { $context: "usage figure, number of agent sessions" })}
+          </StatCard.Label>
+          <StatCard.Value>{formatCount(merged.sessions, locale)}</StatCard.Value>
+        </StatCard.Root>
+        <StatCard.Root pending={loadingPartial}>
+          <StatCard.Label>{gt("Cache savings")}</StatCard.Label>
+          <StatCard.Value>{formatUsd(merged.costQuality.cacheSavingsUsd, locale)}</StatCard.Value>
+          {hitRate === null ? null : (
+            <StatCard.Detail>
+              <span className={figureClass(loadingPartial)}>
+                {gt("{rate} cache hit rate", { rate: formatPercent(hitRate) })}
+              </span>
+            </StatCard.Detail>
+          )}
+        </StatCard.Root>
+      </div>
+
       <section className="grid gap-6 lg:grid-cols-[minmax(0,18rem)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-5">
-          <div className="flex flex-col gap-1">
-            <p
-              className={cn(
-                "text-4xl font-semibold text-foreground tabular-nums",
-                figureClass(loadingPartial),
-              )}
-            >
-              {metric === "cost"
-                ? formatUsd(merged.costUsd, locale)
-                : formatTokens(merged.totalTokens)}
-            </p>
-            <p className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-              <span>
-                <span className={figureClass(loadingPartial)}>
-                  {gt("{count, plural, one {{formatted} session} other {{formatted} sessions}}", {
-                    count: merged.sessions,
-                    formatted: formatCount(merged.sessions, locale),
-                  })}
-                </span>
-                {metric === "cost" && ` · ${gt("API estimate")}`}
-              </span>
-              {metric === "cost" && merged.costQuality.unpricedShare > 0 && (
-                <Popover>
-                  <PopoverTrigger
-                    openOnHover
-                    render={<InlineButton tone="muted" />}
-                    aria-label={gt("Unpriced usage details")}
-                  >
-                    <InfoIcon className="size-3" aria-hidden />
-                  </PopoverTrigger>
-                  <PopoverPopup side="top" tooltipStyle>
-                    <T>
-                      API estimate excludes{" "}
-                      <Var>{formatPercent(merged.costQuality.unpricedShare)}</Var> unpriced records.
-                    </T>
-                  </PopoverPopup>
-                </Popover>
-              )}
-            </p>
-          </div>
-
           {showChatGptSharing ? (
             <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
               <span>
@@ -797,66 +816,35 @@ function UsageOverview({
         </div>
       </section>
 
-      <section className="flex flex-col gap-2">
-        <h2 className="text-sm font-medium text-foreground">
-          <T>Totals</T>
-        </h2>
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-4 py-1 md:grid-cols-5">
-          <Metric
-            loading={loadingPartial}
-            label={gt("Processed tokens")}
-            value={formatTokens(merged.totalTokens)}
-          />
-          <Metric
-            loading={loadingPartial}
-            label={gt("Cached input")}
-            value={formatTokens(merged.cachedInputTokens)}
-          />
-          <Metric
-            loading={loadingPartial}
-            label={gt("Uncached input")}
-            value={formatTokens(merged.uncachedInputTokens)}
-          />
-          <Metric
-            loading={loadingPartial}
-            label={gt("Output", { $context: "output tokens" })}
-            value={formatTokens(merged.outputTokens)}
-          />
-          <Metric
-            loading={loadingPartial}
-            label={gt("Cache savings")}
-            value={formatUsd(merged.costQuality.cacheSavingsUsd, locale)}
-          />
-        </dl>
-      </section>
-
       {merged.totalTokens > 0 ? (
-        <section
-          className={cn("grid gap-x-12 gap-y-8 lg:grid-cols-2", figureClass(loadingPartial))}
-        >
-          {metric === "tokens" ? (
+        <section className="flex flex-col gap-3">
+          <h2 className="text-sm font-medium text-foreground">
+            <T>Totals</T>
+          </h2>
+          <div className={cn("grid gap-x-12 gap-y-8 lg:grid-cols-2", figureClass(loadingPartial))}>
+            {metric === "cost" ? (
+              <>
+                <UsageShareBar
+                  label={gt("Cost by type")}
+                  segments={costTypeSegments(merged.categoryCost)}
+                  format={(value: number) => formatUsd(value, locale)}
+                />
+                {merged.speedCost.fast + merged.speedCost.ultrafast > 0 ? (
+                  <UsageShareBar
+                    label={gt("Cost by speed")}
+                    segments={speedCostSegments(merged.speedCost)}
+                    format={(value: number) => formatUsd(value, locale)}
+                    aside={<SpeedPremium premiumUsd={merged.speedCost.premium} />}
+                  />
+                ) : null}
+              </>
+            ) : null}
             <UsageShareBar
               label={gt("Tokens by type")}
               segments={tokenTypeSegments(merged)}
               format={formatTokens}
             />
-          ) : (
-            <>
-              <UsageShareBar
-                label={gt("Cost by type")}
-                segments={costTypeSegments(merged.categoryCost)}
-                format={(value: number) => formatUsd(value, locale)}
-              />
-              {merged.speedCost.fast + merged.speedCost.ultrafast > 0 ? (
-                <UsageShareBar
-                  label={gt("Cost by speed")}
-                  segments={speedCostSegments(merged.speedCost)}
-                  format={(value: number) => formatUsd(value, locale)}
-                  aside={<SpeedPremium premiumUsd={merged.speedCost.premium} />}
-                />
-              ) : null}
-            </>
-          )}
+          </div>
         </section>
       ) : null}
 
@@ -1071,27 +1059,6 @@ function ProviderMark({
 
 function figureClass(loading: boolean) {
   return cn("transition-opacity", loading && "opacity-40 delay-150");
-}
-
-function Metric({
-  label,
-  value,
-  loading,
-}: {
-  readonly label: string;
-  readonly value: string;
-  readonly loading: boolean;
-}) {
-  return (
-    <div className="flex min-w-0 flex-col gap-0.5">
-      <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd
-        className={cn("text-base font-medium text-foreground tabular-nums", figureClass(loading))}
-      >
-        {value}
-      </dd>
-    </div>
-  );
 }
 
 function UsageCoverageNotice({
@@ -1346,15 +1313,29 @@ function UsageProviderFilter({
 
 function UsageSkeleton() {
   const gt = useGT();
+  const figures = [
+    { label: gt("Cost"), trend: true },
+    { label: gt("Processed tokens"), trend: true },
+    { label: gt("Sessions", { $context: "usage figure, number of agent sessions" }), trend: false },
+    { label: gt("Cache savings"), trend: false },
+  ];
   return (
     <Loading label={gt("Loading usage")}>
       <div className="flex flex-col gap-6">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {figures.map((figure) => (
+            <StatCard.Root key={figure.label}>
+              <StatCard.Label>{figure.label}</StatCard.Label>
+              <StatCard.Value>
+                <Skeleton width={96} height={24} line />
+              </StatCard.Value>
+              {figure.trend ? <StatCard.Trend values={[]} /> : null}
+            </StatCard.Root>
+          ))}
+        </div>
+
         <section className="grid gap-6 lg:grid-cols-[minmax(0,18rem)_minmax(0,1fr)]">
           <div className="flex flex-col gap-5">
-            <div className="flex flex-col gap-1">
-              <Skeleton width={144} height={40} />
-              <Skeleton width={128} height={16} />
-            </div>
             {PROVIDER_ORDER.map((provider) => (
               <div key={provider} className="flex flex-col gap-1">
                 <div className="flex min-h-5 items-center justify-between gap-4">
@@ -1379,26 +1360,16 @@ function UsageSkeleton() {
           </div>
         </section>
 
-        <section className="flex flex-col gap-2">
+        <section className="flex flex-col gap-3">
           <h2 className="text-sm font-medium text-foreground">
             <T>Totals</T>
           </h2>
-          <MetricSkeletons
-            labels={[
-              gt("Processed tokens"),
-              gt("Cached input"),
-              gt("Uncached input"),
-              gt("Output", { $context: "output tokens" }),
-              gt("Cache savings"),
-            ]}
-          />
-        </section>
-
-        <section className="grid gap-x-12 gap-y-8 lg:grid-cols-2">
-          <div className="flex flex-col gap-2.5">
-            <Skeleton width={112} height={20} />
-            <Skeleton height={8} />
-            <Skeleton width={288} height={16} />
+          <div className="grid gap-x-12 gap-y-8 lg:grid-cols-2">
+            <div className="flex flex-col gap-2.5">
+              <Skeleton width={112} height={20} />
+              <Skeleton height={8} />
+              <Skeleton width={288} height={16} />
+            </div>
           </div>
         </section>
 
@@ -1413,18 +1384,5 @@ function UsageSkeleton() {
         </section>
       </div>
     </Loading>
-  );
-}
-
-function MetricSkeletons({ labels }: { readonly labels: readonly string[] }) {
-  return (
-    <div className="grid grid-cols-2 gap-x-6 gap-y-4 py-1 md:grid-cols-5">
-      {labels.map((label) => (
-        <div key={label} className="flex flex-col gap-0.5">
-          <span className="text-xs text-muted-foreground">{label}</span>
-          <Skeleton width={64} height={24} />
-        </div>
-      ))}
-    </div>
   );
 }
