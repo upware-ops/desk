@@ -27,10 +27,20 @@ import {
   SquareIcon,
 } from "lucide-react";
 import { THREAD_STATUS_TEXT } from "@desk/client-runtime/state/thread-activity-announcement";
-import { createContext, useContext, useId, useRef, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 
 import { requestConfirmDialog } from "../../confirmDialog";
+import { useLiveRegion } from "../../hooks/useLiveRegion";
 import { useNowMinute } from "../../hooks/useNowMinute";
+import { useClientSettings } from "../../hooks/useSettings";
 import { tickTextContent } from "../../lib/tickTextContent";
 import { cn } from "../../lib/utils";
 import { useQuietThreadShell } from "../../state/entities";
@@ -46,6 +56,7 @@ import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
 import { Button as LinkButton } from "../ui/button";
 import { Badge } from "../ui/badge-clean";
 import { Button } from "../ui/button-clean";
+import { Loading, Skeleton } from "../ui/skeleton-clean";
 import { StepTrail, type StepTone } from "../ui/step-trail";
 import { TextField } from "../ui/text-field-clean";
 import { stackedThreadToast, toastManager } from "../ui/toast";
@@ -116,7 +127,6 @@ const wakeText = (gt: ReturnType<typeof useGT>, wakes: number, atMs: number) =>
   Number.isFinite(wakes) && wakes > atMs
     ? gt("wakes in {duration}", { duration: formatDuration(wholeSeconds(wakes - atMs)) })
     : gt("about to wake");
-/** A step's time for a span: counted on the shared clock while `live`, else as the feed has it. */
 const stepClock =
   (beat: WorkflowBeat, live: boolean, format: (ms: number) => string) => (atMs: number) =>
     format(live ? wholeSeconds(Math.max(atMs, beat.startMs) - beat.startMs) : elapsedOf(beat));
@@ -224,6 +234,10 @@ export function WorkflowRunFeed({
 }) {
   const { run } = node;
   const gt = useGT();
+  const resolve = useMessages();
+  const { regionRef, announce } = useLiveRegion();
+  const announcements = useClientSettings((settings) => settings.screenReaderAnnouncements);
+  const heardRef = useRef<ReadonlyMap<string, StepTone | null> | null>(null);
   const clockMs = useNowMs();
   // An ended run's last step can still read as running for a moment; it ran until the run ended.
   const nowMs = node.run.endedAt === null ? clockMs : Date.parse(node.run.endedAt);
@@ -305,6 +319,23 @@ export function WorkflowRunFeed({
   const beats = (feed ?? []).flatMap((row) =>
     row.kind === "quick" ? [] : row.kind === "together" ? row.beats : [row],
   );
+  const spoken = feed === null ? null : beats.map((beat) => [beat.name, spokenTone(beat)] as const);
+  // oxlint-disable-next-line desk/no-unreasoned-state-sync -- speaks steps that fail or start waiting on a person to the aria-live region after commit
+  useEffect(() => {
+    if (spoken === null) return;
+    const before = heardRef.current;
+    heardRef.current = new Map(spoken);
+    // The steps there when they first load are where the run stands, not news.
+    if (before === null) return;
+    const said = spoken.flatMap(([name, tone]) =>
+      tone === null ||
+      before.get(name) === tone ||
+      (tone === "done" && announcements !== "everything")
+        ? []
+        : [resolve(msg("{status}: {title}", { status: resolve(STEP_WORD[tone]), title: name }))],
+    );
+    if (said.length > 0) announce(said.join(". "));
+  }, [spoken, announcements, announce, resolve, heardRef]);
   // A question is told where it was asked. One whose step is not in the list yet still shows.
   const questionOf = (beat: WorkflowBeat) =>
     beat.kind === "ask" && beat.status === "running"
@@ -448,6 +479,8 @@ export function WorkflowRunFeed({
         aria-label={run.title}
         className="mx-auto flex w-full max-w-5xl min-w-0 flex-col px-5 pt-5 pb-10"
       >
+        {/* No role="status": Orca maps it to a status bar in Chromium and drops its updates. */}
+        <div ref={regionRef} aria-live="polite" className="sr-only" />
         <header className="space-y-1">
           <div className="-ms-2.5 md:hidden">
             <Button
@@ -547,9 +580,24 @@ export function WorkflowRunFeed({
             {detail.error ? (
               <p className="mt-4 text-xs text-destructive">{detail.error}</p>
             ) : feed === null ? (
-              <p className="mt-4 text-xs text-muted-foreground" role="status">
-                <T>Loading steps…</T>
-              </p>
+              <div className="mt-4 w-full @2xl/feed:w-96">
+                <Loading label={gt("Loading steps…")}>
+                  {[0, 1, 2].map((index) => (
+                    <div
+                      key={index}
+                      aria-hidden="true"
+                      className="flex h-8 items-center gap-2.5 pointer-coarse:h-9"
+                    >
+                      <Skeleton width={20} height={20} radius="50%" />
+                      <Skeleton
+                        width={index === 0 ? "45%" : index === 1 ? "60%" : "35%"}
+                        height={10}
+                        radius={999}
+                      />
+                    </div>
+                  ))}
+                </Loading>
+              </div>
             ) : null}
             {/* A question the run already asks is answerable without its step history. */}
             {run.status === "paused" ? (
@@ -655,10 +703,18 @@ const ENDED_EARLY: ReadonlySet<WorkflowRun["status"]> = new Set([
   "cancelled",
 ]);
 
+const spokenTone = (beat: WorkflowBeat): StepTone | null =>
+  beat.status === "failed"
+    ? "failed"
+    : beat.status === "completed"
+      ? "done"
+      : beat.kind === "ask"
+        ? "input"
+        : null;
+
 const waitsQuietly = (beat: WorkflowBeat) =>
   beat.kind === "sleep" || beat.kind === "wait" || beat.kind === "queue";
 
-/** An invoked run still under way, in its own state: it asks, it is held, it paused, or it works. */
 function childTone(child: WorkflowRunNode | null, resolve: MessageResolver): StepTone {
   const tone = child === null ? "working" : workflowRunState(child, resolve).tone;
   return tone === "input" || tone === "quiet" || tone === "failed" ? tone : "working";
