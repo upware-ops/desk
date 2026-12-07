@@ -1,5 +1,5 @@
 import { Dialog as CommandDialogPrimitive } from "@base-ui/react/dialog";
-import { SearchIcon } from "lucide-react";
+import { ArrowLeftIcon, SearchIcon } from "lucide-react";
 import { useRef } from "react";
 import type * as React from "react";
 import { cn } from "~/lib/utils";
@@ -16,7 +16,11 @@ import {
   AutocompleteListVirtualized,
 } from "~/components/ui/autocomplete";
 import { DIALOG_BACKDROP_CLASS, DIALOG_POPUP_CLASS } from "~/components/ui/dialog-styles";
+import { Breadcrumb } from "~/components/ui/breadcrumb-clean";
 import { Button } from "~/components/ui/button";
+import { EmptyState } from "~/components/ui/empty-state-clean";
+import { IconButton } from "~/components/ui/icon-button-clean";
+import { Kbd } from "~/components/ui/kbd-clean";
 
 const CommandDialog = CommandDialogPrimitive.Root;
 
@@ -103,6 +107,47 @@ function Command({
   );
 }
 
+function CommandPageHeader({
+  backLabel,
+  className,
+  onBack,
+  titles,
+  trailLabel,
+  ...props
+}: React.ComponentProps<"div"> & {
+  backLabel: string;
+  onBack: (levels: number) => void;
+  titles: ReadonlyArray<string>;
+  trailLabel: string;
+}) {
+  return (
+    <div
+      className={cn(
+        "flex min-w-0 items-center gap-1.5 px-[calc(var(--command-shell-inset)+0.25rem)] pt-2",
+        className,
+      )}
+      data-slot="command-page-header"
+      onMouseDown={(event) => {
+        event.preventDefault();
+      }}
+      {...props}
+    >
+      <IconButton icon={<ArrowLeftIcon />} label={backLabel} onClick={() => onBack(1)} size="sm" />
+      <div className="min-w-0 flex-1">
+        <Breadcrumb
+          aria-label={trailLabel}
+          items={titles.map((title, index) =>
+            index < titles.length - 1
+              ? { label: title, onClick: () => onBack(titles.length - 1 - index) }
+              : { label: title },
+          )}
+          separator="chevron"
+        />
+      </div>
+    </div>
+  );
+}
+
 function CommandInput({
   className,
   placeholder,
@@ -169,6 +214,27 @@ function CommandPanel({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+function CommandEmpty({
+  className,
+  icon,
+  title,
+  ...props
+}: Omit<React.ComponentProps<"div">, "title"> & {
+  icon: React.ReactNode;
+  title: React.ReactNode;
+}) {
+  return (
+    <div
+      className={cn("flex min-h-40 flex-col justify-center px-6 py-6", className)}
+      data-slot="command-empty"
+      role="status"
+      {...props}
+    >
+      <EmptyState bare icon={icon} title={title} />
+    </div>
+  );
+}
+
 function CommandGroup({ className, ...props }: React.ComponentProps<typeof AutocompleteGroup>) {
   return <AutocompleteGroup className={className} data-slot="command-group" {...props} />;
 }
@@ -208,16 +274,55 @@ function CommandItem({
   );
 }
 
-function CommandShortcut({ className, ...props }: React.ComponentProps<"kbd">) {
+function CommandItemIcon({ className, ...props }: React.ComponentProps<"span">) {
   return (
-    <kbd
-      className={cn(
-        "ms-auto ps-4 font-sans text-secondary-label text-xs tracking-[0.04em]",
-        className,
-      )}
-      data-slot="command-shortcut"
+    <span
+      className={cn("flex h-5 shrink-0 items-center self-start pt-0.5", className)}
+      data-slot="command-item-icon"
       {...props}
     />
+  );
+}
+
+function CommandItemText({ className, ...props }: React.ComponentProps<"span">) {
+  return (
+    <span
+      className={cn("flex min-w-0 flex-1 flex-col", className)}
+      data-slot="command-item-text"
+      {...props}
+    />
+  );
+}
+
+function CommandItemLabel({ className, ...props }: React.ComponentProps<"span">) {
+  return (
+    <span
+      className={cn("flex min-w-0 items-center gap-1.5 text-foreground text-sm", className)}
+      data-slot="command-item-label"
+      {...props}
+    />
+  );
+}
+
+function CommandItemDescription({ className, ...props }: React.ComponentProps<"span">) {
+  return (
+    <span
+      className={cn("truncate text-muted-foreground text-xs", className)}
+      data-slot="command-item-description"
+      {...props}
+    />
+  );
+}
+
+function CommandShortcut({ className, children, ...props }: React.ComponentProps<"span">) {
+  return (
+    <span
+      className={cn("ms-auto flex shrink-0 pointer-coarse:hidden", className)}
+      data-slot="command-shortcut"
+      {...props}
+    >
+      <Kbd>{children}</Kbd>
+    </span>
   );
 }
 
@@ -231,6 +336,26 @@ function CommandFooter({ className, ...props }: React.ComponentProps<"div">) {
       data-slot="command-footer"
       {...props}
     />
+  );
+}
+
+function CommandFooterHint({
+  className,
+  children,
+  keys,
+  ...props
+}: React.ComponentProps<"span"> & { keys: ReadonlyArray<string> }) {
+  return (
+    <span
+      className={cn("inline-flex items-center gap-1 pointer-coarse:hidden", className)}
+      data-slot="command-footer-hint"
+      {...props}
+    >
+      {keys.map((key) => (
+        <Kbd key={key} keys={key} />
+      ))}
+      <span>{children}</span>
+    </span>
   );
 }
 
@@ -254,15 +379,22 @@ export {
   CommandDialog,
   CommandDialogPopup,
   CommandDialogTrigger,
+  CommandEmpty,
   CommandFooter,
   CommandFooterAction,
+  CommandFooterHint,
   CommandGroup,
   CommandGroupLabel,
   CommandInput,
   CommandItem,
+  CommandItemDescription,
+  CommandItemIcon,
+  CommandItemLabel,
+  CommandItemText,
   CommandList,
   CommandListHeading,
   CommandListVirtualized,
+  CommandPageHeader,
   CommandPanel,
   CommandShortcut,
 };

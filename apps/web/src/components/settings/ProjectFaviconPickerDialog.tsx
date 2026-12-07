@@ -12,7 +12,7 @@ import { useTheme } from "~/hooks/useTheme";
 import { getLocalFileManagerName, isWindowsPlatform } from "~/lib/utils";
 import { CommandPaletteContent } from "../CommandPaletteContent";
 import type { CommandPaletteActionItem } from "../CommandPalette.logic";
-import { CommandPaletteResults } from "../CommandPaletteResults";
+import { CommandPaletteResults, type CommandPaletteEmptyState } from "../CommandPaletteResults";
 import { PierreEntryIcon } from "../chat/PierreEntryIcon";
 import {
   getProjectFilePickerMatches,
@@ -23,20 +23,25 @@ import { CommandDialog, CommandDialogPopup, CommandFooterAction } from "../ui/co
 import { toastManager } from "../ui/toast";
 import { ProjectFaviconThumbnail } from "./ProjectFaviconThumbnail";
 
-function emptyMessage(
+function getEmptyState(
   query: string,
   error: string | null,
   isPending: boolean,
   resolve: MessageResolver,
-): string {
-  if (error) return error;
+): CommandPaletteEmptyState {
+  if (error) return { message: error, tone: "danger" };
   if (isPending)
-    return query.trim()
-      ? resolve(msg("Searching project files…"))
-      : resolve(msg("Indexing project files…"));
-  return query.trim()
-    ? resolve(msg("No matching image files."))
-    : resolve(msg("No image files found."));
+    return {
+      message: query.trim()
+        ? resolve(msg("Searching project files…"))
+        : resolve(msg("Indexing project files…")),
+      tone: "info",
+    };
+  return {
+    message: query.trim()
+      ? resolve(msg("No matching image files."))
+      : resolve(msg("No image files found.")),
+  };
 }
 export function canPickExternalProjectFavicon(cwd: string, platform: string): boolean {
   return !isWindowsPlatform(platform) || isWindowsAbsolutePath(cwd);
@@ -159,7 +164,7 @@ export function ProjectFaviconPickerDialog(props: {
                 props.onOpenChange(false);
                 void item.run();
               }}
-              emptyStateMessage={emptyMessage(query, result.error, result.isPending, m)}
+              emptyState={getEmptyState(query, result.error, result.isPending, m)}
             />
           </CommandPaletteContent>
         </CommandDialogPopup>

@@ -1,5 +1,6 @@
 import { useAtomValue } from "@effect/atom-react";
 import { msg, T, useGT, useMessages } from "gt-react";
+import { SearchIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 import type { MessageResolver } from "~/i18n/messages";
@@ -12,7 +13,8 @@ import { primaryServerKeybindingsAtom } from "~/state/server";
 import { PierreEntryIcon } from "../chat/PierreEntryIcon";
 import { CommandPaletteContent } from "../CommandPaletteContent";
 import { type CommandPaletteActionItem } from "../CommandPalette.logic";
-import { CommandPaletteResults } from "../CommandPaletteResults";
+import { CommandPaletteResults, type CommandPaletteEmptyState } from "../CommandPaletteResults";
+import { CommandEmpty } from "../ui/command";
 import {
   getProjectFilePickerMatches,
   groupMatchRanges,
@@ -47,19 +49,24 @@ function HighlightedFuzzyText(props: {
   return <span className="text-muted-foreground">{parts}</span>;
 }
 
-function getEmptyStateMessage(
+function getEmptyState(
   query: string,
   error: string | null,
   isPending: boolean,
   resolve: MessageResolver,
-): string {
-  if (error) return error;
+): CommandPaletteEmptyState {
+  if (error) return { message: error, tone: "danger" };
   const isSearching = query.trim().length > 0;
   if (isPending)
-    return isSearching
-      ? resolve(msg("Searching workspace files…"))
-      : resolve(msg("Indexing workspace files…"));
-  return isSearching ? resolve(msg("No matching files.")) : resolve(msg("No files found."));
+    return {
+      message: isSearching
+        ? resolve(msg("Searching workspace files…"))
+        : resolve(msg("Indexing workspace files…")),
+      tone: "info",
+    };
+  return {
+    message: isSearching ? resolve(msg("No matching files.")) : resolve(msg("No files found.")),
+  };
 }
 
 function EmptyProjectFilePicker() {
@@ -74,9 +81,7 @@ function EmptyProjectFilePicker() {
       testId="project-file-picker"
       value=""
     >
-      <div className="py-10 text-center text-sm text-muted-foreground">
-        <T>Open a project to search its files.</T>
-      </div>
+      <CommandEmpty icon={<SearchIcon />} title={<T>Open a project to search its files.</T>} />
     </CommandPaletteContent>
   );
 }
@@ -123,7 +128,7 @@ function OpenProjectFilePicker(props: ProjectFilePickerProps & { target: ActiveP
     },
   }));
 
-  const emptyStateMessage = getEmptyStateMessage(query, result.error, result.isPending, messages);
+  const emptyState = getEmptyState(query, result.error, result.isPending, messages);
 
   return (
     <CommandPaletteContent
@@ -156,7 +161,7 @@ function OpenProjectFilePicker(props: ProjectFilePickerProps & { target: ActiveP
           props.setOpen(false);
           void item.run();
         }}
-        emptyStateMessage={emptyStateMessage}
+        emptyState={emptyState}
       />
     </CommandPaletteContent>
   );
