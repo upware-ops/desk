@@ -174,7 +174,8 @@ const ComposerPendingUserInputCard = memo(function ComposerPendingUserInputCard(
   useEffect(() => {
     if (!activeQuestion || responseDisabled || isCollapsed || backgroundThread) return;
     const handler = (event: globalThis.KeyboardEvent) => {
-      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.defaultPrevented || event.repeat || event.metaKey || event.ctrlKey || event.altKey)
+        return;
       const target = event.target;
       if (isInSideChatPane(target)) return;
       if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) {
@@ -349,6 +350,9 @@ const ComposerPendingUserInputCard = memo(function ComposerPendingUserInputCard(
                         className={questionTextAlign}
                         onClick={() => {
                           handleOptionSelection(activeQuestion.id, optionValue);
+                        }}
+                        onKeyDown={(event) => {
+                          if (event.repeat && event.key === "Enter") event.preventDefault();
                         }}
                       />
                       {option.preview ? (
