@@ -14,7 +14,7 @@ import {
 } from "@desk/contracts";
 import { sessionPermissionsUnavailableMessage } from "@desk/shared/authScopeOptions";
 import { T, useGT, useMessages } from "gt-react";
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 
 import type { ServerClientSessionRecord, ServerPairingLinkRecord } from "~/environments/primary";
 import { useDeadlinePassed } from "~/hooks/useDeadline";
@@ -53,10 +53,7 @@ import {
   toDesktopPairingLinkRecord,
   trustedConnectDeviceName,
 } from "./ConnectionsSettings.logic";
-import {
-  type ConnectDeviceRevokeRequest,
-  RevokeConnectDeviceDialog,
-} from "./RevokeConnectDeviceDialog";
+import { type AccessRevokeRequest, RevokeAccessDialog } from "./RevokeAccessDialog";
 import { SettingsSection } from "./settingsLayout";
 import { useSearchableSetting } from "./settingsSearch";
 
@@ -109,6 +106,9 @@ export function WhoHasAccess({
   const linksHeadingId = useId();
   const clientsHeadingId = useId();
   const devicesHeadingId = useId();
+  const linksHeadingRef = useRef<HTMLHeadingElement>(null);
+  const clientsHeadingRef = useRef<HTMLHeadingElement>(null);
+  const devicesHeadingRef = useRef<HTMLHeadingElement>(null);
   const [createdPairingCredentials, setCreatedPairingCredentials] = useState<
     ReadonlyMap<string, string>
   >(() => new Map());
@@ -118,8 +118,7 @@ export function WhoHasAccess({
   const [revokingDeviceThumbprint, setRevokingDeviceThumbprint] = useState<string | null>(null);
   const [isRevokingOthers, setIsRevokingOthers] = useState(false);
   const [mutationError, setMutationError] = useState<string | null>(null);
-  const [pendingConnectRevoke, setPendingConnectRevoke] =
-    useState<ConnectDeviceRevokeRequest | null>(null);
+  const [pendingRevoke, setPendingRevoke] = useState<AccessRevokeRequest | null>(null);
   const revokePairingLink = useAtomCommand(authEnvironment.revokePairingLink, {
     reportFailure: false,
   });
@@ -187,7 +186,7 @@ export function WhoHasAccess({
   };
 
   const revokeLink = async (id: string) => {
-    if (!readEnvironmentScope(environmentId, AuthAccessWriteScope)) return;
+    if (!readEnvironmentScope(environmentId, AuthAccessWriteScope)) return false;
     setRevokingPairingLinkId(id);
     setMutationError(null);
     const result = await revokePairingLink({ environmentId, input: { id } });
@@ -197,10 +196,11 @@ export function WhoHasAccess({
       gt("Failed to revoke pairing link."),
     );
     setRevokingPairingLinkId(null);
+    return result._tag === "Success";
   };
 
   const revokeSession = async (sessionId: ServerClientSessionRecord["sessionId"]) => {
-    if (!readEnvironmentScope(environmentId, AuthAccessWriteScope)) return;
+    if (!readEnvironmentScope(environmentId, AuthAccessWriteScope)) return false;
     setRevokingSessionId(sessionId);
     setMutationError(null);
     const result = await revokeClient({ environmentId, input: { sessionId } });
@@ -210,10 +210,11 @@ export function WhoHasAccess({
       gt("Failed to revoke client access."),
     );
     setRevokingSessionId(null);
+    return result._tag === "Success";
   };
 
   const revokeOthers = async () => {
-    if (!readEnvironmentScope(environmentId, AuthAccessWriteScope)) return;
+    if (!readEnvironmentScope(environmentId, AuthAccessWriteScope)) return false;
     setIsRevokingOthers(true);
     setMutationError(null);
     const result = await revokeOtherClients({ environmentId, input: null });
@@ -233,6 +234,7 @@ export function WhoHasAccess({
       gt("Failed to revoke other clients."),
     );
     setIsRevokingOthers(false);
+    return result._tag === "Success";
   };
 
   const revokeDevice = async (device: AuthConnectDevice) => {
@@ -244,15 +246,20 @@ export function WhoHasAccess({
     });
     reportFailure(result, gt("Could not revoke the device"), gt("An error occurred."));
     setRevokingDeviceThumbprint(null);
+    return result._tag === "Success";
   };
 
-  // With approval off a revoked Desk Connect device signs straight back in, so offer to turn it
-  // on. Older servers have no such setting, and revoking there goes ahead as before.
-  const approvalOff = environment?.serverConfig?.settings.requireConnectDeviceApproval === false;
-  const requestConnectRevoke = (title: string, revoke: () => Promise<void>) => {
-    if (approvalOff && canWrite) setPendingConnectRevoke({ title, revoke });
-    else void revoke();
-  };
+  const approvalSetting = environment?.serverConfig?.settings.requireConnectDeviceApproval;
+  // With approval off a revoked Desk Connect device signs straight back in, so the dialog offers to
+  // turn approval on. Older servers have no such setting.
+  const offerApproval = approvalSetting === false && canWrite;
+  const describeConnectRevoke = (name: string) =>
+    approvalSetting === true
+      ? gt(
+          "{name} loses access right away and has to be approved here before it can connect again.",
+          { name },
+        )
+      : gt("{name} loses access right away.", { name });
   const requireConnectApproval = () =>
     new Promise<boolean>((resolve) =>
       updateSettings(
@@ -260,19 +267,41 @@ export function WhoHasAccess({
         { onSaved: () => resolve(true), onFailed: () => resolve(false) },
       ),
     );
+  const requestRevokeLink = (pairingLink: ServerPairingLinkRecord) =>
+    setPendingRevoke({
+      title:
+        pairingLink.label === undefined
+          ? gt("Revoke this pairing link?")
+          : gt("Revoke {name}?", { name: pairingLink.label }),
+      description: gt("This link stops working right away."),
+      offerApproval: false,
+      revoke: () => revokeLink(pairingLink.id),
+      focusAfter: () => linksHeadingRef.current,
+    });
   const requestRevokeSession = (clientSession: ServerClientSessionRecord) => {
-    if (clientSession.subject === CLOUD_CONNECT_SESSION_SUBJECT) {
-      requestConnectRevoke(gt("Revoke {name}?", { name: clientSessionName(clientSession) }), () =>
-        revokeSession(clientSession.sessionId),
-      );
-    } else {
-      void revokeSession(clientSession.sessionId);
-    }
+    const name = clientSessionName(clientSession);
+    const isDeskConnect = clientSession.subject === CLOUD_CONNECT_SESSION_SUBJECT;
+    setPendingRevoke({
+      title: gt("Revoke {name}?", { name }),
+      description: isDeskConnect
+        ? describeConnectRevoke(name)
+        : gt("{name} loses access right away.", { name }),
+      offerApproval: isDeskConnect && offerApproval,
+      revoke: () => revokeSession(clientSession.sessionId),
+      focusAfter: () => clientsHeadingRef.current,
+    });
   };
-  const requestRevokeDevice = (device: AuthConnectDevice) =>
-    requestConnectRevoke(gt("Revoke {name}?", { name: trustedConnectDeviceName(device) }), () =>
-      revokeDevice(device),
-    );
+  const requestRevokeDevice = (device: AuthConnectDevice) => {
+    const name = trustedConnectDeviceName(device);
+    const othersRemain = devices.length > 1;
+    setPendingRevoke({
+      title: gt("Revoke {name}?", { name }),
+      description: describeConnectRevoke(name),
+      offerApproval,
+      revoke: () => revokeDevice(device),
+      focusAfter: () => (othersRemain ? devicesHeadingRef.current : clientsHeadingRef.current),
+    });
+  };
   const requestRevokeOthers = () => {
     const revokesConnectDevices =
       devices.length > 0 ||
@@ -280,11 +309,15 @@ export function WhoHasAccess({
         (clientSession) =>
           !clientSession.current && clientSession.subject === CLOUD_CONNECT_SESSION_SUBJECT,
       );
-    if (revokesConnectDevices) {
-      requestConnectRevoke(gt("Revoke all other clients?"), revokeOthers);
-    } else {
-      void revokeOthers();
-    }
+    setPendingRevoke({
+      title: gt("Revoke all other clients?"),
+      description: gt(
+        "Every other client loses access right away, and unused pairing links stop working.",
+      ),
+      offerApproval: revokesConnectDevices && offerApproval,
+      revoke: revokeOthers,
+      focusAfter: null,
+    });
   };
 
   if (readDenied && writeDenied) return null;
@@ -343,7 +376,9 @@ export function WhoHasAccess({
       ) : null}
       <AccessList.Group>
         <AccessList.Header>
-          <AccessList.Title id={linksHeadingId}>{gt("Pairing links")}</AccessList.Title>
+          <AccessList.Title id={linksHeadingId} ref={linksHeadingRef}>
+            {gt("Pairing links")}
+          </AccessList.Title>
           {links.length > 0 ? <AccessList.Count>{links.length}</AccessList.Count> : null}
         </AccessList.Header>
         {links.length > 0 ? (
@@ -360,7 +395,7 @@ export function WhoHasAccess({
                 defaultEndpointKey={defaultEndpointKey}
                 revoking={revokingPairingLinkId === link.id}
                 canRevoke={canWrite}
-                onRevoke={(pairingLink) => void revokeLink(pairingLink.id)}
+                onRevoke={requestRevokeLink}
               />
             ))}
           </AccessList.Items>
@@ -370,7 +405,9 @@ export function WhoHasAccess({
       </AccessList.Group>
       <AccessList.Group>
         <AccessList.Header>
-          <AccessList.Title id={clientsHeadingId}>{gt("Authorized clients")}</AccessList.Title>
+          <AccessList.Title id={clientsHeadingId} ref={clientsHeadingRef}>
+            {gt("Authorized clients")}
+          </AccessList.Title>
           <AccessList.Count>{sessions.length}</AccessList.Count>
         </AccessList.Header>
         <ScrollArea
@@ -395,7 +432,9 @@ export function WhoHasAccess({
       {devices.length > 0 ? (
         <AccessList.Group id="connect-devices">
           <AccessList.Header>
-            <AccessList.Title id={devicesHeadingId}>{gt("Desk Connect devices")}</AccessList.Title>
+            <AccessList.Title id={devicesHeadingId} ref={devicesHeadingRef}>
+              {gt("Desk Connect devices")}
+            </AccessList.Title>
             <AccessList.Count>{devices.length}</AccessList.Count>
           </AccessList.Header>
           <AccessList.Items aria-labelledby={devicesHeadingId}>
@@ -463,9 +502,9 @@ export function WhoHasAccess({
       >
         {content}
       </SettingsSection>
-      <RevokeConnectDeviceDialog
-        request={pendingConnectRevoke}
-        onClose={() => setPendingConnectRevoke(null)}
+      <RevokeAccessDialog
+        request={pendingRevoke}
+        onClose={() => setPendingRevoke(null)}
         requireApproval={requireConnectApproval}
       />
     </>
