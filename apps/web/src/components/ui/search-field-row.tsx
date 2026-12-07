@@ -38,7 +38,7 @@ function SearchFieldRow({
         <IconButton
           size="sm"
           icon={<XIcon />}
-          label={gt("Clear search")}
+          label={gt("Clear", { $context: "button that empties a text field" })}
           title=""
           tabIndex={-1}
           onMouseDown={(event) => event.preventDefault()}
