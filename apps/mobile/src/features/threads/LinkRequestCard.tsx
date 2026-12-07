@@ -424,13 +424,13 @@ function LinkRequestSheet(props: {
                 <Text className="font-sans text-xs text-foreground-muted">
                   {targetName === null ? (
                     <T>
-                      Create a link on a machine: Settings → Sharing & access → Authorized clients →
+                      Create a link on a machine: Settings → Sharing & access → Who has access →
                       Create link, then paste its code here.
                     </T>
                   ) : (
                     <T>
-                      Create a link on <Var>{targetName}</Var>: Settings → Sharing & access →
-                      Authorized clients → Create link, then paste its code here.
+                      Create a link on <Var>{targetName}</Var>: Settings → Sharing & access → Who
+                      has access → Create link, then paste its code here.
                     </T>
                   )}
                 </Text>

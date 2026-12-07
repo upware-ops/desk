@@ -577,8 +577,8 @@ export function LinkEnvironmentDialog({
                 hint={
                   machine !== null ? (
                     <T>
-                      Create a link on <Var>{machine.label}</Var>: Settings → Sharing & access →
-                      Authorized clients → Create link, then paste its code here.
+                      Create a link on <Var>{machine.label}</Var>: Settings → Sharing & access → Who
+                      has access → Create link, then paste its code here.
                     </T>
                   ) : undefined
                 }
