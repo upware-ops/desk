@@ -15,6 +15,7 @@ import {
   type ThreadRelationshipWalkRow,
 } from "@desk/client-runtime/state/thread-relationships";
 import {
+  isLiveSubagentShell,
   isOrchestrationV2WorkActive,
   isProviderNativeSubagentThread,
   type EnvironmentId,
@@ -99,6 +100,7 @@ export interface SubagentTree {
   readonly previousFailedCount: number;
   readonly runningCount: number;
   readonly nested: boolean;
+  readonly mayNest: boolean;
 }
 
 const FINISHED_STATUSES: ReadonlySet<string> = new Set([
@@ -253,6 +255,7 @@ export function buildSubagentTree(input: {
   }
   const visited = new Set<ThreadId>([input.threadId, ...input.rows.map((row) => row.threadId)]);
   let nested = false;
+  let mayNest = false;
 
   const providerOf = (instanceId: ProviderInstanceId | undefined) =>
     input.providers?.find((entry) => entry.instanceId === instanceId);
@@ -374,6 +377,14 @@ export function buildSubagentTree(input: {
     const record = input.records.get(threadId);
     const workflow = record === undefined ? undefined : input.workflows.get(record.id);
     const agent = workflow ? record : currentSubagent(record, thread);
+    if (
+      thread !== null &&
+      thread.archivedAt == null &&
+      !isLiveSubagentShell(thread) &&
+      (record?.origin === "app_owned" || workflow !== undefined)
+    ) {
+      mayNest = true;
+    }
     const provider = providerOf(agent?.providerInstanceId ?? thread?.providerInstanceId);
     const driver = agent?.driver ?? provider?.driver;
     const parts =
@@ -486,5 +497,6 @@ export function buildSubagentTree(input: {
     previousFailedCount: previous.filter((node) => isFailedAgentStatus(node.status)).length,
     runningCount: countRunning(agents),
     nested,
+    mayNest,
   };
 }

@@ -26,7 +26,6 @@ import {
   resolveLatestMergeBackRun,
 } from "@desk/client-runtime/state/thread-workflows";
 import {
-  isLiveSubagentShell,
   isProviderNativeSubagentThread,
   NodeId,
   type EnvironmentId,
@@ -524,15 +523,8 @@ export function ThreadRelationshipsPanel(props: {
         agent.remoteChild === undefined &&
         agent.status === "running",
     ).length;
-  // An idle subagent stays in the shell only as the parent of another.
-  const loadFamily =
-    tree.nested ||
-    relationshipShells.some(
-      (shell) =>
-        shell.lineage.parentThreadId === props.threadId &&
-        shell.lineage.relationshipToParent === "subagent" &&
-        !isLiveSubagentShell(shell),
-    );
+  // Snapshots omit idle childless subagents, so an idle app-owned agent or workflow may hide some.
+  const loadFamily = tree.nested || tree.mayNest;
 
   // A linked environment's agent may have delegated this thread from there.
   const delegatedFrom = currentThread?.delegatedFrom;
