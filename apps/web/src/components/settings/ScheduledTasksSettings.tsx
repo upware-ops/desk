@@ -4,6 +4,7 @@ import { useAtomValue } from "@effect/atom-react";
 import { connectionStatusTitle } from "@desk/client-runtime/connection";
 import { AsyncResult } from "effect/reactivity";
 import {
+  CalendarClockIcon,
   ChevronDownIcon,
   ChevronRightIcon,
   Clock3Icon,
@@ -653,12 +654,7 @@ function ScheduledTaskEnvironmentList({
         />
       ) : null}
       {placeholder ? <ScheduledTaskRowsSkeleton /> : null}
-      {populated.length === 0 && loaded.length > 0 && !loading ? (
-        <SettingsRow
-          title={gt("No scheduled tasks")}
-          description={gt("No tasks match this environment and project selection.")}
-        />
-      ) : null}
+      {populated.length === 0 && loaded.length > 0 && !loading ? <ScheduledTasksEmpty /> : null}
       {Object.entries(summaries).map(([label, entries]) => {
         if (entries.length === 0) return null;
         const summary = messages(SCOPE_SUMMARY_TEMPLATES[label] ?? label, {
@@ -765,10 +761,7 @@ function ScheduledTaskEnvironmentSection({
             />
           ) : null}
           {tasks.length === 0 ? (
-            <SettingsRow
-              title={gt("No scheduled tasks")}
-              description={gt("No tasks match this environment and project selection.")}
-            />
+            <ScheduledTasksEmpty />
           ) : (
             <>
               <ScheduledTaskRunLine
@@ -812,6 +805,10 @@ function ScheduledTaskRowsSkeleton() {
       aria-label={gt("Loading scheduled tasks…")}
       className="divide-y divide-border/50"
     >
+      <div aria-hidden className="px-3 pt-2.5 pb-3 sm:px-4">
+        <Skeleton className="mt-3 h-7 w-full" />
+        <Skeleton shape="pill" className="mt-6 h-3 w-48" />
+      </div>
       {SKELETON_ROWS.map((row) => (
         <div
           key={row}
@@ -820,8 +817,7 @@ function ScheduledTaskRowsSkeleton() {
         >
           <div className="min-w-0 flex-1 space-y-2">
             <Skeleton shape="pill" className="h-4 w-40" />
-            <Skeleton shape="pill" className="h-3 w-full max-w-sm" />
-            <Skeleton shape="pill" className="h-3 w-48" />
+            <Skeleton shape="pill" className="ms-6 h-3 w-56 max-w-full" />
           </div>
           <div className="flex shrink-0 items-center gap-2">
             <Skeleton shape="pill" className="h-5 w-9" />
@@ -830,6 +826,28 @@ function ScheduledTaskRowsSkeleton() {
         </div>
       ))}
     </div>
+  );
+}
+
+function ScheduledTasksEmpty() {
+  const gt = useGT();
+  const { scope } = useSettingsScope();
+  return (
+    <EmptyState
+      bare
+      icon={<CalendarClockIcon />}
+      title={gt("No scheduled tasks")}
+      text={
+        scope.kind === "all" ? (
+          <T>
+            Run a prompt automatically on an interval, at a fixed time, once at a set date, or when
+            a webhook is called.
+          </T>
+        ) : (
+          gt("No tasks match this environment and project selection.")
+        )
+      }
+    />
   );
 }
 
