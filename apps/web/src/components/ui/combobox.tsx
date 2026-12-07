@@ -1,5 +1,5 @@
 import { Combobox as ComboboxPrimitive } from "@base-ui/react/combobox";
-import { ChevronsUpDownIcon, SearchIcon, XIcon } from "lucide-react";
+import { CheckIcon, ChevronsUpDownIcon, SearchIcon, XIcon } from "lucide-react";
 import * as React from "react";
 
 import { cn } from "~/lib/utils";
@@ -216,6 +216,73 @@ function ComboboxItem({
   );
 }
 
+function ComboboxItemLabel({
+  className,
+  children,
+  description,
+  ...props
+}: React.ComponentProps<"span"> & { description?: React.ReactNode }) {
+  return (
+    <span
+      className={cn("flex min-w-0 flex-1 flex-col", className)}
+      data-slot="combobox-item-label"
+      {...props}
+    >
+      <span className="truncate">{children}</span>
+      {description ? (
+        <span
+          className="truncate text-muted-foreground text-xs"
+          data-slot="combobox-item-description"
+        >
+          {description}
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
+// The span keeps the column; Base UI's keepMounted would run transition hooks on every row.
+function ComboboxItemIndicator({ className, ...props }: React.ComponentProps<"span">) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn("flex size-4 shrink-0 items-center justify-center", className)}
+      data-slot="combobox-item-indicator"
+      {...props}
+    >
+      <ComboboxPrimitive.ItemIndicator className="flex">
+        <CheckIcon className="size-3.5" />
+      </ComboboxPrimitive.ItemIndicator>
+    </span>
+  );
+}
+
+function ComboboxGroup(props: ComboboxPrimitive.Group.Props) {
+  return <ComboboxPrimitive.Group data-slot="combobox-group" {...props} />;
+}
+
+function ComboboxGroupLabel({ className, ...props }: ComboboxPrimitive.GroupLabel.Props) {
+  return (
+    <ComboboxPrimitive.GroupLabel
+      className={cn("px-2.5 pt-1.5 pb-1 font-medium text-muted-foreground text-xs", className)}
+      data-slot="combobox-group-label"
+      {...props}
+    />
+  );
+}
+
+const ComboboxCollection = ComboboxPrimitive.Collection;
+
+function ComboboxSeparator({ className, ...props }: ComboboxPrimitive.Separator.Props) {
+  return (
+    <ComboboxPrimitive.Separator
+      className={cn("mx-1.5 my-1 h-px bg-border", className)}
+      data-slot="combobox-separator"
+      {...props}
+    />
+  );
+}
+
 function ComboboxEmpty({ className, ...props }: ComboboxPrimitive.Empty.Props) {
   return (
     <ComboboxPrimitive.Empty
@@ -285,6 +352,12 @@ export {
   ComboboxTrigger,
   ComboboxPopup,
   ComboboxItem,
+  ComboboxItemLabel,
+  ComboboxItemIndicator,
+  ComboboxGroup,
+  ComboboxGroupLabel,
+  ComboboxCollection,
+  ComboboxSeparator,
   ComboboxEmpty,
   ComboboxList,
   ComboboxListVirtualized,
