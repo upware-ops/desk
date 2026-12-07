@@ -652,6 +652,11 @@ export function EnvironmentProviderSettings({
   const [animateCards, setAnimateCards] = useState(false);
   const [modelQuery, setModelQuery] = useState("");
   const deferredModelQuery = useDeferredValue(modelQuery);
+  const [closedForQuery, setClosedForQuery] = useState(deferredModelQuery);
+  if (closedForQuery !== deferredModelQuery) {
+    setClosedForQuery(deferredModelQuery);
+    setClosedWhileFiltering((current) => (current.size === 0 ? current : new Set()));
+  }
   const [updatingProviderInstanceIds, setUpdatingProviderInstanceIds] = useState<
     ReadonlySet<ProviderInstanceId>
   >(() => new Set());
@@ -999,7 +1004,6 @@ export function EnvironmentProviderSettings({
   const changeModelQuery = useStableCallback((next: string) => {
     setModelQuery(next);
     setAnimateCards(false);
-    setClosedWhileFiltering((current) => (current.size === 0 ? current : new Set()));
   });
 
   const setInstanceOpen = useStableCallback((instanceId: ProviderInstanceId, open: boolean) => {
@@ -1105,10 +1109,8 @@ export function EnvironmentProviderSettings({
     const showProjectOverride =
       representativeProjectId !== undefined && supportsProjectProviderOverrides;
     const openedByUser = openInstanceIds.has(row.instanceId);
-    const open =
-      openedByUser ||
-      ((matchingModelCounts.get(row.instanceId) ?? 0) > 0 &&
-        !closedWhileFiltering.has(row.instanceId));
+    const matches = (matchingModelCounts.get(row.instanceId) ?? 0) > 0;
+    const open = openedByUser || (matches && !closedWhileFiltering.has(row.instanceId));
     return (
       <li key={row.instanceId}>
         <ProviderInstanceRow
@@ -1120,7 +1122,8 @@ export function EnvironmentProviderSettings({
           isDefault={row.isDefault}
           isDirty={row.isDirty === true}
           open={open}
-          openedByFilter={open && !openedByUser}
+          openedByFilter={!openedByUser && matches}
+          narrowed={matches}
           animate={animateCards}
           modelQuery={deferredModelQuery}
           reveal={revealInstanceId === row.instanceId}
@@ -1388,6 +1391,7 @@ export function EnvironmentProviderSettings({
           onCreated={(instanceId) => {
             setOpenInstanceIds((current) => new Set(current).add(instanceId));
             setRevealInstanceId(instanceId);
+            setAnimateCards(false);
           }}
         />
       ) : null}
@@ -1442,6 +1446,7 @@ function ProviderInstanceRow({
   isDirty,
   open,
   openedByFilter,
+  narrowed,
   animate,
   modelQuery,
   reveal,
@@ -1467,6 +1472,7 @@ function ProviderInstanceRow({
   readonly isDirty: boolean;
   readonly open: boolean;
   readonly openedByFilter: boolean;
+  readonly narrowed: boolean;
   readonly animate: boolean;
   readonly modelQuery: string;
   readonly reveal: boolean;
@@ -1488,7 +1494,7 @@ function ProviderInstanceRow({
   const gt = useGT();
   const allProjects = useProjects();
   const secretSources = useSecretSources(environmentId);
-  const fullBody = open && !openedByFilter;
+  const fullBody = !openedByFilter;
   const acpProjects =
     fullBody && liveProvider?.driver === "acpRegistry"
       ? allProjects.filter((project) => project.environmentId === environmentId)
@@ -1539,6 +1545,7 @@ function ProviderInstanceRow({
       liveProvider={liveProvider}
       open={open}
       openedByFilter={openedByFilter}
+      narrowed={narrowed}
       onOpenChange={(next) => actions.setInstanceOpen(instanceId, next)}
       animate={animate}
       modelQuery={modelQuery}

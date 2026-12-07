@@ -203,7 +203,7 @@ export function ProviderModelsSection({
   const flagMissingReasoning = models.some(hasReasoningControl);
   const isFiltering = query.trim().length > 0;
   const visibleModels = isFiltering
-    ? displayModels.filter((model) => modelMatchesQuery(model, query))
+    ? displayModels.filter((model) => model.slug === editingSlug || modelMatchesQuery(model, query))
     : displayModels;
 
   // A model added or moved lands in a later commit, so each commit looks for the pending row.

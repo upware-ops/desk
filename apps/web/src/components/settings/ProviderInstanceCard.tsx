@@ -707,6 +707,7 @@ interface ProviderInstanceCardProps {
   readonly liveProvider: ServerProvider | undefined;
   readonly open: boolean;
   readonly openedByFilter: boolean;
+  readonly narrowed: boolean;
   readonly onOpenChange: (open: boolean) => void;
   readonly animate: boolean;
   readonly modelQuery: string;
@@ -799,6 +800,7 @@ export function ProviderInstanceCard({
   liveProvider,
   open,
   openedByFilter,
+  narrowed,
   onOpenChange,
   animate,
   modelQuery,
@@ -954,7 +956,6 @@ export function ProviderInstanceCard({
         ].join(" · ")
       : null;
   const providerServesModels = enabled && liveProvider?.availability !== "unavailable";
-  const narrowed = modelQuery.trim().length > 0;
   const revealRef = (element: HTMLDivElement | null) => {
     if (!element || !reveal) return;
     element.scrollIntoView({ block: "nearest" });
@@ -1406,173 +1407,177 @@ export function ProviderInstanceCard({
         </span>
       </div>
       <CollapsiblePanel animate={animate}>
-        <div data-provider-detail className="flex flex-col gap-6 border-t border-border/50 py-4">
-          {openedByFilter ? null : (
-            <SettingsSection title={displayName} hideTitle hidden={narrowed}>
-              <SettingsRow title={gt("Status")} status={statusContent} control={statusActions} />
-              <SettingsRow
-                title={gt("Display name")}
-                control={
+        {open || animate ? (
+          <div data-provider-detail className="flex flex-col gap-6 border-t border-border/50 py-4">
+            {openedByFilter || narrowed ? <h2 className="sr-only">{displayName}</h2> : null}
+            {openedByFilter ? null : (
+              <SettingsSection title={displayName} hideTitle hidden={narrowed}>
+                <SettingsRow title={gt("Status")} status={statusContent} control={statusActions} />
+                <SettingsRow
+                  title={gt("Display name")}
+                  control={
+                    <div
+                      inert={readOnly}
+                      aria-disabled={readOnly || undefined}
+                      className={cn(
+                        "flex w-full min-w-0 items-center justify-end gap-2 @min-[32rem]/settings-row:w-auto",
+                        readOnly && "opacity-50 select-none",
+                      )}
+                    >
+                      <ProviderAccentColorPicker
+                        layout="inline"
+                        displayName={displayName}
+                        value={accentColor}
+                        onCommit={updateAccentColor}
+                      />
+                      <DraftInput
+                        id={`provider-instance-${instanceId}-display-name`}
+                        size="sm"
+                        className="min-w-0 flex-1 @min-[32rem]/settings-row:w-56"
+                        value={instance.displayName ?? ""}
+                        onCommit={updateDisplayName}
+                        placeholder={driverOption?.label ?? gt("Instance label")}
+                        spellCheck={false}
+                      />
+                    </div>
+                  }
+                />
+              </SettingsSection>
+            )}
+            {!openedByFilter && (setup || environmentFields.length > 0) ? (
+              <SettingsSection title={gt("Setup")} hidden={narrowed}>
+                {setup}
+                {environmentFields.length > 0 ? (
                   <div
                     inert={readOnly}
                     aria-disabled={readOnly || undefined}
-                    className={cn(
-                      "flex w-full min-w-0 items-center justify-end gap-2 @min-[32rem]/settings-row:w-auto",
-                      readOnly && "opacity-50 select-none",
-                    )}
+                    className={readOnly ? "opacity-50 select-none" : undefined}
                   >
-                    <ProviderAccentColorPicker
-                      layout="inline"
-                      displayName={displayName}
-                      value={accentColor}
-                      onCommit={updateAccentColor}
-                    />
-                    <DraftInput
-                      id={`provider-instance-${instanceId}-display-name`}
-                      size="sm"
-                      className="min-w-0 flex-1 @min-[32rem]/settings-row:w-56"
-                      value={instance.displayName ?? ""}
-                      onCommit={updateDisplayName}
-                      placeholder={driverOption?.label ?? gt("Instance label")}
-                      spellCheck={false}
-                    />
+                    {environmentFields.map((field) => (
+                      <ProviderEnvironmentFieldRow
+                        key={field.name}
+                        field={field}
+                        variable={readProviderEnvironmentVariable(instance.environment, field.name)}
+                        idPrefix={`provider-instance-${instanceId}`}
+                        onCommit={updateEnvironmentField}
+                        onSecretChange={updateEnvironmentFieldSecret}
+                        onRemove={removeEnvironmentField}
+                        managedReason={
+                          instanceLocks?.wholeEnvironment ||
+                          instanceLocks?.environmentNames.has(field.name)
+                            ? instanceLocks.reason
+                            : undefined
+                        }
+                        secretSources={secretSources}
+                        environmentId={environmentId}
+                      />
+                    ))}
                   </div>
-                }
-              />
-            </SettingsSection>
-          )}
-          {!openedByFilter && (setup || environmentFields.length > 0) ? (
-            <SettingsSection title={gt("Setup")} hidden={narrowed}>
-              {setup}
-              {environmentFields.length > 0 ? (
-                <div
-                  inert={readOnly}
-                  aria-disabled={readOnly || undefined}
-                  className={readOnly ? "opacity-50 select-none" : undefined}
-                >
-                  {environmentFields.map((field) => (
-                    <ProviderEnvironmentFieldRow
-                      key={field.name}
-                      field={field}
-                      variable={readProviderEnvironmentVariable(instance.environment, field.name)}
-                      idPrefix={`provider-instance-${instanceId}`}
-                      onCommit={updateEnvironmentField}
-                      onSecretChange={updateEnvironmentFieldSecret}
-                      onRemove={removeEnvironmentField}
-                      managedReason={
-                        instanceLocks?.wholeEnvironment ||
-                        instanceLocks?.environmentNames.has(field.name)
-                          ? instanceLocks.reason
-                          : undefined
-                      }
-                      secretSources={secretSources}
-                      environmentId={environmentId}
-                    />
-                  ))}
-                </div>
-              ) : null}
-            </SettingsSection>
-          ) : null}
-
-          {driverOption !== undefined ? (
-            <SettingsSection title={gt("Models")}>
-              <div className="px-3 py-3 sm:px-4">
-                {narrowed ? null : (
-                  <p className="mb-3 text-xs text-muted-foreground">
-                    <T>
-                      Model preferences and custom models are saved on the selected environment and
-                      shared across connected devices.
-                    </T>
-                  </p>
-                )}
-                <ProviderModelsSection
-                  canManageCustomModels={!readOnly}
-                  canWritePreferences={canWriteSettings}
-                  instanceId={instanceId}
-                  driverKind={driverKind}
-                  models={modelsForDisplay}
-                  customModels={customModels}
-                  hiddenModels={hiddenModels}
-                  favoriteModels={favoriteModels}
-                  modelOrder={modelOrder}
-                  onChange={updateCustomModels}
-                  onHiddenModelsChange={onHiddenModelsChange}
-                  onFavoriteModelsChange={onFavoriteModelsChange}
-                  onToggleFavorite={onToggleFavorite}
-                  onModelOrderChange={onModelOrderChange}
-                  query={modelQuery}
-                  onClearQuery={onClearModelQuery}
-                  defaultModel={providerServesModels ? defaultModel : null}
-                  fallbackModel={providerServesModels ? fallbackModel : null}
-                />
-              </div>
-            </SettingsSection>
-          ) : null}
-          {openedByFilter ? null : (
-            <div hidden={narrowed} className="flex flex-col gap-6">
-              {instance.driver === "codex" && readCodexSetupMode(instance.config) === "managed" ? (
-                <div
-                  inert={readOnly}
-                  aria-disabled={readOnly || undefined}
-                  className={readOnly ? "opacity-50 select-none" : undefined}
-                >
-                  <FoldedSettingsSection
-                    key={instanceId}
-                    id={`provider-instance-${instanceId}-runtime`}
-                    title={gt("Runtime")}
-                    headerPlacement="outside"
-                  >
-                    {runtime ?? runtimeFields}
-                  </FoldedSettingsSection>
-                </div>
-              ) : !driverOption ||
-                deriveProviderSettingsFields(driverOption, undefined, m).length > 0 ? (
-                <SettingsSection
-                  title={gt("Runtime")}
-                  inert={readOnly}
-                  aria-disabled={readOnly || undefined}
-                  className={readOnly ? "opacity-50 select-none" : undefined}
-                >
-                  {runtimeFields}
-                </SettingsSection>
-              ) : null}
-
-              <SettingsSection
-                title={gt("Environment")}
-                inert={readOnly || instanceLocks?.wholeEnvironment}
-                aria-disabled={readOnly || instanceLocks?.wholeEnvironment || undefined}
-                className={readOnly ? "opacity-50 select-none" : undefined}
-              >
-                {instanceLocks?.wholeEnvironment ? (
-                  <ManagedNotice>{instanceLocks.reason}</ManagedNotice>
                 ) : null}
-                <div className={instanceLocks?.wholeEnvironment ? "opacity-50" : undefined}>
-                  <ProviderEnvironmentSection
-                    environment={genericEnvironment}
-                    onChange={updateGenericEnvironment}
-                    secretSources={secretSources}
-                    environmentId={environmentId}
-                    managed={
-                      instanceLocks && {
-                        names: instanceLocks.environmentNames,
-                        reason: instanceLocks.reason,
-                      }
-                    }
+              </SettingsSection>
+            ) : null}
+
+            {driverOption !== undefined ? (
+              <SettingsSection title={gt("Models")}>
+                <div className="px-3 py-3 sm:px-4">
+                  {narrowed ? null : (
+                    <p className="mb-3 text-xs text-muted-foreground">
+                      <T>
+                        Model preferences and custom models are saved on the selected environment
+                        and shared across connected devices.
+                      </T>
+                    </p>
+                  )}
+                  <ProviderModelsSection
+                    canManageCustomModels={!readOnly}
+                    canWritePreferences={canWriteSettings}
+                    instanceId={instanceId}
+                    driverKind={driverKind}
+                    models={modelsForDisplay}
+                    customModels={customModels}
+                    hiddenModels={hiddenModels}
+                    favoriteModels={favoriteModels}
+                    modelOrder={modelOrder}
+                    onChange={updateCustomModels}
+                    onHiddenModelsChange={onHiddenModelsChange}
+                    onFavoriteModelsChange={onFavoriteModelsChange}
+                    onToggleFavorite={onToggleFavorite}
+                    onModelOrderChange={onModelOrderChange}
+                    query={narrowed ? modelQuery : ""}
+                    onClearQuery={onClearModelQuery}
+                    defaultModel={providerServesModels ? defaultModel : null}
+                    fallbackModel={providerServesModels ? fallbackModel : null}
                   />
                 </div>
               </SettingsSection>
-              {environmentId !== undefined && liveProvider?.driver === "acpRegistry" ? (
-                <AcpSessionManagementSection
-                  environmentId={environmentId}
-                  instanceId={instanceId}
-                  provider={liveProvider}
-                  projects={acpProjects}
-                  readOnly={readOnly}
-                />
-              ) : null}
-            </div>
-          )}
-        </div>
+            ) : null}
+            {openedByFilter ? null : (
+              <div hidden={narrowed} className="flex flex-col gap-6">
+                {instance.driver === "codex" &&
+                readCodexSetupMode(instance.config) === "managed" ? (
+                  <div
+                    inert={readOnly}
+                    aria-disabled={readOnly || undefined}
+                    className={readOnly ? "opacity-50 select-none" : undefined}
+                  >
+                    <FoldedSettingsSection
+                      key={instanceId}
+                      id={`provider-instance-${instanceId}-runtime`}
+                      title={gt("Runtime")}
+                      headerPlacement="outside"
+                    >
+                      {runtime ?? runtimeFields}
+                    </FoldedSettingsSection>
+                  </div>
+                ) : !driverOption ||
+                  deriveProviderSettingsFields(driverOption, undefined, m).length > 0 ? (
+                  <SettingsSection
+                    title={gt("Runtime")}
+                    inert={readOnly}
+                    aria-disabled={readOnly || undefined}
+                    className={readOnly ? "opacity-50 select-none" : undefined}
+                  >
+                    {runtimeFields}
+                  </SettingsSection>
+                ) : null}
+
+                <SettingsSection
+                  title={gt("Environment")}
+                  inert={readOnly || instanceLocks?.wholeEnvironment}
+                  aria-disabled={readOnly || instanceLocks?.wholeEnvironment || undefined}
+                  className={readOnly ? "opacity-50 select-none" : undefined}
+                >
+                  {instanceLocks?.wholeEnvironment ? (
+                    <ManagedNotice>{instanceLocks.reason}</ManagedNotice>
+                  ) : null}
+                  <div className={instanceLocks?.wholeEnvironment ? "opacity-50" : undefined}>
+                    <ProviderEnvironmentSection
+                      environment={genericEnvironment}
+                      onChange={updateGenericEnvironment}
+                      secretSources={secretSources}
+                      environmentId={environmentId}
+                      managed={
+                        instanceLocks && {
+                          names: instanceLocks.environmentNames,
+                          reason: instanceLocks.reason,
+                        }
+                      }
+                    />
+                  </div>
+                </SettingsSection>
+                {environmentId !== undefined && liveProvider?.driver === "acpRegistry" ? (
+                  <AcpSessionManagementSection
+                    environmentId={environmentId}
+                    instanceId={instanceId}
+                    provider={liveProvider}
+                    projects={acpProjects}
+                    readOnly={readOnly}
+                  />
+                ) : null}
+              </div>
+            )}
+          </div>
+        ) : null}
       </CollapsiblePanel>
     </Collapsible>
   );
