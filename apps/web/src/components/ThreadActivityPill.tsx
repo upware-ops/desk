@@ -348,7 +348,7 @@ export function ThreadActivityPill({ surface }: { readonly surface: ThreadActivi
           ) : (
             <SidebarMenuButton
               size="sm"
-              className="relative w-auto shrink-0 pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-2"
+              className="relative w-auto shrink-0 overflow-visible pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-2"
               {...triggerProps}
             />
           )
