@@ -3730,6 +3730,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                     onToggleOption={onSelectActivePendingUserInputOption}
                     onAdvance={onAdvanceActivePendingUserInput}
                     onDismiss={onDismissActivePendingUserInput}
+                    focusComposer={focusComposer}
                   />
                 ) : null}
               </ComposerBanner.Root>
