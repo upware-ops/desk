@@ -434,8 +434,30 @@ export function selectThreadRelationshipShells(
   const current = threads.find((thread) => thread.id === threadId);
   const currentParentId = current === undefined ? null : shellParentThreadId(current);
   if (currentParentId !== null) named.add(currentParentId);
+
+  const subagentChildren = new Map<ThreadId, ThreadId[]>();
+  for (const thread of threads) {
+    const parentId = thread.lineage.parentThreadId;
+    if (parentId === null || thread.lineage.relationshipToParent !== "subagent") continue;
+    const siblings = subagentChildren.get(parentId);
+    if (siblings) siblings.push(thread.id);
+    else subagentChildren.set(parentId, [thread.id]);
+  }
+  const descendants = new Set<ThreadId>([threadId]);
+  const pending = [threadId];
+  for (const parentId of pending) {
+    for (const childId of subagentChildren.get(parentId) ?? []) {
+      if (descendants.has(childId)) continue;
+      descendants.add(childId);
+      pending.push(childId);
+    }
+  }
+
   return threads.filter(
-    (thread) => named.has(thread.id) || shellParentThreadId(thread) === threadId,
+    (thread) =>
+      named.has(thread.id) ||
+      descendants.has(thread.id) ||
+      shellParentThreadId(thread) === threadId,
   );
 }
 
