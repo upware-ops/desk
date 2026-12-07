@@ -101,6 +101,8 @@ export interface SubagentTree {
   readonly previous: ReadonlyArray<SubagentNode>;
   readonly previousFailedCount: number;
   readonly runningCount: number;
+  /** Shells show a subagent below one of this thread's own. */
+  readonly nested: boolean;
 }
 
 const FINISHED_STATUSES: ReadonlySet<string> = new Set([
@@ -261,6 +263,7 @@ export function buildSubagentTree(input: {
     else childEdges.set(edge.sourceThreadId, [edge]);
   }
   const visited = new Set<ThreadId>([input.threadId, ...input.rows.map((row) => row.threadId)]);
+  let nested = false;
 
   const providerOf = (instanceId: ProviderInstanceId | undefined) =>
     input.providers?.find((entry) => entry.instanceId === instanceId);
@@ -280,6 +283,7 @@ export function buildSubagentTree(input: {
         : [{ threadId: edge.targetThreadId, fromThreadId: parentId, depth: 1, edge }],
     );
     for (const row of rows) visited.add(row.threadId);
+    if (rows.length > 0) nested = true;
     return orderWebThreadLineageRows({
       graph,
       rows,
@@ -492,5 +496,6 @@ export function buildSubagentTree(input: {
     previous,
     previousFailedCount: previous.filter((node) => isFailedAgentStatus(node.status)).length,
     runningCount: countRunning(agents),
+    nested,
   };
 }

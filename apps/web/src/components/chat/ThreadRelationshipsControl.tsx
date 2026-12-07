@@ -26,6 +26,7 @@ import {
   resolveLatestMergeBackRun,
 } from "@desk/client-runtime/state/thread-workflows";
 import {
+  isLiveSubagentShell,
   isProviderNativeSubagentThread,
   NodeId,
   type EnvironmentId,
@@ -74,7 +75,12 @@ import { orchestrationEnvironment, threadTitlesRead } from "../../state/orchestr
 import { useAtomCommand } from "../../state/use-atom-command";
 import { useEnvironmentQuery } from "../../state/query";
 import { ThreadRelationshipIcon, threadRelationshipStatusLabel } from "./ThreadRelationshipIcon";
-import { LineageTooltipContent, SubagentTreeItem, type SubagentTreeShared } from "./SubagentTree";
+import {
+  LineageTooltipContent,
+  SubagentFamilyRead,
+  SubagentTreeItem,
+  type SubagentTreeShared,
+} from "./SubagentTree";
 import { buildSubagentTree, type RemoteSubagent, type SubagentRecord } from "./subagentTree.logic";
 import { useSideThreadTrigger } from "../../hooks/useSideThreadTrigger";
 import { openSideThread, resolveThreadOpenRoute } from "../../lib/sideChatPane";
@@ -518,6 +524,16 @@ export function ThreadRelationshipsPanel(props: {
         agent.remoteChild === undefined &&
         agent.status === "running",
     ).length;
+  // An idle subagent stays in the shell only as the parent of another.
+  const loadFamily =
+    tree.nested ||
+    relationshipShells.some(
+      (shell) =>
+        shell.lineage.parentThreadId === props.threadId &&
+        shell.lineage.relationshipToParent === "subagent" &&
+        !isLiveSubagentShell(shell),
+    );
+
   // A linked environment's agent may have delegated this thread from there.
   const delegatedFrom = currentThread?.delegatedFrom;
 
@@ -873,6 +889,11 @@ export function ThreadRelationshipsPanel(props: {
               ))
             }
           </ThreadLineageGroup>
+          <SubagentFamilyRead
+            environmentId={props.environmentId}
+            threadId={props.threadId}
+            enabled={loadFamily}
+          />
         </ThreadDetailsSection>
       ) : null}
       {sideChatsVisible ? (

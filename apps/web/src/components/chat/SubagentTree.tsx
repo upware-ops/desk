@@ -9,6 +9,7 @@ import {
   PUSH_HOOKS_APPROVAL_QUESTION,
 } from "@desk/client-runtime/state/thread-requests";
 import type {
+  EnvironmentId,
   OrchestrationV2ThreadShell,
   ProviderRequestKind,
   ScopedThreadRef,
@@ -17,14 +18,17 @@ import type {
 } from "@desk/contracts";
 import { msg, T, useGT, useMessages, Var } from "gt-react";
 import { BotIcon, ChevronDownIcon, SquareIcon } from "lucide-react";
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 
 import { useSideThreadTrigger } from "../../hooks/useSideThreadTrigger";
 import type { MessageResolver } from "../../i18n/messages";
 import { cn } from "../../lib/utils";
 import type { ProviderInstanceEntry } from "../../providerInstances";
+import { appAtomRegistry } from "../../rpc/atomRegistry";
 import { useLinkedThreadOpener } from "../../state/linkedThreadView";
-import { childThreadApprovalsAtom } from "../../state/threads";
+import { useEnvironmentShellStatus } from "../../state/shell";
+import { childThreadApprovalsAtom, threadFamilies } from "../../state/threads";
+import { isThreadRouteSnapshotAuthoritative } from "../../threadRoutes";
 import { ThreadHoverCardPopup } from "../ThreadHoverCard";
 import { Badge, type BadgeTone } from "../ui/badge-clean";
 import { CollapsibleSectionHeader, SectionHeaderStatus } from "../ui/collapsible-section-header";
@@ -68,6 +72,23 @@ export function LineageTooltipContent(props: {
       )}
     </>
   );
+}
+
+/** Loads the idle subagents shells leave out, while this thread's lineage shows nesting. */
+export function SubagentFamilyRead(props: {
+  readonly environmentId: EnvironmentId;
+  readonly threadId: ThreadId;
+  readonly enabled: boolean;
+}) {
+  const { environmentId, threadId } = props;
+  const live = isThreadRouteSnapshotAuthoritative(useEnvironmentShellStatus(environmentId));
+  const mount = props.enabled && live;
+  // oxlint-disable-next-line desk/no-unreasoned-state-sync -- holds the thread's family in the thread family registry while its lineage shows nested subagents
+  useEffect(() => {
+    if (!mount) return;
+    return threadFamilies.mount(appAtomRegistry, environmentId, threadId);
+  }, [mount, environmentId, threadId]);
+  return null;
 }
 
 const APPROVAL_KIND_LABEL = {
