@@ -46,36 +46,28 @@ const APPROVAL_KINDS = {
     Icon: TerminalIcon,
     label: msg("Command approval"),
     detailLabel: msg("Command", { $context: "noun, shell command awaiting approval" }),
-    question: msg("Run this command?"),
   },
   "file-change": {
     Icon: SquarePenIcon,
     label: msg("File change approval"),
     detailLabel: msg("File change"),
-    question: msg("Apply this file change?"),
   },
   "file-read": {
     Icon: EyeIcon,
     label: msg("File read approval"),
     detailLabel: msg("File to read"),
-    question: msg("Read this file?"),
   },
   permission: {
     Icon: WrenchIcon,
     label: msg("App permission approval"),
     detailLabel: msg("Permission request"),
-    question: msg("Grant this permission?"),
   },
   "mcp-elicitation": {
     Icon: HammerIcon,
     label: msg("App access approval"),
     detailLabel: msg("App access request"),
-    question: msg("Allow this app request?"),
   },
-} satisfies Record<
-  ProviderRequestKind,
-  { Icon: LucideIcon; label: string; detailLabel: string; question: string }
->;
+} satisfies Record<ProviderRequestKind, { Icon: LucideIcon; label: string; detailLabel: string }>;
 
 const DEFAULT_APPROVAL_OPTIONS: ReadonlyArray<ProviderApprovalOption> = [
   {
@@ -138,7 +130,7 @@ export function ApprovalCard({
   const kind = APPROVAL_KINDS[approval.requestKind];
   const { pushHooks } = approval;
   const Icon = pushHooks ? TerminalIcon : kind.Icon;
-  const question = m(pushHooks ? PUSH_HOOKS_APPROVAL_QUESTION : kind.question);
+  const heading = m(pushHooks ? PUSH_HOOKS_APPROVAL_QUESTION : kind.label);
   const live = approval.responseCapability === "live";
 
   // Provider options carry server-authored labels; only the built-in defaults are translated.
@@ -245,14 +237,14 @@ export function ApprovalCard({
         icon={<Icon aria-hidden />}
         title={
           requester === undefined ? (
-            question
+            heading
           ) : (
             <T>
               Approval needed from <Var>{requester}</Var>
             </T>
           )
         }
-        description={requester === undefined ? undefined : question}
+        description={requester === undefined ? undefined : heading}
         action={
           !live ? null : responding ? (
             <Badge tone="info" icon={<Spinner size={12} />}>
