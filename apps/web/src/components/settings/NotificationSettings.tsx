@@ -189,7 +189,7 @@ export function NotificationSettings() {
     readNotificationPermission,
   );
   const { environments } = useEnvironments();
-  const [requestMessage, setRequestMessage] = useState<string | null>(null);
+  const [refusal, setRefusal] = useState<"unsupported" | "unavailable" | "denied" | null>(null);
   const [requesting, setRequesting] = useState(false);
 
   const system = hasDesktopNotifications(mode);
@@ -206,28 +206,24 @@ export function NotificationSettings() {
 
   const setSystem = async (on: boolean) => {
     if (requesting) return;
-    setRequestMessage(null);
+    setRefusal(null);
     if (!on) {
       updateSettings({ notificationMode: notificationModeOf(false, sound) });
       return;
     }
     if (typeof Notification === "undefined" || !window.isSecureContext) {
-      setRequestMessage(unsupportedMessage);
+      setRefusal("unsupported");
       return;
     }
     setRequesting(true);
     const result = await settlePromise(() => Notification.requestPermission());
     setRequesting(false);
     if (result._tag === "Failure") {
-      setRequestMessage(
-        gt("Notifications are unavailable in this browser. Notification sound still works."),
-      );
+      setRefusal("unavailable");
       return;
     }
     if (result.value !== "granted") {
-      setRequestMessage(
-        gt("Allow notifications in your browser or system settings, then turn this on again."),
-      );
+      setRefusal("denied");
       return;
     }
     updateSettings({ notificationMode: notificationModeOf(true, sound) });
@@ -246,8 +242,18 @@ export function NotificationSettings() {
           "Your system shows them while Desk is in the background. Until you return, Desk's icon counts the threads with new ones.",
         )}
         status={
-          requestMessage !== null ? (
-            <PermissionWarning role="alert">{requestMessage}</PermissionWarning>
+          refusal !== null ? (
+            <PermissionWarning role="alert">
+              {refusal === "unsupported"
+                ? unsupportedMessage
+                : refusal === "unavailable"
+                  ? gt(
+                      "Notifications are unavailable in this browser. Notification sound still works.",
+                    )
+                  : gt(
+                      "Allow notifications in your browser or system settings, then turn this on again.",
+                    )}
+            </PermissionWarning>
           ) : system && permission !== "granted" ? (
             <PermissionWarning>
               {permission === "unsupported"
