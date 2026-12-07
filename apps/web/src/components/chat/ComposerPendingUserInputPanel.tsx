@@ -101,6 +101,7 @@ const ComposerPendingUserInputCard = memo(function ComposerPendingUserInputCard(
   const gt = useGT();
   const questionTextId = useId();
   const hintId = useId();
+  const [keepRowFocus] = useState(makeRowFocusKeeper);
   // Message-mode requests remain answerable after their provider turn ends.
   const canRespond = prompt.responseCapability !== "not_resumable";
   const responseDisabled = disabled || isResponding || !canRespond;
@@ -302,7 +303,7 @@ const ComposerPendingUserInputCard = memo(function ComposerPendingUserInputCard(
       </CollapsibleTrigger>
       <CollapsiblePanel>
         <ComposerBanner.Scroll>
-          <div key={activeQuestion.id} className={FADE_IN}>
+          <div key={activeQuestion.id} ref={keepRowFocus} className={FADE_IN}>
             <ComposerBanner.Body className="pe-2 pb-1 wrap-anywhere">
               <div id={questionTextId}>
                 <ChatMarkdown
@@ -459,4 +460,26 @@ function describeEarlierAnswer(
   const attachments = draft?.attachmentCount ?? 0;
   if (attachments > 0) return { kind: "attachments", count: attachments };
   return question.required === false ? { kind: "skipped" } : null;
+}
+
+// Only keyboard focus follows to the next question's rows. After a pointer pick focus falls to the
+// page, where type-to-focus sends typing to the composer; it never redirects from a focused button.
+function makeRowFocusKeeper() {
+  let body: HTMLElement | null = null;
+  let carryFocus = false;
+  return (node: HTMLElement | null) => {
+    if (node === null) {
+      const focused = document.activeElement;
+      carryFocus = body?.contains(focused) === true && focused?.matches(":focus-visible") === true;
+      body = null;
+      return;
+    }
+    body = node;
+    if (!carryFocus) return;
+    carryFocus = false;
+    (
+      node.querySelector<HTMLElement>("[data-question-option][aria-pressed=true]") ??
+      node.querySelector<HTMLElement>("[data-question-option]")
+    )?.focus();
+  };
 }
