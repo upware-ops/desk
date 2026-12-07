@@ -154,7 +154,7 @@ function NotificationEventsTable({
                 .map((event) => (
                   <TableRow key={event.title}>
                     <TableHead scope="row" className="h-auto whitespace-normal">
-                      <span className="font-normal text-foreground wrap-anywhere">
+                      <span className="block py-2 font-normal text-foreground wrap-anywhere">
                         {m(event.title)}
                       </span>
                     </TableHead>
