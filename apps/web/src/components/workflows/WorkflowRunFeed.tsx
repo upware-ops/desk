@@ -27,7 +27,7 @@ import {
   SquareIcon,
 } from "lucide-react";
 import { THREAD_STATUS_TEXT } from "@desk/client-runtime/state/thread-activity-announcement";
-import { createContext, useContext, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useId, useRef, useState, type ReactNode } from "react";
 
 import { requestConfirmDialog } from "../../confirmDialog";
 import { useNowMinute } from "../../hooks/useNowMinute";
@@ -707,6 +707,14 @@ function WorkflowTimeline({
   const m = useMessages();
   const completed = node.run.status === "completed";
   const live = end === null;
+  const branchIds = useId();
+  const [folded, setFolded] = useState<ReadonlySet<string>>(() => new Set());
+  const fold = (key: string) =>
+    setFolded((current) => {
+      const next = new Set(current);
+      if (!next.delete(key)) next.add(key);
+      return next;
+    });
   const pointer = (key: string) =>
     focus === key ? ("selected" as const) : current === key ? ("current" as const) : null;
   const ask = (asked: WorkflowQuestion) => (
@@ -789,18 +797,28 @@ function WorkflowTimeline({
               ? "failed"
               : "done";
       const ticking = live && running > 0;
+      const key = row.beats[0]?.name ?? "together";
+      const open = running > 0 || !folded.has(key);
+      const branchId = `${branchIds}-${items.length}`;
       items.push({
-        key: row.beats[0]?.name ?? "together",
-        branch: true,
+        key,
+        branch: open,
         body: (
           <>
-            <StepTrail.Row>
+            <StepTrail.Row
+              {...(running > 0
+                ? {}
+                : { onClick: () => fold(key), "aria-expanded": open, "aria-controls": branchId })}
+            >
               <StepTrail.Mark
                 tone={tone}
                 pulse={startMs > openedAtMs}
                 draw={running === 0 && endMs > openedAtMs}
               />
-              <StepTrail.Name strong={running > 0}>
+              <StepTrail.Name
+                strong={running > 0}
+                lead={running > 0 ? undefined : <StepTrail.Fold open={open} />}
+              >
                 {gt("{count} in parallel", { count: row.beats.length })}
               </StepTrail.Name>
               {working ? (
@@ -824,21 +842,23 @@ function WorkflowTimeline({
               />
               <StepTrail.Pointer shown={null} className="hidden @2xl/feed:grid" />
             </StepTrail.Row>
-            <StepTrail.Branch>
-              {row.beats.map((beat, index) => {
-                const asked = question(beat);
-                return (
-                  <StepTrail.Item
-                    key={beat.name}
-                    sub
-                    first={index === 0}
-                    last={index === row.beats.length - 1}
-                  >
-                    {beatRow(beat, true)}
-                    {asked === null ? null : ask(asked)}
-                  </StepTrail.Item>
-                );
-              })}
+            <StepTrail.Branch id={branchId} hidden={!open}>
+              {open
+                ? row.beats.map((beat, index) => {
+                    const asked = question(beat);
+                    return (
+                      <StepTrail.Item
+                        key={beat.name}
+                        sub
+                        first={index === 0}
+                        last={index === row.beats.length - 1}
+                      >
+                        {beatRow(beat, true)}
+                        {asked === null ? null : ask(asked)}
+                      </StepTrail.Item>
+                    );
+                  })
+                : null}
             </StepTrail.Branch>
           </>
         ),
