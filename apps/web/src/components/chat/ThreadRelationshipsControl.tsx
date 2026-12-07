@@ -113,6 +113,7 @@ function resolveThreadLineageWindow<Row>(
 function ThreadLineageRowList(props: {
   readonly hiddenCount: number;
   readonly onShowMore: () => void;
+  readonly twoLineRows?: boolean;
   readonly children: ReactNode;
 }) {
   const gt = useGT();
@@ -130,7 +131,12 @@ function ThreadLineageRowList(props: {
         ref={listRef}
         tabIndex={-1}
         aria-label={gt("Related threads")}
-        className="m-0 max-h-[18rem] list-none overflow-y-auto p-0 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70 has-data-branch-expanded:max-h-[min(28rem,55dvh)]"
+        className={cn(
+          "m-0 list-none overflow-y-auto p-0 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70",
+          props.twoLineRows
+            ? "max-h-[18.75rem] has-data-branch-expanded:max-h-[min(28rem,55dvh)]"
+            : "max-h-[13.5rem]",
+        )}
       >
         {props.children}
       </ul>
@@ -155,6 +161,7 @@ function ThreadLineageGroup<Row>(props: {
   readonly rows: ReadonlyArray<Row>;
   readonly expanded: boolean;
   readonly failedCount?: number;
+  readonly twoLineRows?: boolean;
   readonly children: (rows: ReadonlyArray<Row>) => ReactNode;
 }) {
   const [expanded, setExpanded] = useState(props.expanded);
@@ -196,6 +203,7 @@ function ThreadLineageGroup<Row>(props: {
         <ThreadLineageRowList
           hiddenCount={hiddenCount}
           onShowMore={() => setVisibleCount((count) => count + THREAD_LINEAGE_PAGE_COUNT)}
+          twoLineRows={props.twoLineRows === true}
         >
           {props.children(visibleRows)}
         </ThreadLineageRowList>
@@ -861,6 +869,7 @@ export function ThreadRelationshipsPanel(props: {
             label={null}
             rows={tree.active}
             expanded
+            twoLineRows
           >
             {(visibleRows) =>
               visibleRows.map((node) => (
@@ -874,6 +883,7 @@ export function ThreadRelationshipsPanel(props: {
             rows={tree.previous}
             expanded={false}
             failedCount={tree.previousFailedCount}
+            twoLineRows
           >
             {(visibleRows) =>
               visibleRows.map((node) => (
