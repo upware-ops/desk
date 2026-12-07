@@ -123,7 +123,7 @@ export function PullRequestCandidatePicker<T>({
               ))}
         </ComboboxList>
         <ComboboxStatus>
-          {error === null ? null : (
+          {isPending || error === null ? null : (
             <>
               {errorLabel} {error}
             </>
