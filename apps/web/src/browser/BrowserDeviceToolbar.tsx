@@ -10,7 +10,7 @@ import {
   type PreviewViewportPreset,
 } from "@desk/shared/previewViewport";
 import { Link2, Unlink2, X } from "lucide-react";
-import { Fragment, useRef, useState, type RefObject } from "react";
+import { Fragment, useState } from "react";
 import { msg, T, useGT, useMessages } from "gt-react";
 
 import {
@@ -61,13 +61,11 @@ function ViewportPresetPicker({
   value,
   disabled,
   compact,
-  popupRef,
   onChange,
 }: {
   readonly value: string;
   readonly disabled: boolean;
   readonly compact: boolean;
-  readonly popupRef: RefObject<HTMLDivElement | null>;
   readonly onChange: (value: string) => void;
 }) {
   const gt = useGT();
@@ -112,12 +110,7 @@ function ViewportPresetPicker({
       >
         {selectedLabel}
       </ComboboxTrigger>
-      <ComboboxPopup
-        ref={popupRef}
-        align="start"
-        aria-label={gt("Browser device preset")}
-        className="w-64"
-      >
+      <ComboboxPopup align="start" aria-label={gt("Browser device preset")} className="w-64">
         <ComboboxSearchInput aria-label={gt("Search devices")} placeholder={gt("Search devices")} />
         <ComboboxEmpty>
           <T>No matching devices.</T>
@@ -166,7 +159,6 @@ export function BrowserDeviceToolbar({
 }: Props) {
   const gt = useGT();
   const [pending, setPending] = useState(false);
-  const presetPopupRef = useRef<HTMLDivElement | null>(null);
   const [customSize, setCustomSize] = useState<{
     readonly width: string;
     readonly height: string;
@@ -296,8 +288,9 @@ export function BrowserDeviceToolbar({
       onBlur={(event) => {
         const nextTarget = event.relatedTarget;
         if (
-          nextTarget instanceof Node &&
-          (event.currentTarget.contains(nextTarget) || presetPopupRef.current?.contains(nextTarget))
+          nextTarget instanceof Element &&
+          (event.currentTarget.contains(nextTarget) ||
+            nextTarget.closest('[data-slot="combobox-positioner"]') !== null)
         ) {
           return;
         }
@@ -313,7 +306,6 @@ export function BrowserDeviceToolbar({
         value={selectedValue}
         disabled={pending}
         compact={width < 440}
-        popupRef={presetPopupRef}
         onChange={selectViewport}
       />
 
