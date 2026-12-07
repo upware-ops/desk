@@ -1097,6 +1097,9 @@ export function EnvironmentProviderSettings({
     0,
   );
 
+  const defaultModelSelection = projectIds.length === 0 ? settings.defaultModelSelection : null;
+  const fallbackModelSelection = settings.fallbackModelSelection;
+
   const representativeProjectId = projectIds[0];
   const renderProviderInstance = (row: InstanceRow) => {
     const showProjectOverride =
@@ -1121,6 +1124,16 @@ export function EnvironmentProviderSettings({
           animate={animateCards}
           modelQuery={deferredModelQuery}
           reveal={revealInstanceId === row.instanceId}
+          defaultModel={
+            defaultModelSelection?.instanceId === row.instanceId
+              ? defaultModelSelection.model
+              : null
+          }
+          fallbackModel={
+            fallbackModelSelection?.instanceId === row.instanceId
+              ? fallbackModelSelection.model
+              : null
+          }
           readOnly={readOnly}
           canWriteSettings={canWriteSettings}
           liveProvider={serverProviders.find(
@@ -1432,6 +1445,8 @@ function ProviderInstanceRow({
   animate,
   modelQuery,
   reveal,
+  defaultModel,
+  fallbackModel,
   readOnly,
   canWriteSettings,
   liveProvider,
@@ -1455,6 +1470,8 @@ function ProviderInstanceRow({
   readonly animate: boolean;
   readonly modelQuery: string;
   readonly reveal: boolean;
+  readonly defaultModel: string | null;
+  readonly fallbackModel: string | null;
   readonly readOnly: boolean;
   readonly canWriteSettings: boolean;
   readonly liveProvider: ServerProvider | undefined;
@@ -1528,6 +1545,8 @@ function ProviderInstanceRow({
       onClearModelQuery={() => actions.clearModelQuery(instanceId)}
       reveal={reveal}
       onRevealed={() => actions.revealed(instanceId)}
+      defaultModel={defaultModel}
+      fallbackModel={fallbackModel}
       readOnly={readOnly}
       runtime={
         fullBody && codexSetupMode === "managed" ? (

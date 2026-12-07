@@ -14,6 +14,7 @@ import type { MessageResolver } from "../../i18n/messages";
 import { cn } from "../../lib/utils";
 import { sortModelsForProviderInstance } from "../../modelOrdering";
 import { MAX_CUSTOM_MODEL_LENGTH } from "../../modelSelection";
+import { Badge } from "../ui/badge-clean";
 import { IconButton } from "../ui/icon-button-clean";
 import { Button } from "../ui/button-clean";
 import { Input as DeskInput } from "../ui/input";
@@ -147,6 +148,8 @@ interface ProviderModelsSectionProps {
   readonly onModelOrderChange: (next: ReadonlyArray<string>) => void;
   readonly query?: string;
   readonly onClearQuery?: () => void;
+  readonly defaultModel?: string | null;
+  readonly fallbackModel?: string | null;
 }
 
 export function ProviderModelsSection({
@@ -166,6 +169,8 @@ export function ProviderModelsSection({
   onModelOrderChange,
   query = "",
   onClearQuery,
+  defaultModel = null,
+  fallbackModel = null,
 }: ProviderModelsSectionProps) {
   const gt = useGT();
   const [input, setInput] = useState("");
@@ -337,11 +342,14 @@ export function ProviderModelsSection({
     const index = displayModels.indexOf(model);
     const previousModel = displayModels[index - 1];
     const nextModel = displayModels[index + 1];
+    const isHidden = !model.isCustom && hiddenModelSet.has(model.slug);
     return (
       <ProviderModelRow
         key={`${instanceId}:${model.slug}`}
         model={model}
-        isHidden={!model.isCustom && hiddenModelSet.has(model.slug)}
+        isHidden={isHidden}
+        isDefaultModel={!isHidden && model.slug === defaultModel}
+        isFallbackModel={!isHidden && model.slug === fallbackModel}
         isFavorite={group === "favorite"}
         canMoveUp={!isFiltering && previousModel !== undefined && groupOf(previousModel) === group}
         canMoveDown={!isFiltering && nextModel !== undefined && groupOf(nextModel) === group}
@@ -492,6 +500,8 @@ export function ProviderModelsSection({
 const ProviderModelRow = memo(function ProviderModelRow({
   model,
   isHidden,
+  isDefaultModel,
+  isFallbackModel,
   isFavorite,
   canMoveUp,
   canMoveDown,
@@ -507,6 +517,8 @@ const ProviderModelRow = memo(function ProviderModelRow({
 }: {
   readonly model: ServerProviderModel;
   readonly isHidden: boolean;
+  readonly isDefaultModel: boolean;
+  readonly isFallbackModel: boolean;
   readonly isFavorite: boolean;
   readonly canMoveUp: boolean;
   readonly canMoveDown: boolean;
@@ -580,6 +592,22 @@ const ProviderModelRow = memo(function ProviderModelRow({
         {model.isCustom ? (
           <span className="shrink-0 text-2xs text-muted-foreground/70">
             {gt("custom", { $context: "badge, user-added model" })}
+          </span>
+        ) : null}
+        {isDefaultModel ? (
+          <span className="shrink-0">
+            <Badge tone="neutral">
+              {gt("Default", { $context: "badge on the model new threads start with" })}
+            </Badge>
+          </span>
+        ) : null}
+        {isFallbackModel ? (
+          <span className="shrink-0">
+            <Badge tone="neutral">
+              {gt("Fallback", {
+                $context: "badge on the model new threads use when the default is out of usage",
+              })}
+            </Badge>
           </span>
         ) : null}
       </span>

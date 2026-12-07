@@ -713,6 +713,8 @@ interface ProviderInstanceCardProps {
   readonly onClearModelQuery: () => void;
   readonly reveal: boolean;
   readonly onRevealed: () => void;
+  readonly defaultModel: string | null;
+  readonly fallbackModel: string | null;
   readonly readOnly?: boolean | undefined;
   readonly canWriteSettings?: boolean;
   readonly onUpdate: (nextInstance: ProviderInstanceConfig) => Promise<boolean>;
@@ -803,6 +805,8 @@ export function ProviderInstanceCard({
   onClearModelQuery,
   reveal,
   onRevealed,
+  defaultModel,
+  fallbackModel,
   readOnly = false,
   canWriteSettings = true,
   onUpdate,
@@ -949,6 +953,7 @@ export function ProviderInstanceCard({
             : []),
         ].join(" · ")
       : null;
+  const providerServesModels = enabled && liveProvider?.availability !== "unavailable";
   const narrowed = modelQuery.trim().length > 0;
   const revealRef = (element: HTMLDivElement | null) => {
     if (!element || !reveal) return;
@@ -1495,6 +1500,8 @@ export function ProviderInstanceCard({
                   onModelOrderChange={onModelOrderChange}
                   query={modelQuery}
                   onClearQuery={onClearModelQuery}
+                  defaultModel={providerServesModels ? defaultModel : null}
+                  fallbackModel={providerServesModels ? fallbackModel : null}
                 />
               </div>
             </SettingsSection>
