@@ -35,7 +35,6 @@ export type RemoteSubagent = OrchestrationV2Subagent & {
   readonly remoteChild: OrchestrationV2RemoteTaskChild;
 };
 
-/** A subagent of this thread as its projection records it, keyed by its child thread. */
 export type SubagentRecord = Omit<RuntimeSubagent, "id"> &
   Pick<
     OrchestrationV2Subagent,
@@ -53,7 +52,6 @@ export type SubagentStop =
     }
   | { readonly kind: "workflow"; readonly subagentId: string };
 
-/** What the hover card says about an agent its parent's projection records. */
 export interface SubagentCard {
   readonly model: string | null;
   readonly providerInstanceId: ProviderInstanceId;
@@ -78,7 +76,6 @@ export interface SubagentNode {
   readonly detail: string | null;
   readonly timing: Pick<RuntimeSubagent, "status" | "startedAt" | "completedAt"> | null;
   readonly archived: boolean;
-  /** The thread a click opens; null when it has none here. */
   readonly threadId: ThreadId | null;
   readonly remote: RemoteSubagent | null;
   readonly card: SubagentCard | null;
@@ -101,7 +98,6 @@ export interface SubagentTree {
   readonly previous: ReadonlyArray<SubagentNode>;
   readonly previousFailedCount: number;
   readonly runningCount: number;
-  /** Shells show a subagent below one of this thread's own. */
   readonly nested: boolean;
 }
 
@@ -146,7 +142,6 @@ function shellTiming(thread: OrchestrationV2ThreadShell) {
   };
 }
 
-/** A finished record whose child thread has run again since reads as that newer run. */
 function currentSubagent<Agent extends RuntimeSubagent>(
   agent: Agent | undefined,
   childThread: OrchestrationV2ThreadShell | null,
@@ -233,11 +228,6 @@ function countRunning(nodes: ReadonlyArray<SubagentNode>): number {
   );
 }
 
-/**
- * This thread's subagents as a tree: its own (`rows`, in display order, then `remotes`), each with
- * the subagents below it, workflows split into their phases. A level-1 agent stays out of
- * Previous agents while it or anything below it still works or asks.
- */
 export function buildSubagentTree(input: {
   readonly threadId: ThreadId;
   readonly rows: ReadonlyArray<ThreadRelationshipWalkRow>;
@@ -251,7 +241,6 @@ export function buildSubagentTree(input: {
   readonly providersByEnvironment: ReadonlyMap<EnvironmentId, ReadonlyArray<ServerProvider>>;
   readonly projects: ReadonlyArray<EnvironmentProject>;
   readonly canOperateWorkflow: boolean;
-  /** Title of a linked-environment task that has none. */
   readonly fallbackTitle: string;
 }): SubagentTree {
   const { graph } = input;

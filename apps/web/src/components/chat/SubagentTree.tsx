@@ -45,9 +45,7 @@ import {
   THREAD_DETAILS_PANEL_SPLIT_SEPARATOR_CLASS,
 } from "./threadDetailsPanelStyles";
 
-/** What every row of one thread's subagent tree shares. */
 export interface SubagentTreeShared {
-  /** The thread whose details show the tree: side tabs open in its panel. */
   readonly panelRef: ScopedThreadRef;
   readonly providers: ReadonlyArray<ServerProvider> | undefined;
   readonly providerEntries: ReadonlyArray<ProviderInstanceEntry>;
@@ -74,7 +72,6 @@ export function LineageTooltipContent(props: {
   );
 }
 
-/** Loads the idle subagents shells leave out, while this thread's lineage shows nesting. */
 export function SubagentFamilyRead(props: {
   readonly environmentId: EnvironmentId;
   readonly threadId: ThreadId;
@@ -99,7 +96,6 @@ const APPROVAL_KIND_LABEL = {
   "mcp-elicitation": msg("App access approval"),
 } satisfies Record<ProviderRequestKind, string>;
 
-/** One line of what a child waiting for approval asks, as the approval card shows it. */
 function SubagentApprovalLine(props: {
   readonly panelRef: ScopedThreadRef;
   readonly threadId: ThreadId;
@@ -457,10 +453,6 @@ function SubagentPhaseItem(props: {
   );
 }
 
-/**
- * One subagent and, behind its own Expand button, the subagents below it. The row opens its
- * thread; Stop and the Expand button sit beside it, as the workflow row always had them.
- */
 export function SubagentTreeItem(props: {
   readonly node: SubagentNode;
   readonly shared: SubagentTreeShared;
