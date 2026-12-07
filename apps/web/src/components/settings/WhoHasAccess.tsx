@@ -316,7 +316,7 @@ export function WhoHasAccess({
       ),
       offerApproval: revokesConnectDevices && offerApproval,
       revoke: revokeOthers,
-      focusAfter: null,
+      focusAfter: () => clientsHeadingRef.current,
     });
   };
 

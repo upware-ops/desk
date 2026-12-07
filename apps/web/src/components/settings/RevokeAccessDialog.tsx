@@ -20,8 +20,8 @@ export interface AccessRevokeRequest {
   readonly offerApproval: boolean;
   /** Resolves true once the access is gone; a failure is already reported. */
   readonly revoke: () => Promise<boolean>;
-  /** Where focus goes once the revoked row has left its list; null when the invoking button stays. */
-  readonly focusAfter: (() => HTMLElement | null) | null;
+  /** Where focus goes after a successful revoke, which removes or disables the invoking button. */
+  readonly focusAfter: () => HTMLElement | null;
 }
 
 export function RevokeAccessDialog({
