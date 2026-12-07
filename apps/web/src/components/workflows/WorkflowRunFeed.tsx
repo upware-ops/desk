@@ -1508,12 +1508,12 @@ function WorkflowAgentCard({
   const liveWord = !under
     ? null
     : shell?.hasPendingUserInput === true
-      ? gt("Asks you", { $context: "a workflow step waits on a person's answer" })
+      ? m(THREAD_STATUS_TEXT.input)
       : shell?.hasPendingApprovals === true
-        ? gt("waits for your approval")
+        ? m(THREAD_STATUS_TEXT.approval)
         : shell?.runtime?.status === "preparing" || shell?.runtime?.status === "starting"
           ? gt("starting")
-          : gt("working");
+          : m(THREAD_STATUS_TEXT.working);
   const before = [shell === null ? null : formatModelSlugName(shell.modelSelection.model), liveWord]
     .filter((part) => part !== null)
     .join(" · ");
