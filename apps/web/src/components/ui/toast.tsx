@@ -34,6 +34,7 @@ import {
   shouldRenderThreadScopedToast,
 } from "./toast.logic";
 import { useThreadRouteTarget } from "~/hooks/useThreadRouteTarget";
+import { useTopModalDialog } from "~/hooks/useTopModalDialog";
 import { SharedTooltipTrigger } from "./shared-tooltip";
 
 export type ThreadToastData = {
@@ -578,6 +579,7 @@ function ToastProvider({ children, position = "top-right", ...props }: ToastProv
 function Toasts({ position }: { position: ToastPosition }) {
   const { toasts } = Toast.useToastManager<ThreadToastData>();
   const activeThreadRef = useActiveThreadRefFromRoute();
+  const topModalDialog = useTopModalDialog();
   const gt = useGT();
   const isTop = position.startsWith("top");
   const visibleToasts = toasts.filter((toast) =>
@@ -596,7 +598,7 @@ function Toasts({ position }: { position: ToastPosition }) {
   }, [toasts]);
 
   return (
-    <Toast.Portal data-slot="toast-portal">
+    <Toast.Portal container={topModalDialog ?? undefined} data-slot="toast-portal">
       <Toast.Viewport
         aria-label={gt("Notifications", { $context: "screen reader name of the toast area" })}
         className={cn(
@@ -626,7 +628,7 @@ function Toasts({ position }: { position: ToastPosition }) {
           return (
             <Toast.Root
               className={cn(
-                "clean-popup-glass absolute z-[calc(9999-var(--toast-index))] w-full overflow-visible select-none rounded-(--aui-radius-lg) text-popover-foreground shadow-(--clean-shadow-popup) [transition:transform_.5s_cubic-bezier(.22,1,.36,1),opacity_.5s,height_.15s]",
+                "clean-popup-glass pointer-events-auto absolute z-[calc(9999-var(--toast-index))] w-full overflow-visible select-none rounded-(--aui-radius-lg) text-popover-foreground shadow-(--clean-shadow-popup) [transition:transform_.5s_cubic-bezier(.22,1,.36,1),opacity_.5s,height_.15s]",
                 "data-[position*=right]:right-0 data-[position*=right]:left-auto",
                 "data-[position*=left]:right-auto data-[position*=left]:left-0",
                 "data-[position*=center]:right-0 data-[position*=center]:left-0",
@@ -738,10 +740,11 @@ function AnchoredToastProvider({ children, ...props }: Toast.Provider.Props) {
 function AnchoredToasts() {
   const { toasts } = Toast.useToastManager<ThreadToastData>();
   const activeThreadRef = useActiveThreadRefFromRoute();
+  const topModalDialog = useTopModalDialog();
   const gt = useGT();
 
   return (
-    <Toast.Portal data-slot="toast-portal-anchored">
+    <Toast.Portal container={topModalDialog ?? undefined} data-slot="toast-portal-anchored">
       <Toast.Viewport
         aria-label={undefined}
         className="outline-none"
@@ -770,7 +773,7 @@ function AnchoredToasts() {
               >
                 <Toast.Root
                   className={cn(
-                    "clean-popup-glass relative overflow-visible text-balance text-popover-foreground text-xs shadow-(--clean-shadow-popup) transition-[scale,opacity] data-ending-style:scale-98 data-starting-style:scale-98 data-ending-style:opacity-0 data-starting-style:opacity-0",
+                    "clean-popup-glass pointer-events-auto relative overflow-visible text-balance text-popover-foreground text-xs shadow-(--clean-shadow-popup) transition-[scale,opacity] data-ending-style:scale-98 data-starting-style:scale-98 data-ending-style:opacity-0 data-starting-style:opacity-0",
                     tooltipStyle ? "rounded-(--aui-radius)" : "rounded-(--aui-radius-lg)",
                   )}
                   data-slot="toast-popup"
