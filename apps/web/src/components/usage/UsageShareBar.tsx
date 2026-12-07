@@ -38,11 +38,12 @@ export function ShareStrip({
 }) {
   const visible = segments.filter((segment) => segment.value > 0);
   const total = visible.reduce((sum, segment) => sum + segment.value, 0);
+  const scaled = width !== undefined;
   return (
     <div
       aria-hidden
-      className="flex h-2 min-w-fit gap-0.5"
-      style={width === undefined ? undefined : { width }}
+      className={scaled ? "flex h-2 min-w-1 overflow-hidden rounded-full" : "flex h-2 gap-0.5"}
+      style={scaled ? { width } : undefined}
     >
       {visible.map((segment) => (
         <Tooltip
@@ -50,8 +51,12 @@ export function ShareStrip({
           content={`${segment.label} · ${format(segment.value)} · ${formatPercent(segment.value / total)}`}
         >
           <div
-            className="h-full min-w-1 rounded-xs first-of-type:rounded-s-full last-of-type:rounded-e-full"
-            style={{ flex: `${segment.value} 1 0`, backgroundColor: segment.color }}
+            className={
+              scaled
+                ? "h-full"
+                : "h-full min-w-1 rounded-xs first-of-type:rounded-s-full last-of-type:rounded-e-full"
+            }
+            style={{ flex: `${segment.value / total} 1 0`, backgroundColor: segment.color }}
           />
         </Tooltip>
       ))}
