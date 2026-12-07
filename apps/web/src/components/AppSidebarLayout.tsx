@@ -46,6 +46,7 @@ import { SidebarBrandWidthProbe } from "./sidebar/SidebarChrome";
 import { isAppModalPage } from "./sidebar/mainAppLocation";
 import type { SidebarRouteReveal } from "./sidebar/routeReveal";
 import { useSidebarStageBackdropVariant } from "./SidebarStageBackdrop";
+import { ThreadActivityPill } from "./ThreadActivityPill";
 import {
   clampThreadSidebarWidth,
   resolveInitialThreadSidebarWidth,
@@ -387,7 +388,7 @@ function SidebarControl({ showSidebar }: { readonly showSidebar: boolean }) {
     <div
       ref={appShellCommandsRef}
       className={cn(
-        "pointer-events-none fixed left-[var(--workspace-controls-left)] top-[var(--workspace-controls-top)] z-50 ml-px flex h-[var(--workspace-topbar-height)] items-center",
+        "pointer-events-none fixed left-[var(--workspace-controls-left)] top-[var(--workspace-controls-top)] z-50 ml-px flex h-[var(--workspace-topbar-height)] items-center gap-(--workspace-titlebar-control-gap)",
         mobileSidebarSheetMounted && "hidden",
       )}
       data-sidebar-control=""
@@ -412,6 +413,7 @@ function SidebarControl({ showSidebar }: { readonly showSidebar: boolean }) {
           side="bottom"
         />
       ) : null}
+      {showSidebar && !isSidebarVisible ? <ThreadActivityPill surface="titlebar" /> : null}
     </div>
   );
 }
