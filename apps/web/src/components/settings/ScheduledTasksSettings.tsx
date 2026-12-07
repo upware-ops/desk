@@ -142,6 +142,7 @@ import {
   Combobox,
   ComboboxEmpty,
   ComboboxItem,
+  ComboboxItemIndicator,
   ComboboxList,
   ComboboxPopup,
   ComboboxSearchInput,
@@ -1663,13 +1664,14 @@ function ScheduledTaskDestination({
             <ComboboxList scrollAreaClassName="max-h-72">
               {items.map((value, index) => (
                 <ComboboxItem key={value} index={index} value={value}>
-                  <span className="block truncate">
+                  <span className="min-w-0 flex-1 truncate">
                     {value === NEW_THREAD_DESTINATION
                       ? gt("New thread each run")
                       : value === threadId
                         ? currentLabel
                         : threads.find((row) => row.id === value)?.title || gt("Untitled thread")}
                   </span>
+                  <ComboboxItemIndicator />
                 </ComboboxItem>
               ))}
             </ComboboxList>
