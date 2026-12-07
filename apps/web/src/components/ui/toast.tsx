@@ -4,6 +4,7 @@ import { Toast } from "@base-ui/react/toast";
 import { msg, useGT } from "gt-react";
 import {
   useEffect,
+  useRef,
   useState,
   type CSSProperties,
   type ComponentPropsWithoutRef,
@@ -640,19 +641,26 @@ function Toasts({ position }: { position: ToastPosition }) {
   const activeThreadRef = useActiveThreadRefFromRoute();
   const topModalDialog = useTopModalDialog();
   const gt = useGT();
+  // Leaving a dialog rebuilds the stack, so the dialog can't return focus to the toast that opened it.
+  const focusLostToDialog = useRef<{ toastId: ToastId; dialog: Element; root: Element } | null>(
+    null,
+  );
   const isTop = position.startsWith("top");
   const visibleToasts = toasts.filter((toast) =>
     shouldRenderThreadScopedToast(toast.data, activeThreadRef),
   );
   const visibleToastLayout = buildVisibleToastLayout(visibleToasts);
 
-  // oxlint-disable-next-line desk/no-unreasoned-state-sync -- prunes the module-level remaining-time map of toasts the manager has dropped
+  // oxlint-disable-next-line desk/no-unreasoned-state-sync -- prunes the module-level remaining-time map and the remembered dialog focus of toasts the manager has dropped
   useEffect(() => {
     const activeToastIds = new Set(toasts.map((toast) => toast.id));
     for (const toastId of threadToastVisibleTimeoutRemainingMs.keys()) {
       if (!activeToastIds.has(toastId)) {
         threadToastVisibleTimeoutRemainingMs.delete(toastId);
       }
+    }
+    if (focusLostToDialog.current && !activeToastIds.has(focusLostToDialog.current.toastId)) {
+      focusLostToDialog.current = null;
     }
   }, [toasts]);
 
@@ -727,7 +735,29 @@ function Toasts({ position }: { position: ToastPosition }) {
               )}
               data-position={position}
               key={toast.id}
+              onBlur={(event) => {
+                const dialog = event.relatedTarget?.closest("dialog:modal");
+                if (!dialog || dialog.contains(event.currentTarget)) return;
+                focusLostToDialog.current = {
+                  toastId: toast.id,
+                  dialog,
+                  root: event.currentTarget,
+                };
+              }}
               onKeyDown={keepEscapeInToast}
+              ref={(root) => {
+                const lost = focusLostToDialog.current;
+                if (
+                  !root ||
+                  !lost ||
+                  lost.toastId !== toast.id ||
+                  lost.root === root ||
+                  lost.dialog.contains(root)
+                )
+                  return;
+                focusLostToDialog.current = null;
+                if (document.activeElement === document.body) root.focus({ preventScroll: true });
+              }}
               style={
                 {
                   "--toast-index": visibleIndex,
