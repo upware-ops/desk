@@ -100,6 +100,14 @@ export function matchesScheduledTaskScope(
   return true;
 }
 
+export function scheduledTaskKey(environmentId: EnvironmentId, taskId: ScheduledTaskId): string {
+  return `${environmentId}:${taskId}`;
+}
+
+export function scheduledTaskTriggerId(key: string): string {
+  return `scheduled-task-${key}`;
+}
+
 export function validateScheduledTasksSearch(raw: Record<string, unknown>) {
   return {
     ...(typeof raw.environmentId === "string" && raw.environmentId.trim()
