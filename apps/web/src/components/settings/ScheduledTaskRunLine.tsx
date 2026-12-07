@@ -40,7 +40,7 @@ const MARK_GLYPH_CLASS = {
   next: "rounded-full border border-muted-foreground bg-card",
   running: "rounded-full bg-info ring-2 ring-info/30",
   succeeded: "rounded-full bg-success",
-  failed: "rotate-45 rounded-[1px] bg-destructive",
+  failed: "rounded-full bg-muted-foreground",
 } as const;
 
 export function ScheduledTaskRunLine({
@@ -72,7 +72,7 @@ export function ScheduledTaskRunLine({
     const time = formatDayAwareTimestamp(at, timestampFormat, nowMs, undefined, messages);
     if (mark.kind === "running") return gt("{task}: running since {time}", { task, time });
     if (mark.kind === "succeeded") return gt("{task}: succeeded {time}", { task, time });
-    return gt("{task}: failed {time}", { task, time });
+    return gt("{task}: last run {time}", { task, time });
   };
 
   return (
