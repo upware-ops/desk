@@ -50,6 +50,8 @@ import {
   ComboboxEmpty,
   ComboboxInput,
   ComboboxItem,
+  ComboboxItemIndicator,
+  ComboboxItemLabel,
   ComboboxList,
   ComboboxPopup,
   useComboboxFilter,
@@ -133,10 +135,8 @@ function ModelPicker({
           <ComboboxList scrollAreaClassName="max-h-64">
             {(model: CloudSpeechModel) => (
               <ComboboxItem key={model.id} value={model}>
-                <span className="flex min-w-0 flex-col">
-                  <span className="truncate">{model.name}</span>
-                  <span className="truncate text-xs text-muted-foreground">{model.id}</span>
-                </span>
+                <ComboboxItemLabel description={model.id}>{model.name}</ComboboxItemLabel>
+                <ComboboxItemIndicator />
               </ComboboxItem>
             )}
           </ComboboxList>

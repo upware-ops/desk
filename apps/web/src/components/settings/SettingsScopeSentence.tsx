@@ -1,6 +1,6 @@
 import { resolveEnvironmentMachineKind } from "@desk/contracts";
 import { fileDisplayName } from "@desk/shared/path";
-import { CheckIcon, ChevronDownIcon, FolderIcon, LayersIcon } from "lucide-react";
+import { ChevronDownIcon, FolderIcon, LayersIcon } from "lucide-react";
 import { Fragment, useState, type ReactNode } from "react";
 import { T, useGT, useMessages, Var } from "gt-react";
 
@@ -13,9 +13,11 @@ import {
   Combobox,
   ComboboxEmpty,
   ComboboxItem,
+  ComboboxItemIndicator,
   ComboboxList,
   ComboboxPopup,
   ComboboxSearchInput,
+  ComboboxSeparator,
   ComboboxTrigger,
 } from "../ui/combobox";
 import {
@@ -243,12 +245,13 @@ function ScopeMenu({
           </ComboboxEmpty>
           <ComboboxList>
             {(option: ScopeOption) => (
-              <ComboboxItem key={option.value} value={option}>
-                <ScopeOptionLabel option={option} />
-                {option.value === value ? (
-                  <CheckIcon aria-hidden className="size-3.5 shrink-0" />
-                ) : null}
-              </ComboboxItem>
+              <Fragment key={option.value}>
+                <ComboboxItem value={option}>
+                  <ScopeOptionLabel option={option} />
+                  <ComboboxItemIndicator />
+                </ComboboxItem>
+                {option === allOption && filteredItems.length > 1 ? <ComboboxSeparator /> : null}
+              </Fragment>
             )}
           </ComboboxList>
         </ComboboxPopup>
