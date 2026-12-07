@@ -322,26 +322,15 @@ export function sortDesktopPairingLinks(links: ReadonlyArray<ServerPairingLinkRe
   );
 }
 
-export function summarizeAuthorizedClients(
-  sessions: ReadonlyArray<ServerClientSessionRecord>,
-  links: ReadonlyArray<ServerPairingLinkRecord>,
-  resolve: MessageResolver = m,
-): string {
-  const parts = [
-    resolve(
-      msg("{count, plural, one {{count} client} other {{count} clients}}", {
-        count: sessions.length,
-      }),
-    ),
-    links.length > 0
-      ? resolve(
-          msg("{count, plural, one {{count} pairing link} other {{count} pairing links}}", {
-            count: links.length,
-          }),
-        )
-      : null,
-  ];
-  return parts.filter((part): part is string => part !== null).join(" · ");
+// Sessions Desk Connect minted for a device signed in to the linked account.
+export const CLOUD_CONNECT_SESSION_SUBJECT = "cloud-connect";
+
+/** What a client's row and its revoke dialog call it: its label, else what it runs on. */
+export function clientSessionName({
+  client,
+  subject,
+}: Pick<ServerClientSessionRecord, "client" | "subject">): string {
+  return client.label ?? ([client.os, client.browser].filter(Boolean).join(" · ") || subject);
 }
 
 export function sortDesktopClientSessions(sessions: ReadonlyArray<ServerClientSessionRecord>) {
@@ -509,16 +498,11 @@ export function resolveAccessEnvironmentId(input: {
   );
 }
 
-/** A short name for a Desk Connect device: its label, or what it runs on. */
-export function connectDeviceName(
-  {
-    client,
-  }: {
-    readonly client?: AuthClientMetadata | undefined;
-  },
-  resolve: MessageResolver = m,
-): string {
-  return client?.label ?? client?.os ?? client?.browser ?? resolve(msg("this device"));
+function connectDeviceClientDetails(client: AuthClientMetadata | undefined): string | null {
+  const bits = [client?.label, client?.os, client?.browser, client?.ipAddress].filter(
+    (value): value is string => typeof value === "string" && value.length > 0,
+  );
+  return bits.length > 0 ? [...new Set(bits)].join(" · ") : null;
 }
 
 /** How a Desk Connect device describes itself. It can say anything, so the code is what to trust. */
@@ -530,8 +514,24 @@ export function describeConnectDeviceClient(
   },
   resolve: MessageResolver = m,
 ): string {
-  const bits = [client?.label, client?.os, client?.browser, client?.ipAddress].filter(
-    (value): value is string => typeof value === "string" && value.length > 0,
-  );
-  return bits.length > 0 ? [...new Set(bits)].join(" · ") : resolve(msg("Unknown device"));
+  return connectDeviceClientDetails(client) ?? resolve(msg("Unknown device"));
+}
+
+export function connectDeviceType({
+  client,
+}: {
+  readonly client?: AuthClientMetadata | undefined;
+}): AuthClientMetadata["deviceType"] | undefined {
+  return client?.deviceType;
+}
+
+/** What a trusted Desk Connect device's row and its revoke dialog call it. */
+export function trustedConnectDeviceName({
+  client,
+  verificationCode,
+}: {
+  readonly client?: AuthClientMetadata | undefined;
+  readonly verificationCode: string;
+}): string {
+  return connectDeviceClientDetails(client) ?? verificationCode;
 }

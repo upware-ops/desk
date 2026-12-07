@@ -2,7 +2,7 @@ import { thrownErrorMessage } from "@desk/client-runtime/errors";
 import { m as resolveMessage } from "~/i18n/messages";
 import { managedCapabilityDenial } from "@desk/client-runtime/contract-labels";
 import { AUTH_SCOPE_OPTIONS as PAIRING_SCOPE_OPTIONS } from "@desk/shared/authScopeOptions";
-import { PlugIcon, PlusIcon, QrCodeIcon } from "lucide-react";
+import { LinkIcon, PlugIcon, PlusIcon, QrCodeIcon } from "lucide-react";
 import { type ReactNode, memo, useId, useRef, useState } from "react";
 import { T, useGT, useMessages } from "gt-react";
 import {
@@ -27,15 +27,19 @@ import {
 
 import { useCopyToClipboard } from "../../hooks/useCopyToClipboard";
 import { cn } from "../../lib/utils";
+import { tickTextContent } from "../../lib/tickTextContent";
 import { formatElapsedDurationLabel, formatExpiresInLabel } from "../../timestampFormat";
 import { resolveDesktopPairingUrl, resolveHostedPairingUrl } from "./pairingUrls";
 import {
   canRevokeOtherClients,
+  clientSessionName,
+  CLOUD_CONNECT_SESSION_SUBJECT,
   isQrShareableEndpoint,
   selectQrEndpointOption,
   togglePairingScopeSelection,
 } from "./ConnectionsSettings.logic";
-import { useNowSecond } from "../../hooks/useNowSecond";
+import { AccessList } from "./AccessList";
+import { Badge } from "../ui/badge-clean";
 import { TextField } from "../ui/text-field-clean";
 import { Checkbox } from "../ui/checkbox";
 import {
@@ -63,8 +67,6 @@ import { useManagedPolicy, usePrimaryManagedPolicy } from "~/state/managedPolicy
 import { useAtomCommand } from "~/state/use-atom-command";
 import { ManagedControl } from "../ManagedPolicy";
 import { openUseInAnotherApp } from "../mcp/UseInAnotherAppDialog";
-import { ConnectionStatusDot } from "../ConnectionStatusDot";
-import { ITEM_ROW_CLASSNAME, ITEM_ROW_INNER_CLASSNAME } from "./itemRows";
 import {
   formatAccessTimestamp,
   selectPairingEndpoint,
@@ -142,12 +144,12 @@ type PairingLinkListRowProps = {
   endpointUrl: string | null | undefined;
   endpoints: ReadonlyArray<AdvertisedEndpoint>;
   defaultEndpointKey: string | null;
-  revokingPairingLinkId: string | null;
-  onRevoke: (id: string) => void;
+  revoking: boolean;
   canRevoke: boolean;
+  onRevoke: (pairingLink: ServerPairingLinkRecord) => void;
 };
 
-const PairingLinkListRow = memo(function PairingLinkListRow({
+export const PairingLinkListRow = memo(function PairingLinkListRow({
   pairingLink,
   credential,
   defaultShareOpen,
@@ -155,14 +157,13 @@ const PairingLinkListRow = memo(function PairingLinkListRow({
   endpointUrl,
   endpoints,
   defaultEndpointKey,
-  revokingPairingLinkId,
-  onRevoke,
+  revoking,
   canRevoke,
+  onRevoke,
 }: PairingLinkListRowProps) {
   const gt = useGT();
   const m = useMessages();
-  const nowMs = useNowSecond();
-  const expiresAtMs = new Date(pairingLink.expiresAt).getTime();
+  const nameId = useId();
   const [isRevealDialogOpen, setIsRevealDialogOpen] = useState(false);
   const [isQrPanelOpen, setIsQrPanelOpen] = useState(defaultShareOpen);
   const [qrEndpointId, setQrEndpointId] = useState<string | null>(null);
@@ -259,7 +260,11 @@ const PairingLinkListRow = memo(function PairingLinkListRow({
     if (credential) copyPairingValue(credential, "code");
   };
 
-  const expiresAbsolute = formatAccessTimestamp(pairingLink.expiresAt);
+  const expiresAt = pairingLink.expiresAt;
+  const expiresAbsolute = formatAccessTimestamp(expiresAt);
+  const createdLabel = gt("Link created at {time}", {
+    time: formatAccessTimestamp(pairingLink.createdAt),
+  });
 
   const primaryLabel = pairingLink.label ?? gt("Pairing link");
   const selectedQrOption = selectQrEndpointOption(
@@ -269,48 +274,56 @@ const PairingLinkListRow = memo(function PairingLinkListRow({
   );
   const qrPairingUrl = selectedQrOption?.url ?? shareablePairingUrl;
   const canRenderQrForSelection = selectedQrOption?.qrShareable ?? true;
-  if (expiresAtMs <= nowMs) {
-    return null;
-  }
 
   return (
-    <div className={ITEM_ROW_CLASSNAME}>
-      <div className={ITEM_ROW_INNER_CLASSNAME}>
-        <div className="min-w-0 flex-1 space-y-1">
-          <div className="flex min-h-5 items-center gap-1.5">
-            <ConnectionStatusDot
-              tooltipText={gt("Link created at {time}", {
-                time: formatAccessTimestamp(pairingLink.createdAt),
-              })}
-              dotClassName="bg-warning"
+    <AccessList.Item>
+      <AccessList.Row>
+        <SharedTooltipTrigger
+          render={
+            <AccessList.Icon
+              render={<button type="button" aria-label={createdLabel} className="cursor-help" />}
             />
-            <h3 className="text-sm font-medium text-foreground">{primaryLabel}</h3>
-          </div>
-          <p className="text-xs text-muted-foreground">
-            <SharedTooltipTrigger render={<span />} label={expiresAbsolute}>
-              {formatExpiresInLabel(pairingLink.expiresAt, nowMs, m)}
-            </SharedTooltipTrigger>
-            <span aria-hidden> · </span>
+          }
+          label={createdLabel}
+        >
+          <LinkIcon aria-hidden />
+        </SharedTooltipTrigger>
+        <AccessList.Body>
+          <AccessList.Heading>
+            <AccessList.Name id={nameId}>{primaryLabel}</AccessList.Name>
+          </AccessList.Heading>
+          <AccessList.Description>
+            <SharedTooltipTrigger
+              render={
+                <span
+                  ref={tickTextContent((nowMs) => formatExpiresInLabel(expiresAt, nowMs, m), true)}
+                  className="tabular-nums"
+                />
+              }
+              label={expiresAbsolute}
+            />
+            <AccessList.Separator />
             <AccessScopeSummary scopes={pairingLink.scopes} label={gt("Pairing link scopes")} />
-          </p>
+          </AccessList.Description>
           {!credential ? (
-            <p className="text-2xs text-muted-foreground/70">
+            <AccessList.Note>
               <T>Create a new link to share from this client.</T>
-            </p>
+            </AccessList.Note>
           ) : shareablePairingUrl === null ? (
-            <p className="text-2xs text-muted-foreground/70">
+            <AccessList.Note>
               <T>
                 Copy the token and pair from another client using this backend&apos;s reachable
                 host.
               </T>
-            </p>
+            </AccessList.Note>
           ) : null}
-        </div>
-        <div className="flex w-full shrink-0 items-center gap-2 sm:w-auto sm:justify-end">
+        </AccessList.Body>
+        <AccessList.Actions>
           {shareablePairingUrl && canCopyToClipboard ? (
             <Button
               aria-expanded={isQrPanelOpen}
               aria-controls={qrPanelId}
+              aria-describedby={nameId}
               onClick={() => setIsQrPanelOpen((open) => !open)}
               variant="secondary"
               size="sm"
@@ -393,19 +406,20 @@ const PairingLinkListRow = memo(function PairingLinkListRow({
             </DialogPopup>
           </Dialog>
           <Button
-            disabled={!canRevoke || revokingPairingLinkId === pairingLink.id}
-            onClick={() => void onRevoke(pairingLink.id)}
+            disabled={!canRevoke || revoking}
+            onClick={() => onRevoke(pairingLink)}
+            aria-describedby={nameId}
             variant="destructive"
             size="sm"
           >
-            {revokingPairingLinkId === pairingLink.id ? gt("Revoking…") : gt("Revoke")}
+            {revoking ? gt("Revoking…") : gt("Revoke")}
           </Button>
-        </div>
-      </div>
+        </AccessList.Actions>
+      </AccessList.Row>
       {isQrPanelOpen && qrPairingUrl !== null ? (
         <div
           id={qrPanelId}
-          className="mt-3 flex flex-col gap-4 border-t border-border/50 pt-3 sm:flex-row sm:items-start sm:justify-between"
+          className="mt-3 flex flex-col gap-4 border-t border-border/50 pt-3 sm:flex-row sm:items-start sm:justify-between @min-[28rem]/access-item:ms-11"
         >
           <div className="min-w-0 flex-1 space-y-3">
             {endpointCopyOptions.length > 1 ? (
@@ -493,91 +507,119 @@ const PairingLinkListRow = memo(function PairingLinkListRow({
           )}
         </div>
       ) : null}
-    </div>
+    </AccessList.Item>
   );
 });
 
 type ConnectedClientListRowProps = {
   clientSession: ServerClientSessionRecord;
-  revokingClientSessionId: string | null;
-  onRevokeSession: (sessionId: ServerClientSessionRecord["sessionId"]) => void;
+  revoking: boolean;
   canRevoke: boolean;
+  onRevoke: (clientSession: ServerClientSessionRecord) => void;
 };
 
-const ConnectedClientListRow = memo(function ConnectedClientListRow({
+const DESK_CONNECT_NAME = "Desk Connect";
+
+export const ConnectedClientListRow = memo(function ConnectedClientListRow({
   clientSession,
-  revokingClientSessionId,
-  onRevokeSession,
+  revoking,
   canRevoke,
+  onRevoke,
 }: ConnectedClientListRowProps) {
   const gt = useGT();
   const m = useMessages();
-  const nowMs = useNowSecond();
-  const isLive = clientSession.current || clientSession.connected;
-  const lastConnectedAt = clientSession.lastConnectedAt;
-  const statusTooltip = isLive
-    ? lastConnectedAt
-      ? gt("Connected for {duration}", {
-          duration: formatElapsedDurationLabel(lastConnectedAt, nowMs, m),
-        })
-      : gt("Connected")
-    : lastConnectedAt
-      ? gt("Last connected at {time}", { time: formatAccessTimestamp(lastConnectedAt) })
-      : gt("Not connected yet.");
-  const deviceInfoBits = [
-    clientSession.client.deviceType !== "unknown"
-      ? clientSession.client.deviceType[0]?.toUpperCase() + clientSession.client.deviceType.slice(1)
-      : null,
-    clientSession.client.os ?? null,
-    clientSession.client.browser ?? null,
-    clientSession.client.ipAddress ?? null,
-  ].filter((value): value is string => value !== null);
-  const primaryLabel =
-    clientSession.client.label ??
-    ([clientSession.client.os, clientSession.client.browser].filter(Boolean).join(" · ") ||
-      clientSession.subject);
+  const nameId = useId();
+  const { client, current, lastConnectedAt } = clientSession;
+  const isLive = current || clientSession.connected;
+  const isDeskConnect = clientSession.subject === CLOUD_CONNECT_SESSION_SUBJECT;
+  const deviceType =
+    client.deviceType === "desktop"
+      ? gt("Desktop", { $context: "device type" })
+      : client.deviceType === "mobile"
+        ? gt("Phone", { $context: "device type" })
+        : client.deviceType === "tablet"
+          ? gt("Tablet", { $context: "device type" })
+          : client.deviceType === "bot"
+            ? gt("Bot", { $context: "device type" })
+            : null;
+  const facts = [
+    deviceType,
+    ...(client.label ? [client.os, client.browser] : []),
+    client.ipAddress,
+  ].filter((value): value is string => typeof value === "string" && value !== "");
 
   return (
-    <div className={ITEM_ROW_CLASSNAME}>
-      <div className={ITEM_ROW_INNER_CLASSNAME}>
-        <div className="min-w-0 flex-1 space-y-1">
-          <div className="flex min-h-5 items-center gap-1.5">
-            <ConnectionStatusDot
-              tooltipText={statusTooltip}
-              dotClassName={isLive ? "bg-success" : "bg-muted-foreground/30"}
-              pingClassName={isLive ? "bg-success/60 duration-2000" : null}
-            />
-            <h3 className="text-sm font-medium text-foreground">{primaryLabel}</h3>
-            {clientSession.current ? (
-              <span className="text-3xs text-muted-foreground/80 rounded-md border border-border/50 bg-muted/50 px-1 py-0.5">
-                <T>This device</T>
+    <AccessList.Item>
+      <AccessList.Row>
+        <AccessList.Icon>
+          <AccessList.DeviceIcon deviceType={client.deviceType} />
+        </AccessList.Icon>
+        <AccessList.Body>
+          <AccessList.Heading>
+            <AccessList.Name id={nameId}>{clientSessionName(clientSession)}</AccessList.Name>
+            {current || isDeskConnect ? (
+              <span className="flex shrink-0 items-center gap-1">
+                {current ? (
+                  <Badge>
+                    <T>This device</T>
+                  </Badge>
+                ) : null}
+                {isDeskConnect ? <Badge>{DESK_CONNECT_NAME}</Badge> : null}
               </span>
             ) : null}
-          </div>
-          <p className="text-xs text-muted-foreground">
-            {deviceInfoBits.length > 0 ? (
+          </AccessList.Heading>
+          <AccessList.Description>
+            <span
+              aria-hidden
+              className={cn(
+                "me-1.5 inline-block size-1.5 rounded-full align-middle",
+                isLive ? "bg-success" : "bg-muted-foreground/30",
+              )}
+            />
+            {isLive ? (
+              lastConnectedAt ? (
+                <span
+                  ref={tickTextContent(
+                    (nowMs) =>
+                      gt("Connected for {duration}", {
+                        duration: formatElapsedDurationLabel(lastConnectedAt, nowMs, m),
+                      }),
+                    true,
+                  )}
+                />
+              ) : (
+                gt("Connected")
+              )
+            ) : lastConnectedAt ? (
+              gt("Last connected at {time}", { time: formatAccessTimestamp(lastConnectedAt) })
+            ) : (
+              gt("Not connected")
+            )}
+            <AccessList.Separator />
+            <AccessScopeSummary scopes={clientSession.scopes} label={gt("Client scopes")} />
+            {facts.length > 0 ? (
               <>
-                {deviceInfoBits.join(" · ")}
-                <span aria-hidden> · </span>
+                <AccessList.Separator />
+                {facts.join(" · ")}
               </>
             ) : null}
-            <AccessScopeSummary scopes={clientSession.scopes} label={gt("Client scopes")} />
-          </p>
-        </div>
-        <div className="flex w-full shrink-0 items-center gap-2 sm:w-auto sm:justify-end">
-          {!clientSession.current ? (
+          </AccessList.Description>
+        </AccessList.Body>
+        {current ? null : (
+          <AccessList.Actions>
             <Button
-              disabled={!canRevoke || revokingClientSessionId === clientSession.sessionId}
-              onClick={() => void onRevokeSession(clientSession.sessionId)}
+              disabled={!canRevoke || revoking}
+              onClick={() => onRevoke(clientSession)}
+              aria-describedby={nameId}
               variant="destructive"
               size="sm"
             >
-              {revokingClientSessionId === clientSession.sessionId ? gt("Revoking…") : gt("Revoke")}
+              {revoking ? gt("Revoking…") : gt("Revoke")}
             </Button>
-          ) : null}
-        </div>
-      </div>
-    </div>
+          </AccessList.Actions>
+        )}
+      </AccessList.Row>
+    </AccessList.Item>
   );
 });
 
@@ -845,78 +887,6 @@ export const AuthorizedClientsHeaderAction = memo(function AuthorizedClientsHead
         </DialogPopup>
       </Dialog>
     </div>
-  );
-});
-
-type PairingClientsListProps = {
-  servedByEnvironment: boolean;
-  endpointUrl: string | null | undefined;
-  endpoints: ReadonlyArray<AdvertisedEndpoint>;
-  defaultEndpointKey: string | null;
-  isLoading: boolean;
-  pairingLinks: ReadonlyArray<ServerPairingLinkRecord>;
-  createdPairingCredentials: ReadonlyMap<string, string>;
-  sharedPairingLinkId: string | null;
-  clientSessions: ReadonlyArray<ServerClientSessionRecord>;
-  revokingPairingLinkId: string | null;
-  revokingClientSessionId: string | null;
-  onRevokePairingLink: (id: string) => void;
-  onRevokeClientSession: (sessionId: ServerClientSessionRecord["sessionId"]) => void;
-  canRevoke: boolean;
-};
-
-export const PairingClientsList = memo(function PairingClientsList({
-  servedByEnvironment,
-  endpointUrl,
-  endpoints,
-  defaultEndpointKey,
-  isLoading,
-  pairingLinks,
-  createdPairingCredentials,
-  sharedPairingLinkId,
-  clientSessions,
-  revokingPairingLinkId,
-  revokingClientSessionId,
-  onRevokePairingLink,
-  onRevokeClientSession,
-  canRevoke,
-}: PairingClientsListProps) {
-  return (
-    <>
-      {pairingLinks.map((pairingLink) => (
-        <PairingLinkListRow
-          key={pairingLink.id}
-          pairingLink={pairingLink}
-          credential={createdPairingCredentials.get(pairingLink.id)}
-          defaultShareOpen={pairingLink.id === sharedPairingLinkId}
-          servedByEnvironment={servedByEnvironment}
-          endpointUrl={endpointUrl}
-          endpoints={endpoints}
-          defaultEndpointKey={defaultEndpointKey}
-          revokingPairingLinkId={revokingPairingLinkId}
-          onRevoke={onRevokePairingLink}
-          canRevoke={canRevoke}
-        />
-      ))}
-
-      {clientSessions.map((clientSession) => (
-        <ConnectedClientListRow
-          key={clientSession.sessionId}
-          clientSession={clientSession}
-          revokingClientSessionId={revokingClientSessionId}
-          onRevokeSession={onRevokeClientSession}
-          canRevoke={canRevoke}
-        />
-      ))}
-
-      {pairingLinks.length === 0 && clientSessions.length === 0 && !isLoading ? (
-        <div className={ITEM_ROW_CLASSNAME}>
-          <p className="text-xs text-muted-foreground/60">
-            <T>No pairing links or client sessions.</T>
-          </p>
-        </div>
-      ) : null}
-    </>
   );
 });
 
