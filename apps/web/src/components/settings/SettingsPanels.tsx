@@ -33,6 +33,7 @@ import { resolvePastedPath } from "@desk/shared/path";
 import * as Equal from "effect/Equal";
 import * as Schema from "effect/Schema";
 import { APP_VERSION, HOSTED_APP_CHANNEL } from "../../branding";
+import { hasDesktopNotifications, hasNotificationSound } from "../../threadNotifications";
 import { AboutVersionTitle } from "./AboutVersionTitle";
 import { CliCommandSettingsRow } from "./CliCommandSettingsRow";
 import { MobileAppSettingsRow } from "./MobileAppSettingsRow";
@@ -514,9 +515,8 @@ export function useSettingsRestore(onRestored?: () => void) {
     ...(settings.timestampFormat !== DEFAULT_UNIFIED_SETTINGS.timestampFormat
       ? [gt("Time format")]
       : []),
-    ...(settings.notificationMode !== DEFAULT_UNIFIED_SETTINGS.notificationMode
-      ? [gt("Thread notifications")]
-      : []),
+    ...(hasDesktopNotifications(settings.notificationMode) ? [gt("System notifications")] : []),
+    ...(hasNotificationSound(settings.notificationMode) ? [gt("Notification sound")] : []),
     ...(settings.inAppNotificationsEnabled !== DEFAULT_UNIFIED_SETTINGS.inAppNotificationsEnabled
       ? [gt("In-app notifications")]
       : []),
@@ -842,24 +842,6 @@ export function GeneralSettingsPanel() {
     <SettingsPageContainer>
       <SettingsSection id="notifications" title={gt("Notifications")}>
         <NotificationSettings />
-        <SettingsRow
-          {...setting("in-app-notifications")}
-          description={
-            <T>
-              Show a toast when another thread finishes, fails, or needs input or approval while
-              this app has focus.
-            </T>
-          }
-          control={
-            <Switch
-              checked={settings.inAppNotificationsEnabled}
-              onChange={({ target: { checked } }) =>
-                updateSettings({ inAppNotificationsEnabled: checked })
-              }
-              aria-label={gt("In-app notifications")}
-            />
-          }
-        />
       </SettingsSection>
 
       <SettingsSection id="sidebar" title={gt("Sidebar")}>
