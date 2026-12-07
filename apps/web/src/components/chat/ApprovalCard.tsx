@@ -1,4 +1,5 @@
 import type {
+  OrchestrationV2RuntimeRequest,
   ProviderApprovalDecision,
   ProviderApprovalOption,
   ProviderRequestKind,
@@ -25,6 +26,7 @@ import {
 } from "lucide-react";
 import type { ComponentProps } from "react";
 
+import type { MessageResolver } from "~/i18n/messages";
 import { Badge } from "../ui/badge-clean";
 import { InlineButton } from "../ui/button";
 import { Button } from "../ui/button-clean";
@@ -90,6 +92,24 @@ const DEFAULT_APPROVAL_OPTIONS: ReadonlyArray<ProviderApprovalOption> = [
     label: msg("Approve", { $context: "verb, response to an approval request" }),
   },
 ];
+
+const NOT_ANSWERED = msg("Not answered");
+
+export function approvalAnswer(
+  request: Pick<OrchestrationV2RuntimeRequest, "status" | "decision">,
+  options: ReadonlyArray<ProviderApprovalOption> | undefined,
+  resolve: MessageResolver,
+) {
+  if (request.status === "cancelled" || request.status === "expired") {
+    return { label: resolve(NOT_ANSWERED), answered: false };
+  }
+  if (request.status !== "resolved") return null;
+  const option = (options ?? DEFAULT_APPROVAL_OPTIONS).find(
+    (candidate) => candidate.decision === request.decision,
+  );
+  if (option === undefined) return null;
+  return { label: options === undefined ? resolve(option.label) : option.label, answered: true };
+}
 
 type ApprovalCardProps = Omit<
   ComponentProps<typeof Card>,
