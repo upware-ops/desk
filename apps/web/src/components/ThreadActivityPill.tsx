@@ -115,8 +115,24 @@ function reserveTitlebarRoom(pill: HTMLSpanElement | null) {
     }
   });
   return () => {
+    if (pill.contains(document.activeElement)) {
+      wrapper
+        .querySelector<HTMLElement>('[data-sidebar-control] [data-sidebar="trigger"]')
+        ?.focus({ preventScroll: true });
+    }
     stop();
     wrapper.style.removeProperty(TITLEBAR_STATUS_WIDTH);
+  };
+}
+
+function keepFocusInSidebarHeader(pill: HTMLSpanElement | null) {
+  if (pill === null) return;
+  return () => {
+    if (pill.contains(document.activeElement)) {
+      pill.previousElementSibling
+        ?.querySelector<HTMLElement>("input")
+        ?.focus({ preventScroll: true });
+    }
   };
 }
 
@@ -332,7 +348,7 @@ export function ThreadActivityPill({ surface }: { readonly surface: ThreadActivi
 
   return (
     <span
-      ref={surface === "titlebar" ? reserveTitlebarRoom : undefined}
+      ref={surface === "titlebar" ? reserveTitlebarRoom : keepFocusInSidebarHeader}
       className={cn(
         "relative flex shrink-0 transition-opacity duration-150 ease-out starting:opacity-0 motion-reduce:transition-none",
         surface === "titlebar" && "pointer-events-auto [-webkit-app-region:no-drag]",
