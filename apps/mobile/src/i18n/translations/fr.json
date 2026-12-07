@@ -4276,15 +4276,15 @@
     },
     ". L’agent peut utiliser cette association telle quelle ; modifiez son accès dans Paramètres → Environnements."
   ],
-  "ec2ff7ceeee08691": "Create a link on a machine: Settings → Sharing & access → Who has access → Create link, then paste its code here.",
+  "ec2ff7ceeee08691": "Créez un lien sur une machine : Paramètres → Partage et accès → Qui a accès → Créer un lien, puis collez son code ici.",
   "03e68c4df8a0132c": [
-    "Create a link on ",
+    "Créez un lien sur ",
     {
       "i": 1,
       "k": "_gt_value_1",
       "v": "v"
     },
-    ": Settings → Sharing & access → Who has access → Create link, then paste its code here."
+    " : Paramètres → Partage et accès → Qui a accès → Créer un lien, puis collez son code ici."
   ],
   "f4df93b2da86737f": "Un agent d’ici n’obtient jamais non plus là-bas plus que son propre mode ici. Les fils qu’il y démarre ne peuvent pas modifier les fils, projets ou paramètres propres à cet environnement.",
   "9aa1f2dc2d32625a": "{term, select, mr {Merge request {number}, {title}} cr {Demande de modification {number}, {title}} other {Pull request {number}, {title}}}",

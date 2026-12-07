@@ -4276,15 +4276,15 @@
     },
     ". O agente pode usar esse vínculo como está; altere o acesso em Configurações → Ambientes."
   ],
-  "ec2ff7ceeee08691": "Create a link on a machine: Settings → Sharing & access → Who has access → Create link, then paste its code here.",
+  "ec2ff7ceeee08691": "Crie um link em uma máquina: Configurações → Compartilhamento e acesso → Quem tem acesso → Criar link e cole o código aqui.",
   "03e68c4df8a0132c": [
-    "Create a link on ",
+    "Crie um link em ",
     {
       "i": 1,
       "k": "_gt_value_1",
       "v": "v"
     },
-    ": Settings → Sharing & access → Who has access → Create link, then paste its code here."
+    ": Configurações → Compartilhamento e acesso → Quem tem acesso → Criar link e cole o código aqui."
   ],
   "f4df93b2da86737f": "Um agente daqui também nunca recebe lá mais do que o próprio modo dele aqui. As threads que ele inicia lá não podem alterar as threads, projetos ou configurações daquele ambiente.",
   "9aa1f2dc2d32625a": "{term, select, mr {Merge request {number}, {title}} cr {Solicitação de alteração {number}, {title}} other {Pull request {number}, {title}}}",

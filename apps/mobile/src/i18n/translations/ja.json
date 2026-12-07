@@ -4272,15 +4272,14 @@
     },
     " にリンクされています。エージェントはそのリンクをそのまま使用できます。アクセス権は [設定] → [環境] で変更してください。"
   ],
-  "ec2ff7ceeee08691": "Create a link on a machine: Settings → Sharing & access → Who has access → Create link, then paste its code here.",
+  "ec2ff7ceeee08691": "マシンでリンクを作成し ([設定] → [共有とアクセス] → [アクセスできるユーザー] → [リンクを作成])、そのコードをここに貼り付けてください。",
   "03e68c4df8a0132c": [
-    "Create a link on ",
     {
       "i": 1,
       "k": "_gt_value_1",
       "v": "v"
     },
-    ": Settings → Sharing & access → Who has access → Create link, then paste its code here."
+    " でリンクを作成し ([設定] → [共有とアクセス] → [アクセスできるユーザー] → [リンクを作成])、そのコードをここに貼り付けてください。"
   ],
   "f4df93b2da86737f": "ここのエージェントがリンク先で得られる権限も、ここでのモードを超えることはありません。そこで開始したスレッドは、その環境自体のスレッド、プロジェクト、設定を変更できません。",
   "9aa1f2dc2d32625a": "{term, select, mr {マージリクエスト {number}、{title}} cr {変更リクエスト {number}、{title}} other {プルリクエスト {number}、{title}}}",

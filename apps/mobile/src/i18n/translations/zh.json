@@ -4279,15 +4279,15 @@
     },
     "。智能体可以直接使用该关联；请在“设置 → 环境”中更改其访问权限。"
   ],
-  "ec2ff7ceeee08691": "Create a link on a machine: Settings → Sharing & access → Who has access → Create link, then paste its code here.",
+  "ec2ff7ceeee08691": "在一台机器上创建链接：设置 → 共享与访问 → 谁有访问权限 → 创建链接，然后将其配对码粘贴到这里。",
   "03e68c4df8a0132c": [
-    "Create a link on ",
+    "在 ",
     {
       "i": 1,
       "k": "_gt_value_1",
       "v": "v"
     },
-    ": Settings → Sharing & access → Who has access → Create link, then paste its code here."
+    " 上创建链接：设置 → 共享与访问 → 谁有访问权限 → 创建链接，然后将其配对码粘贴到这里。"
   ],
   "f4df93b2da86737f": "此处的智能体在那里获得的权限同样不会超过它在此处的模式。它在那里启动的会话无法更改该环境自身的会话、项目或设置。",
   "9aa1f2dc2d32625a": "{term, select, mr {MR {number}，{title}} cr {change request {number}，{title}} other {PR {number}，{title}}}",

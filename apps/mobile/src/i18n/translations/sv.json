@@ -4282,15 +4282,15 @@
     },
     ". Agenten kan använda den länken som den är; ändra dess åtkomst under Inställningar → Miljöer."
   ],
-  "ec2ff7ceeee08691": "Create a link on a machine: Settings → Sharing & access → Who has access → Create link, then paste its code here.",
+  "ec2ff7ceeee08691": "Skapa en länk på en dator: Inställningar → Delning och åtkomst → Vem har åtkomst → Skapa länk, och klistra sedan in dess kod här.",
   "03e68c4df8a0132c": [
-    "Create a link on ",
+    "Skapa en länk på ",
     {
       "i": 1,
       "k": "_gt_value_1",
       "v": "v"
     },
-    ": Settings → Sharing & access → Who has access → Create link, then paste its code here."
+    ": Inställningar → Delning och åtkomst → Vem har åtkomst → Skapa länk, och klistra sedan in dess kod här."
   ],
   "f4df93b2da86737f": "En agent här får aldrig mer där än sitt eget läge här heller. Trådar den startar där kan inte ändra den miljöns egna trådar, projekt eller inställningar.",
   "9aa1f2dc2d32625a": "{term, select, mr {Merge request {number}, {title}} cr {Ändringsbegäran {number}, {title}} other {Pull request {number}, {title}}}",

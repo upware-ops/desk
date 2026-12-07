@@ -4281,15 +4281,15 @@
     },
     " verknüpft. Der Agent kann diese Verknüpfung so verwenden; ändere den Zugriff unter Einstellungen → Umgebungen."
   ],
-  "ec2ff7ceeee08691": "Create a link on a machine: Settings → Sharing & access → Who has access → Create link, then paste its code here.",
+  "ec2ff7ceeee08691": "Erstelle auf einem Rechner einen Link: Einstellungen → Freigabe & Zugriff → Wer hat Zugriff → Link erstellen, und füge dann seinen Code hier ein.",
   "03e68c4df8a0132c": [
-    "Create a link on ",
+    "Erstelle auf ",
     {
       "i": 1,
       "k": "_gt_value_1",
       "v": "v"
     },
-    ": Settings → Sharing & access → Who has access → Create link, then paste its code here."
+    " einen Link: Einstellungen → Freigabe & Zugriff → Wer hat Zugriff → Link erstellen, und füge dann seinen Code hier ein."
   ],
   "f4df93b2da86737f": "Ein Agent von hier bekommt dort ebenfalls nie mehr als seinen eigenen Modus hier. Threads, die er dort startet, können die eigenen Threads, Projekte oder Einstellungen dieser Umgebung nicht ändern.",
   "9aa1f2dc2d32625a": "{term, select, mr {Merge Request {number}, {title}} cr {Änderungsanfrage {number}, {title}} other {Pull Request {number}, {title}}}",

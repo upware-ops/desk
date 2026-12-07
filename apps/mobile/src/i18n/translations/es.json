@@ -4276,15 +4276,15 @@
     },
     ". El agente puede usar ese vínculo tal cual; cambia su acceso en Ajustes → Entornos."
   ],
-  "ec2ff7ceeee08691": "Create a link on a machine: Settings → Sharing & access → Who has access → Create link, then paste its code here.",
+  "ec2ff7ceeee08691": "Crea un enlace en una máquina: Ajustes → Compartir y acceso → Quién tiene acceso → Crear enlace, y luego pega aquí su código.",
   "03e68c4df8a0132c": [
-    "Create a link on ",
+    "Crea un enlace en ",
     {
       "i": 1,
       "k": "_gt_value_1",
       "v": "v"
     },
-    ": Settings → Sharing & access → Who has access → Create link, then paste its code here."
+    ": Ajustes → Compartir y acceso → Quién tiene acceso → Crear enlace, y luego pega aquí su código."
   ],
   "f4df93b2da86737f": "Un agente de aquí tampoco tiene allí nunca más acceso que su propio modo aquí. Los hilos que inicia allí no pueden cambiar los hilos, proyectos ni ajustes propios de ese entorno.",
   "9aa1f2dc2d32625a": "{term, select, mr {Merge request {number}, {title}} cr {Solicitud de cambios {number}, {title}} other {Pull request {number}, {title}}}",
