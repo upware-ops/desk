@@ -9,7 +9,6 @@ import {
   UsageProviderKind,
 } from "@desk/contracts";
 import { useAtomValue } from "@effect/atom-react";
-import { normalizeProviderAccentColor } from "@desk/client-runtime/state/provider-instance-display";
 import {
   type LimitPace,
   paceOf,
@@ -17,9 +16,10 @@ import {
   remainingPercent,
   type ResetCreditChoice,
 } from "@desk/shared/usageLimits";
+import { Link } from "@tanstack/react-router";
 import { GaugeIcon, TrendingDownIcon, TrendingUpIcon } from "lucide-react";
 import { msg, T, useGT, useMessages } from "gt-react";
-import { Fragment, useLayoutEffect, useState } from "react";
+import { type ReactNode, useLayoutEffect, useState } from "react";
 
 import { usePrimarySettings } from "../../hooks/useSettings";
 import { observeResize } from "../../lib/observeResize";
@@ -38,8 +38,10 @@ import {
   AlertDialogTitle,
 } from "../ui/alert-dialog";
 import { Button } from "../ui/button-clean";
+import { LimitMeter, type LimitTone, limitStatusLabel, limitTone } from "../ui/limit-meter";
+import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { UsageLimitsPooled } from "./UsageLimitsPooled";
-import { formatResetsIn, resetCreditChoices } from "@desk/shared/usageLimitsCopy";
+import { formatDuration, formatResetsIn, resetCreditChoices } from "@desk/shared/usageLimitsCopy";
 import { PROVIDER_PRESENTATION } from "./usageProviders";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
@@ -53,6 +55,12 @@ const PACE: Record<LimitPace, { readonly label: string; readonly icon: typeof Ga
     label: msg("Under pace: headroom left for the rest of the window"),
     icon: TrendingDownIcon,
   },
+};
+
+export const PACE_LABEL: Record<LimitPace, string> = {
+  ahead: msg("Ahead of pace"),
+  on: msg("On pace"),
+  under: msg("Under pace"),
 };
 
 export function barColor(driver: ServerProvider["driver"]): string {
@@ -119,144 +127,174 @@ export function usePaceMark(timeLeft: number | null) {
   return [setBar, roomy ? paceMarkStyles(timeLeft) : null] as const;
 }
 
-function WindowBar({
-  color,
+export function LimitRow({
+  label,
+  tone,
+  fill,
+  mark = null,
+  value,
+  spoken,
+  aside,
+  details,
+  side = "top",
+  sideOffset = 4,
+  opensUsage = false,
+}: {
+  readonly label: string;
+  readonly tone: LimitTone;
+  readonly fill: number | null;
+  readonly mark?: number | null;
+  readonly value: string;
+  readonly spoken: string;
+  readonly aside?: ReactNode;
+  readonly details: ReactNode;
+  readonly side?: "top" | "left";
+  readonly sideOffset?: number;
+  readonly opensUsage?: boolean;
+}) {
+  const gt = useGT();
+  const named = gt("{label}: {value}", { label, value: spoken });
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          opensUsage ? (
+            <LimitMeter.Row render={<Link to="/usage" />} aria-label={named} />
+          ) : fill === null ? (
+            <LimitMeter.Row tabIndex={0} role="group" aria-label={named} />
+          ) : (
+            <LimitMeter.Row
+              tabIndex={0}
+              role="meter"
+              aria-label={label}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={fill}
+              aria-valuetext={spoken}
+            />
+          )
+        }
+      >
+        <LimitMeter.Label>{label}</LimitMeter.Label>
+        {fill === null ? null : <LimitMeter.Bar aria-hidden fill={fill} mark={mark} tone={tone} />}
+        <LimitMeter.Value
+          tone={tone}
+          muted={fill === null}
+          className={fill === null ? "col-span-2" : undefined}
+        >
+          {value}
+        </LimitMeter.Value>
+        {aside === undefined ? null : <LimitMeter.Aside>{aside}</LimitMeter.Aside>}
+      </TooltipTrigger>
+      <TooltipPopup side={side} sideOffset={sideOffset}>
+        <div className="flex flex-col gap-0.5">
+          {details}
+          {opensUsage ? <span className="text-muted-foreground">{gt("Open usage")}</span> : null}
+        </div>
+      </TooltipPopup>
+    </Tooltip>
+  );
+}
+
+export function LimitWindowRow({
   window,
   now,
+  accountLabel,
+  aside = false,
+  opensUsage = false,
+  side = "top",
+  sideOffset = 4,
 }: {
-  readonly color: string;
   readonly window: ServerProviderUsageWindow;
   readonly now: number;
+  readonly accountLabel?: string;
+  readonly aside?: boolean;
+  readonly opensUsage?: boolean;
+  readonly side?: "top" | "left";
+  readonly sideOffset?: number;
 }) {
   const timestampFormat = usePrimarySettings((settings) => settings.timestampFormat);
   const gt = useGT();
   const m = useMessages();
-  const remaining = remainingPercent(window);
+  const left = remainingPercent(window);
+  const tone = limitTone(left);
+  const status = limitStatusLabel(left, m);
+  const pace = paceOf(window, now);
   const timeLeft = paceRemainingPercent(window, now);
-  const [barRef, paceMark] = usePaceMark(timeLeft);
   const resetsIn = formatResetsIn(window, now, m);
-  const resetsAt = window.resetsAt
-    ? formatUpcomingTimestamp(window.resetsAt, timestampFormat, now, undefined, m)
-    : null;
-  const label = window.label;
-  const summary =
-    timeLeft === null
-      ? resetsIn
-        ? gt("{label}: {remaining}% left, {resetsIn}", { label, remaining, resetsIn })
-        : gt("{label}: {remaining}% left", { label, remaining })
-      : resetsIn
-        ? gt("{label}: {remaining}% left, {timeLeft}% of the window left, {resetsIn}", {
-            label,
-            remaining,
-            timeLeft,
-            resetsIn,
-          })
-        : gt("{label}: {remaining}% left, {timeLeft}% of the window left", {
-            label,
-            remaining,
-            timeLeft,
-          });
+  const resetsAt = window.resetsAt ? Date.parse(window.resetsAt) : Number.NaN;
+  const reading = gt("{left}% left", { left });
+  const PaceGlyph = pace ? PACE[pace].icon : null;
+  const spoken = aside
+    ? [reading, status, pace && m(PACE_LABEL[pace]), resetsIn]
+    : [reading, status];
 
   return (
-    <SharedTooltipTrigger
-      render={
-        <div
-          ref={barRef}
-          role="img"
-          aria-label={summary}
-          tabIndex={0}
-          className="relative h-6 cursor-default rounded-full outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-        />
-      }
-      label={
+    <LimitRow
+      label={window.label}
+      tone={tone}
+      fill={left}
+      mark={timeLeft}
+      value={reading}
+      spoken={spoken.filter(Boolean).join(", ")}
+      {...(aside
+        ? {
+            aside: (
+              <>
+                {PaceGlyph ? <PaceGlyph aria-hidden className="size-3.5 shrink-0" /> : null}
+                <LimitMeter.Status tone={tone}>{status}</LimitMeter.Status>
+                {resetsIn ? <span className="ms-auto">{resetsIn}</span> : null}
+              </>
+            ),
+          }
+        : {})}
+      details={
         <>
-          <div className="flex flex-col gap-0.5">
-            <span className="text-foreground">
-              {timeLeft !== null
-                ? gt("{remaining}% left · {timeLeft}% of the window left", { remaining, timeLeft })
-                : gt("{remaining}% left", { remaining })}
+          <span className="text-foreground">
+            {gt("{label}: {left}% left", { label: window.label, left })}
+          </span>
+          {status ? <span className="text-foreground">{status}</span> : null}
+          {accountLabel ? <span className="text-muted-foreground">{accountLabel}</span> : null}
+          {pace && timeLeft !== null ? (
+            <span className="text-muted-foreground">
+              {m(PACE_LABEL[pace])} · {gt("{timeLeft}% of the window left", { timeLeft })}
             </span>
-            {timeLeft !== null ? (
-              <span className="text-muted-foreground">
-                <T>The line is where even spending would be.</T>
-              </span>
-            ) : null}
-            {resetsAt ? (
-              <span className="text-muted-foreground">
-                {resetsIn
-                  ? gt("Resets {resetsAt} · {resetsIn}", { resetsAt, resetsIn })
-                  : gt("Resets {resetsAt}", { resetsAt })}
-              </span>
-            ) : null}
-          </div>
+          ) : null}
+          {timeLeft !== null ? (
+            <span className="text-muted-foreground">
+              <T>The line is where even spending would be.</T>
+            </span>
+          ) : null}
+          {window.resetsAt && resetsAt > now ? (
+            <span className="text-muted-foreground">
+              {gt("Resets in {duration} · {time}", {
+                duration: formatDuration(resetsAt - now, m),
+                time: formatUpcomingTimestamp(window.resetsAt, timestampFormat, now, undefined, m),
+              })}
+            </span>
+          ) : null}
         </>
       }
-    >
-      {/* Clip both layers so the gap exposes even a translucent composer surface. */}
-      <div className="absolute inset-0" style={paceMark?.gap}>
-        <div className="absolute inset-x-0 inset-y-1.5 rounded-full bg-muted" />
-        {remaining > 0 ? (
-          <div
-            className="absolute inset-y-1.5 left-0 rounded-full"
-            style={{ width: `${remaining}%`, backgroundColor: color }}
-          />
-        ) : null}
-      </div>
-      {paceMark ? (
-        <span
-          aria-hidden
-          className="absolute inset-y-1 w-0.5 -translate-x-1/2 rounded-full bg-foreground"
-          style={paceMark.tick}
-        />
-      ) : null}
-    </SharedTooltipTrigger>
+      side={side}
+      sideOffset={sideOffset}
+      opensUsage={opensUsage}
+    />
   );
 }
 
 export function LimitWindows({
-  driver,
-  accentColor,
   windows,
   now,
-  compact = false,
 }: {
-  readonly driver: ServerProvider["driver"];
-  readonly accentColor?: string | undefined;
   readonly windows: ReadonlyArray<ServerProviderUsageWindow>;
   readonly now: number;
-  readonly compact?: boolean;
 }) {
-  const color = normalizeProviderAccentColor(accentColor) ?? barColor(driver);
-  const gt = useGT();
-  const m = useMessages();
   return (
-    <div
-      className={
-        compact
-          ? "grid grid-cols-[minmax(0,9rem)_minmax(3rem,1fr)_auto] gap-x-3 gap-y-0.5"
-          : "grid grid-cols-[11rem_minmax(0,1fr)_7rem] gap-x-4 gap-y-1"
-      }
-    >
-      {windows.map((window) => {
-        const pace = paceOf(window, now);
-        const resetsIn = formatResetsIn(window, now, m);
-        return (
-          <Fragment key={window.id}>
-            <span className="flex min-w-0 items-center gap-2 text-xs">
-              <span className="truncate text-muted-foreground">{window.label}</span>
-              <span className="ms-auto shrink-0 font-medium text-foreground tabular-nums">
-                {gt("{remaining}% left", { remaining: remainingPercent(window) })}
-              </span>
-            </span>
-            <WindowBar color={color} window={window} now={now} />
-            <span className="flex items-center gap-2 text-xs whitespace-nowrap text-muted-foreground tabular-nums">
-              {pace ? <PaceIcon pace={pace} /> : null}
-              <span className="ms-auto shrink-0">{resetsIn ?? ""}</span>
-            </span>
-          </Fragment>
-        );
-      })}
-    </div>
+    <LimitMeter.List aside className="-mx-2.5">
+      {windows.map((window) => (
+        <LimitWindowRow key={window.id} window={window} now={now} aside />
+      ))}
+    </LimitMeter.List>
   );
 }
 
