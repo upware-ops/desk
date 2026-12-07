@@ -119,7 +119,6 @@ const LIVE_RUN_STATUSES: ReadonlySet<string> = new Set([
   "waiting",
 ]);
 const STOPPABLE_STATUSES: ReadonlySet<string> = new Set(["pending", "running", "waiting"]);
-const NOTHING: ReadonlySet<string> = new Set();
 
 const isFinished = (status: string | null) => FINISHED_STATUSES.has(status ?? "");
 const isFailedAgentStatus = (status: string | null) => status === "failed" || status === "error";
@@ -264,14 +263,9 @@ export function buildSubagentTree(input: {
     input.projects.find((project) => project.id === thread?.projectId);
   const shellOf = (threadId: ThreadId) => graph.nodes.get(threadId)?.thread ?? null;
 
-  const lineageChildren = (
-    parentId: ThreadId,
-    skip: ReadonlySet<string>,
-  ): ReadonlyArray<SubagentNode> => {
+  const lineageChildren = (parentId: ThreadId): ReadonlyArray<SubagentNode> => {
     const rows = (childEdges.get(parentId) ?? []).flatMap((edge) =>
-      visited.has(edge.targetThreadId) ||
-      skip.has(edge.targetThreadId) ||
-      input.isHidden(edge.targetThreadId)
+      visited.has(edge.targetThreadId) || input.isHidden(edge.targetThreadId)
         ? []
         : [{ threadId: edge.targetThreadId, fromThreadId: parentId, depth: 1, edge }],
     );
@@ -306,7 +300,7 @@ export function buildSubagentTree(input: {
       stop: null,
       workflow: null,
       phases: [],
-      children: lineageChildren(threadId, NOTHING),
+      children: lineageChildren(threadId),
     });
   }
 
@@ -348,7 +342,7 @@ export function buildSubagentTree(input: {
       stop: null,
       workflow: null,
       phases: [],
-      children: threadId === null ? [] : lineageChildren(threadId, NOTHING),
+      children: threadId === null ? [] : lineageChildren(threadId),
     });
   }
 
@@ -356,10 +350,6 @@ export function buildSubagentTree(input: {
     workflow: SubagentWorkflowGroup,
     coordinator: Parameters<typeof memberNode>[1],
   ) {
-    const members = [
-      ...workflow.phases.flatMap((phase) => phase.members),
-      ...workflow.unphasedMembers,
-    ];
     return {
       phases: workflow.phases
         .filter((phase) => phase.members.length > 0)
@@ -369,9 +359,6 @@ export function buildSubagentTree(input: {
           members: phase.members.map((member) => memberNode(member, coordinator)),
         })),
       unphased: workflow.unphasedMembers.map((member) => memberNode(member, coordinator)),
-      memberThreadIds: new Set(
-        members.flatMap((member) => (member.childThreadId === null ? [] : [member.childThreadId])),
-      ),
     };
   }
 
@@ -449,10 +436,7 @@ export function buildSubagentTree(input: {
       stop,
       workflow: workflow ?? null,
       phases: parts?.phases ?? [],
-      children: [
-        ...(parts?.unphased ?? []),
-        ...lineageChildren(threadId, parts?.memberThreadIds ?? NOTHING),
-      ],
+      children: [...(parts?.unphased ?? []), ...lineageChildren(threadId)],
     });
   }
 

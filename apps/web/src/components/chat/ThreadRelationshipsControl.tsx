@@ -220,11 +220,7 @@ function relationshipHint(
 ) {
   if (sideChat) return resolve(msg("Open side chat"));
   if (edge.kind === "transfer") return resolve(msg("Open context transfer in this chat"));
-  if (edge.kind === "subagent") {
-    return edge.sourceThreadId === currentThreadId
-      ? resolve(msg("Open subagent"))
-      : resolve(msg("Open parent agent in this chat"));
-  }
+  if (edge.kind === "subagent") return resolve(msg("Open parent agent in this chat"));
   return edge.sourceThreadId === currentThreadId
     ? resolve(msg("Open fork in this chat"))
     : resolve(msg("Open parent thread in this chat"));
