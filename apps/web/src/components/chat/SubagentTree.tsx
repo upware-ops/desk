@@ -4,14 +4,9 @@ import type { SideThreadOpenIntent } from "@desk/client-runtime/side-thread";
 import { summarizeSubagentStatuses } from "@desk/client-runtime/state/subagent-display";
 import type { SubagentWorkflowGroup } from "@desk/client-runtime/state/subagentRuntime";
 import { THREAD_STATUS_TEXT } from "@desk/client-runtime/state/thread-activity-announcement";
-import {
-  approvalTextParts,
-  PUSH_HOOKS_APPROVAL_QUESTION,
-} from "@desk/client-runtime/state/thread-requests";
 import type {
   EnvironmentId,
   OrchestrationV2ThreadShell,
-  ProviderRequestKind,
   ScopedThreadRef,
   ServerProvider,
   ThreadId,
@@ -36,6 +31,7 @@ import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { Spinner } from "../ui/spinner";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { AgentElapsed } from "./AgentElapsed";
+import { ApprovalSummary } from "./ApprovalCard";
 import { SubagentTooltipContent } from "./SubagentTooltipContent";
 import type { SubagentNode, SubagentPhase, SubagentStop } from "./subagentTree.logic";
 import { ThreadDetailsControl } from "./ThreadDetailsControl";
@@ -88,36 +84,14 @@ export function SubagentFamilyRead(props: {
   return null;
 }
 
-const APPROVAL_KIND_LABEL = {
-  command: msg("Command approval"),
-  "file-change": msg("File change approval"),
-  "file-read": msg("File read approval"),
-  permission: msg("App permission approval"),
-  "mcp-elicitation": msg("App access approval"),
-} satisfies Record<ProviderRequestKind, string>;
-
 function SubagentApprovalLine(props: {
   readonly panelRef: ScopedThreadRef;
   readonly threadId: ThreadId;
 }) {
-  const m = useMessages();
   const approval = useAtomValue(childThreadApprovalsAtom(props.panelRef)).find(
     (entry) => entry.thread.threadId === props.threadId,
   )?.approval;
-  if (approval === undefined) return null;
-  if (approval.pushHooks) return m(PUSH_HOOKS_APPROVAL_QUESTION);
-  const line = approval.detail?.split(/\r?\n/u, 1)[0]?.trim();
-  if (!line) return m(APPROVAL_KIND_LABEL[approval.requestKind]);
-  return approvalTextParts(line).parts.map((part, index) =>
-    part.named ? (
-      // oxlint-disable-next-line react/no-array-index-key -- parts never reorder and two may read alike
-      <span key={index} className="rounded-xs bg-warning-surface text-warning-foreground">
-        {part.text}
-      </span>
-    ) : (
-      part.text
-    ),
-  );
+  return approval === undefined ? null : <ApprovalSummary approval={approval} />;
 }
 
 function statusText(node: SubagentNode, resolve: MessageResolver): string {

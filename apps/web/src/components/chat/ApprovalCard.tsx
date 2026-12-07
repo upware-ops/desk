@@ -6,6 +6,7 @@ import type {
 } from "@desk/contracts";
 import { THREAD_STATUS_TEXT } from "@desk/client-runtime/state/thread-activity-announcement";
 import {
+  approvalTextParts,
   FULL_ACCESS_OVERRIDE_QUESTION,
   fullAccessOverrideExplanation,
   PUSH_HOOKS_APPROVAL_LABEL,
@@ -101,6 +102,23 @@ export function approvalAnswer(
   );
   if (option === undefined) return null;
   return { label: options === undefined ? resolve(option.label) : option.label, answered: true };
+}
+
+export function ApprovalSummary({ approval }: { approval: ThreadPendingApproval }) {
+  const m = useMessages();
+  if (approval.pushHooks) return m(PUSH_HOOKS_APPROVAL_QUESTION);
+  const line = approval.detail?.split(/\r?\n/u, 1)[0]?.trim();
+  if (!line) return m(APPROVAL_KINDS[approval.requestKind].label);
+  return approvalTextParts(line).parts.map((part, index) =>
+    part.named ? (
+      // oxlint-disable-next-line react/no-array-index-key -- parts never reorder and two may read alike
+      <span key={index} className="rounded-xs bg-warning-surface text-warning-foreground">
+        {part.text}
+      </span>
+    ) : (
+      part.text
+    ),
+  );
 }
 
 type ApprovalCardProps = Omit<
