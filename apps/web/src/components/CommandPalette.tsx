@@ -58,7 +58,6 @@ import {
 import type { EnvironmentProject } from "@desk/client-runtime/state/shell";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import {
-  ArrowLeftIcon,
   BugIcon,
   ChartNoAxesColumnIcon,
   CheckIcon,
@@ -212,6 +211,7 @@ import {
   type CommandPaletteOpenIntent,
   type CommandPaletteProject,
   type CommandPaletteReturnContext,
+  type CommandPaletteSearchState,
   type CommandPaletteSubmenuItem,
   type CommandPaletteView,
   filterCommandPaletteGroups,
@@ -279,7 +279,12 @@ import { openUseInAnotherApp } from "./mcp/UseInAnotherAppDialog";
 import { ProjectContentSearchDialog } from "./search/ProjectContentSearchDialog";
 import { primaryServerKeybindingsAtom } from "../state/server";
 import { resolveShortcutCommand, threadJumpIndexFromCommand } from "../keybindings";
-import { CommandDialog, CommandDialogPopup, CommandFooterAction } from "./ui/command";
+import {
+  CommandDialog,
+  CommandDialogPopup,
+  CommandFooterAction,
+  CommandPageHeader,
+} from "./ui/command";
 import { Button } from "./ui/button";
 import { stackedThreadToast, toastManager } from "./ui/toast";
 import { suggestAppAccessForRemote } from "./sourceControlAppAccessToast";
@@ -312,16 +317,19 @@ function openIntentView(
       return {
         addonIcon: <FolderPlusIcon className={ADDON_ICON_CLASS} />,
         groups: [{ value: ADD_PROJECT_ENTRY_GROUP, label: "", items: [] }],
+        title: resolve(msg("Add project")),
       };
     case "new-thread-in":
       return {
         addonIcon: <SquarePenIcon className={ADDON_ICON_CLASS} />,
         groups: [{ value: NEW_THREAD_IN_GROUP, label: resolve(msg("Projects")), items: [] }],
+        title: resolve(msg("New thread in...")),
       };
     case "change-theme":
       return {
         addonIcon: <PaletteIcon className={ADDON_ICON_CLASS} />,
         groups: [{ value: "themes", label: resolve(msg("Change theme")), items: [] }],
+        title: resolve(msg("Change theme")),
       };
     case "search":
     case undefined:
@@ -429,6 +437,21 @@ function CommandPaletteDialog(props: {
         />
       )}
     </CommandDialogPopup>
+  );
+}
+
+function CommandPalettePageHeader(props: {
+  readonly views: CommandPaletteSearchState["views"];
+  readonly onPop: (levels: number) => void;
+}) {
+  const gt = useGT();
+  return (
+    <CommandPageHeader
+      backLabel={gt("Back")}
+      onBack={props.onPop}
+      titles={props.views.map(({ view }) => view.title ?? "")}
+      trailLabel={gt("Command palette breadcrumb")}
+    />
   );
 }
 
@@ -1011,25 +1034,29 @@ function OpenCommandPaletteDialog(props: {
     )
     .slice(0, RECENT_THREAD_LIMIT);
 
-  const pushPaletteView = useStableCallback((view: CommandPaletteView): void => {
-    browseNavigation.invalidate();
-    dispatchSearch({ type: "push", view });
-    highlightClearedRef.current = true;
-    setHighlightedItemValue(null);
-  });
+  const pushPaletteView = useStableCallback(
+    (view: CommandPaletteView & { readonly title: string }): void => {
+      browseNavigation.invalidate();
+      dispatchSearch({ type: "push", view });
+      highlightClearedRef.current = true;
+      setHighlightedItemValue(null);
+    },
+  );
 
-  const popView = useStableCallback((): void => {
+  const popView = useStableCallback((levels: number = 1): void => {
     browseNavigation.invalidate();
     cloneLookupGeneration.current += 1;
     setIsRemoteProjectLookingUp(false);
     setAddProjectCloneFlow(null);
     setNewProjectFlow(null);
-    if (viewStack.length <= 1) {
+    if (viewStack.length <= levels) {
       setAddProjectEnvironmentId(null);
     } else if (newProjectFlow?.sourcesEnvironmentId) {
       setAddProjectEnvironmentId(newProjectFlow.sourcesEnvironmentId);
     }
-    dispatchSearch({ type: "back" });
+    for (let level = 0; level < levels; level += 1) {
+      dispatchSearch({ type: "back" });
+    }
     setHighlightedItemValue(null);
   });
 
@@ -1057,14 +1084,18 @@ function OpenCommandPaletteDialog(props: {
     }
   }
 
-  const startAddProjectBrowse = async (environmentId: EnvironmentId): Promise<void> => {
+  const startAddProjectBrowse = async (
+    environmentId: EnvironmentId,
+    title: string,
+  ): Promise<void> => {
     const initialQuery = getAddProjectInitialQueryForEnvironment(environmentId);
     const initialBrowsePath = getBrowseDirectoryPath(initialQuery);
     const browseCwd = getBrowseCwdForEnvironment(environmentId);
-    const view: CommandPaletteView = {
+    const view = {
       addonIcon: <FolderPlusIcon className={ADDON_ICON_CLASS} />,
       groups: [],
       initialQuery,
+      title,
     };
 
     await browseNavigation.run(
@@ -1080,6 +1111,11 @@ function OpenCommandPaletteDialog(props: {
     );
   };
 
+  const addProjectSourceTitle = (source: AddProjectRemoteSource): string =>
+    source === "url"
+      ? gt("Git URL")
+      : gt("{source} repository", { source: addProjectRemoteSourceLabel(source, messages) });
+
   const startAddProjectClone = (
     environmentId: EnvironmentId,
     source: AddProjectRemoteSource,
@@ -1090,6 +1126,7 @@ function OpenCommandPaletteDialog(props: {
       addonIcon: remoteProjectSourceIcon(source, ADDON_ICON_CLASS),
       groups: [],
       initialQuery: "",
+      title: addProjectSourceTitle(source),
     });
   };
 
@@ -1113,6 +1150,7 @@ function OpenCommandPaletteDialog(props: {
     pushPaletteView({
       addonIcon: <FolderGit2Icon className={ADDON_ICON_CLASS} />,
       groups: [],
+      title: gt("New project"),
     });
   };
 
@@ -1125,17 +1163,18 @@ function OpenCommandPaletteDialog(props: {
     environmentId: EnvironmentId,
     readinessBySource: AddProjectRemoteSourceReadiness,
   ): CommandPaletteView["groups"] => {
+    const localFolderTitle = gt("Local folder");
     const sourceItems: Array<CommandPaletteActionItem | CommandPaletteSubmenuItem> = [
       {
         kind: "action",
         value: `action:add-project:${environmentId}:local`,
         searchTerms: ["local", "folder", "directory", "browse"],
-        title: gt("Local folder"),
+        title: localFolderTitle,
         description: gt("Browse a folder on disk"),
         icon: <FolderPlusIcon className={ITEM_ICON_CLASS} />,
         keepOpen: true,
         run: async () => {
-          await startAddProjectBrowse(environmentId);
+          await startAddProjectBrowse(environmentId, localFolderTitle);
         },
       },
     ];
@@ -1162,7 +1201,7 @@ function OpenCommandPaletteDialog(props: {
 
     for (const source of orderedSources) {
       const label = addProjectRemoteSourceLabel(source, messages);
-      const title = source === "url" ? gt("Git URL") : gt("{source} repository", { source: label });
+      const title = addProjectSourceTitle(source);
       const description =
         source === "url"
           ? gt("Clone from a remote URL")
@@ -1230,7 +1269,7 @@ function OpenCommandPaletteDialog(props: {
     return [{ value: `sources:${environmentId}`, label: gt("Sources"), items: sourceItems }];
   };
 
-  const startAddProjectSourceSelection = (environmentId: EnvironmentId): void => {
+  const startAddProjectSourceSelection = (environmentId: EnvironmentId, title: string): void => {
     const environment = environments.find((candidate) => candidate.environmentId === environmentId);
     if (!canCreateProjectInEnvironment(environment?.connection.phase)) {
       toastManager.add(
@@ -1255,6 +1294,7 @@ function OpenCommandPaletteDialog(props: {
           messages,
         ),
       ),
+      title,
     });
   };
 
@@ -1280,10 +1320,8 @@ function OpenCommandPaletteDialog(props: {
     },
   });
   const addProjectEnvironmentItems = addProjectEnvironmentOptions.map((option) =>
-    buildEnvironmentItem(
-      option,
-      `action:add-project:environment:${option.environmentId}`,
-      startAddProjectSourceSelection,
+    buildEnvironmentItem(option, `action:add-project:environment:${option.environmentId}`, (id) =>
+      startAddProjectSourceSelection(id, option.label),
     ),
   );
   const newProjectEnvironmentOptions = addProjectEnvironmentOptions.filter(
@@ -1316,10 +1354,11 @@ function OpenCommandPaletteDialog(props: {
         pushPaletteView({
           addonIcon: <FolderPlusIcon className={ADDON_ICON_CLASS} />,
           groups: addProjectEnvironmentGroups,
+          title: gt("Add project"),
         });
         return;
       case "choose-source":
-        startAddProjectSourceSelection(addProjectEntry.environmentId);
+        startAddProjectSourceSelection(addProjectEntry.environmentId, gt("Add project"));
         return;
     }
   };
@@ -1693,16 +1732,17 @@ function OpenCommandPaletteDialog(props: {
   actionItems.push(addProjectAction);
 
   if (wslAddProjectEnvironmentOption) {
+    const wslFolderTitle = gt("Open WSL folder");
     actionItems.push({
       kind: "action",
       value: "action:add-project:wsl-folder",
       searchTerms: ["add project", "open", "wsl", "linux", "folder", "directory"],
-      title: gt("Open WSL folder"),
+      title: wslFolderTitle,
       description: wslAddProjectEnvironmentOption.label,
       icon: <FolderPlusIcon className={ITEM_ICON_CLASS} />,
       keepOpen: true,
       run: async () => {
-        await startAddProjectBrowse(wslAddProjectEnvironmentOption.environmentId);
+        await startAddProjectBrowse(wslAddProjectEnvironmentOption.environmentId, wslFolderTitle);
       },
     });
   }
@@ -2463,11 +2503,17 @@ function OpenCommandPaletteDialog(props: {
       popView();
       return;
     }
-    if (sourcesEnvironmentId !== null) {
-      dispatchSearch({ type: "back" });
-    }
-    popView();
-    startAddProjectSourceSelection(environmentId);
+    const levels = sourcesEnvironmentId === null ? 1 : 2;
+    popView(levels);
+    const environmentLabel = addProjectEnvironmentOptions.find(
+      (option) => option.environmentId === environmentId,
+    )?.label;
+    startAddProjectSourceSelection(
+      environmentId,
+      viewStack.length > levels && environmentLabel !== undefined
+        ? environmentLabel
+        : gt("Add project"),
+    );
   };
   const switchNewProjectEnvironment = (environmentId: EnvironmentId) => {
     setNewProjectFlow((flow) => (flow === null ? flow : { ...flow, environmentId }));
@@ -2600,7 +2646,11 @@ function OpenCommandPaletteDialog(props: {
   } else if (isBrowsing) {
     displayedGroups = relativePathNeedsActiveProject ? [] : browseGroups;
   }
-  const resultRows = buildCommandPaletteRows(displayedGroups);
+  const resultRows = buildCommandPaletteRows(
+    displayedGroups.map((group) =>
+      group.label === currentView?.title ? { ...group, label: "" } : group,
+    ),
+  );
   const autoHighlightsFirstRow =
     !isBrowsing && !isRemoteProjectCloneFlow && newProjectFlow === null;
 
@@ -2873,7 +2923,12 @@ function OpenCommandPaletteDialog(props: {
     }
 
     if (item.kind === "submenu") {
-      pushPaletteView(item);
+      pushPaletteView({
+        addonIcon: item.addonIcon,
+        groups: item.groups,
+        title: typeof item.title === "string" ? item.title : (item.searchTitle ?? ""),
+        ...(item.initialQuery === undefined ? {} : { initialQuery: item.initialQuery }),
+      });
       return;
     }
 
@@ -3133,102 +3188,94 @@ function OpenCommandPaletteDialog(props: {
     resultRows.itemValues.length === 0 && (willCreateProjectPath || isCloneDestinationStep);
 
   return (
-    <CommandPaletteContent
-      key={`${viewStack.length}-${browseGeneration}-${isBrowsing}-${newProjectFlow ? "new-project" : (addProjectCloneFlow?.step ?? "none")}`}
-      aria-label={gt("Command palette")}
-      autoHighlight={autoHighlightsFirstRow ? "always" : false}
-      footerActionLabel={footerActionLabel}
-      footerTrailing={footerTrailing}
-      inputAccessory={inputAccessory}
-      inputProps={{
-        className: hasHighlightedNewProjectItem
-          ? "*:data-[slot=autocomplete-input]:pe-38!"
-          : addProjectCloneFlow?.step === "repository" || newProjectFlow !== null
-            ? "*:data-[slot=autocomplete-input]:pe-32!"
+    <>
+      {viewStack.length > 0 ? <CommandPalettePageHeader views={viewStack} onPop={popView} /> : null}
+      <CommandPaletteContent
+        key={`${viewStack.length}-${browseGeneration}-${isBrowsing}-${newProjectFlow ? "new-project" : (addProjectCloneFlow?.step ?? "none")}`}
+        aria-label={gt("Command palette")}
+        autoHighlight={autoHighlightsFirstRow ? "always" : false}
+        footerActionLabel={footerActionLabel}
+        footerTrailing={footerTrailing}
+        inputAccessory={inputAccessory}
+        inputProps={{
+          className: hasHighlightedNewProjectItem
+            ? "*:data-[slot=autocomplete-input]:pe-38!"
+            : addProjectCloneFlow?.step === "repository" || newProjectFlow !== null
+              ? "*:data-[slot=autocomplete-input]:pe-32!"
+              : isBrowsing
+                ? browseInputEndPaddingClass({
+                    willCreateProjectPath,
+                    hasHighlightedBrowseItem,
+                  })
+                : undefined,
+          placeholder: inputPlaceholder,
+          "aria-describedby": inputAccessory ? submitButtonId : undefined,
+          ...(currentView?.addonIcon
+            ? { startAddon: currentView.addonIcon }
             : isBrowsing
-              ? browseInputEndPaddingClass({
-                  willCreateProjectPath,
-                  hasHighlightedBrowseItem,
-                })
-              : undefined,
-        placeholder: inputPlaceholder,
-        "aria-describedby": inputAccessory ? submitButtonId : undefined,
-        ...(isSubmenu
-          ? {
-              startAddon: (
-                <button
-                  type="button"
-                  className="flex cursor-pointer items-center"
-                  aria-label={gt("Back")}
-                  onClick={popView}
-                >
-                  <ArrowLeftIcon />
-                </button>
-              ),
-            }
-          : isBrowsing
-            ? { startAddon: <FolderPlusIcon /> }
-            : {}),
-        onKeyDown: handleKeyDown,
-      }}
-      mode="none"
-      items={resultRows.itemValues}
-      virtualized
-      onItemHighlighted={(value, eventDetails) => {
-        if (eventDetails.reason === "none" && highlightClearedRef.current) return;
-        highlightClearedRef.current = false;
-        setHighlightedItemValue(typeof value === "string" ? value : null);
-        const rowIndex = resultRows.rowIndexByItemIndex[eventDetails.index];
-        if (eventDetails.reason === "keyboard" && rowIndex !== undefined) {
-          scrollCommandPaletteRowIntoView(
-            resultListRef.current,
-            rowIndex,
-            eventDetails.index === 0,
-          );
-        }
-      }}
-      onValueChange={(nextQuery, { event }) => handleQueryChange(nextQuery, event.target)}
-      pendingSelectionRef={remountSelectionRef}
-      showBackHint={isSubmenu}
-      value={query}
-    >
-      {newProjectPathPreview !== null ? (
-        <NewProjectSummary
-          name={newProjectName}
-          pathPreview={newProjectPathPreview}
-          projectsRoot={newProjectsRoot}
-          environmentLabel={newProjectEnvironmentLabel}
-        />
-      ) : null}
-      {addProjectCloneFlow?.step === "confirm" ? (
-        <RemoteRepositorySummary
-          source={addProjectCloneFlow.source}
-          title={
-            addProjectCloneFlow.repository?.nameWithOwner ?? addProjectCloneFlow.repositoryInput
+              ? { startAddon: <FolderPlusIcon className={ADDON_ICON_CLASS} /> }
+              : {}),
+          onKeyDown: handleKeyDown,
+        }}
+        mode="none"
+        items={resultRows.itemValues}
+        virtualized
+        onItemHighlighted={(value, eventDetails) => {
+          if (eventDetails.reason === "none" && highlightClearedRef.current) return;
+          highlightClearedRef.current = false;
+          setHighlightedItemValue(typeof value === "string" ? value : null);
+          const rowIndex = resultRows.rowIndexByItemIndex[eventDetails.index];
+          if (eventDetails.reason === "keyboard" && rowIndex !== undefined) {
+            scrollCommandPaletteRowIntoView(
+              resultListRef.current,
+              rowIndex,
+              eventDetails.index === 0,
+            );
           }
-          description={addProjectCloneFlow.repository?.url ?? addProjectCloneFlow.remoteUrl}
-        />
-      ) : null}
-      {browseAccessError ? (
-        <div role="alert" className="px-4 py-3 text-sm text-muted-foreground">
-          {browseAccessError}
-        </div>
-      ) : isBrowsePending && browseResult === null ? (
-        <div role="status" className="px-4 py-3 text-sm text-muted-foreground">
-          <T>Loading folders...</T>
-        </div>
-      ) : null}
-      <CommandPaletteThreadQueryContext value={threadSearchQuery}>
-        <CommandPaletteVirtualizedResults
-          rows={showsBrowseInstruction ? [] : resultRows.rows}
-          listRef={resultListRef}
-          highlightedItemValue={highlightedItemValue}
-          isActionsOnly={isActionsOnly}
-          keybindings={keybindings}
-          onExecuteItem={executeItem}
-          {...(emptyState ? { emptyState } : {})}
-        />
-      </CommandPaletteThreadQueryContext>
-    </CommandPaletteContent>
+        }}
+        onValueChange={(nextQuery, { event }) => handleQueryChange(nextQuery, event.target)}
+        pendingSelectionRef={remountSelectionRef}
+        showBackHint={isSubmenu}
+        value={query}
+      >
+        {newProjectPathPreview !== null ? (
+          <NewProjectSummary
+            name={newProjectName}
+            pathPreview={newProjectPathPreview}
+            projectsRoot={newProjectsRoot}
+            environmentLabel={newProjectEnvironmentLabel}
+          />
+        ) : null}
+        {addProjectCloneFlow?.step === "confirm" ? (
+          <RemoteRepositorySummary
+            source={addProjectCloneFlow.source}
+            title={
+              addProjectCloneFlow.repository?.nameWithOwner ?? addProjectCloneFlow.repositoryInput
+            }
+            description={addProjectCloneFlow.repository?.url ?? addProjectCloneFlow.remoteUrl}
+          />
+        ) : null}
+        {browseAccessError ? (
+          <div role="alert" className="px-4 py-3 text-sm text-muted-foreground">
+            {browseAccessError}
+          </div>
+        ) : isBrowsePending && browseResult === null ? (
+          <div role="status" className="px-4 py-3 text-sm text-muted-foreground">
+            <T>Loading folders...</T>
+          </div>
+        ) : null}
+        <CommandPaletteThreadQueryContext value={threadSearchQuery}>
+          <CommandPaletteVirtualizedResults
+            rows={showsBrowseInstruction ? [] : resultRows.rows}
+            listRef={resultListRef}
+            highlightedItemValue={highlightedItemValue}
+            isActionsOnly={isActionsOnly}
+            keybindings={keybindings}
+            onExecuteItem={executeItem}
+            {...(emptyState ? { emptyState } : {})}
+          />
+        </CommandPaletteThreadQueryContext>
+      </CommandPaletteContent>
+    </>
   );
 }

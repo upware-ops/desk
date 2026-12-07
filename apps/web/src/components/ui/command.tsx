@@ -1,5 +1,5 @@
 import { Dialog as CommandDialogPrimitive } from "@base-ui/react/dialog";
-import { SearchIcon } from "lucide-react";
+import { ArrowLeftIcon, SearchIcon } from "lucide-react";
 import { useRef } from "react";
 import type * as React from "react";
 import { cn } from "~/lib/utils";
@@ -16,8 +16,10 @@ import {
   AutocompleteListVirtualized,
 } from "~/components/ui/autocomplete";
 import { DIALOG_BACKDROP_CLASS, DIALOG_POPUP_CLASS } from "~/components/ui/dialog-styles";
+import { Breadcrumb } from "~/components/ui/breadcrumb-clean";
 import { Button } from "~/components/ui/button";
 import { EmptyState } from "~/components/ui/empty-state-clean";
+import { IconButton } from "~/components/ui/icon-button-clean";
 import { Kbd } from "~/components/ui/kbd-clean";
 
 const CommandDialog = CommandDialogPrimitive.Root;
@@ -102,6 +104,47 @@ function Command({
       open
       {...props}
     />
+  );
+}
+
+function CommandPageHeader({
+  backLabel,
+  className,
+  onBack,
+  titles,
+  trailLabel,
+  ...props
+}: React.ComponentProps<"div"> & {
+  backLabel: string;
+  onBack: (levels: number) => void;
+  titles: ReadonlyArray<string>;
+  trailLabel: string;
+}) {
+  return (
+    <div
+      className={cn(
+        "flex min-w-0 items-center gap-1.5 px-[calc(var(--command-shell-inset)+0.25rem)] pt-2",
+        className,
+      )}
+      data-slot="command-page-header"
+      onMouseDown={(event) => {
+        event.preventDefault();
+      }}
+      {...props}
+    >
+      <IconButton icon={<ArrowLeftIcon />} label={backLabel} onClick={() => onBack(1)} size="sm" />
+      <div className="min-w-0 flex-1">
+        <Breadcrumb
+          aria-label={trailLabel}
+          items={titles.map((title, index) =>
+            index < titles.length - 1
+              ? { label: title, onClick: () => onBack(titles.length - 1 - index) }
+              : { label: title },
+          )}
+          separator="chevron"
+        />
+      </div>
+    </div>
   );
 }
 
@@ -351,6 +394,7 @@ export {
   CommandList,
   CommandListHeading,
   CommandListVirtualized,
+  CommandPageHeader,
   CommandPanel,
   CommandShortcut,
 };

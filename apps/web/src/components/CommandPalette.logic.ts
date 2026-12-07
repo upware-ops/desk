@@ -42,7 +42,7 @@ import { type Project, type SidebarThreadSummary, type Thread } from "../types";
 export const RECENT_THREAD_LIMIT = 12;
 const NO_THREAD_KEYS: ReadonlySet<string> = new Set();
 export const ITEM_ICON_CLASS = "size-4 text-icon-muted";
-export const ADDON_ICON_CLASS = "size-4";
+export const ADDON_ICON_CLASS = "size-4 text-icon-muted";
 
 export function buildLinkedThreadActionItems(
   input: CommandPaletteLinkedThreads & {
@@ -255,6 +255,7 @@ export interface CommandPaletteView {
   readonly addonIcon: ReactNode;
   readonly groups: ReadonlyArray<CommandPaletteGroup>;
   readonly initialQuery?: string;
+  readonly title?: string;
 }
 
 // Child search unmounts the palette; retain search data without its view closures.
