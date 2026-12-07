@@ -45,7 +45,7 @@ import { tickTextContent } from "../../lib/tickTextContent";
 import { cn } from "../../lib/utils";
 import { useQuietThreadShell } from "../../state/entities";
 import { useEnvironmentProviders } from "../../state/environments";
-import { type MessageResolver } from "../../i18n/messages";
+import { m as resolveMessage, type MessageResolver } from "../../i18n/messages";
 import { useEnvironmentQuery } from "../../state/query";
 import { serverEnvironment } from "../../state/server";
 import { useEnvironmentSessionId } from "../../state/session";
@@ -234,7 +234,6 @@ export function WorkflowRunFeed({
 }) {
   const { run } = node;
   const gt = useGT();
-  const resolve = useMessages();
   const { regionRef, announce } = useLiveRegion();
   const announcements = useClientSettings((settings) => settings.screenReaderAnnouncements);
   const heardRef = useRef<ReadonlyMap<string, StepTone | null> | null>(null);
@@ -332,10 +331,14 @@ export function WorkflowRunFeed({
       before.get(name) === tone ||
       (tone === "done" && announcements !== "everything")
         ? []
-        : [resolve(msg("{status}: {title}", { status: resolve(STEP_WORD[tone]), title: name }))],
+        : [
+            resolveMessage(
+              msg("{status}: {title}", { status: resolveMessage(STEP_WORD[tone]), title: name }),
+            ),
+          ],
     );
     if (said.length > 0) announce(said.join(". "));
-  }, [spoken, announcements, announce, resolve, heardRef]);
+  }, [spoken, announcements, announce, heardRef]);
   // A question is told where it was asked. One whose step is not in the list yet still shows.
   const questionOf = (beat: WorkflowBeat) =>
     beat.kind === "ask" && beat.status === "running"
