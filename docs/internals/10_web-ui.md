@@ -95,7 +95,9 @@ its "When not to use".
 - `index.css` keeps the items' focus outlines inside the control, as Desk's own are; an item whose
   `:focus-visible` outline sits outside needs its selector added to that rule.
 - `dialog-clean` is a top-layer modal, so Desk's portaled popups (menus, selects, popovers,
-  tooltips, toasts) don't work inside it.
+  tooltips) don't work inside it. Toasts do: their portal follows
+  [`useTopModalDialog`](../../apps/web/src/hooks/useTopModalDialog.ts) into the open dialog, because
+  a layer outside the dialog stays inert even when it is painted above it.
 - The items' overlays carry none of Base UI's `data-slot` or `role` markers, so any guard that asks
   whether an overlay is open (type-to-focus, shortcuts, swipe, F6) also matches
   `TOP_LAYER_OVERLAY_SELECTOR` from `lib/topLayerOverlay.ts`.
@@ -104,8 +106,10 @@ its "When not to use".
 - Desk's own primitives take the clean look from the `--clean-*` variables and the
   `clean-popup-glass`, `clean-dialog-glass` and `clean-tooltip-ink` utilities in the marked block at
   the end of `index.css`.
-- Clean style only. Pro items are not available: never copy or rebuild one; use the closest free
-  item. Keep a Desk primitive only where no free item fits.
+- Clean style only. Paid affectUI items are not used: never copy their source or trace their
+  previews. Where one would fit, Desk has its own component, built from the free items and Desk's
+  primitives, in `components/ui` or the feature's directory. It carries no `-clean` suffix, and it
+  is Desk's to change.
 - Use documented props only. Wire statuses, timers and steps to real state, with labels that say
   what really happens.
 - One animated item per area (a message, a card, a panel, the composer). Keep colors quiet, keep
