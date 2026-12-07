@@ -401,6 +401,7 @@ function SubagentPhaseItem(props: {
   readonly open: boolean;
   readonly onToggle: () => void;
   readonly shared: SubagentTreeShared;
+  readonly depth: number;
 }) {
   const { phase } = props.entry;
   const gt = useGT();
@@ -445,7 +446,12 @@ function SubagentPhaseItem(props: {
       {props.open ? (
         <ul id={listId} className="m-0 list-none p-0">
           {props.entry.members.map((member) => (
-            <SubagentTreeItem key={member.key} node={member} shared={props.shared} />
+            <SubagentTreeItem
+              key={member.key}
+              node={member}
+              shared={props.shared}
+              depth={props.depth}
+            />
           ))}
         </ul>
       ) : null}
@@ -456,8 +462,9 @@ function SubagentPhaseItem(props: {
 export function SubagentTreeItem(props: {
   readonly node: SubagentNode;
   readonly shared: SubagentTreeShared;
+  readonly depth?: number;
 }) {
-  const { node, shared } = props;
+  const { node, shared, depth = 1 } = props;
   const gt = useGT();
   const listId = useId();
   const [toggled, setToggled] = useState<boolean | null>(null);
@@ -522,7 +529,10 @@ export function SubagentTreeItem(props: {
         ) : null}
       </div>
       {branch && expanded ? (
-        <ul id={listId} className="m-0 ms-4.5 list-none border-s border-border/60 p-0 ps-2">
+        <ul
+          id={listId}
+          className={cn("m-0 list-none border-s border-border/60 p-0", depth < 4 && "ms-4.5 ps-2")}
+        >
           {node.phases.map((entry) => (
             <SubagentPhaseItem
               key={entry.key}
@@ -537,10 +547,11 @@ export function SubagentTreeItem(props: {
                 )
               }
               shared={shared}
+              depth={depth + 1}
             />
           ))}
           {node.children.map((child) => (
-            <SubagentTreeItem key={child.key} node={child} shared={shared} />
+            <SubagentTreeItem key={child.key} node={child} shared={shared} depth={depth + 1} />
           ))}
         </ul>
       ) : null}
