@@ -65,8 +65,8 @@ export function WizardFooter({
 
 const STEP_MARK_CLASSES = {
   done: "bg-primary text-primary-foreground",
-  current: "text-foreground ring-1 ring-primary",
-  upcoming: "text-muted-foreground ring-1 ring-(--aui-border-strong)",
+  current: "text-foreground ring-1 ring-primary ring-inset",
+  upcoming: "text-muted-foreground ring-1 ring-(--aui-border-strong) ring-inset",
   skipped: "border border-dashed border-(--aui-border-strong) text-muted-foreground",
 } as const;
 
