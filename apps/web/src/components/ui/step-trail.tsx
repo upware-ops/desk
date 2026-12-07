@@ -206,7 +206,7 @@ function Mark({
     return (
       <span aria-hidden className="relative z-10 col-start-1 grid size-5 place-items-center">
         {tone === "failed" ? (
-          <CircleAlertIcon className="size-3 text-destructive" />
+          <CircleAlertIcon className="size-3 fill-background text-destructive" />
         ) : (
           <span className={cn("size-2.5 rounded-full border-2", DOT[tone])} />
         )}
