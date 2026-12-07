@@ -61,7 +61,6 @@ import {
 } from "@desk/shared/usageFormat";
 import { formatUsageContractMismatch, usageSourceMessages } from "@desk/shared/usageFormatCopy";
 import { InlineButton } from "../ui/button";
-import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
 import { DropdownMenu, type DropdownMenuItem } from "../ui/dropdown-menu-clean";
 import { EmptyState } from "../ui/empty-state-clean";
 import { IconButton } from "../ui/icon-button-clean";
@@ -83,6 +82,7 @@ import { UsageLimitsSection } from "./UsageLimits";
 import { UsagePriceOverrides } from "./UsagePriceOverrides";
 import { UsageProviderChart } from "./UsageProviderChart";
 import { SpeedPremium, UsageModelDialog } from "./UsageModelDialog";
+import { figureClass, ProviderMark, UsageProviderBars } from "./UsageProviderBars";
 import { UsageShareBar } from "./UsageShareBar";
 import {
   cacheHitRate,
@@ -709,8 +709,17 @@ function UsageOverview({
         </StatCard.Root>
       </div>
 
-      <section className="grid gap-6 lg:grid-cols-[minmax(0,18rem)_minmax(0,1fr)]">
+      <section className="grid gap-6 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-5">
+          <UsageProviderBars
+            providers={rankedProviders}
+            totals={merged.providers}
+            models={merged.models}
+            metric={metric}
+            loadingProviders={loadingProviders}
+            onSelectModel={onSelectModel}
+          />
+
           {showChatGptSharing ? (
             <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
               <span>
@@ -719,75 +728,6 @@ function UsageOverview({
               <ChatGptUsageButton size="xs" />
             </div>
           ) : null}
-
-          {rankedProviders.map((provider) => {
-            const totals = merged.providers.find((entry) => entry.provider === provider);
-            const share = metric === "cost" ? (totals?.costShare ?? 0) : (totals?.tokenShare ?? 0);
-            const providerSessions = totals?.sessions ?? 0;
-            const sessionLabel = gt(
-              "{count, plural, one {{formatted} session} other {{formatted} sessions}}",
-              { count: providerSessions, formatted: formatCount(providerSessions, locale) },
-            );
-            const providerLoading = loadingProviders.has(provider);
-            const awaitingData = providerLoading && !providersWithData.has(provider);
-            return (
-              <div key={provider} className="flex flex-col gap-1">
-                <dl className="flex items-baseline justify-between gap-4">
-                  <dt className="flex min-w-0 items-center gap-2 text-sm text-foreground">
-                    <span
-                      aria-hidden
-                      className="size-2 shrink-0 rounded-full"
-                      style={{
-                        backgroundColor: PROVIDER_PRESENTATION[provider].color,
-                      }}
-                    />
-                    <ProviderMark provider={provider} className="size-4" />
-                    <span className="flex min-w-0 items-baseline gap-1.5">
-                      <span className="truncate">{PROVIDER_PRESENTATION[provider].label}</span>
-                      <span
-                        className={cn(
-                          "shrink-0 whitespace-nowrap text-2xs text-muted-foreground tabular-nums",
-                          figureClass(providerLoading),
-                          awaitingData && "invisible",
-                        )}
-                      >
-                        {sessionLabel}
-                      </span>
-                    </span>
-                  </dt>
-                  <dd
-                    className={cn(
-                      "shrink-0 text-sm font-medium text-foreground tabular-nums",
-                      figureClass(providerLoading),
-                    )}
-                  >
-                    {awaitingData
-                      ? "-"
-                      : metric === "cost"
-                        ? formatUsd(totals?.costUsd ?? 0, locale)
-                        : formatTokens(totals?.totalTokens ?? 0)}
-                  </dd>
-                </dl>
-                <p
-                  className={cn(
-                    "text-xs text-muted-foreground",
-                    figureClass(providerLoading),
-                    awaitingData && "invisible",
-                  )}
-                >
-                  {metric === "cost"
-                    ? gt("{share} of cost · {tokens} tokens", {
-                        share: formatPercent(share),
-                        tokens: formatTokens(totals?.totalTokens ?? 0),
-                      })
-                    : gt("{share} of tokens · {cost}", {
-                        share: formatPercent(share),
-                        cost: formatUsd(totals?.costUsd ?? 0, locale),
-                      })}
-                </p>
-              </div>
-            );
-          })}
         </div>
 
         <div className="flex min-w-0 flex-col gap-3">
@@ -1038,27 +978,6 @@ function UsageOverview({
       </section>
     </div>
   );
-}
-
-function ProviderMark({
-  provider,
-  className,
-}: {
-  readonly provider: UsageProviderKind;
-  readonly className: string;
-}) {
-  const presentation = PROVIDER_PRESENTATION[provider];
-  return (
-    <ProviderInstanceIcon
-      driverKind={presentation.driverKind}
-      displayName={presentation.label}
-      iconClassName={className}
-    />
-  );
-}
-
-function figureClass(loading: boolean) {
-  return cn("transition-opacity", loading && "opacity-40 delay-150");
 }
 
 function UsageCoverageNotice({
@@ -1334,19 +1253,24 @@ function UsageSkeleton() {
           ))}
         </div>
 
-        <section className="grid gap-6 lg:grid-cols-[minmax(0,18rem)_minmax(0,1fr)]">
-          <div className="flex flex-col gap-5">
-            {PROVIDER_ORDER.map((provider) => (
-              <div key={provider} className="flex flex-col gap-1">
-                <div className="flex min-h-5 items-center justify-between gap-4">
-                  <span className="flex items-center gap-2">
-                    <Skeleton width={8} height={8} radius="50%" />
-                    <Skeleton width={16} height={16} radius="50%" />
-                    <Skeleton width={80} height={14} />
-                  </span>
-                  <Skeleton width={56} height={14} />
+        <section className="grid gap-6 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
+          <div className="flex flex-col gap-4">
+            <Skeleton width={160} height={20} />
+            {PROVIDER_ORDER.slice(0, 3).map((provider) => (
+              <div key={provider} className="flex flex-col gap-2">
+                <div className="flex flex-col gap-1">
+                  <div className="flex min-h-5 items-center justify-between gap-4">
+                    <span className="flex items-center gap-2">
+                      <Skeleton width={8} height={8} radius="50%" />
+                      <Skeleton width={16} height={16} radius="50%" />
+                      <Skeleton width={80} height={14} />
+                    </span>
+                    <Skeleton width={56} height={14} />
+                  </div>
+                  <Skeleton width={144} height={16} />
                 </div>
-                <Skeleton width={144} height={16} />
+                <Skeleton height={8} />
+                <Skeleton width={160} height={12} />
               </div>
             ))}
           </div>
