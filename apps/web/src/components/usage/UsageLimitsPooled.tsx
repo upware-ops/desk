@@ -15,7 +15,7 @@ import {
 import { T, Var, useGT, useMessages } from "gt-react";
 import type { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 import { normalizeProviderAccentColor } from "@desk/client-runtime/state/provider-instance-display";
-import { AlertTriangleIcon, ExternalLinkIcon, TicketIcon } from "lucide-react";
+import { AlertTriangleIcon, ExternalLinkIcon, GaugeIcon, TicketIcon } from "lucide-react";
 import {
   createContext,
   Fragment,
@@ -38,8 +38,18 @@ import { Button as DeskButton } from "../ui/button";
 import { Button } from "../ui/button-clean";
 import { OpenAI } from "../Icons";
 import { Alert, AlertTitle } from "../ui/alert";
+import { Card, CardHeader } from "../ui/card-clean";
+import { EmptyState } from "../ui/empty-state-clean";
+import { LimitMeter, limitStatusLabel, limitTone } from "../ui/limit-meter";
 import { Popover, PopoverCreateHandle, PopoverPopup, PopoverTrigger } from "../ui/popover";
-import { PaceIcon, ResetCreditDialog, barColor, usePaceMark, useResetCredit } from "./UsageLimits";
+import {
+  LimitWindows,
+  PaceIcon,
+  ResetCreditDialog,
+  barColor,
+  usePaceMark,
+  useResetCredit,
+} from "./UsageLimits";
 import {
   collectExternalUsageLinks,
   collectLimitNotices,
@@ -610,39 +620,52 @@ function PoolWindowCard({
 }) {
   const m = useMessages();
   const nextRefill = pool.resets.find((reset) => reset.at > now && reset.restoresPercent > 0);
+  const title = label === null ? null : (label ?? pool.label);
+  const status = limitStatusLabel(pool.remainingPercent, m);
   return (
-    <div className="grid items-center gap-x-6 gap-y-3 rounded-lg border border-border/60 p-4 md:grid-cols-[11rem_minmax(0,1fr)]">
-      <div className="flex flex-col gap-1">
-        {label !== null ? (
-          <span className="text-sm font-medium text-foreground">{label ?? pool.label}</span>
-        ) : null}
-        <span className="flex items-baseline gap-2">
-          <span className="text-3xl font-semibold text-foreground tabular-nums">
-            {pool.remainingPercent}%
-          </span>
-          <span className="inline-flex items-center gap-2 text-sm text-muted-foreground">
-            <span>
-              <T context="remaining usage percentage">left</T>
+    <Card>
+      {title !== null || status ? (
+        <CardHeader
+          title={title}
+          action={
+            status ? (
+              <LimitMeter.Status tone={limitTone(pool.remainingPercent)} variant="badge">
+                {status}
+              </LimitMeter.Status>
+            ) : null
+          }
+        />
+      ) : null}
+      <div className="grid items-center gap-x-6 gap-y-3 md:grid-cols-[11rem_minmax(0,1fr)]">
+        <div className="flex flex-col gap-1">
+          <span className="flex items-baseline gap-2">
+            <span className="text-lg font-semibold text-foreground tabular-nums sm:text-2xl">
+              {pool.remainingPercent}%
             </span>
-            {pool.pace ? <PaceIcon pace={pool.pace} /> : null}
+            <span className="inline-flex items-center gap-2 text-sm text-muted-foreground">
+              <span>
+                <T context="remaining usage percentage">left</T>
+              </span>
+              {pool.pace ? <PaceIcon pace={pool.pace} /> : null}
+            </span>
           </span>
-        </span>
-        {nextRefill && pool.columns.length > 1 ? (
-          <span className="text-xs text-muted-foreground tabular-nums">
-            <T context="usage limit refill">
-              <span className="font-medium text-foreground">
-                ↻ +<Var>{nextRefill.restoresPercent}</Var>%
-              </span>{" "}
-              in <Var>{formatDuration(nextRefill.at - now, m)}</Var>
-            </T>
-          </span>
+          {nextRefill && pool.columns.length > 1 ? (
+            <span className="text-xs text-muted-foreground tabular-nums">
+              <T context="usage limit refill">
+                <span className="font-medium text-foreground">
+                  ↻ +<Var>{nextRefill.restoresPercent}</Var>%
+                </span>{" "}
+                in <Var>{formatDuration(nextRefill.at - now, m)}</Var>
+              </T>
+            </span>
+          ) : null}
+        </div>
+        <PoolBar pool={pool} color={color} now={now} />
+        {description ? (
+          <p className="text-xs text-muted-foreground md:col-span-2">{description}</p>
         ) : null}
       </div>
-      <PoolBar pool={pool} color={color} now={now} />
-      {description ? (
-        <p className="text-xs text-muted-foreground md:col-span-2">{description}</p>
-      ) : null}
-    </div>
+    </Card>
   );
 }
 
@@ -702,9 +725,10 @@ export function UsageLimitsPooled({
       notices.length === 0 &&
       externalLinks.length === 0 &&
       quotaSources.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          <T>No provider on the selected environments reports subscription limits.</T>
-        </p>
+        <EmptyState
+          icon={<GaugeIcon />}
+          title={<T>No provider on the selected environments reports subscription limits.</T>}
+        />
       ) : null}
       <SegmentPopoverContext value={segmentPopover}>
         {pools.map((pool) => (
@@ -727,62 +751,43 @@ export function UsageLimitsPooled({
         }
       </Popover>
       {quotaSources.map((source) => (
-        <section key={source.key} className="space-y-3 rounded-xl border p-4">
-          <h2 className="text-sm font-medium">{source.label}</h2>
+        <Card key={source.key} as="section">
+          <CardHeader titleAs="h2" title={source.label} />
           {source.quotaAccounts?.map((account) => (
-            <div key={account.id} className="space-y-1">
+            <div key={account.id} className="flex flex-col gap-1">
               <h3 className="text-sm font-medium">{account.label}</h3>
-              {account.windows.map((window) => {
-                const reset = formatResetsIn(window, now, m);
-                return (
-                  <div
-                    key={window.id}
-                    className="flex justify-between gap-3 text-sm text-muted-foreground"
-                  >
-                    <span>{window.label}</span>
-                    <span>
-                      {gt("{remaining}% left", { remaining: remainingPercent(window) })}
-                      {reset ? ` · ${reset}` : ""}
-                    </span>
-                  </div>
-                );
-              })}
+              <LimitWindows windows={account.windows} now={now} />
             </div>
           ))}
-        </section>
+        </Card>
       ))}
       {externalLinks.map((link) => (
-        <section
-          key={link.url}
-          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4"
-        >
-          <div className="flex min-w-0 flex-1 items-center gap-3">
-            {link.url === CHATGPT_USAGE_URL ? (
-              <OpenAI className="size-5 shrink-0" aria-hidden="true" />
-            ) : null}
-            <div className="min-w-0 space-y-1">
-              <h2 className="text-sm font-medium">{link.label}</h2>
-              <p className="text-xs break-words text-muted-foreground">
-                {link.accounts.join(", ")}
-              </p>
-              {link.url === CHATGPT_USAGE_URL ? (
-                <p className="text-xs text-muted-foreground">
-                  <T>View usage in ChatGPT with your connected account.</T>
-                </p>
-              ) : link.message ? (
-                <p className="max-w-xl text-xs text-muted-foreground">{link.message}</p>
-              ) : null}
-            </div>
-          </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            iconRight={<ExternalLinkIcon aria-hidden="true" />}
-            onClick={() => void ensureLocalApi().shell.openExternal(link.url)}
+        <Card key={link.url} as="section">
+          <CardHeader
+            titleAs="h2"
+            icon={link.url === CHATGPT_USAGE_URL ? <OpenAI aria-hidden="true" /> : null}
+            title={link.label}
+            description={link.accounts.join(", ")}
+            action={
+              <Button
+                variant="ghost"
+                size="sm"
+                iconRight={<ExternalLinkIcon aria-hidden="true" />}
+                onClick={() => void ensureLocalApi().shell.openExternal(link.url)}
+              >
+                {gt("Manage usage")}
+              </Button>
+            }
           >
-            {gt("Manage usage")}
-          </Button>
-        </section>
+            {link.url === CHATGPT_USAGE_URL ? (
+              <p className="text-xs text-muted-foreground">
+                <T>View usage in ChatGPT with your connected account.</T>
+              </p>
+            ) : link.message ? (
+              <p className="max-w-xl text-xs text-muted-foreground">{link.message}</p>
+            ) : null}
+          </CardHeader>
+        </Card>
       ))}
       <LimitNotices notices={notices} />
     </div>
