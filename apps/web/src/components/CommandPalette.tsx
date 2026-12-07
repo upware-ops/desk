@@ -3185,7 +3185,9 @@ function OpenCommandPaletteDialog(props: {
                 ? { message: gt("Couldn't search thread messages."), tone: "danger" }
                 : undefined;
   const showsBrowseInstruction =
-    resultRows.itemValues.length === 0 && (willCreateProjectPath || isCloneDestinationStep);
+    resultRows.itemValues.length === 0 &&
+    !isBrowsePending &&
+    (willCreateProjectPath || isCloneDestinationStep);
 
   return (
     <>
