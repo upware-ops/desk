@@ -1,7 +1,6 @@
 import { T } from "gt-react";
 import { type ComponentProps, type ReactNode, type RefObject } from "react";
 
-import { cn } from "~/lib/utils";
 import {
   Command,
   CommandFooter,
@@ -96,12 +95,7 @@ export function CommandPaletteContent({
         >
           {children}
         </CommandPanel>
-        <CommandFooter
-          className={cn(
-            "max-sm:flex-col max-sm:items-start",
-            footerTrailing == null && "pointer-coarse:hidden",
-          )}
-        >
+        <CommandFooter className="max-sm:flex-col max-sm:items-start pointer-coarse:not-has-[button]:hidden">
           <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5 pointer-coarse:hidden">
             <CommandFooterHint keys={["up", "down"]}>
               <T>Navigate</T>
