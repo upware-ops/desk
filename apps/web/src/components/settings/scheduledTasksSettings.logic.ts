@@ -145,7 +145,7 @@ export interface ScheduledTaskRunLineEntry {
 const RUN_LINE_HOURS_BEFORE = 8;
 const RUN_LINE_HOURS = 24;
 const RUN_LINE_LEVELS = 3;
-const RUN_LINE_STACK_MS = 30 * 60_000;
+const RUN_LINE_STACK_MS = 60 * 60_000;
 
 /** While a run dispatches, the server still reports the occurrence it is running as the next run. */
 function upcomingRunMs(task: ScheduledTaskRunLineEntry["task"]): number | null {
