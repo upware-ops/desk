@@ -287,6 +287,8 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(desk-mob
   --color-message-action-hover: var(--message-action-hover);
   --color-message-action-pressed: var(--message-action-pressed);
   --color-surface-active: var(--surface-active);
+  --color-surface-selected: var(--surface-selected);
+  --color-destructive-fill: var(--destructive-fill);
   --color-destructive-hover: var(--destructive-hover);
   --color-destructive-pressed: var(--destructive-pressed);
   --color-sidebar: var(--sidebar);
@@ -395,7 +397,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(desk-mob
 
 @utility surface-glass {
   background:
-    var(--grain-xs), color-mix(in srgb, var(--background) var(--glass-opacity), transparent);
+    var(--grain-xs, none), color-mix(in srgb, var(--background) var(--glass-opacity), transparent);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
 
@@ -407,7 +409,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(desk-mob
 @utility alert-glass {
   --alert-glass-tint: transparent;
   background:
-    var(--grain-xs),
+    var(--grain-xs, none),
     linear-gradient(
       color-mix(in srgb, var(--alert-glass-tint) 4%, transparent),
       color-mix(in srgb, var(--alert-glass-tint) 4%, transparent)
@@ -458,7 +460,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(desk-mob
 
 @utility dialog-glass {
   background:
-    var(--grain-md), color-mix(in srgb, var(--background) var(--glass-opacity), transparent);
+    var(--grain-md, none), color-mix(in srgb, var(--background) var(--glass-opacity), transparent);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
   border-color: color-mix(in srgb, var(--contrast-foreground) 10%, transparent);
@@ -1188,12 +1190,14 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(desk-mob
   --message-action-pressed: #44403c;
   --accent: #f5f4f2;
   --surface-active: #e7e5e4;
+  --surface-selected: var(--surface-active);
   --accent-foreground: var(--foreground);
   --error: #dc2626;
   --error-foreground: #b91c1c;
   --tool-error-icon: var(--error);
   --error-surface: #dc262614;
   --destructive: var(--error);
+  --destructive-fill: var(--destructive);
   --destructive-hover: #b91c1c;
   --destructive-pressed: #991b1b;
   --border: #1c191717;
@@ -1357,7 +1361,8 @@ html[data-theme-id]:not([data-theme-id=""]) {
   --icon-muted: var(--app-theme-icon-muted);
   --accent: var(--app-theme-accent-surface);
   --accent-foreground: var(--app-theme-accent-surface-foreground);
-  --surface-active: var(--app-theme-sidebar-row-active);
+  --surface-active: color-mix(in srgb, var(--app-theme-accent-surface) 94%, var(--app-theme-text));
+  --surface-selected: color-mix(in srgb, var(--contrast-foreground) 8%, transparent);
   --message-surface: var(--app-theme-message-surface);
   --message-foreground: var(--app-theme-message-foreground);
   --message-action: var(--app-theme-message-action);
@@ -1370,8 +1375,18 @@ html[data-theme-id]:not([data-theme-id=""]) {
   --error-surface: var(--app-theme-error-surface);
   --destructive: var(--error);
   --destructive-foreground: var(--error-foreground);
-  --destructive-hover: color-mix(in srgb, var(--error) 80%, var(--foreground));
-  --destructive-pressed: color-mix(in srgb, var(--error) 80%, var(--background));
+  --destructive-fill: var(--app-theme-destructive-fill);
+  /* The action label is light in some dark themes, so step away from it, not toward the text. */
+  --destructive-hover: color-mix(
+    in srgb,
+    var(--destructive-fill) 80%,
+    oklch(from var(--primary-foreground) calc(1 - l) 0 0)
+  );
+  --destructive-pressed: color-mix(
+    in srgb,
+    var(--destructive-fill) 70%,
+    oklch(from var(--primary-foreground) calc(1 - l) 0 0)
+  );
   --warning: var(--app-theme-warning);
   --warning-foreground: var(--app-theme-warning-foreground);
   --warning-surface: var(--app-theme-warning-surface);
@@ -1395,6 +1410,18 @@ html[data-theme-id]:not([data-theme-id=""]) {
   --terminal-foreground: var(--app-theme-terminal-foreground);
   --terminal-cursor: var(--app-theme-terminal-cursor);
   --terminal-selection-background: var(--app-theme-terminal-selection-background);
+  --app-scrollbar-thumb: color-mix(in srgb, var(--contrast-foreground) 15%, transparent);
+  --app-scrollbar-thumb-hover: color-mix(in srgb, var(--contrast-foreground) 25%, transparent);
+
+  @variant dark {
+    --surface-active: color-mix(
+      in srgb,
+      var(--app-theme-accent-surface) 60%,
+      var(--app-theme-canvas)
+    );
+    --app-scrollbar-thumb: color-mix(in srgb, var(--contrast-foreground) 36%, transparent);
+    --app-scrollbar-thumb-hover: color-mix(in srgb, var(--contrast-foreground) 45%, transparent);
+  }
 }
 
 /* Theme-token dependency probes are restored synchronously, before paint. Keep
@@ -2430,6 +2457,11 @@ dialog[open],
   --diff-deletion: var(--destructive);
   --diff-addition-foreground: light-dark(#15803d, #4ade80);
   --diff-deletion-foreground: light-dark(#b91c1c, #f87171);
+
+  @variant dark {
+    --diffs-addition-color-override: var(--diff-addition);
+    --diffs-deletion-color-override: var(--diff-deletion);
+  }
 }
 
 /* Chat width setting. Comfortable keeps the default --chat-content-max-width,
@@ -2797,7 +2829,7 @@ dialog[open],
 /* Menus and dialogs keep the Glass opacity setting; the clean edge is the shadow, not a border. */
 @utility clean-popup-glass {
   background:
-    var(--grain-xs),
+    var(--grain-xs, none),
     color-mix(
       in srgb,
       var(--popover) 18%,
@@ -2812,7 +2844,8 @@ dialog[open],
 }
 
 @utility clean-dialog-glass {
-  background: var(--grain-md), color-mix(in srgb, var(--popover) var(--glass-opacity), transparent);
+  background:
+    var(--grain-md, none), color-mix(in srgb, var(--popover) var(--glass-opacity), transparent);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
 

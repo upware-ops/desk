@@ -44,7 +44,7 @@ const buttonVariants = cva(
         default:
           "border-transparent bg-primary grain-xs text-primary-foreground [:hover,[data-pressed]]:bg-message-action-hover not-disabled:active:bg-message-action-pressed",
         destructive:
-          "border-transparent bg-destructive grain-xs text-primary-foreground [:hover,[data-pressed]]:bg-destructive-hover not-disabled:active:bg-destructive-pressed",
+          "border-transparent bg-destructive-fill grain-xs text-primary-foreground [:hover,[data-pressed]]:bg-destructive-hover not-disabled:active:bg-destructive-pressed",
         "destructive-outline":
           "border-transparent bg-(--aui-surface) grain-xs text-destructive-foreground shadow-(--clean-shadow-control) [:hover,[data-pressed]]:bg-destructive/4 not-disabled:active:bg-surface-active",
         ghost:
