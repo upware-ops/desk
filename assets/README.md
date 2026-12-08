@@ -15,7 +15,7 @@ Each project uses `text.svg` for the mark. Development and nightly add `backgrou
 Run these from the repository root after changing a project:
 
 1. `vp run icons:export` regenerates the tracked iOS, Linux, Windows and web assets and copies the development web exports to `apps/web/public`. `vp run icons:check` verifies them without changing files.
-2. `vp run icons:export:android` renders the Android launcher artwork.
+2. `vp run icons:export:android` renders the Android launcher artwork. It also still writes `apps/mobile/assets/android-splash-icon-{dev,nightly,prod}.png`, which the app no longer reads: step 4 makes the launch splash.
 3. `sh assets/export-renditions.sh` renders the rest: the three macOS PNGs, the marketing site's icons and the Android monochrome and notification silhouettes.
 4. `vp run icons:export:splash` renders the mobile launch splash, `splash/light.png` and `splash/dark.png`, by photographing the web boot splash in `apps/web/index.html` in Playwright's Chromium. Run it after changing that splash.
 

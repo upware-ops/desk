@@ -112,8 +112,8 @@ const STATUS_LABEL_BY_STATUS: Partial<Record<ThreadListV2Status, StatusLabel>> =
   input: {
     label: msg("Input", { $context: "thread status, waiting for user input" }),
     icon: "questionmark.bubble",
-    className: "text-adaptive-indigo-600-300",
-    iconTintClassName: "accent-adaptive-indigo-600-300",
+    className: "text-update-foreground",
+    iconTintClassName: "accent-update-foreground",
   },
   request: {
     label: msg("Request", { $context: "thread status, a guest request is waiting" }),
@@ -149,8 +149,8 @@ const STATUS_LABEL_BY_STATUS: Partial<Record<ThreadListV2Status, StatusLabel>> =
 const DONE_STATUS_LABEL: StatusLabel = {
   label: msg("Done", { $context: "thread status, turn finished" }),
   icon: "checkmark.circle",
-  className: "text-adaptive-emerald-700-300",
-  iconTintClassName: "accent-adaptive-emerald-700-300",
+  className: "text-update-foreground",
+  iconTintClassName: "accent-update-foreground",
 };
 
 // DM Sans has no tabular figures, so a ticking timer in it reflows the row every second.

@@ -157,16 +157,16 @@ export interface HtmlRenderTheme {
 
 const FIXED_COLORS = {
   light: {
-    success: "#10b981",
-    successForeground: "#047857",
+    success: "#16a34a",
+    successForeground: "#15803d",
     info: "#3b82f6",
-    infoForeground: "#1d4ed8",
+    infoForeground: "#2563eb",
     chart: ["#0d9488", "#d97706", "#9333ea", "#e11d48", "#65a30d"],
   },
   dark: {
-    success: "#10b981",
-    successForeground: "#34d399",
-    info: "#3b82f6",
+    success: "#4ade80",
+    successForeground: "#4ade80",
+    info: "#60a5fa",
     infoForeground: "#60a5fa",
     chart: ["#2dd4bf", "#fbbf24", "#c084fc", "#fb7185", "#a3e635"],
   },

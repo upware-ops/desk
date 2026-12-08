@@ -309,10 +309,10 @@ function place(el: HTMLElement, trigger: HTMLElement, side: "top" | "bottom" | "
 const css = /* css */ `
 /* Colors and motion as variables – override them on .ui-tipc (see Theming in the docs) */
 .ui-tipc {
-  --ui-tipc-bg: rgba(24, 24, 27, 0.92);
-  --ui-tipc-ink: #fcfcfc;
-  --ui-tipc-muted: rgba(255, 255, 255, 0.6);
-  --ui-tipc-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.24);
+  --ui-tipc-bg: var(--aui-overlay, rgba(24, 24, 27, 0.92));
+  --ui-tipc-ink: var(--aui-ink, #fcfcfc);
+  --ui-tipc-muted: var(--aui-muted, rgba(255, 255, 255, 0.6));
+  --ui-tipc-shadow: var(--aui-shadow-popover, 0 4px 12px -4px rgba(0, 0, 0, 0.24));
   --ui-tipc-ease: var(--aui-ease, cubic-bezier(0.22, 1, 0.36, 1));
 
   /* A small dark label in the top layer – it fits its text and wraps at 240px */
@@ -328,7 +328,7 @@ const css = /* css */ `
   margin: 0;
   padding: 4px 8px;
   border: 0;
-  border-radius: var(--aui-radius, 6px);
+  border-radius: var(--aui-radius-lg, 10px);
   background: var(--ui-tipc-bg);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
@@ -378,10 +378,10 @@ const css = /* css */ `
 
 /* Dark mode: a light label – follows a .dark class or data-theme="dark" on any ancestor, e.g. <html> */
 :where(.dark, [data-theme="dark"]) .ui-tipc {
-  --ui-tipc-bg: rgba(250, 250, 250, 0.94);
-  --ui-tipc-ink: #111113;
-  --ui-tipc-muted: rgba(0, 0, 0, 0.5);
-  --ui-tipc-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.6);
+  --ui-tipc-bg: var(--aui-overlay, rgba(250, 250, 250, 0.94));
+  --ui-tipc-ink: var(--aui-ink, #111113);
+  --ui-tipc-muted: var(--aui-muted, rgba(0, 0, 0, 0.5));
+  --ui-tipc-shadow: var(--aui-shadow-popover, 0 4px 12px -4px rgba(0, 0, 0, 0.6));
   color-scheme: dark;
 }
 `;
