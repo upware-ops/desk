@@ -883,10 +883,12 @@ void main() {
           const startedAt = performance.now();
           let drawnAt = startedAt;
           let frame = 0;
+          const listeners = new AbortController();
+          const { signal } = listeners;
           const stop = () => {
             observer.disconnect();
             cancelAnimationFrame(frame);
-            document.removeEventListener("visibilitychange", resume);
+            listeners.abort();
             gl.getExtension("WEBGL_lose_context")?.loseContext();
           };
           const loop = (now) => {
@@ -894,17 +896,33 @@ void main() {
             // 30 fps: frames of 60 and 120 Hz displays land 33.3 ms apart, give or take jitter.
             if (now - drawnAt < 32) return;
             drawnAt = now;
-            if (resize() || motion) draw((now - startedAt) / 1000);
+            resize();
+            draw((now - startedAt) / 1000);
           };
           const resume = () => {
             cancelAnimationFrame(frame);
             if (!document.hidden) frame = requestAnimationFrame(loop);
           };
+          const redraw = () => resize() && draw(0);
+          // devicePixelRatio has no change event; a query for the current ratio stops matching.
+          const watchRatio = () => {
+            redraw();
+            matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`).addEventListener(
+              "change",
+              watchRatio,
+              { once: true, signal },
+            );
+          };
           // Catches React's mount or showBootError in a hidden tab, where no frame runs.
           const observer = new MutationObserver(() => canvas.isConnected || stop());
           observer.observe(document.body, { childList: true, subtree: true });
-          document.addEventListener("visibilitychange", resume);
-          resume();
+          if (motion) {
+            document.addEventListener("visibilitychange", resume, { signal });
+            resume();
+          } else {
+            window.addEventListener("resize", redraw, { signal });
+            watchRatio();
+          }
         };
         // After the first paint, so the shell shows (and desktop reveals it) before GL starts.
         requestAnimationFrame(() => setTimeout(start));
