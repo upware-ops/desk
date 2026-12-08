@@ -19,7 +19,7 @@ const inputGroupVariants = cva(
       variant: {
         default:
           "bg-(--aui-surface) shadow-(--clean-shadow-control) not-has-[input:disabled,textarea:disabled]:not-has-[input:focus-visible,textarea:focus-visible]:not-has-[input[aria-invalid],textarea[aria-invalid]]:hover:shadow-(--clean-shadow-control-hover) has-[input:focus-visible,textarea:focus-visible]:shadow-(--clean-shadow-field-focus) has-[input[aria-invalid],textarea[aria-invalid]]:shadow-(--clean-shadow-field-invalid) has-[input:focus-visible,textarea:focus-visible]:has-[input[aria-invalid],textarea[aria-invalid]]:shadow-(--clean-shadow-field-invalid-focus)",
-        popover: "clean-popup-glass rounded-2xl shadow-(--clean-shadow-popup)",
+        popover: "clean-popup-glass rounded-(--clean-radius-popup) shadow-(--clean-shadow-popup)",
         ghost:
           "bg-transparent shadow-none hover:bg-muted/40 has-[input:focus-visible,textarea:focus-visible]:bg-(--aui-surface) has-[input:focus-visible,textarea:focus-visible]:shadow-(--clean-shadow-field-focus)",
       },

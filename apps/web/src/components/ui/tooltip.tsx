@@ -144,7 +144,7 @@ function TooltipPopup({
   align?: TooltipPrimitive.Positioner.Props["align"];
   side?: TooltipPrimitive.Positioner.Props["side"];
   sideOffset?: TooltipPrimitive.Positioner.Props["sideOffset"];
-  variant?: "default" | "glass" | "code";
+  variant?: "default" | "code";
   anchor?: TooltipPrimitive.Positioner.Props["anchor"];
 }) {
   return (
@@ -152,10 +152,7 @@ function TooltipPopup({
       <TooltipPositioner align={align} anchor={anchor} side={side} sideOffset={sideOffset}>
         <TooltipPrimitive.Popup
           className={cn(
-            "relative flex origin-(--transform-origin) rounded-(--aui-radius) text-xs transition-[scale,opacity] data-ending-style:scale-98 data-starting-style:scale-98 data-ending-style:opacity-0 data-starting-style:opacity-0 data-instant:duration-0",
-            variant === "glass"
-              ? "clean-popup-glass text-popover-foreground shadow-(--clean-shadow-popup)"
-              : "bg-foreground/92 text-background shadow-(--clean-shadow-tooltip) backdrop-blur-sm dark:bg-foreground/94",
+            "clean-popup-glass relative flex origin-(--transform-origin) rounded-(--clean-radius-popup) text-popover-foreground text-xs shadow-(--clean-shadow-popup) transition-[scale,opacity] data-ending-style:scale-98 data-starting-style:scale-98 data-ending-style:opacity-0 data-starting-style:opacity-0 data-instant:duration-0",
             variant === "code"
               ? "max-w-120 wrap-anywhere text-left font-mono text-[11px] leading-relaxed"
               : "max-w-60 wrap-anywhere whitespace-normal font-medium leading-4",
@@ -164,10 +161,7 @@ function TooltipPopup({
           data-slot="tooltip-popup"
           {...props}
         >
-          <div
-            className={cn("min-w-0 px-2 py-1", variant !== "glass" && "clean-tooltip-ink")}
-            data-slot="tooltip-viewport"
-          >
+          <div className="min-w-0 px-2 py-1" data-slot="tooltip-viewport">
             {children}
           </div>
         </TooltipPrimitive.Popup>

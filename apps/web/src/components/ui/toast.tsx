@@ -131,7 +131,7 @@ function errorDescriptionClampClass(type: unknown, description: unknown): string
 const toastCornerOrbClass = cn(
   "inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full bg-popover text-muted-foreground shadow-(--clean-shadow-control) outline-none pointer-coarse:after:absolute pointer-coarse:after:size-11",
   "transition-[color,box-shadow] duration-140 hover:text-foreground hover:shadow-(--clean-shadow-control-hover)",
-  "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
+  "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
 );
 
 function ToastDismissButton({
@@ -295,7 +295,7 @@ function ToastDescriptionAndExpandable({
             className={cn(
               "group flex min-w-0 w-full cursor-pointer select-none items-start gap-1.5 rounded-sm text-left outline-none ring-offset-background",
               "transition-colors hover:bg-muted/40",
-              "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",
+              "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
             )}
             onClick={toggle}
             onKeyDown={onKeyDown}
