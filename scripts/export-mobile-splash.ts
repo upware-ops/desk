@@ -9,6 +9,7 @@ import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
+import { Command } from "effect/cli";
 import { type Browser, chromium } from "playwright-core";
 
 type Appearance = "light" | "dark";
@@ -84,7 +85,7 @@ const photograph = Effect.fn("mobileSplash.photograph")(function* (
   });
 });
 
-const exportMobileSplash = Effect.gen(function* () {
+export const exportMobileSplash = Effect.gen(function* () {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const repositoryRoot = path.resolve(import.meta.dirname, "..");
@@ -109,6 +110,19 @@ const exportMobileSplash = Effect.gen(function* () {
   }
 }).pipe(Effect.scoped);
 
+export const exportMobileSplashCommand = Command.make(
+  "export-mobile-splash",
+  {},
+  () => exportMobileSplash,
+).pipe(
+  Command.withDescription(
+    "Render the mobile launch splash stills (light and dark) from the web boot splash in headless Chromium.",
+  ),
+);
+
 if (import.meta.main) {
-  exportMobileSplash.pipe(Effect.provide(NodeServices.layer), NodeRuntime.runMain);
+  Command.run(exportMobileSplashCommand, { version: "0.0.0" }).pipe(
+    Effect.provide(NodeServices.layer),
+    NodeRuntime.runMain,
+  );
 }
