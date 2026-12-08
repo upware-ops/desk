@@ -105,7 +105,7 @@ export function AgentActivityWidget(
       ? `desk://${linkRow.deepLink.slice(1)}`
       : null;
 
-  const background = accessory ? "clear" : isLightScheme ? "#ffffff" : "#1c1c1e";
+  const background = accessory ? "clear" : isLightScheme ? "#ffffff" : "#201e1c";
   const rootModifiers = [
     containerBackground(background, "widget"),
     ...(deepLink ? [widgetURL(deepLink)] : []),
