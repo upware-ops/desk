@@ -103,7 +103,7 @@ function PopoverPopup({
             "will-change-[scale]",
             // Electron drag hit-testing ignores z-index; popups over a drag region would swallow hover.
             "[-webkit-app-region:no-drag]",
-            tooltipStyle && "w-fit rounded-(--aui-radius) text-xs",
+            tooltipStyle && "w-fit text-xs",
             variant !== "panel" && "shadow-(--clean-shadow-popup)",
             width !== "auto" && ["max-w-[calc(100vw-2rem)]", popoverPopupWidthClassName[width]],
             variant === "panel" &&

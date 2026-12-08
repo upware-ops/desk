@@ -94,13 +94,13 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(desk-mob
   --appearance-contrast-boost: 0%;
   --appearance-contrast-border-boost: 0%;
   --appearance-contrast-target: black;
-  --app-scrollbar-thumb: rgb(217 217 217);
-  --app-scrollbar-thumb-hover: rgb(191 191 191);
+  --app-scrollbar-thumb: #d6d3d1;
+  --app-scrollbar-thumb-hover: #a8a29e;
   /*
    * Compact UI geometry. Keep these values semantic so sidebar, palette,
    * tooltip, and toolbar controls cannot quietly drift apart.
    */
-  --control-radius: 0.4375rem;
+  --control-radius: var(--radius);
   --sidebar-content-inset: 0.5rem;
   --sidebar-control-gap: 0.5rem;
   --sidebar-icon-color: color-mix(
@@ -145,9 +145,9 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(desk-mob
 
   @variant dark {
     --appearance-contrast-target: white;
-    /* Keeps the idle thumb above 3:1 (WCAG 1.4.11) on #000; 35% renders as gray 89, just under. */
-    --app-scrollbar-thumb: rgb(255 255 255 / 36%);
-    --app-scrollbar-thumb-hover: rgb(255 255 255 / 45%);
+    /* Stays above 3:1 (WCAG 1.4.11) on the canvas, sidebar and cards. */
+    --app-scrollbar-thumb: #756d67;
+    --app-scrollbar-thumb-hover: #a8a29e;
     --glass-blur: 16px;
     --glass-saturation: 1.08;
   }
@@ -173,7 +173,8 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(desk-mob
   --font-sans:
     "Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   --font-mono:
-    ui-monospace, "SF Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+    "Geist Mono Variable", ui-monospace, "SF Mono", "SFMono-Regular", Menlo, Consolas,
+    "Liberation Mono", monospace;
 }
 
 @theme inline {
@@ -284,6 +285,12 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(desk-mob
   --color-message-action: var(--message-action);
   --color-message-action-foreground: var(--message-action-foreground);
   --color-message-action-hover: var(--message-action-hover);
+  --color-message-action-pressed: var(--message-action-pressed);
+  --color-surface-active: var(--surface-active);
+  --color-surface-selected: var(--surface-selected);
+  --color-destructive-fill: var(--destructive-fill);
+  --color-destructive-hover: var(--destructive-hover);
+  --color-destructive-pressed: var(--destructive-pressed);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--contrast-sidebar-foreground);
   --color-sidebar-muted-foreground: var(--contrast-sidebar-muted-foreground);
@@ -389,7 +396,8 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(desk-mob
 }
 
 @utility surface-glass {
-  background: color-mix(in srgb, var(--background) var(--glass-opacity), transparent);
+  background:
+    var(--grain-xs, none), color-mix(in srgb, var(--background) var(--glass-opacity), transparent);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
 
@@ -401,6 +409,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(desk-mob
 @utility alert-glass {
   --alert-glass-tint: transparent;
   background:
+    var(--grain-xs, none),
     linear-gradient(
       color-mix(in srgb, var(--alert-glass-tint) 4%, transparent),
       color-mix(in srgb, var(--alert-glass-tint) 4%, transparent)
@@ -450,7 +459,8 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(desk-mob
 }
 
 @utility dialog-glass {
-  background: color-mix(in srgb, var(--background) var(--glass-opacity), transparent);
+  background:
+    var(--grain-md, none), color-mix(in srgb, var(--background) var(--glass-opacity), transparent);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
   border-color: color-mix(in srgb, var(--contrast-foreground) 10%, transparent);
@@ -724,7 +734,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(desk-mob
   }
 
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
   }
   /* The app's 2px outlines stay inside controls at clipped and scrollport edges. */
   *,
@@ -1110,13 +1120,31 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(desk-mob
   padding-right: max(env(safe-area-inset-right), 0px);
 }
 
-/* Grain texture for chrome surfaces that float above the body (see the
-   --surface-grain note). Layered over the element's background-color, so it
-   composes with bg-* utilities. */
-@utility surface-grain {
-  background-image: var(--surface-grain);
-  background-repeat: repeat;
-  background-size: var(--surface-grain-size);
+/* Grain presets and region roles (see the --grain-* note). Each sets only
+   background-image, so it composes with bg-* colors. */
+@utility grain-xs {
+  background-image: var(--grain-xs);
+}
+@utility grain-sm {
+  background-image: var(--grain-sm);
+}
+@utility grain-md {
+  background-image: var(--grain-md);
+}
+@utility grain-main {
+  background-image: var(--grain-main);
+}
+@utility grain-bottom-panel {
+  background-image: var(--grain-bottom-panel);
+}
+@utility grain-left-sidebar {
+  background-image: var(--grain-left-sidebar);
+}
+@utility grain-right-sidebar {
+  background-image: var(--grain-right-sidebar);
+}
+@utility grain-footer {
+  background-image: var(--grain-footer);
 }
 
 /* Suppress all transitions during theme changes */
@@ -1130,8 +1158,8 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(desk-mob
 
 :root {
   color-scheme: light;
-  --radius: 0.4375rem;
-  --background: var(--color-zinc-25);
+  --radius: 0.375rem;
+  --background: #fafaf9;
   --app-chrome-background: var(--background);
   --toolbar-background: var(--app-chrome-background);
   --toolbar-foreground: var(--foreground);
@@ -1139,46 +1167,51 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(desk-mob
   --toolbar-control: var(--popover);
   --toolbar-control-foreground: var(--foreground);
   --toolbar-control-hover: var(--accent);
-  --surface-raised: color-mix(in srgb, var(--card) 20%, transparent);
-  --foreground: var(--color-neutral-900);
-  --card: var(--color-white);
-  --card-foreground: var(--color-neutral-900);
-  --popover: var(--color-white);
-  --popover-foreground: var(--color-neutral-900);
-  --primary: var(--color-neutral-900);
-  --primary-foreground: var(--color-white);
-  --secondary: var(--color-neutral-50);
-  --secondary-foreground: var(--color-neutral-800);
-  --muted: var(--color-neutral-50);
-  --muted-foreground: var(--color-neutral-500);
+  --surface-raised: var(--card);
+  --foreground: #1c1917;
+  --card: #ffffff;
+  --card-foreground: var(--foreground);
+  --popover: #ffffff;
+  --popover-foreground: var(--foreground);
+  --primary: #1c1917;
+  --primary-foreground: #fafaf9;
+  --secondary: #1c191709;
+  --secondary-foreground: #44403c;
+  --muted: #1c191709;
+  --muted-foreground: #625f5c;
   --placeholder: var(--muted-foreground);
   --secondary-label: var(--muted-foreground);
   --icon-muted: var(--muted-foreground);
-  /* One step past the accent, so a user turn stands off the near-white canvas. */
-  --message-surface: color-mix(in srgb, var(--color-zinc-200) 55%, var(--color-zinc-100));
+  --message-surface: #e7e5e4;
   --message-foreground: var(--foreground);
   --message-action: var(--primary);
   --message-action-foreground: var(--primary-foreground);
-  --message-action-hover: color-mix(in srgb, var(--primary) 90%, var(--background));
-  --accent: var(--color-neutral-100);
-  --accent-foreground: var(--color-neutral-900);
-  --error: var(--color-red-500);
-  --error-foreground: var(--color-red-700);
+  --message-action-hover: #292524;
+  --message-action-pressed: #44403c;
+  --accent: #f5f4f2;
+  --surface-active: #e7e5e4;
+  --surface-selected: var(--surface-active);
+  --accent-foreground: var(--foreground);
+  --error: #dc2626;
+  --error-foreground: #b91c1c;
   --tool-error-icon: var(--error);
-  --error-surface: color-mix(in srgb, var(--error) 8%, transparent);
+  --error-surface: #dc262614;
   --destructive: var(--error);
-  --border: --alpha(var(--color-black) / 8%);
-  --input: --alpha(var(--color-black) / 13%);
-  --ring: oklch(0.488 0.217 264);
+  --destructive-fill: var(--destructive);
+  --destructive-hover: #b91c1c;
+  --destructive-pressed: #991b1b;
+  --border: #1c191717;
+  --input: #1c19171f;
+  --ring: #3b82f6;
   --destructive-foreground: var(--error-foreground);
-  --info: var(--color-blue-500);
-  --info-foreground: var(--color-blue-700);
+  --info: #3b82f6;
+  --info-foreground: #2563eb;
   /* Messages from a guest link, and the sidebar Request status. */
   --guest: var(--color-fuchsia-500);
   --guest-foreground: var(--color-fuchsia-600);
   --guest-surface: color-mix(in srgb, var(--guest) 14%, var(--message-surface));
-  --success: var(--color-emerald-500);
-  --success-foreground: var(--color-emerald-700);
+  --success: #16a34a;
+  --success-foreground: #15803d;
   --warning: var(--color-amber-500);
   --warning-foreground: var(--color-amber-700);
   --warning-surface: color-mix(in srgb, var(--warning) 8%, transparent);
@@ -1186,115 +1219,71 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(desk-mob
   --update-foreground: var(--info-foreground);
   /* Keep every sidebar primitive on the same light surface hierarchy, including
      portaled mobile sheets and settings navigation outside the app sidebar. */
-  --sidebar: var(--color-neutral-50);
-  --sidebar-foreground: var(--foreground);
+  --sidebar: #f5f4f2;
+  --sidebar-foreground: #44403c;
   --sidebar-muted-foreground: var(--muted-foreground);
-  --sidebar-control-surface: var(--color-neutral-100);
-  --sidebar-row-hover: var(--color-zinc-25);
-  --sidebar-row-active: var(--color-white);
-  --sidebar-row-selected: var(--color-white);
-  --sidebar-border: var(--border);
+  --sidebar-control-surface: var(--muted);
+  --sidebar-row-hover: #fafaf9;
+  --sidebar-row-active: #ffffff;
+  --sidebar-row-selected: #ffffff;
+  --sidebar-border: #e7e5e4;
   --sidebar-stage-fade: var(--sidebar);
-  --code-background: color-mix(in srgb, var(--card) 90%, var(--background));
+  --code-background: var(--card);
   --code-foreground: var(--foreground);
   --terminal-background: var(--background);
   --terminal-foreground: var(--foreground);
-  --terminal-cursor: rgb(38 56 78);
-  --terminal-selection-background: rgb(37 63 99 / 20%);
+  --terminal-cursor: var(--ring);
+  --terminal-selection-background: #3b82f633;
 
   @variant dark {
     color-scheme: dark;
-    /* The canvas is true black, matching the sidebar. Raised surfaces keep the tone they had
-       over neutral-950, so cards, popovers, and the composer still lift. Borders and hover
-       states provide separation without milky gray fills. */
-    --background: #000;
-    --surface-raised: color-mix(in srgb, var(--color-neutral-950) 97%, var(--color-white));
-    --foreground: var(--color-neutral-100);
-    --card: color-mix(in srgb, var(--color-neutral-950) 97%, var(--color-white));
-    --card-foreground: var(--color-neutral-100);
-    --popover: color-mix(in srgb, var(--color-neutral-950) 97%, var(--color-white));
-    --popover-foreground: var(--color-neutral-100);
-    --primary: var(--color-neutral-100);
-    --primary-foreground: var(--color-neutral-900);
-    --ring: oklch(0.571 0.21 264);
-    --secondary: --alpha(var(--color-white) / 3%);
-    --secondary-foreground: var(--color-neutral-100);
-    --muted: --alpha(var(--color-white) / 3%);
-    --muted-foreground: var(--color-neutral-400);
-    --accent: --alpha(var(--color-white) / 4%);
-    --accent-foreground: var(--color-neutral-100);
-    /* A user turn sits above the composer tone, level with the selected sidebar row. */
-    --message-surface: color-mix(in srgb, var(--color-neutral-950) 92%, var(--color-white));
-    --error: color-mix(in srgb, var(--color-red-500) 90%, var(--color-white));
-    --error-foreground: var(--color-red-400);
-    --tool-error-icon: #fca5a5;
-    --error-surface: color-mix(in srgb, var(--error) 16%, transparent);
-    --border: --alpha(var(--color-white) / 8%);
-    --input: --alpha(var(--color-white) / 11%);
-    --info-foreground: var(--color-blue-400);
+    --background: #151110;
+    --foreground: #f5f4f2;
+    --card: #201e1c;
+    --popover: #201e1c;
+    --primary: #e7e5e4;
+    --primary-foreground: #1c1917;
+    --ring: #60a5fa;
+    --secondary: #ffffff09;
+    --secondary-foreground: #d6d3d1;
+    --muted: #ffffff09;
+    --muted-foreground: #a8a29e;
+    --placeholder: #f5f4f280;
+    --accent: #35312e;
+    --surface-active: #272523;
+    --message-surface: #2c2826;
+    --message-action-hover: #d6d3d1;
+    --message-action-pressed: #c6c1bc;
+    --error: #f87171;
+    --error-foreground: #f87171;
+    --error-surface: #f8717120;
+    --destructive-hover: #fda4a4;
+    --destructive-pressed: #ef4444;
+    --border: #ffffff17;
+    --input: #ffffff1f;
+    --info: #60a5fa;
+    --info-foreground: #60a5fa;
     --guest-foreground: var(--color-fuchsia-300);
-    --success-foreground: var(--color-emerald-400);
+    --success: #4ade80;
+    --success-foreground: #4ade80;
     --warning-foreground: var(--color-amber-400);
     --warning-surface: color-mix(in srgb, var(--warning) 16%, transparent);
-    --update-foreground: var(--color-blue-400);
-    --sidebar: var(--card);
-    --sidebar-control-surface: var(--muted);
+    --sidebar: #1b1917;
+    --sidebar-foreground: #d6d3d1;
     --sidebar-row-hover: var(--accent);
-    --sidebar-row-active: var(--accent);
-    --sidebar-row-selected: var(--muted);
-    --sidebar-stage-fade: var(--card);
-    --terminal-cursor: rgb(180 203 255);
-    --terminal-selection-background: rgb(180 203 255 / 25%);
+    --sidebar-row-active: #272523;
+    --sidebar-row-selected: #272523;
+    --sidebar-border: #393431;
+    --terminal-selection-background: #60a5fa40;
   }
 }
 
-/* Keep both sidebar implementations (default and legacy) on the same quiet
-   neutral hierarchy: neutral-50 navigation, zinc-25 hover, and white
-   selected/raised surfaces. */
+/* Cards and fields in the sidebar take its color, and hover fills step off it, not the canvas. */
 [data-app-sidebar] {
-  --background: var(--color-zinc-25);
-  --foreground: var(--color-neutral-900);
-  --card: var(--color-white);
-  --card-foreground: var(--color-neutral-900);
-  --accent: var(--color-neutral-100);
-  --accent-foreground: var(--color-neutral-900);
-  --muted: var(--color-neutral-50);
-  --muted-foreground: var(--color-neutral-500);
-  --border: --alpha(var(--color-black) / 8%);
-  --input: --alpha(var(--color-black) / 13%);
-  --sidebar: var(--color-neutral-50);
-  --sidebar-foreground: var(--color-neutral-900);
-  --sidebar-muted-foreground: var(--color-neutral-500);
-  --sidebar-control-surface: var(--color-neutral-100);
-  --sidebar-row-hover: var(--color-zinc-25);
-  --sidebar-row-active: var(--color-white);
-  --sidebar-row-selected: var(--color-white);
-  --sidebar-border: --alpha(var(--color-black) / 8%);
-  --sidebar-stage-fade: var(--sidebar);
-
-  @variant dark {
-    --background: #000;
-    --foreground: #f1f3f7;
-    --card: #000;
-    --card-foreground: var(--foreground);
-    --accent: #191a1d;
-    --accent-foreground: #f7f9ff;
-    --muted: #0a0a0a;
-    --muted-foreground: #a3a3a3;
-    --border: rgb(255 255 255 / 8%);
-    --input: rgb(255 255 255 / 18%);
-    --sidebar: var(--card);
-    --sidebar-foreground: var(--foreground);
-    --sidebar-muted-foreground: var(--muted-foreground);
-    --sidebar-control-surface: var(--muted);
-    --sidebar-row-hover: color-mix(in srgb, var(--contrast-foreground) 8%, transparent);
-    --sidebar-row-active: color-mix(in srgb, var(--contrast-foreground) 11%, transparent);
-    --sidebar-row-selected: color-mix(in srgb, var(--contrast-foreground) 7%, transparent);
-    --sidebar-border: var(--border);
-    --sidebar-stage-fade: var(--card);
-    /* Row metadata sits a step below read titles (75% white). */
-    --secondary-label: #8f8f8f;
-  }
+  --background: var(--sidebar);
+  --card: var(--sidebar);
+  --accent: var(--sidebar-row-hover);
+  border-color: color-mix(in srgb, var(--contrast-foreground) 7%, transparent);
 }
 
 /* Modified files get a muted blue so added and deleted files lead. Built from the info token,
@@ -1303,7 +1292,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(desk-mob
   --diff-modified-icon: color-mix(in srgb, var(--info-foreground) 50%, var(--muted-foreground));
 
   @variant dark {
-    /* On black a gray mix stays as bright as the blue, so dim with transparency instead. */
+    /* On the dark canvas a gray mix is as bright as the blue, so dim with transparency instead. */
     --diff-modified-icon: color-mix(in srgb, var(--info-foreground) 65%, transparent);
     --diff-added-icon: var(--success-foreground);
   }
@@ -1372,17 +1361,32 @@ html[data-theme-id]:not([data-theme-id=""]) {
   --icon-muted: var(--app-theme-icon-muted);
   --accent: var(--app-theme-accent-surface);
   --accent-foreground: var(--app-theme-accent-surface-foreground);
+  --surface-active: color-mix(in srgb, var(--app-theme-accent-surface) 94%, var(--app-theme-text));
+  --surface-selected: color-mix(in srgb, var(--contrast-foreground) 8%, transparent);
   --message-surface: var(--app-theme-message-surface);
   --message-foreground: var(--app-theme-message-foreground);
   --message-action: var(--app-theme-message-action);
   --message-action-foreground: var(--app-theme-message-action-foreground);
   --message-action-hover: var(--app-theme-message-action-hover);
+  --message-action-pressed: var(--app-theme-message-action-hover);
   --error: var(--app-theme-error);
   --error-foreground: var(--app-theme-error-foreground);
   --tool-error-icon: var(--error-foreground);
   --error-surface: var(--app-theme-error-surface);
   --destructive: var(--error);
   --destructive-foreground: var(--error-foreground);
+  --destructive-fill: var(--app-theme-destructive-fill);
+  /* The action label is light in some dark themes, so step away from it, not toward the text. */
+  --destructive-hover: color-mix(
+    in srgb,
+    var(--destructive-fill) 80%,
+    oklch(from var(--primary-foreground) calc(1 - l) 0 0)
+  );
+  --destructive-pressed: color-mix(
+    in srgb,
+    var(--destructive-fill) 70%,
+    oklch(from var(--primary-foreground) calc(1 - l) 0 0)
+  );
   --warning: var(--app-theme-warning);
   --warning-foreground: var(--app-theme-warning-foreground);
   --warning-surface: var(--app-theme-warning-surface);
@@ -1406,6 +1410,18 @@ html[data-theme-id]:not([data-theme-id=""]) {
   --terminal-foreground: var(--app-theme-terminal-foreground);
   --terminal-cursor: var(--app-theme-terminal-cursor);
   --terminal-selection-background: var(--app-theme-terminal-selection-background);
+  --app-scrollbar-thumb: color-mix(in srgb, var(--contrast-foreground) 15%, transparent);
+  --app-scrollbar-thumb-hover: color-mix(in srgb, var(--contrast-foreground) 25%, transparent);
+
+  @variant dark {
+    --surface-active: color-mix(
+      in srgb,
+      var(--app-theme-accent-surface) 60%,
+      var(--app-theme-canvas)
+    );
+    --app-scrollbar-thumb: color-mix(in srgb, var(--contrast-foreground) 36%, transparent);
+    --app-scrollbar-thumb-hover: color-mix(in srgb, var(--contrast-foreground) 45%, transparent);
+  }
 }
 
 /* Theme-token dependency probes are restored synchronously, before paint. Keep
@@ -1525,6 +1541,7 @@ html[data-theme-id] [data-chat-header] [data-slot="separator"] {
    surfaces with the accent, which fights syntax highlighting. */
 html[data-theme-id] :is(.chat-markdown, .composer-tiptap) .chat-markdown-codeblock {
   background-color: var(--code-background);
+  background-image: var(--grain-xs);
   border-color: var(--contrast-border);
   color: var(--code-foreground);
 }
@@ -1718,7 +1735,7 @@ html[data-theme-id="t3-chat"] [data-app-sidebar] {
   --aui-muted: var(--contrast-muted-foreground);
   --aui-placeholder: var(--contrast-placeholder);
   --aui-surface: var(--card);
-  --aui-subtle: var(--accent);
+  --aui-subtle: var(--muted);
   --aui-overlay: var(--popover);
   --aui-border: var(--contrast-border);
   --aui-border-strong: var(--contrast-input);
@@ -1735,6 +1752,12 @@ html[data-theme-id="t3-chat"] [data-app-sidebar] {
   --aui-green: var(--success);
   --aui-orange: var(--warning);
   --aui-red: var(--error);
+  --aui-shadow-card: 0 0 0 1px var(--aui-border), 0 1px 3px #0000001a, 0 1px 1px #0000001a;
+  --aui-shadow-popover: 0 0 0 1px var(--aui-border), 0 14px 34px #00000022;
+
+  @variant dark {
+    --aui-shadow-popover: 0 0 0 1px var(--aui-border), 0 14px 34px #00000080;
+  }
 }
 
 /* These items set min-width: 0 without flex: none, so beside shrinkable text they gave up their
@@ -1763,6 +1786,12 @@ html .ui-chkc__input:focus-visible + .ui-chkc__box,
 html .ui-swc__input:focus-visible + .ui-swc__track,
 html .ui-crdc[data-interactive] .ui-crdc__title :is(a, button):focus-visible::after {
   outline-offset: -2px;
+}
+
+/* Themes can give the focus ring and the checked track one color. The outline above covers this
+   shadow's outer 2px and leaves a 1px canvas line between them. */
+html .ui-swc__input:checked:focus-visible + .ui-swc__track {
+  box-shadow: inset 0 0 0 3px var(--background);
 }
 
 body {
@@ -1813,30 +1842,54 @@ body {
   --desktop-window-right-resize-inset: 6px;
 }
 
-/* App-chrome grain. Baked into each surface's own background (behind
-   content) rather than a fixed overlay on top: a full-viewport overlay
-   forces the compositor to re-blend every frame any animation produces,
-   which multiplied idle GPU cost. The overlay's 0.035 opacity lives in the
-   SVG rect instead. Surfaces that float over the body (e.g. the inset main
-   card) must opt in via the surface-grain utility, or they lose the
-   grain's subtle brightening and stand out against the body. */
+/* Grain: static tiles of the design's grain shader (scripts/export-grain-tiles.ts),
+   painted as each surface's own background layer, never as an overlay, which would
+   make the compositor re-blend every animated frame. A background shorthand on the
+   same element wipes it, so shorthand utilities carry it as their first layer. */
 :root {
-  --surface-grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
-  --surface-grain-size: 256px 256px;
+  --grain-xs: image-set(
+    url("./assets/grain/grain-xs.png") 1x,
+    url("./assets/grain/grain-xs@2x.png") 2x
+  );
+  --grain-sm: image-set(
+    url("./assets/grain/grain-sm.png") 1x,
+    url("./assets/grain/grain-sm@2x.png") 2x
+  );
+  --grain-md: image-set(
+    url("./assets/grain/grain-md.png") 1x,
+    url("./assets/grain/grain-md@2x.png") 2x
+  );
+  --grain-main: var(--grain-md);
+  --grain-bottom-panel: var(--grain-md);
+  --grain-left-sidebar: var(--grain-sm);
+  --grain-right-sidebar: var(--grain-sm);
+  --grain-footer: var(--grain-xs);
 }
 
 /* The live T3 Chat texture is a 128px grayscale tile with a constant 7/255
    alpha. Keep our procedural texture cheap while matching that scale and
    strength for the branded preset. */
 html[data-theme-id="t3-chat"] {
-  --surface-grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 128 128' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.02745'/%3E%3C/svg%3E");
-  --surface-grain-size: 128px 128px;
+  --grain-md: url("data:image/svg+xml,%3Csvg width='128' height='128' viewBox='0 0 128 128' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.02745'/%3E%3C/svg%3E");
+  --grain-sm: var(--grain-md);
+}
+
+/* Forced colors keeps url() images; !important outranks theme selectors. */
+@media (forced-colors: active) {
+  :root {
+    --grain-xs: none !important;
+    --grain-sm: none !important;
+    --grain-md: none !important;
+    --grain-main: none !important;
+    --grain-bottom-panel: none !important;
+    --grain-left-sidebar: none !important;
+    --grain-right-sidebar: none !important;
+    --grain-footer: none !important;
+  }
 }
 
 body {
-  background-image: var(--surface-grain);
-  background-repeat: repeat;
-  background-size: var(--surface-grain-size);
+  background-image: var(--grain-main);
 }
 
 pre,
@@ -2408,8 +2461,13 @@ dialog[open],
 :root {
   --diff-addition: var(--success);
   --diff-deletion: var(--destructive);
-  --diff-addition-foreground: light-dark(var(--color-emerald-700), var(--color-emerald-400));
-  --diff-deletion-foreground: light-dark(var(--color-red-700), var(--color-red-400));
+  --diff-addition-foreground: light-dark(#15803d, #4ade80);
+  --diff-deletion-foreground: light-dark(#b91c1c, #f87171);
+
+  @variant dark {
+    --diffs-addition-color-override: var(--diff-addition-foreground);
+    --diffs-deletion-color-override: var(--diff-deletion-foreground);
+  }
 }
 
 /* Chat width setting. Comfortable keeps the default --chat-content-max-width,
@@ -2751,65 +2809,38 @@ dialog[open],
   outline: none;
 }
 
-/* ==== affectUI clean look for Desk's own primitives (components/ui) ====
-   Values from the vendored *-clean.tsx styles (MIT). Edges read the --aui-* tokens, so they follow
-   themes and the sidebar palette; declared on the same subtrees as those tokens. */
+/* ==== Clean look for Desk's own primitives (components/ui) ====
+   Edges read the --aui-* tokens, so they follow themes and the sidebar palette; declared on the same
+   subtrees as those tokens. */
 :root,
 [data-app-sidebar] {
-  --clean-radius-row: calc(var(--aui-radius-sm) + 3px);
-  --clean-radius-popup: calc(var(--aui-radius-lg) + 2px);
-  --clean-radius-dialog: calc(var(--aui-radius-lg) + 4px);
-  --clean-shadow-control:
-    0 0 0 0.5px var(--aui-border), 0 1px 1px -1px --alpha(var(--color-black) / 10%),
-    0 1px 2px 0 --alpha(var(--color-black) / 5%);
-  --clean-shadow-control-hover:
-    0 0 0 0.5px var(--aui-border-strong), 0 1px 1px -1px --alpha(var(--color-black) / 12%),
-    0 1px 3px 0 --alpha(var(--color-black) / 7%);
-  --clean-shadow-field-focus:
-    0 0 0 1px var(--aui-focus), 0 1px 2px 0 --alpha(var(--color-black) / 6%);
-  --clean-shadow-field-invalid:
-    0 0 0 1px color-mix(in srgb, var(--aui-red) 55%, transparent),
-    0 1px 2px 0 --alpha(var(--color-black) / 5%);
-  --clean-shadow-field-invalid-focus:
-    0 0 0 1px color-mix(in srgb, var(--aui-red) 80%, transparent),
-    0 1px 2px 0 --alpha(var(--color-black) / 5%);
-  --clean-shadow-popup:
-    0 0 0 0.5px var(--aui-border-strong), 0 12px 32px -8px --alpha(var(--color-black) / 16%);
-  --clean-shadow-dialog:
-    0 0 0 0.5px var(--aui-border-strong), 0 24px 48px -12px --alpha(var(--color-black) / 22%),
-    0 4px 12px -4px --alpha(var(--color-black) / 6%);
-  --clean-shadow-tooltip: 0 4px 12px -4px --alpha(var(--color-black) / 24%);
-  --clean-scrim: --alpha(var(--color-black) / 16%);
+  --clean-radius-row: var(--aui-radius);
+  --clean-radius-popup: var(--aui-radius-lg);
+  --clean-radius-dialog: var(--aui-radius-lg);
+  --clean-shadow-control: 0 0 0 1px var(--aui-border-strong), 0 1px 2px #0000000d;
+  --clean-shadow-control-hover: 0 0 0 1px var(--aui-muted), 0 1px 2px #0000000d;
+  --clean-shadow-field-focus: inset 0 0 0 2px var(--aui-focus), 0 1px 2px #0000000d;
+  --clean-shadow-field-invalid: 0 0 0 1px var(--aui-red), 0 1px 2px #0000000d;
+  --clean-shadow-field-invalid-focus: inset 0 0 0 2px var(--aui-red), 0 1px 2px #0000000d;
+  --clean-shadow-popup: var(--aui-shadow-popover);
+  --clean-shadow-dialog: 0 0 0 1px var(--aui-border), 0 28px 70px #00000029;
+  --clean-scrim: #08060529;
 
   @variant dark {
-    --clean-shadow-control:
-      0 0 0 0.5px var(--aui-border), 0 1px 2px 0 --alpha(var(--color-black) / 40%);
-    --clean-shadow-control-hover:
-      0 0 0 0.5px var(--aui-border-strong), 0 1px 2px 0 --alpha(var(--color-black) / 40%);
-    --clean-shadow-field-focus:
-      0 0 0 1px var(--aui-focus), 0 1px 2px 0 --alpha(var(--color-black) / 40%);
-    --clean-shadow-field-invalid:
-      0 0 0 1px color-mix(in srgb, var(--aui-red) 50%, transparent),
-      0 1px 2px 0 --alpha(var(--color-black) / 40%);
-    --clean-shadow-field-invalid-focus:
-      0 0 0 1px color-mix(in srgb, var(--aui-red) 80%, transparent),
-      0 1px 2px 0 --alpha(var(--color-black) / 40%);
-    --clean-shadow-popup:
-      0 0 0 0.5px var(--aui-border-strong), 0 12px 32px -8px --alpha(var(--color-black) / 60%);
-    --clean-shadow-dialog:
-      0 0 0 0.5px var(--aui-border-strong), 0 24px 48px -12px --alpha(var(--color-black) / 60%);
-    --clean-shadow-tooltip: 0 4px 12px -4px --alpha(var(--color-black) / 60%);
-    --clean-scrim: --alpha(var(--color-black) / 50%);
+    --clean-shadow-dialog: 0 0 0 1px var(--aui-border), 0 28px 70px #00000099;
+    --clean-scrim: #0806059e;
   }
 }
 
 /* Menus and dialogs keep the Glass opacity setting; the clean edge is the shadow, not a border. */
 @utility clean-popup-glass {
-  background: color-mix(
-    in srgb,
-    var(--popover) 18%,
-    color-mix(in srgb, var(--popover) var(--glass-opacity), transparent)
-  );
+  background:
+    var(--grain-xs, none),
+    color-mix(
+      in srgb,
+      var(--popover) 18%,
+      color-mix(in srgb, var(--popover) var(--glass-opacity), transparent)
+    );
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
 
@@ -2819,7 +2850,8 @@ dialog[open],
 }
 
 @utility clean-dialog-glass {
-  background: color-mix(in srgb, var(--popover) var(--glass-opacity), transparent);
+  background:
+    var(--grain-md, none), color-mix(in srgb, var(--popover) var(--glass-opacity), transparent);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
 
@@ -2827,18 +2859,4 @@ dialog[open],
     background: var(--popover) !important;
   }
 }
-/* Inside the inverted tooltip chip, Desk's text tokens read the chip's ink. */
-@utility clean-tooltip-ink {
-  --contrast-foreground: var(--background);
-  --contrast-popover-foreground: var(--background);
-  --contrast-muted-foreground: color-mix(in srgb, var(--background) 60%, transparent);
-  --contrast-secondary-label: color-mix(in srgb, var(--background) 60%, transparent);
-  --contrast-icon-muted: color-mix(in srgb, var(--background) 60%, transparent);
-
-  @variant dark {
-    --contrast-muted-foreground: color-mix(in srgb, var(--background) 50%, transparent);
-    --contrast-secondary-label: color-mix(in srgb, var(--background) 50%, transparent);
-    --contrast-icon-muted: color-mix(in srgb, var(--background) 50%, transparent);
-  }
-}
-/* ==== end affectUI clean look ==== */
+/* ==== end clean look ==== */

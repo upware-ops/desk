@@ -10,7 +10,7 @@ import { cn } from "~/lib/utils";
 const Select = SelectPrimitive.Root;
 
 const selectTriggerVariants = cva(
-  "relative inline-flex cursor-pointer select-none items-center justify-between gap-2 border rounded-lg text-left text-base outline-none transition-[color,box-shadow,background-color] duration-140 data-disabled:pointer-events-none data-disabled:opacity-55 sm:text-[13px] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4",
+  "relative inline-flex cursor-pointer select-none items-center justify-between gap-2 border rounded-lg text-left text-base outline-none transition-[color,box-shadow,background-color] duration-140 data-disabled:pointer-events-none data-disabled:opacity-45 sm:text-[13px] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4",
   {
     defaultVariants: {
       size: "default",
@@ -19,7 +19,7 @@ const selectTriggerVariants = cva(
     variants: {
       variant: {
         default:
-          "w-full min-w-36 border-transparent bg-(--aui-surface) text-foreground shadow-(--clean-shadow-control) pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-11 hover:shadow-(--clean-shadow-control-hover) focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring data-popup-open:shadow-(--clean-shadow-field-focus) aria-invalid:shadow-(--clean-shadow-field-invalid) [&_svg:not([class*='opacity-'])]:opacity-80 [&_svg:not([class*='text-'])]:text-icon-muted",
+          "w-full min-w-36 border-transparent bg-(--aui-surface) grain-xs text-foreground shadow-(--clean-shadow-control) pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-11 hover:shadow-(--clean-shadow-control-hover) focus-visible:shadow-(--clean-shadow-field-focus) focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring data-popup-open:shadow-(--clean-shadow-field-focus) aria-invalid:shadow-(--clean-shadow-field-invalid) [&_svg:not([class*='opacity-'])]:opacity-80 [&_svg:not([class*='text-'])]:text-icon-muted",
         ghost:
           "border-transparent text-secondary-label focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring data-pressed:bg-accent [:hover,[data-pressed]]:bg-accent [:hover,[data-pressed]]:text-foreground",
       },
@@ -175,7 +175,7 @@ function SelectItem({
   return (
     <SelectPrimitive.Item
       className={cn(
-        "flex min-h-8 in-data-[side=none]:min-w-[calc(var(--anchor-width)+1.25rem)] cursor-pointer items-center rounded-[calc(var(--aui-radius-sm)+1px)] px-2 py-1 text-base outline-none data-selected:bg-foreground/[0.08] data-selected:font-medium data-disabled:pointer-events-none data-disabled:cursor-not-allowed data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:opacity-40 sm:text-[13px] [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        "flex min-h-8 in-data-[side=none]:min-w-[calc(var(--anchor-width)+1.25rem)] cursor-pointer items-center rounded-[calc(var(--aui-radius-sm)+1px)] px-2 py-1 text-base outline-none data-selected:bg-surface-selected [&[data-highlighted][data-selected]]:bg-[color-mix(in_srgb,var(--surface-selected),var(--contrast-foreground)_8%)] data-selected:font-medium data-disabled:pointer-events-none data-disabled:cursor-not-allowed data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:opacity-45 sm:text-[13px] [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
         className,
       )}
       data-slot="select-item"

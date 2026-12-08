@@ -228,7 +228,7 @@ export function WizardPanel({
       data-slot="dialog-panel"
       {...(label === undefined ? {} : { role: "group", "aria-label": label, tabIndex: -1 })}
       className={cn(
-        "min-w-0 space-y-4 bg-(--aui-surface) px-5 py-5 ring-1 ring-(--aui-border) outline-none",
+        "min-w-0 space-y-4 bg-(--aui-surface) grain-xs px-5 py-5 ring-1 ring-(--aui-border) outline-none",
         className,
       )}
     >

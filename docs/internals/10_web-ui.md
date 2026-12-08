@@ -23,6 +23,20 @@ Style with Tailwind classes in the component that renders the element.
 - No `style={{ ... }}` or inline `<style>` for static values a class covers. Values computed at
   runtime are fine.
 - Theme-only rules use `@variant dark` and `@variant light`, not `.dark` selectors.
+- The stock look is plain CSS in `index.css` (`:root`, its dark variant and `[data-app-sidebar]`),
+  not a theme. `DESK_LIGHT_THEME_COLORS` and `DESK_DARK_THEME_COLORS` in `@desk/shared` carry the
+  same palette to mobile, HTML renders and the theme editor; regenerate mobile's themes after
+  changing them. `getStandardThemeColors` adds the roles web paints lighter than mobile, and a
+  browser test holds it to `index.css`.
+- Grain is a background image each surface paints for itself with a `grain-*` utility: a preset
+  (`grain-xs`, `-sm`, `-md`) or a region role (`grain-main`, `grain-left-sidebar`, …) that themes
+  retarget through its `--grain-*` variable or turn off by setting it to `none`. Never paint it as
+  an overlay, which re-blends every animated frame. An opaque surface needs its own grain or it
+  hides its parent's; a scrolling one adds `bg-local` to stay composited. A translucent child of a
+  grained surface takes none, except glass, whose blur smears the grain behind it: the glass
+  utilities carry their own as the first layer of their `background` shorthand, as any shorthand
+  utility must, since Tailwind emits those after `grain-*`. Vendored items take none, because
+  `--aui-*` tokens are read as colors.
 
 ## Composition
 
@@ -76,6 +90,13 @@ compiles every file and fails on any skip. Async handlers rarely need `try`: an
 atom command settles into a result, so cleanup can follow the `await`. `useStableCallback` still
 marks handlers that leave a large component, as described above.
 
+## Boot splash
+
+The boot splash in [`index.html`](../../apps/web/index.html) is the one continuously animated
+surface, an exception the owner approved: its shader draws at most 30 frames a second at a device
+pixel ratio of at most 2, pauses while the page is hidden, draws one still frame under reduced
+motion, and stops for good when React mounts.
+
 ## affectUI
 
 The UI is moving to [affectUI](https://www.affectui.com)'s free components in its clean style,
@@ -104,8 +125,9 @@ its "When not to use".
 - The `--aui-*` tokens follow the canvas, not the sidebar palette, so controls drawn on the sidebar
   surface use the sidebar's Desk primitives; overlays the sidebar opens can be items.
 - Desk's own primitives take the clean look from the `--clean-*` variables and the
-  `clean-popup-glass`, `clean-dialog-glass` and `clean-tooltip-ink` utilities in the marked block at
-  the end of `index.css`.
+  `clean-popup-glass` and `clean-dialog-glass` utilities in the marked block at the end of
+  `index.css`. Vendored overlays and cards share their edges through `--aui-shadow-popover` and
+  `--aui-shadow-card`.
 - Clean style only. Paid affectUI items are not used: never copy their source or trace their
   previews. Where one would fit, Desk has its own component, built from the free items and Desk's
   primitives, in `components/ui` or the feature's directory. It carries no `-clean` suffix, and it

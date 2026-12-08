@@ -31,7 +31,7 @@ export function NumberFieldGroup({
   return (
     <NumberFieldPrimitive.Group
       className={cn(
-        "relative flex w-full justify-between rounded-lg border border-transparent bg-(--aui-surface) text-base text-foreground shadow-(--clean-shadow-control) transition-shadow duration-140 not-data-disabled:not-focus-within:not-has-aria-invalid:hover:shadow-(--clean-shadow-control-hover) focus-within:shadow-(--clean-shadow-field-focus) has-aria-invalid:shadow-(--clean-shadow-field-invalid) focus-within:has-aria-invalid:shadow-(--clean-shadow-field-invalid-focus) has-autofill:bg-foreground/4 data-disabled:pointer-events-none data-disabled:opacity-55 sm:text-[13px] dark:has-autofill:bg-foreground/8 [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        "relative flex w-full justify-between rounded-lg border border-transparent bg-(--aui-surface) grain-xs text-base text-foreground shadow-(--clean-shadow-control) transition-shadow duration-140 not-data-disabled:not-focus-within:not-has-aria-invalid:hover:shadow-(--clean-shadow-control-hover) focus-within:shadow-(--clean-shadow-field-focus) has-aria-invalid:shadow-(--clean-shadow-field-invalid) focus-within:has-aria-invalid:shadow-(--clean-shadow-field-invalid-focus) has-autofill:bg-foreground/4 data-disabled:pointer-events-none data-disabled:opacity-45 sm:text-[13px] dark:has-autofill:bg-foreground/8 [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
         className,
       )}
       data-slot="number-field-group"

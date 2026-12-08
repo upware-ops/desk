@@ -101,6 +101,14 @@ A reinstall overwrites these, so reapply them after every reinstall.
   span (as the panel layout toggles are) gets the button's focus with the span as `currentTarget`,
   which never matches `:focus-visible`, and the tooltip never showed on Tab. The focused element is
   `e.target`, as in Desk's own shared tooltip.
+- tooltip-clean: in its CSS, light `.ui-tipc` and dark `:where(.dark, [data-theme="dark"]) .ui-tipc`,
+  each block keeping its own literal as the fallback, `--ui-tipc-bg` becomes
+  `var(--aui-overlay, …)`, `--ui-tipc-ink` `var(--aui-ink, …)`, `--ui-tipc-muted`
+  `var(--aui-muted, …)` and `--ui-tipc-shadow` `var(--aui-shadow-popover, …)`; the `.ui-tipc` rule's
+  `border-radius: var(--aui-radius, 6px)` becomes `var(--aui-radius-lg, 10px)`. Why: Desk's own
+  tooltips moved to the toast surface (popover color, 1px edge, drop shadow, radius 10), and the
+  item's fixed inverted chip put a second look beside them, as on the composer's send and stop
+  buttons. The item has `border: 0`, so the popover shadow's ring is its edge.
 - dropdown-menu-clean: in `DropdownMenu`'s `close`, after the `focusBack === "now"` line, add
   `else if (focusBack === true && panel.current?.contains(document.activeElement)) trig()?.focus({ preventScroll: true });`
   under the comment `// A pick that left the focus in the menu hands it back now, so a dialog the pick

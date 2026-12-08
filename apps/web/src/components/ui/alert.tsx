@@ -18,7 +18,7 @@ const alertVariants = cva(
       },
       variant: {
         default:
-          "border-transparent bg-(--aui-surface) shadow-(--clean-shadow-control) [&_svg]:text-muted-foreground",
+          "border-transparent bg-(--aui-surface) grain-xs shadow-(--clean-shadow-control) [&_svg]:text-muted-foreground",
         sidebar:
           "rounded-lg border-sidebar-border bg-sidebar-control-surface px-2 py-1.5 text-[11px] leading-4 [&_[data-slot=alert-description]]:block [&_[data-slot=alert-description]]:text-sidebar-muted-foreground",
         error:
