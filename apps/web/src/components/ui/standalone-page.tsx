@@ -5,7 +5,7 @@ import { DeskWordmark } from "../DeskWordmark";
 export function StandalonePage({ children }: { readonly children: ReactNode }) {
   return (
     // The page owns scrolling because root cannot scroll; safe centering keeps oversized cards top-aligned.
-    <div className="flex h-full items-center-safe justify-center overflow-y-auto scrollbar-gutter-both bg-background px-4 py-10 text-foreground sm:px-6">
+    <div className="flex h-full items-center-safe justify-center overflow-y-auto scrollbar-gutter-both bg-background grain-main bg-local px-4 py-10 text-foreground sm:px-6">
       <section className="clean-dialog-glass w-full max-w-xl rounded-(--clean-radius-dialog) p-5 shadow-(--clean-shadow-dialog)">
         {children}
       </section>

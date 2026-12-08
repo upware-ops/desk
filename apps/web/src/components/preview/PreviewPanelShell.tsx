@@ -161,8 +161,7 @@ function PreviewPanelShellFrame(
       onMouseDown={props.onMouseDown}
       onMouseUp={props.onMouseUp}
       className={cn(
-        "relative flex h-full min-h-0 min-w-0 max-w-full flex-col self-stretch bg-background",
-        props.mode === "embedded" ? "grain-md" : "grain-right-sidebar",
+        "relative flex h-full min-h-0 min-w-0 max-w-full flex-col self-stretch bg-background grain-md",
         isInline
           ? maximized
             ? // Maximizing meets the sidebar border or window edge; omit the duplicate border.
