@@ -23,6 +23,11 @@ Style with Tailwind classes in the component that renders the element.
 - No `style={{ ... }}` or inline `<style>` for static values a class covers. Values computed at
   runtime are fine.
 - Theme-only rules use `@variant dark` and `@variant light`, not `.dark` selectors.
+- The stock look is plain CSS in `index.css` (`:root`, its dark variant and `[data-app-sidebar]`),
+  not a theme. `DESK_LIGHT_THEME_COLORS` and `DESK_DARK_THEME_COLORS` in `@desk/shared` carry the
+  same palette to mobile, HTML renders and the theme editor; regenerate mobile's themes after
+  changing them. `getStandardThemeColors` adds the roles web paints lighter than mobile, and a
+  browser test holds it to `index.css`.
 
 ## Composition
 
@@ -104,8 +109,9 @@ its "When not to use".
 - The `--aui-*` tokens follow the canvas, not the sidebar palette, so controls drawn on the sidebar
   surface use the sidebar's Desk primitives; overlays the sidebar opens can be items.
 - Desk's own primitives take the clean look from the `--clean-*` variables and the
-  `clean-popup-glass`, `clean-dialog-glass` and `clean-tooltip-ink` utilities in the marked block at
-  the end of `index.css`.
+  `clean-popup-glass` and `clean-dialog-glass` utilities in the marked block at the end of
+  `index.css`. Vendored overlays and cards share their edges through `--aui-shadow-popover` and
+  `--aui-shadow-card`.
 - Clean style only. Paid affectUI items are not used: never copy their source or trace their
   previews. Where one would fit, Desk has its own component, built from the free items and Desk's
   primitives, in `components/ui` or the feature's directory. It carries no `-clean` suffix, and it
