@@ -2465,8 +2465,8 @@ dialog[open],
   --diff-deletion-foreground: light-dark(#b91c1c, #f87171);
 
   @variant dark {
-    --diffs-addition-color-override: var(--diff-addition);
-    --diffs-deletion-color-override: var(--diff-deletion);
+    --diffs-addition-color-override: var(--diff-addition-foreground);
+    --diffs-deletion-color-override: var(--diff-deletion-foreground);
   }
 }
 

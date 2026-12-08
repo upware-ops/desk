@@ -106,14 +106,14 @@ const STATUS_LABEL_BY_STATUS: Partial<Record<ThreadListV2Status, StatusLabel>> =
   approval: {
     label: msg("Approval", { $context: "thread status, waiting for approval" }),
     icon: "exclamationmark.shield",
-    className: "text-update-foreground",
-    iconTintClassName: "accent-update-foreground",
+    className: "text-adaptive-blue-600-400",
+    iconTintClassName: "accent-adaptive-blue-600-400",
   },
   input: {
     label: msg("Input", { $context: "thread status, waiting for user input" }),
     icon: "questionmark.bubble",
-    className: "text-update-foreground",
-    iconTintClassName: "accent-update-foreground",
+    className: "text-adaptive-blue-600-400",
+    iconTintClassName: "accent-adaptive-blue-600-400",
   },
   request: {
     label: msg("Request", { $context: "thread status, a guest request is waiting" }),
@@ -149,8 +149,8 @@ const STATUS_LABEL_BY_STATUS: Partial<Record<ThreadListV2Status, StatusLabel>> =
 const DONE_STATUS_LABEL: StatusLabel = {
   label: msg("Done", { $context: "thread status, turn finished" }),
   icon: "checkmark.circle",
-  className: "text-update-foreground",
-  iconTintClassName: "accent-update-foreground",
+  className: "text-adaptive-blue-600-400",
+  iconTintClassName: "accent-adaptive-blue-600-400",
 };
 
 // DM Sans has no tabular figures, so a ticking timer in it reflows the row every second.

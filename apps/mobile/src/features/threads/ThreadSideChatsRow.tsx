@@ -61,7 +61,7 @@ export function ThreadSideChatsRow(props: {
                 }
               >
                 {needs === null ? null : (
-                  <View className="h-1.5 w-1.5 shrink-0 rounded-full bg-update-foreground" />
+                  <View className="h-1.5 w-1.5 shrink-0 rounded-full bg-adaptive-blue-600-400" />
                 )}
                 <Text className="shrink text-xs text-foreground" numberOfLines={1}>
                   {sideChat.title}
