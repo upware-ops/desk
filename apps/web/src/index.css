@@ -1788,6 +1788,12 @@ html .ui-crdc[data-interactive] .ui-crdc__title :is(a, button):focus-visible::af
   outline-offset: -2px;
 }
 
+/* Themes can give the focus ring and the checked track one color. The outline above covers this
+   shadow's outer 2px and leaves a 1px canvas line between them. */
+html .ui-swc__input:checked:focus-visible + .ui-swc__track {
+  box-shadow: inset 0 0 0 3px var(--background);
+}
+
 body {
   /* Reference the theme token (not a literal stack) so the Settings ->
      Appearance runtime override of --font-sans reaches all interface text. */
