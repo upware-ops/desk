@@ -102,7 +102,7 @@ function AutocompletePopup({
       >
         <span
           className={cn(
-            "relative flex max-h-full min-w-(--anchor-width) max-w-(--available-width) origin-(--transform-origin) rounded-(--clean-radius-popup) bg-popover shadow-(--clean-shadow-popup) transition-[scale,opacity]",
+            "relative flex max-h-full min-w-(--anchor-width) max-w-(--available-width) origin-(--transform-origin) rounded-(--clean-radius-popup) bg-popover grain-xs shadow-(--clean-shadow-popup) transition-[scale,opacity]",
             className,
           )}
         >

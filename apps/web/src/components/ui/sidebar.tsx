@@ -895,7 +895,7 @@ const sidebarMenuButtonVariants = cva(
       },
       variant: {
         default: "font-medium text-sidebar-muted-foreground/80",
-        outline: "bg-(--aui-surface) shadow-(--clean-shadow-control)",
+        outline: "bg-(--aui-surface) grain-xs shadow-(--clean-shadow-control)",
       },
     },
   },

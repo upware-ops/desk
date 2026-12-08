@@ -1514,6 +1514,7 @@ html[data-theme-id] [data-chat-header] [data-slot="separator"] {
    surfaces with the accent, which fights syntax highlighting. */
 html[data-theme-id] :is(.chat-markdown, .composer-tiptap) .chat-markdown-codeblock {
   background-color: var(--code-background);
+  background-image: var(--grain-xs);
   border-color: var(--contrast-border);
   color: var(--code-foreground);
 }

@@ -162,7 +162,7 @@ export function ColorSaturationValuePlane({
           />
           <span
             aria-hidden
-            className="pointer-events-none invisible absolute bottom-2 left-2 z-10 rounded-(--clean-radius-popup) bg-popover px-2 py-1 font-medium text-popover-foreground text-xs shadow-(--clean-shadow-popup) peer-focus-visible:visible"
+            className="pointer-events-none invisible absolute bottom-2 left-2 z-10 rounded-(--clean-radius-popup) bg-popover grain-xs px-2 py-1 font-medium text-popover-foreground text-xs shadow-(--clean-shadow-popup) peer-focus-visible:visible"
           >
             {axisValueText}
           </span>

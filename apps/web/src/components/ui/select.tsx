@@ -19,7 +19,7 @@ const selectTriggerVariants = cva(
     variants: {
       variant: {
         default:
-          "w-full min-w-36 border-transparent bg-(--aui-surface) text-foreground shadow-(--clean-shadow-control) pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-11 hover:shadow-(--clean-shadow-control-hover) focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring data-popup-open:shadow-(--clean-shadow-field-focus) aria-invalid:shadow-(--clean-shadow-field-invalid) [&_svg:not([class*='opacity-'])]:opacity-80 [&_svg:not([class*='text-'])]:text-icon-muted",
+          "w-full min-w-36 border-transparent bg-(--aui-surface) grain-xs text-foreground shadow-(--clean-shadow-control) pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-11 hover:shadow-(--clean-shadow-control-hover) focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring data-popup-open:shadow-(--clean-shadow-field-focus) aria-invalid:shadow-(--clean-shadow-field-invalid) [&_svg:not([class*='opacity-'])]:opacity-80 [&_svg:not([class*='text-'])]:text-icon-muted",
         ghost:
           "border-transparent text-secondary-label focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring data-pressed:bg-accent [:hover,[data-pressed]]:bg-accent [:hover,[data-pressed]]:text-foreground",
       },

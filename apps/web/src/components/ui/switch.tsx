@@ -11,7 +11,7 @@ function Switch({
   return (
     <SwitchPrimitive.Root
       className={cn(
-        "inline-flex h-[calc(var(--thumb-size)+4px)] w-[calc(var(--thumb-size)*2+var(--switch-slack))] shrink-0 cursor-pointer items-center rounded-full p-[2px] outline-none transition-[background-color,box-shadow] duration-200 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring data-checked:bg-primary not-data-disabled:data-checked:hover:bg-message-action-hover data-unchecked:bg-foreground/12 not-data-disabled:data-unchecked:hover:bg-foreground/18 data-disabled:cursor-not-allowed data-disabled:opacity-45 data-[mixed]:bg-foreground/12 dark:data-unchecked:bg-foreground/16 dark:not-data-disabled:data-unchecked:hover:bg-foreground/22 dark:data-[mixed]:bg-foreground/16",
+        "inline-flex h-[calc(var(--thumb-size)+4px)] w-[calc(var(--thumb-size)*2+var(--switch-slack))] shrink-0 cursor-pointer items-center rounded-full p-[2px] outline-none transition-[background-color,box-shadow] duration-200 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring data-checked:bg-primary data-checked:grain-xs not-data-disabled:data-checked:hover:bg-message-action-hover data-unchecked:bg-foreground/12 not-data-disabled:data-unchecked:hover:bg-foreground/18 data-disabled:cursor-not-allowed data-disabled:opacity-45 data-[mixed]:bg-foreground/12 dark:data-unchecked:bg-foreground/16 dark:not-data-disabled:data-unchecked:hover:bg-foreground/22 dark:data-[mixed]:bg-foreground/16",
         size === "sm"
           ? "[--switch-slack:2px] [--thumb-size:--spacing(4)] sm:[--thumb-size:--spacing(3)]"
           : "[--switch-slack:0px] [--thumb-size:--spacing(5)] sm:[--thumb-size:--spacing(4)]",

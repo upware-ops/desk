@@ -42,11 +42,11 @@ const buttonVariants = cva(
       },
       variant: {
         default:
-          "border-transparent bg-primary text-primary-foreground [:hover,[data-pressed]]:bg-message-action-hover not-disabled:active:bg-message-action-pressed",
+          "border-transparent bg-primary grain-xs text-primary-foreground [:hover,[data-pressed]]:bg-message-action-hover not-disabled:active:bg-message-action-pressed",
         destructive:
-          "border-transparent bg-destructive text-primary-foreground [:hover,[data-pressed]]:bg-destructive-hover not-disabled:active:bg-destructive-pressed",
+          "border-transparent bg-destructive grain-xs text-primary-foreground [:hover,[data-pressed]]:bg-destructive-hover not-disabled:active:bg-destructive-pressed",
         "destructive-outline":
-          "border-transparent bg-(--aui-surface) text-destructive-foreground shadow-(--clean-shadow-control) [:hover,[data-pressed]]:bg-destructive/4 not-disabled:active:bg-surface-active",
+          "border-transparent bg-(--aui-surface) grain-xs text-destructive-foreground shadow-(--clean-shadow-control) [:hover,[data-pressed]]:bg-destructive/4 not-disabled:active:bg-surface-active",
         ghost:
           "[--control-icon-color:var(--contrast-muted-foreground)] border-transparent text-muted-foreground data-pressed:bg-accent [:hover,[data-pressed]]:bg-accent [:hover,[data-pressed]]:text-foreground [:hover,[data-pressed]]:[--control-icon-color:currentColor] not-disabled:active:bg-surface-active",
         "ghost-muted":
@@ -61,7 +61,7 @@ const buttonVariants = cva(
         "media-navigation":
           "[--control-icon-color:currentColor] absolute top-1/2 z-20 -translate-y-1/2 border-transparent text-white/90 [:hover,[data-pressed]]:bg-white/10 [:hover,[data-pressed]]:text-white focus-visible:ring-white",
         outline:
-          "[--control-icon-color:var(--contrast-muted-foreground)] border-transparent bg-(--aui-surface) text-foreground shadow-(--clean-shadow-control) [:hover,[data-pressed]]:bg-accent not-disabled:active:bg-surface-active",
+          "[--control-icon-color:var(--contrast-muted-foreground)] border-transparent bg-(--aui-surface) grain-xs text-foreground shadow-(--clean-shadow-control) [:hover,[data-pressed]]:bg-accent not-disabled:active:bg-surface-active",
         overlay: "border-transparent bg-black/70 text-white/65 [:hover,[data-pressed]]:bg-black/90",
         secondary:
           "border-transparent bg-secondary text-secondary-foreground [:hover,[data-pressed]]:bg-accent not-disabled:active:bg-surface-active",

@@ -22,8 +22,9 @@ const badgeVariants = cva(
         sm: "h-5 min-w-5 rounded-[.25rem] px-[calc(--spacing(1)-1px)] text-xs leading-none sm:h-4 sm:min-w-4 sm:text-[.625rem]",
       },
       variant: {
-        default: "bg-primary text-primary-foreground [button&,a&]:hover:bg-primary/90",
-        destructive: "bg-destructive text-primary-foreground [button&,a&]:hover:bg-destructive/90",
+        default: "bg-primary grain-xs text-primary-foreground [button&,a&]:hover:bg-primary/90",
+        destructive:
+          "bg-destructive grain-xs text-primary-foreground [button&,a&]:hover:bg-destructive/90",
         error: "bg-destructive/8 text-destructive-foreground dark:bg-destructive/16",
         info: "bg-info/8 text-info-foreground dark:bg-info/16",
         outline: "border-(--aui-border-strong) text-foreground [button&,a&]:hover:bg-accent",

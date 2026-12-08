@@ -61,7 +61,7 @@ function Input({
       className={
         cn(
           !unstyled &&
-            "relative inline-flex w-full rounded-lg border border-transparent bg-(--aui-surface) text-base text-foreground shadow-(--clean-shadow-control) transition-shadow duration-140 not-has-disabled:not-has-focus-visible:not-has-aria-invalid:hover:shadow-(--clean-shadow-control-hover) has-focus-visible:shadow-(--clean-shadow-field-focus) has-aria-invalid:shadow-(--clean-shadow-field-invalid) has-focus-visible:has-aria-invalid:shadow-(--clean-shadow-field-invalid-focus) has-autofill:bg-foreground/4 has-[input[readonly]]:bg-surface-active has-disabled:opacity-45 sm:text-[13px] dark:has-autofill:bg-foreground/8",
+            "relative inline-flex w-full rounded-lg border border-transparent bg-(--aui-surface) grain-xs text-base text-foreground shadow-(--clean-shadow-control) transition-shadow duration-140 not-has-disabled:not-has-focus-visible:not-has-aria-invalid:hover:shadow-(--clean-shadow-control-hover) has-focus-visible:shadow-(--clean-shadow-field-focus) has-aria-invalid:shadow-(--clean-shadow-field-invalid) has-focus-visible:has-aria-invalid:shadow-(--clean-shadow-field-invalid-focus) has-autofill:bg-foreground/4 has-[input[readonly]]:bg-surface-active has-disabled:opacity-45 sm:text-[13px] dark:has-autofill:bg-foreground/8",
           !unstyled && (size === "compact" || size === "sm") && "rounded-[calc(var(--radius)-1px)]",
           !unstyled && size === "lg" && "rounded-[calc(var(--radius)+1px)] sm:text-sm",
           font === "mono" && "font-mono tabular-nums",
