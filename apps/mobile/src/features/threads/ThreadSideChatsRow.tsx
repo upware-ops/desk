@@ -64,7 +64,7 @@ export function ThreadSideChatsRow(props: {
                   <View
                     className={cn(
                       "h-1.5 w-1.5 shrink-0 rounded-full",
-                      needs === "approval" ? "bg-warning-foreground" : "bg-adaptive-indigo-600-300",
+                      needs === "approval" ? "bg-warning-foreground" : "bg-update-foreground",
                     )}
                   />
                 )}
