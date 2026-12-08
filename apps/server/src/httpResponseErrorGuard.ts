@@ -63,7 +63,7 @@ export function rejectRequestsUntilServing<T extends NodeHttp.Server>(
       ? `Upgrading database (${migration.current} of ${migration.total})`
       : "Starting Desk…";
     const body = html
-      ? `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="1"><title>Starting Desk</title><style>:root{color-scheme:light dark}body{margin:0;min-height:100vh;display:grid;place-content:center;text-align:center;font:16px system-ui}h1{font-size:20px}p{opacity:.7}</style></head><body><h1>${message}</h1><p>The app will open when startup finishes.</p></body></html>`
+      ? `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="1"><title>Starting Desk</title><style>:root{color-scheme:light dark}body{margin:0;min-height:100vh;display:grid;place-content:center;text-align:center;font:16px system-ui;background:#fff;color:#1c1917}h1{font-size:20px}p{color:#625f5c}@media (prefers-color-scheme:dark){body{background:#090c12;color:#f1f3f7}p{color:#8995a8}}</style></head><body><h1>${message}</h1><p>The app will open when startup finishes.</p></body></html>`
       : JSON.stringify(status);
     response
       .writeHead(503, {
