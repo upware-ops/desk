@@ -27,7 +27,7 @@ const toggleVariants = cva(
         ghost:
           "border-transparent text-foreground shadow-none [:disabled,:active,[data-pressed]]:shadow-none before:shadow-none data-pressed:bg-accent data-pressed:text-accent-foreground disabled:opacity-100 disabled:text-muted-foreground disabled:[&_svg]:opacity-100",
         outline:
-          "border-transparent bg-(--aui-surface) grain-xs shadow-(--clean-shadow-control) data-pressed:bg-accent",
+          "border-transparent bg-(--aui-surface) grain-xs shadow-(--clean-shadow-control) focus-visible:shadow-(--clean-shadow-field-focus) data-pressed:bg-accent",
         segmented:
           "border-transparent text-muted-foreground shadow-none transition-[color,background-color,box-shadow] before:shadow-none hover:bg-transparent hover:text-foreground data-pressed:bg-(--aui-surface) data-pressed:text-foreground data-pressed:shadow-(--clean-shadow-control)",
       },

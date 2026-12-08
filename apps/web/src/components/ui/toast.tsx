@@ -863,10 +863,7 @@ function AnchoredToasts() {
                 toast={toast}
               >
                 <Toast.Root
-                  className={cn(
-                    "clean-popup-glass pointer-events-auto relative overflow-visible text-balance text-popover-foreground text-xs shadow-(--clean-shadow-popup) transition-[scale,opacity] motion-reduce:transition-none data-ending-style:scale-98 data-starting-style:scale-98 data-ending-style:opacity-0 data-starting-style:opacity-0",
-                    tooltipStyle ? "rounded-(--aui-radius)" : "rounded-(--aui-radius-lg)",
-                  )}
+                  className="clean-popup-glass pointer-events-auto relative overflow-visible text-balance rounded-(--aui-radius-lg) text-popover-foreground text-xs shadow-(--clean-shadow-popup) transition-[scale,opacity] motion-reduce:transition-none data-ending-style:scale-98 data-starting-style:scale-98 data-ending-style:opacity-0 data-starting-style:opacity-0"
                   data-slot="toast-popup"
                   onKeyDown={keepEscapeInToast}
                   toast={toast}

@@ -42,11 +42,11 @@ const buttonVariants = cva(
       },
       variant: {
         default:
-          "border-transparent bg-primary grain-xs text-primary-foreground [:hover,[data-pressed]]:bg-message-action-hover not-disabled:active:bg-message-action-pressed",
+          "border-transparent bg-primary grain-xs text-primary-foreground focus-visible:ring-offset-1 focus-visible:ring-offset-background [:hover,[data-pressed]]:bg-message-action-hover not-disabled:active:bg-message-action-pressed",
         destructive:
-          "border-transparent bg-destructive-fill grain-xs text-primary-foreground [:hover,[data-pressed]]:bg-destructive-hover not-disabled:active:bg-destructive-pressed",
+          "border-transparent bg-destructive-fill grain-xs text-primary-foreground focus-visible:ring-offset-1 focus-visible:ring-offset-background [:hover,[data-pressed]]:bg-destructive-hover not-disabled:active:bg-destructive-pressed",
         "destructive-outline":
-          "border-transparent bg-(--aui-surface) grain-xs text-destructive-foreground shadow-(--clean-shadow-control) [:hover,[data-pressed]]:bg-destructive/4 not-disabled:active:bg-surface-active",
+          "border-transparent bg-(--aui-surface) grain-xs text-destructive-foreground shadow-(--clean-shadow-control) focus-visible:shadow-(--clean-shadow-field-focus) [:hover,[data-pressed]]:bg-destructive/4 not-disabled:active:bg-surface-active",
         ghost:
           "[--control-icon-color:var(--contrast-muted-foreground)] border-transparent text-muted-foreground data-pressed:bg-accent [:hover,[data-pressed]]:bg-accent [:hover,[data-pressed]]:text-foreground [:hover,[data-pressed]]:[--control-icon-color:currentColor] not-disabled:active:bg-surface-active",
         "ghost-muted":
@@ -54,14 +54,14 @@ const buttonVariants = cva(
         "ghost-destructive":
           "[--control-icon-color:currentColor] border-transparent text-muted-foreground data-pressed:bg-accent [:hover,[data-pressed]]:bg-accent [:hover,[data-pressed]]:text-destructive not-disabled:active:bg-surface-active",
         glass:
-          "surface-glass [--control-icon-color:var(--contrast-muted-foreground)] rounded-full border-transparent text-foreground shadow-(--clean-shadow-control) before:rounded-full [:hover,[data-pressed]]:shadow-(--clean-shadow-control-hover)",
+          "surface-glass [--control-icon-color:var(--contrast-muted-foreground)] rounded-full border-transparent text-foreground shadow-(--clean-shadow-control) before:rounded-full focus-visible:shadow-(--clean-shadow-field-focus)! [:hover,[data-pressed]]:shadow-(--clean-shadow-control-hover)",
         link: "border-transparent underline-offset-4 [:hover,[data-pressed]]:underline",
         "media-close":
           "[--control-icon-color:currentColor] border-transparent bg-black/65 text-white shadow-sm ring-1 ring-white/20 [:hover,[data-pressed]]:bg-black/80 focus-visible:ring-white",
         "media-navigation":
           "[--control-icon-color:currentColor] absolute top-1/2 z-20 -translate-y-1/2 border-transparent text-white/90 [:hover,[data-pressed]]:bg-white/10 [:hover,[data-pressed]]:text-white focus-visible:ring-white",
         outline:
-          "[--control-icon-color:var(--contrast-muted-foreground)] border-transparent bg-(--aui-surface) grain-xs text-foreground shadow-(--clean-shadow-control) [:hover,[data-pressed]]:bg-accent not-disabled:active:bg-surface-active",
+          "[--control-icon-color:var(--contrast-muted-foreground)] border-transparent bg-(--aui-surface) grain-xs text-foreground shadow-(--clean-shadow-control) focus-visible:shadow-(--clean-shadow-field-focus) [:hover,[data-pressed]]:bg-accent not-disabled:active:bg-surface-active",
         overlay: "border-transparent bg-black/70 text-white/65 [:hover,[data-pressed]]:bg-black/90",
         secondary:
           "border-transparent bg-secondary text-secondary-foreground [:hover,[data-pressed]]:bg-accent not-disabled:active:bg-surface-active",
