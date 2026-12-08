@@ -6,7 +6,7 @@ import type * as React from "react";
 import { cn } from "~/lib/utils";
 
 const buttonVariants = cva(
-  "[--control-icon-color:currentColor] [&_svg]:-mx-0.5 relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-[var(--control-radius)] border font-medium text-base outline-none transition-[background-color,color,box-shadow,scale] duration-140 [&:not([aria-haspopup]):not(:disabled):not([aria-disabled=true])]:will-change-[scale] [&:active:not([aria-haspopup])]:scale-[0.97] before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--control-radius)-1px)] pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-11 pointer-coarse:after:min-w-11 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40 aria-disabled:cursor-not-allowed aria-disabled:opacity-40 sm:text-[13px] [&_svg:not([class*='text-'])]:text-[var(--control-icon-color)] [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  "[--control-icon-color:currentColor] [&_svg]:-mx-0.5 relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-[var(--control-radius)] border font-medium text-base outline-none transition-[background-color,color,box-shadow,scale] duration-140 [&:not([aria-haspopup]):not(:disabled):not([aria-disabled=true])]:will-change-[scale] [&:active:not([aria-haspopup])]:scale-[0.97] before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--control-radius)-1px)] pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-11 pointer-coarse:after:min-w-11 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-45 aria-disabled:cursor-not-allowed aria-disabled:opacity-45 sm:text-[13px] [&_svg:not([class*='text-'])]:text-[var(--control-icon-color)] [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
     defaultVariants: {
       size: "default",
@@ -42,17 +42,17 @@ const buttonVariants = cva(
       },
       variant: {
         default:
-          "border-transparent bg-primary text-primary-foreground [:hover,[data-pressed]]:bg-primary/91",
+          "border-transparent bg-primary text-primary-foreground [:hover,[data-pressed]]:bg-message-action-hover not-disabled:active:bg-message-action-pressed",
         destructive:
-          "border-transparent bg-destructive/8 text-destructive-foreground [:hover,[data-pressed]]:bg-destructive/12 dark:bg-destructive/14 dark:[:hover,[data-pressed]]:bg-destructive/20",
+          "border-transparent bg-destructive text-primary-foreground [:hover,[data-pressed]]:bg-destructive-hover not-disabled:active:bg-destructive-pressed",
         "destructive-outline":
-          "border-transparent bg-(--aui-surface) text-destructive-foreground shadow-(--clean-shadow-control) [:hover,[data-pressed]]:bg-destructive/4 [:hover,[data-pressed]]:shadow-(--clean-shadow-control-hover)",
+          "border-transparent bg-(--aui-surface) text-destructive-foreground shadow-(--clean-shadow-control) [:hover,[data-pressed]]:bg-destructive/4 not-disabled:active:bg-surface-active",
         ghost:
-          "[--control-icon-color:var(--contrast-muted-foreground)] border-transparent text-muted-foreground data-pressed:bg-accent [:hover,[data-pressed]]:bg-accent [:hover,[data-pressed]]:text-foreground [:hover,[data-pressed]]:[--control-icon-color:currentColor]",
+          "[--control-icon-color:var(--contrast-muted-foreground)] border-transparent text-muted-foreground data-pressed:bg-accent [:hover,[data-pressed]]:bg-accent [:hover,[data-pressed]]:text-foreground [:hover,[data-pressed]]:[--control-icon-color:currentColor] not-disabled:active:bg-surface-active",
         "ghost-muted":
-          "[--control-icon-color:currentColor] border-transparent text-muted-foreground data-pressed:bg-accent [:hover,[data-pressed]]:bg-accent [:hover,[data-pressed]]:text-foreground",
+          "[--control-icon-color:currentColor] border-transparent text-muted-foreground data-pressed:bg-accent [:hover,[data-pressed]]:bg-accent [:hover,[data-pressed]]:text-foreground not-disabled:active:bg-surface-active",
         "ghost-destructive":
-          "[--control-icon-color:currentColor] border-transparent text-muted-foreground data-pressed:bg-accent [:hover,[data-pressed]]:bg-accent [:hover,[data-pressed]]:text-destructive",
+          "[--control-icon-color:currentColor] border-transparent text-muted-foreground data-pressed:bg-accent [:hover,[data-pressed]]:bg-accent [:hover,[data-pressed]]:text-destructive not-disabled:active:bg-surface-active",
         glass:
           "surface-glass [--control-icon-color:var(--contrast-muted-foreground)] rounded-full border-transparent text-foreground shadow-(--clean-shadow-control) before:rounded-full [:hover,[data-pressed]]:shadow-(--clean-shadow-control-hover)",
         link: "border-transparent underline-offset-4 [:hover,[data-pressed]]:underline",
@@ -61,10 +61,10 @@ const buttonVariants = cva(
         "media-navigation":
           "[--control-icon-color:currentColor] absolute top-1/2 z-20 -translate-y-1/2 border-transparent text-white/90 [:hover,[data-pressed]]:bg-white/10 [:hover,[data-pressed]]:text-white focus-visible:ring-white",
         outline:
-          "[--control-icon-color:var(--contrast-muted-foreground)] border-transparent bg-(--aui-surface) text-foreground shadow-(--clean-shadow-control) [:hover,[data-pressed]]:shadow-(--clean-shadow-control-hover) data-pressed:bg-accent",
+          "[--control-icon-color:var(--contrast-muted-foreground)] border-transparent bg-(--aui-surface) text-foreground shadow-(--clean-shadow-control) [:hover,[data-pressed]]:bg-accent not-disabled:active:bg-surface-active",
         overlay: "border-transparent bg-black/70 text-white/65 [:hover,[data-pressed]]:bg-black/90",
         secondary:
-          "border-transparent bg-secondary text-secondary-foreground [:active,[data-pressed]]:bg-secondary/80 [:hover,[data-pressed]]:bg-secondary/90",
+          "border-transparent bg-secondary text-secondary-foreground [:hover,[data-pressed]]:bg-accent not-disabled:active:bg-surface-active",
         "warning-outline":
           "border-transparent bg-warning-surface text-warning-foreground [:hover,[data-pressed]]:bg-warning/16 dark:[:hover,[data-pressed]]:bg-warning/24",
       },
@@ -101,7 +101,7 @@ function Button({ className, variant, size, render, ...props }: ButtonProps) {
 export { Button, buttonVariants, type ButtonSize, type ButtonVariant };
 
 const inlineButtonVariants = cva(
-  "inline-flex shrink-0 cursor-pointer items-center gap-0.5 font-medium underline-offset-2 [text-align:var(--inline-button-text-align,center)] [white-space:var(--inline-button-white-space,nowrap)] hover:underline focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-40",
+  "inline-flex shrink-0 cursor-pointer items-center gap-0.5 font-medium underline-offset-2 [text-align:var(--inline-button-text-align,center)] [white-space:var(--inline-button-white-space,nowrap)] hover:underline focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-45",
   {
     defaultVariants: { tone: "default" },
     variants: {

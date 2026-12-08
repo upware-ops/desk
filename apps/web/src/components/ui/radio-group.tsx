@@ -17,7 +17,7 @@ function Radio({ className, ...props }: RadioPrimitive.Root.Props) {
   return (
     <RadioPrimitive.Root
       className={cn(
-        "relative inline-flex size-4.5 shrink-0 items-center justify-center rounded-full border border-(--aui-border-strong) bg-(--aui-surface) shadow-[0_1px_1px_--theme(--color-black/4%)] outline-none transition-[border-color,box-shadow] duration-160 not-data-disabled:not-data-checked:not-aria-invalid:hover:border-foreground/32 focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-ring aria-invalid:border-destructive-foreground focus-visible:aria-invalid:outline-destructive/48 data-disabled:opacity-50 sm:size-4 dark:focus-visible:aria-invalid:outline-destructive/24 [[data-disabled],[data-checked],[aria-invalid]]:shadow-none",
+        "relative inline-flex size-4.5 shrink-0 items-center justify-center rounded-full border border-(--aui-border-strong) bg-(--aui-surface) shadow-[0_1px_1px_--theme(--color-black/4%)] outline-none transition-[border-color,box-shadow] duration-160 not-data-disabled:not-data-checked:not-aria-invalid:hover:border-muted-foreground not-data-disabled:not-data-checked:not-aria-invalid:hover:bg-accent focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-ring aria-invalid:border-destructive-foreground focus-visible:aria-invalid:outline-destructive/48 data-disabled:opacity-45 sm:size-4 dark:focus-visible:aria-invalid:outline-destructive/24 [[data-disabled],[data-checked],[aria-invalid]]:shadow-none",
         className,
       )}
       data-slot="radio"
