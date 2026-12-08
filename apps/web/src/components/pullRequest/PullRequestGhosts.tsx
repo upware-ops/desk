@@ -142,7 +142,7 @@ export function PullRequestDetailGhost({
         "Loading {term, select, mr {merge request} cr {change request} other {pull request}}",
         { term: changeRequestTermKind(terminology) },
       )}
-      className="flex h-full min-h-0 flex-col overflow-hidden bg-background"
+      className="flex h-full min-h-0 flex-col overflow-hidden bg-background grain-md"
     >
       <div className="@container/pr-header grid min-w-0 shrink-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 border-b border-border/60">
         <div className="pl-4 grid h-7 min-w-0 items-center overflow-hidden">

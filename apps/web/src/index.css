@@ -394,7 +394,8 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(desk-mob
 }
 
 @utility surface-glass {
-  background: color-mix(in srgb, var(--background) var(--glass-opacity), transparent);
+  background:
+    var(--grain-xs), color-mix(in srgb, var(--background) var(--glass-opacity), transparent);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
 
@@ -406,6 +407,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(desk-mob
 @utility alert-glass {
   --alert-glass-tint: transparent;
   background:
+    var(--grain-xs),
     linear-gradient(
       color-mix(in srgb, var(--alert-glass-tint) 4%, transparent),
       color-mix(in srgb, var(--alert-glass-tint) 4%, transparent)
@@ -455,7 +457,8 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(desk-mob
 }
 
 @utility dialog-glass {
-  background: color-mix(in srgb, var(--background) var(--glass-opacity), transparent);
+  background:
+    var(--grain-md), color-mix(in srgb, var(--background) var(--glass-opacity), transparent);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
   border-color: color-mix(in srgb, var(--contrast-foreground) 10%, transparent);
@@ -1115,13 +1118,31 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(desk-mob
   padding-right: max(env(safe-area-inset-right), 0px);
 }
 
-/* Grain texture for chrome surfaces that float above the body (see the
-   --surface-grain note). Layered over the element's background-color, so it
-   composes with bg-* utilities. */
-@utility surface-grain {
-  background-image: var(--surface-grain);
-  background-repeat: repeat;
-  background-size: var(--surface-grain-size);
+/* Grain presets and region roles (see the --grain-* note). Each sets only
+   background-image, so it composes with bg-* colors. */
+@utility grain-xs {
+  background-image: var(--grain-xs);
+}
+@utility grain-sm {
+  background-image: var(--grain-sm);
+}
+@utility grain-md {
+  background-image: var(--grain-md);
+}
+@utility grain-main {
+  background-image: var(--grain-main);
+}
+@utility grain-bottom-panel {
+  background-image: var(--grain-bottom-panel);
+}
+@utility grain-left-sidebar {
+  background-image: var(--grain-left-sidebar);
+}
+@utility grain-right-sidebar {
+  background-image: var(--grain-right-sidebar);
+}
+@utility grain-footer {
+  background-image: var(--grain-footer);
 }
 
 /* Suppress all transitions during theme changes */
@@ -1787,30 +1808,54 @@ body {
   --desktop-window-right-resize-inset: 6px;
 }
 
-/* App-chrome grain. Baked into each surface's own background (behind
-   content) rather than a fixed overlay on top: a full-viewport overlay
-   forces the compositor to re-blend every frame any animation produces,
-   which multiplied idle GPU cost. The overlay's 0.035 opacity lives in the
-   SVG rect instead. Surfaces that float over the body (e.g. the inset main
-   card) must opt in via the surface-grain utility, or they lose the
-   grain's subtle brightening and stand out against the body. */
+/* Grain: static tiles of the design's grain shader (scripts/export-grain-tiles.ts),
+   painted as each surface's own background layer, never as an overlay, which would
+   make the compositor re-blend every animated frame. A background shorthand on the
+   same element wipes it, so shorthand utilities carry it as their first layer. */
 :root {
-  --surface-grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
-  --surface-grain-size: 256px 256px;
+  --grain-xs: image-set(
+    url("./assets/grain/grain-xs.png") 1x,
+    url("./assets/grain/grain-xs@2x.png") 2x
+  );
+  --grain-sm: image-set(
+    url("./assets/grain/grain-sm.png") 1x,
+    url("./assets/grain/grain-sm@2x.png") 2x
+  );
+  --grain-md: image-set(
+    url("./assets/grain/grain-md.png") 1x,
+    url("./assets/grain/grain-md@2x.png") 2x
+  );
+  --grain-main: var(--grain-md);
+  --grain-bottom-panel: var(--grain-md);
+  --grain-left-sidebar: var(--grain-sm);
+  --grain-right-sidebar: var(--grain-sm);
+  --grain-footer: var(--grain-xs);
 }
 
 /* The live T3 Chat texture is a 128px grayscale tile with a constant 7/255
    alpha. Keep our procedural texture cheap while matching that scale and
    strength for the branded preset. */
 html[data-theme-id="t3-chat"] {
-  --surface-grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 128 128' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.02745'/%3E%3C/svg%3E");
-  --surface-grain-size: 128px 128px;
+  --grain-md: url("data:image/svg+xml,%3Csvg width='128' height='128' viewBox='0 0 128 128' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.02745'/%3E%3C/svg%3E");
+  --grain-sm: var(--grain-md);
+}
+
+/* Forced colors keeps url() images; !important outranks theme selectors. */
+@media (forced-colors: active) {
+  :root {
+    --grain-xs: none !important;
+    --grain-sm: none !important;
+    --grain-md: none !important;
+    --grain-main: none !important;
+    --grain-bottom-panel: none !important;
+    --grain-left-sidebar: none !important;
+    --grain-right-sidebar: none !important;
+    --grain-footer: none !important;
+  }
 }
 
 body {
-  background-image: var(--surface-grain);
-  background-repeat: repeat;
-  background-size: var(--surface-grain-size);
+  background-image: var(--grain-main);
 }
 
 pre,
@@ -2750,11 +2795,13 @@ dialog[open],
 
 /* Menus and dialogs keep the Glass opacity setting; the clean edge is the shadow, not a border. */
 @utility clean-popup-glass {
-  background: color-mix(
-    in srgb,
-    var(--popover) 18%,
-    color-mix(in srgb, var(--popover) var(--glass-opacity), transparent)
-  );
+  background:
+    var(--grain-xs),
+    color-mix(
+      in srgb,
+      var(--popover) 18%,
+      color-mix(in srgb, var(--popover) var(--glass-opacity), transparent)
+    );
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
 
@@ -2764,7 +2811,7 @@ dialog[open],
 }
 
 @utility clean-dialog-glass {
-  background: color-mix(in srgb, var(--popover) var(--glass-opacity), transparent);
+  background: var(--grain-md), color-mix(in srgb, var(--popover) var(--glass-opacity), transparent);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
 
