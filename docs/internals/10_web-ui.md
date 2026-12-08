@@ -30,11 +30,13 @@ Style with Tailwind classes in the component that renders the element.
   browser test holds it to `index.css`.
 - Grain is a background image each surface paints for itself with a `grain-*` utility: a preset
   (`grain-xs`, `-sm`, `-md`) or a region role (`grain-main`, `grain-left-sidebar`, …) that themes
-  retarget or turn off through its `--grain-*` variable. Never paint it as an overlay, which
-  re-blends every animated frame. An opaque surface needs its own grain or it hides its parent's;
-  a translucent one takes none. Tailwind emits `background`-shorthand utilities after `grain-*`,
-  so those carry the grain as their first layer, as the glass utilities do. Vendored items take
-  none, because `--aui-*` tokens are read as colors.
+  retarget through its `--grain-*` variable or turn off by setting it to `none`. Never paint it as
+  an overlay, which re-blends every animated frame. An opaque surface needs its own grain or it
+  hides its parent's; a scrolling one adds `bg-local` to stay composited. A translucent child of a
+  grained surface takes none, except glass, whose blur smears the grain behind it: the glass
+  utilities carry their own as the first layer of their `background` shorthand, as any shorthand
+  utility must, since Tailwind emits those after `grain-*`. Vendored items take none, because
+  `--aui-*` tokens are read as colors.
 
 ## Composition
 
