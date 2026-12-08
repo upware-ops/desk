@@ -809,6 +809,7 @@ void main() {
 
         const start = () => {
           if (!canvas.isConnected) return;
+          if (matchMedia("(forced-colors: active)").matches) return canvas.remove();
           const gl = canvas.getContext("webgl", {
             alpha: false,
             antialias: false,
@@ -860,44 +861,48 @@ void main() {
 
           const resolution = uniform("resolution");
           const time = uniform("time");
-          const draw = (seconds) => {
+          const resize = () => {
             const scale = Math.min(window.devicePixelRatio, 2);
             const width = Math.round(canvas.clientWidth * scale);
             const height = Math.round(canvas.clientHeight * scale);
-            if (canvas.width !== width || canvas.height !== height) {
-              canvas.width = width;
-              canvas.height = height;
-              gl.viewport(0, 0, width, height);
-              gl.uniform2f(resolution, width, height);
-            }
+            if (canvas.width === width && canvas.height === height) return false;
+            canvas.width = width;
+            canvas.height = height;
+            gl.viewport(0, 0, width, height);
+            gl.uniform2f(resolution, width, height);
+            return true;
+          };
+          const draw = (seconds) => {
             gl.uniform1f(time, seconds);
             gl.drawArrays(gl.TRIANGLES, 0, 3);
           };
           canvas.addEventListener("webglcontextlost", () => canvas.remove());
+          resize();
           draw(0);
-          if (!motion) return;
 
           const startedAt = performance.now();
           let drawnAt = startedAt;
           let frame = 0;
           const stop = () => {
+            observer.disconnect();
             cancelAnimationFrame(frame);
             document.removeEventListener("visibilitychange", resume);
             gl.getExtension("WEBGL_lose_context")?.loseContext();
           };
           const loop = (now) => {
-            if (!canvas.isConnected) return stop();
             frame = requestAnimationFrame(loop);
             // 30 fps: frames of 60 and 120 Hz displays land 33.3 ms apart, give or take jitter.
             if (now - drawnAt < 32) return;
             drawnAt = now;
-            draw((now - startedAt) / 1000);
+            if (resize() || motion) draw((now - startedAt) / 1000);
           };
           const resume = () => {
             cancelAnimationFrame(frame);
-            if (!canvas.isConnected) return stop();
             if (!document.hidden) frame = requestAnimationFrame(loop);
           };
+          // Catches React's mount or showBootError in a hidden tab, where no frame runs.
+          const observer = new MutationObserver(() => canvas.isConnected || stop());
+          observer.observe(document.body, { childList: true, subtree: true });
           document.addEventListener("visibilitychange", resume);
           resume();
         };
