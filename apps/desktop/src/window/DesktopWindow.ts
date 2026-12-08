@@ -269,18 +269,21 @@ export function resolveInitialMainWindowBounds(
   return DesktopAppSettings.DEFAULT_MAIN_WINDOW_SIZE;
 }
 
+function getConnectingSplashColors(shouldUseDarkColors: boolean) {
+  return shouldUseDarkColors
+    ? { ground: "#090c12", wordmark: "#f1f3f7", status: "#8995a8" }
+    : { ground: "#ffffff", wordmark: "#1c1917", status: "#625f5c" };
+}
+
 function buildConnectingSplashDataUrl(
   shouldUseDarkColors: boolean,
   progress: DatabaseMigrationProgress | null,
 ): string {
-  const background = getInitialWindowBackgroundColor(shouldUseDarkColors);
-  const label = shouldUseDarkColors ? "#9ca3af" : "#6b7280";
-  const accent = shouldUseDarkColors ? "#f8fafc" : "#1f2937";
-  const track = shouldUseDarkColors ? "rgba(248,250,252,0.18)" : "rgba(31,41,55,0.18)";
+  const { ground, wordmark, status } = getConnectingSplashColors(shouldUseDarkColors);
   const message = progress
     ? `Upgrading database (${progress.current} of ${progress.total})`
     : "Connecting to WSL…";
-  const html = `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><style>html,body{margin:0;height:100%}body{background:${background};color:${label};font-family:system-ui,-apple-system,'Segoe UI',sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;-webkit-user-select:none;user-select:none;-webkit-app-region:drag}.spinner{width:26px;height:26px;border:3px solid ${track};border-top-color:${accent};border-radius:50%;animation:spin .8s linear infinite}.label{font-size:13px}@keyframes spin{to{transform:rotate(360deg)}}</style></head><body><div class="spinner"></div><div class="label">${message}</div></body></html>`;
+  const html = `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><style>html,body{margin:0;height:100%}body{background:${ground};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;white-space:nowrap;-webkit-user-select:none;user-select:none;-webkit-app-region:drag}.wordmark{color:${wordmark};font:500 34px system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:-1.2px}.status{color:${status};font:12px ui-monospace,Consolas,monospace}</style></head><body><div class="wordmark">Desk</div><div class="status">${message}</div></body></html>`;
   return `data:text/html;charset=utf-8,${encodeURIComponent(html)}`;
 }
 
@@ -1142,8 +1145,8 @@ export const make = Effect.gen(function* () {
     const shouldUseDarkColors = yield* electronTheme.shouldUseDarkColors;
     if (yield* Ref.get(desktopState.quitting)) return;
     const splash = yield* electronWindow.create({
-      width: 360,
-      height: 220,
+      width: 400,
+      height: 280,
       resizable: false,
       minimizable: false,
       maximizable: false,
@@ -1152,7 +1155,7 @@ export const make = Effect.gen(function* () {
       center: true,
       show: false,
       skipTaskbar: false,
-      backgroundColor: getInitialWindowBackgroundColor(shouldUseDarkColors),
+      backgroundColor: getConnectingSplashColors(shouldUseDarkColors).ground,
       title: environment.displayName,
       webPreferences: {
         contextIsolation: true,
