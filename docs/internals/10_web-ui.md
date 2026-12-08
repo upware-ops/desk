@@ -76,6 +76,13 @@ compiles every file and fails on any skip. Async handlers rarely need `try`: an
 atom command settles into a result, so cleanup can follow the `await`. `useStableCallback` still
 marks handlers that leave a large component, as described above.
 
+## Boot splash
+
+The boot splash in [`index.html`](../../apps/web/index.html) is the one continuously animated
+surface, an exception the owner approved: its shader draws at most 30 frames a second at a device
+pixel ratio of at most 2, pauses while the page is hidden, draws one still frame under reduced
+motion, and stops for good when React mounts.
+
 ## affectUI
 
 The UI is moving to [affectUI](https://www.affectui.com)'s free components in its clean style,
