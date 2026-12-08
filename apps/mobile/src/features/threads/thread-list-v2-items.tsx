@@ -106,8 +106,8 @@ const STATUS_LABEL_BY_STATUS: Partial<Record<ThreadListV2Status, StatusLabel>> =
   approval: {
     label: msg("Approval", { $context: "thread status, waiting for approval" }),
     icon: "exclamationmark.shield",
-    className: "text-warning-foreground",
-    iconTintClassName: "accent-warning-foreground",
+    className: "text-update-foreground",
+    iconTintClassName: "accent-update-foreground",
   },
   input: {
     label: msg("Input", { $context: "thread status, waiting for user input" }),

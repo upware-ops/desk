@@ -98,7 +98,6 @@ function AgentActivity(
     }
     switch (phase) {
       case "waiting_for_approval":
-        return isLightScheme ? "#d97706" : "#fcd34d";
       case "waiting_for_input":
         return isLightScheme ? "#2563eb" : "#60a5fa";
       case "failed":
