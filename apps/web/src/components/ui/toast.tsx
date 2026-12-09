@@ -258,7 +258,7 @@ function ToastDescriptionAndExpandable({
             aria-label={open ? collapseLabel : expandLabel}
             aria-expanded={open}
             className={cn(
-              "group flex min-w-0 w-full cursor-pointer select-none items-start gap-1.5 rounded-sm text-left outline-none ring-offset-background",
+              "group flex min-w-0 w-full cursor-pointer select-none items-start gap-1.5 rounded-lg text-left outline-none ring-offset-background",
               "transition-colors hover:bg-muted/40",
               "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
             )}
