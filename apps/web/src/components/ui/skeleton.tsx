@@ -5,7 +5,7 @@ import { cn } from "~/lib/utils";
 const skeletonVariants = cva("bg-muted-foreground/15 motion-safe:animate-skeleton", {
   variants: {
     shape: {
-      block: "rounded-sm",
+      block: "rounded-md",
       card: "rounded-lg",
       pill: "rounded-full",
     },
