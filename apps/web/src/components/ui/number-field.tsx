@@ -31,7 +31,7 @@ export function NumberFieldGroup({
   return (
     <NumberFieldPrimitive.Group
       className={cn(
-        "relative flex w-full justify-between rounded-lg border border-input bg-background not-dark:bg-clip-padding text-base text-foreground shadow-xs/5 transition-shadow not-data-disabled:not-focus-within:not-has-aria-invalid:hover:border-muted-foreground focus-within:border-transparent focus-within:ring-2 focus-within:ring-inset focus-within:ring-ring has-aria-invalid:border-destructive focus-within:has-aria-invalid:border-transparent focus-within:has-aria-invalid:ring-destructive has-autofill:bg-foreground/4 data-disabled:pointer-events-none data-disabled:opacity-45 sm:text-sm dark:has-autofill:bg-foreground/8 [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        "relative flex w-full justify-between rounded-lg border border-input bg-background not-dark:bg-clip-padding grain-xs text-base text-foreground shadow-xs/5 transition-shadow not-data-disabled:not-focus-within:not-has-aria-invalid:hover:border-muted-foreground focus-within:border-transparent focus-within:ring-2 focus-within:ring-inset focus-within:ring-ring has-aria-invalid:border-destructive focus-within:has-aria-invalid:border-transparent focus-within:has-aria-invalid:ring-destructive has-autofill:bg-foreground/4 data-disabled:pointer-events-none data-disabled:opacity-45 sm:text-sm dark:has-autofill:bg-foreground/8 [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
         className,
       )}
       data-slot="number-field-group"

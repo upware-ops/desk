@@ -97,7 +97,7 @@ export function WizardSteps({
               onStepChange &&
                 "cursor-pointer hover:bg-card disabled:cursor-default disabled:hover:bg-transparent",
               index === currentStep &&
-                "bg-card text-foreground shadow-card ring-1 ring-inset ring-border hover:bg-card",
+                "bg-card grain-xs text-foreground shadow-card ring-1 ring-inset ring-border hover:bg-card",
             )}
             aria-current={index === currentStep ? "step" : undefined}
             aria-label={

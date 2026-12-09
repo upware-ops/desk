@@ -61,7 +61,7 @@ function Input({
       className={
         cn(
           !unstyled &&
-            "relative inline-flex w-full rounded-lg border border-input bg-background not-dark:bg-clip-padding text-base text-foreground shadow-xs/5 transition-shadow not-has-disabled:not-has-focus-visible:not-has-aria-invalid:hover:border-muted-foreground has-focus-visible:border-transparent has-focus-visible:ring-2 has-focus-visible:ring-inset has-focus-visible:ring-ring has-aria-invalid:border-destructive has-focus-visible:has-aria-invalid:border-transparent has-focus-visible:has-aria-invalid:ring-destructive has-autofill:bg-foreground/4 has-[input[readonly]]:bg-surface-active has-disabled:opacity-45 sm:text-sm dark:has-autofill:bg-foreground/8",
+            "relative inline-flex w-full rounded-lg border border-input bg-background not-dark:bg-clip-padding grain-xs text-base text-foreground shadow-xs/5 transition-shadow not-has-disabled:not-has-focus-visible:not-has-aria-invalid:hover:border-muted-foreground has-focus-visible:border-transparent has-focus-visible:ring-2 has-focus-visible:ring-inset has-focus-visible:ring-ring has-aria-invalid:border-destructive has-focus-visible:has-aria-invalid:border-transparent has-focus-visible:has-aria-invalid:ring-destructive has-autofill:bg-foreground/4 has-[input[readonly]]:bg-surface-active has-disabled:opacity-45 sm:text-sm dark:has-autofill:bg-foreground/8",
           !unstyled && size === "compact" && "rounded-md",
           font === "mono" && "font-mono tabular-nums",
           className,

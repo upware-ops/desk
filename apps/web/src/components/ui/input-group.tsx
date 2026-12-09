@@ -18,7 +18,7 @@ const inputGroupVariants = cva(
       },
       variant: {
         default:
-          "border-input bg-background not-dark:bg-clip-padding shadow-xs/5 not-has-[input:disabled,textarea:disabled]:not-has-[input:focus-visible,textarea:focus-visible]:not-has-[input[aria-invalid],textarea[aria-invalid]]:hover:border-muted-foreground",
+          "border-input bg-background not-dark:bg-clip-padding grain-xs shadow-xs/5 not-has-[input:disabled,textarea:disabled]:not-has-[input:focus-visible,textarea:focus-visible]:not-has-[input[aria-invalid],textarea[aria-invalid]]:hover:border-muted-foreground",
         popover:
           "dropdown-glass rounded-xl has-[input:focus-visible,textarea:focus-visible]:ring-0 has-[input:focus-visible,textarea:focus-visible]:border-[color-mix(in_srgb,var(--contrast-foreground)_18%,transparent)]",
         ghost:

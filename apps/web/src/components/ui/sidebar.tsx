@@ -895,7 +895,7 @@ const sidebarMenuButtonVariants = cva(
       },
       variant: {
         default: "font-medium text-sidebar-muted-foreground/80",
-        outline: "border border-input bg-card shadow-xs focus-visible:border-transparent",
+        outline: "border border-input bg-card grain-xs shadow-xs focus-visible:border-transparent",
       },
     },
   },

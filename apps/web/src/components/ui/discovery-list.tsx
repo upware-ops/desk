@@ -2,7 +2,7 @@ import type { ComponentProps, ReactNode } from "react";
 
 export function DiscoveryList({ children }: { readonly children: ReactNode }) {
   return (
-    <div className="flex flex-col divide-y divide-border/60 overflow-hidden rounded-xl border bg-card shadow-card">
+    <div className="flex flex-col divide-y divide-border/60 overflow-hidden rounded-xl border bg-card grain-xs shadow-card">
       {children}
     </div>
   );
