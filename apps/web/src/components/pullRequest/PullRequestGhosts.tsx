@@ -147,7 +147,7 @@ export function PullRequestDetailGhost({
       )}
       className={cn(
         "flex h-full min-h-0 flex-col overflow-hidden bg-background grain-md",
-        !seed && "motion-safe:animate-skeleton",
+        !seed && "motion-safe:*:animate-skeleton",
       )}
     >
       <div className="@container/pr-header grid min-w-0 shrink-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 border-b border-border/60">
@@ -417,7 +417,7 @@ export function PullRequestDetailGhost({
         </section>
 
         <section>
-          <div className="sticky top-0 z-10 flex w-full items-center bg-background grain-md pr-4">
+          <div className="sticky top-0 z-10 flex w-full items-center pr-4">
             <div className="flex min-w-0 flex-1 items-center gap-1.5 px-4 py-3 text-left text-xs font-medium text-muted-foreground">
               <span>
                 <T>Description</T>
