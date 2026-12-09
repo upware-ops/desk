@@ -777,6 +777,11 @@ function applyContextChipVariables(root: HTMLElement, colors: ThemeColors): void
   }
 }
 
+function applyDestructiveFillVariable(root: HTMLElement, colors: ThemeColors): void {
+  const fill = readableThemeColorOn(colors.error, colors.messageActionForeground, 4.5);
+  if (isThemeColor(fill)) root.style.setProperty("--app-theme-destructive-fill", fill);
+}
+
 const STANDARD_STATUS_COLORS = {
   light: {
     error: "#fb2c36",
@@ -1733,6 +1738,7 @@ export function applyThemeColorPreview(
     if (isThemeColor(value)) root.style.setProperty(APP_THEME_VARIABLES[role], value);
   }
   applyContextChipVariables(root, colors);
+  applyDestructiveFillVariable(root, colors);
   applyThemeCss(css);
   setThemePreviewAppearance(appearance);
 }
@@ -1756,6 +1762,7 @@ export function applyThemePalette(theme: ThemePreference, appearance?: ThemeAppe
       root.style.setProperty(APP_THEME_VARIABLES[role], value);
     }
     applyContextChipVariables(root, colors);
+    applyDestructiveFillVariable(root, colors);
     return;
   }
 
