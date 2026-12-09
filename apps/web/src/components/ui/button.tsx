@@ -45,7 +45,7 @@ const buttonVariants = cva(
         destructive:
           "border-transparent bg-destructive-fill grain-xs text-primary-foreground focus-visible:ring-offset-1 focus-visible:ring-offset-background [:hover,[data-pressed]]:bg-destructive-hover not-disabled:active:bg-destructive-pressed",
         "destructive-outline":
-          "border-input bg-popover not-dark:bg-clip-padding grain-xs text-destructive-foreground shadow-xs/5 focus-visible:border-transparent [:hover,[data-pressed]]:bg-destructive/4 not-disabled:active:bg-surface-active",
+          "border-input bg-card not-dark:bg-clip-padding grain-xs text-destructive-foreground shadow-xs/5 focus-visible:border-transparent [:hover,[data-pressed]]:bg-destructive/4 not-disabled:active:bg-surface-active",
         ghost:
           "[--control-icon-color:var(--contrast-muted-foreground)] border-transparent text-foreground data-pressed:bg-accent [:hover,[data-pressed]]:bg-accent not-disabled:active:bg-surface-active",
         "ghost-muted":
@@ -60,7 +60,7 @@ const buttonVariants = cva(
         "media-navigation":
           "[--control-icon-color:currentColor] absolute top-1/2 z-20 -translate-y-1/2 border-transparent text-white/90 [:hover,[data-pressed]]:bg-white/10 [:hover,[data-pressed]]:text-white focus-visible:ring-white",
         outline:
-          "[--control-icon-color:var(--contrast-muted-foreground)] border-input bg-popover not-dark:bg-clip-padding grain-xs text-foreground shadow-xs/5 focus-visible:border-transparent [:hover,[data-pressed]]:bg-accent not-disabled:active:bg-surface-active",
+          "[--control-icon-color:var(--contrast-muted-foreground)] border-input bg-card not-dark:bg-clip-padding grain-xs text-foreground shadow-xs/5 focus-visible:border-transparent [:hover,[data-pressed]]:bg-accent not-disabled:active:bg-surface-active",
         overlay: "border-transparent bg-black/70 text-white/65 [:hover,[data-pressed]]:bg-black/90",
         secondary:
           "border-transparent bg-secondary text-secondary-foreground [:hover,[data-pressed]]:bg-accent not-disabled:active:bg-surface-active",
