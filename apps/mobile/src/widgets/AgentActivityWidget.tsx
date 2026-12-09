@@ -45,9 +45,8 @@ export function AgentActivityWidget(
     if (monochrome) return primaryForeground;
     switch (phase) {
       case "waiting_for_approval":
-        return isLightScheme ? "#d97706" : "#fcd34d";
       case "waiting_for_input":
-        return isLightScheme ? "#4f46e5" : "#a5b4fc";
+        return isLightScheme ? "#2563eb" : "#60a5fa";
       case "failed":
         return isLightScheme ? "#dc2626" : "#fca5a5";
       case "completed":
@@ -105,7 +104,7 @@ export function AgentActivityWidget(
       ? `desk://${linkRow.deepLink.slice(1)}`
       : null;
 
-  const background = accessory ? "clear" : isLightScheme ? "#ffffff" : "#1c1c1e";
+  const background = accessory ? "clear" : isLightScheme ? "#ffffff" : "#201e1c";
   const rootModifiers = [
     containerBackground(background, "widget"),
     ...(deepLink ? [widgetURL(deepLink)] : []),
