@@ -220233,7 +220233,7 @@
                                       "id": "Ml5WX",
                                       "name": "Command",
                                       "fill": "$foreground",
-                                      "content": "npx desk@latest",
+                                      "content": "npx @upware/desk@latest",
                                       "fontFamily": "$font-mono",
                                       "fontSize": "$text-sm",
                                       "fontWeight": "normal"
@@ -220304,7 +220304,7 @@
                                       "id": "aC9fl",
                                       "name": "Command",
                                       "fill": "$foreground",
-                                      "content": "npx desk@latest",
+                                      "content": "npx @upware/desk@latest",
                                       "fontFamily": "$font-mono",
                                       "fontSize": "$text-base",
                                       "fontWeight": "normal"
@@ -226609,6 +226609,11 @@
                               "name": "Command default",
                               "variant": {
                                 "size": "default"
+                              },
+                              "descendants": {
+                                "Ml5WX": {
+                                  "content": "npx @upware/desk@latest"
+                                }
                               }
                             }
                           ]
@@ -226640,6 +226645,9 @@
                                 "size": "default"
                               },
                               "descendants": {
+                                "Ml5WX": {
+                                  "content": "npx @upware/desk@latest"
+                                },
                                 "MX5lL/aKQtr": {
                                   "icon": "check"
                                 }
@@ -504593,7 +504601,7 @@
                                           "id": "mjSx6",
                                           "name": "Address",
                                           "fill": "$muted-foreground",
-                                          "content": "https://desk.studio-mac.dev",
+                                          "content": "https://studio-mac.desk.invalid",
                                           "fontFamily": "$font-sans",
                                           "fontSize": "$text-2xs",
                                           "fontWeight": "normal"
@@ -673659,7 +673667,7 @@
                       "fill": "$secondary-foreground",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
-                      "content": "Primary button labels come from mcpHandoffAction: \"Open in {app}\", \"Copy URL and open {app}\", \"Copy message and open {app}\" (the spec's \"Open Claude\" is the toast action label, not the button). The code line reads \"Code to approve <level>\" with the level in 500. Alpha fills with no token: the selected tile's bg-primary/8 is a $primary gradient layer at opacity 0.08; the Copy row's bg-muted/50 is a $muted layer at 0.5; the logo ring (ring-white/12 dark, ring-black/10 light) is a 1px $foreground stroke layer at 0.12. Atom / Timeline / Command block draws bg-muted at full strength where CommandBlock uses muted/50. Tiles are 126 wide: 4 columns with gap 8 in the 528 panel. Logos are image fills pointing at apps/web/src/components/mcp/logos/*.png relative to desk.pen. Sample environment Studio Mac, URL https://studio-mac.desk.connect/mcp (deskConnectMcpUrl appends /mcp to the tunnel origin). The offline gate's reason and Fix: line are server strings (apps/server/src/cloud/ConnectReachability.ts, cause connector_not_running).",
+                      "content": "Primary button labels come from mcpHandoffAction: \"Open in {app}\", \"Copy URL and open {app}\", \"Copy message and open {app}\" (the spec's \"Open Claude\" is the toast action label, not the button). The code line reads \"Code to approve <level>\" with the level in 500. Alpha fills with no token: the selected tile's bg-primary/8 is a $primary gradient layer at opacity 0.08; the Copy row's bg-muted/50 is a $muted layer at 0.5; the logo ring (ring-white/12 dark, ring-black/10 light) is a 1px $foreground stroke layer at 0.12. Atom / Timeline / Command block draws bg-muted at full strength where CommandBlock uses muted/50. Tiles are 126 wide: 4 columns with gap 8 in the 528 panel. Logos are image fills pointing at apps/web/src/components/mcp/logos/*.png relative to desk.pen. Sample environment Studio Mac, URL https://studio-mac.desk.invalid/mcp (deskConnectMcpUrl appends /mcp to the tunnel origin). The offline gate's reason and Fix: line are server strings (apps/server/src/cloud/ConnectReachability.ts, cause connector_not_running).",
                       "lineHeight": 1.6,
                       "fontFamily": "$font-sans",
                       "fontSize": "$text-base",
@@ -674135,7 +674143,7 @@
                                       "id": "f006DC",
                                       "name": "Value",
                                       "fill": "$foreground",
-                                      "content": "https://studio-mac.desk.connect/mcp",
+                                      "content": "https://studio-mac.desk.invalid/mcp",
                                       "lineHeight": 1.43,
                                       "fontFamily": "$font-mono",
                                       "fontSize": "$text-sm",
@@ -674229,7 +674237,7 @@
                                       "id": "I8oaB",
                                       "name": "Value",
                                       "fill": "$foreground",
-                                      "content": "https://studio-mac.desk.connect/mcp",
+                                      "content": "https://studio-mac.desk.invalid/mcp",
                                       "lineHeight": 1.43,
                                       "fontFamily": "$font-mono",
                                       "fontSize": "$text-sm",
@@ -674698,7 +674706,7 @@
                               "content": "Message"
                             },
                             "f006DC": {
-                              "content": "Add the MCP server https://studio-mac.desk.connect/mcp and connect it."
+                              "content": "Add the MCP server https://studio-mac.desk.invalid/mcp and connect it."
                             }
                           }
                         },
@@ -676444,7 +676452,7 @@
                                                   "clip": true
                                                 },
                                                 "Ml5WX": {
-                                                  "content": "hermes mcp add desk --url https://studio-mac.desk.connect/mcp --auth oauth --connect-timeout 315"
+                                                  "content": "hermes mcp add desk --url https://studio-mac.desk.invalid/mcp --auth oauth --connect-timeout 315"
                                                 }
                                               }
                                             },
@@ -690309,7 +690317,7 @@
                                         },
                                         "vApbB": {
                                           "enabled": true,
-                                          "content": "Run `npm i -g desk@latest` on Studio Mac, then restart desk with your usual options."
+                                          "content": "Run `npm i -g @upware/desk@latest` on Studio Mac, then restart desk with your usual options."
                                         },
                                         "x5cNP4": {
                                           "enabled": false
@@ -693459,7 +693467,7 @@
                                         },
                                         "vApbB": {
                                           "enabled": true,
-                                          "content": "Run `npm i -g desk@latest` on Studio Mac, then restart desk with your usual options."
+                                          "content": "Run `npm i -g @upware/desk@latest` on Studio Mac, then restart desk with your usual options."
                                         },
                                         "x5cNP4": {
                                           "enabled": false
@@ -868992,7 +869000,7 @@
                                         },
                                         "Clfv8": {
                                           "enabled": true,
-                                          "content": "sam@desk.dev"
+                                          "content": "sam@example.com"
                                         }
                                       }
                                     },
@@ -878394,7 +878402,7 @@
                                         },
                                         "Clfv8": {
                                           "enabled": true,
-                                          "content": "sam@desk.dev"
+                                          "content": "sam@example.com"
                                         }
                                       }
                                     },
