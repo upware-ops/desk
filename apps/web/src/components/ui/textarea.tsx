@@ -21,7 +21,7 @@ function Textarea({
       className={
         cn(
           !unstyled &&
-            "relative inline-flex w-full rounded-lg border border-input bg-background not-dark:bg-clip-padding text-base text-foreground shadow-xs/5 ring-ring/24 transition-shadow before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-lg)-1px)] has-focus-visible:has-aria-invalid:border-destructive/64 has-focus-visible:has-aria-invalid:ring-destructive/16 has-aria-invalid:border-destructive/36 has-focus-visible:border-ring has-disabled:opacity-64 has-[:disabled,:focus-visible,[aria-invalid]]:shadow-none has-focus-visible:ring-[3px] has-focus-visible:ring-inset not-has-disabled:has-not-focus-visible:not-has-aria-invalid:before:shadow-[0_1px_--theme(--color-black/4%)] sm:text-sm dark:bg-input/32 dark:has-aria-invalid:ring-destructive/24 dark:not-has-disabled:has-not-focus-visible:not-has-aria-invalid:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+            "relative inline-flex w-full rounded-lg border border-input bg-background not-dark:bg-clip-padding grain-xs text-base text-foreground shadow-xs/5 transition-shadow not-has-disabled:not-has-focus-visible:not-has-aria-invalid:hover:border-muted-foreground has-focus-visible:border-transparent has-focus-visible:ring-2 has-focus-visible:ring-inset has-focus-visible:ring-ring has-aria-invalid:border-destructive has-focus-visible:has-aria-invalid:border-transparent has-focus-visible:has-aria-invalid:ring-destructive has-[textarea[readonly]]:bg-surface-active has-disabled:opacity-45 sm:text-sm",
           className,
         ) || undefined
       }

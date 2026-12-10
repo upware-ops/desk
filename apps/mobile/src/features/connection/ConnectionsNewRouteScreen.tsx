@@ -324,8 +324,8 @@ function PairingScanCard(props: {
       <Svg accessibilityElementsHidden height="100%" style={StyleSheet.absoluteFill} width="100%">
         <Defs>
           <RadialGradient id="pairing-scan-backdrop" cx="50%" cy="50%" r="50%">
-            <Stop offset="0%" stopColor={light ? "#f4f4f5" : "#2e2e2e"} />
-            <Stop offset="100%" stopColor={light ? "#d9d9dc" : "#0e0e0e"} />
+            <Stop offset="0%" stopColor={light ? "#f5f4f2" : "#2c2826"} />
+            <Stop offset="100%" stopColor={light ? "#d6d3d1" : "#0c0a09"} />
           </RadialGradient>
         </Defs>
         <Rect fill="url(#pairing-scan-backdrop)" height="100%" width="100%" />

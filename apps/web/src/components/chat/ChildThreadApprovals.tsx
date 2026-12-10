@@ -29,7 +29,7 @@ function ChildApproval({ entry }: { entry: ChildThreadApproval }) {
   return (
     <section
       aria-label={gt("Approval from {title}", { title: entry.title })}
-      className="rounded-lg border border-border bg-background p-3 text-xs"
+      className="rounded-xl border border-border bg-card grain-xs p-3 text-xs shadow-card"
     >
       <p className="mb-2 font-medium">
         <T>
