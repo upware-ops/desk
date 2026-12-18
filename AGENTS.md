@@ -166,7 +166,7 @@ Read the matching doc before changing code in that area; code review enforces th
 
 - Read the board `00 · Start here / How to work in this file` (`CDQIX`) before your first edit.
 - Your output is `desk.pen`; the code follows when the owner asks for the design to be applied.
-- Commit only what the owner accepts. Keep options uncommitted until they pick one, and delete the rest first.
+- Commit only what the owner approved; keep options uncommitted until they pick one. Before each commit, delete explorations, variant tests and scratch frames, and leave the approved work in its board, named and indexed as `CDQIX` describes.
 - Save, then commit `desk.pen` alone (`git commit desk.pen`) as `feat(design): …` or `fix(design): …` with this body:
 
   ```
