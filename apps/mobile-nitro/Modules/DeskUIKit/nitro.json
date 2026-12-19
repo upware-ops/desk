@@ -1,0 +1,12 @@
+{
+  "environment": "bare",
+  "cxxNamespace": ["app", "deskuikit"],
+  "apple": {
+    "moduleName": "DeskUIKit"
+  },
+  "android": {
+    "namespace": ["app", "deskuikit"],
+    "cxxLibName": "DeskUIKit"
+  },
+  "ignorePaths": ["**/node_modules", "**/.build", "**/.swiftpm"]
+}

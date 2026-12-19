@@ -5,8 +5,10 @@ export const ru: Messages = {
     defaultTitle: "Desk",
     defaultDescription: "Desk. Открытый пульт управления ИИ-агентами для программирования.",
     socialImageAlt:
-      "Desk: открытый пульт управления ИИ-агентами для программирования. Claude Code, Codex, Cursor, OpenCode, Grok и Antigravity.",
+      "Desk: открытый пульт управления ИИ-агентами для программирования. Claude Code, Codex, OpenCode, Grok Build, Muse Code и Antigravity.",
     homeLabel: "Главная страница Desk",
+    docs: "Документация",
+    webApp: "Веб-версия",
     download: "Скачать",
     starsLabel: "Поставить звезду Desk на GitHub, звёзд: {stars}",
     githubStars: "{stars} звёзд на GitHub",
@@ -23,7 +25,7 @@ export const ru: Messages = {
     description: "Desk. Открытый пульт управления ИИ-агентами для программирования.",
     heroTitle: ["Открытый пульт", "управления", "ИИ-агентами для кода."],
     heroSub:
-      "Управляйте Claude Code, Codex, Antigravity, OpenCode, Cursor и Grok из одного окна. Пользуйтесь своей подпиской. Форкайте всё целиком.",
+      "Управляйте Claude Code, Codex, Antigravity, OpenCode, Grok Build и Muse Code из одного окна. Пользуйтесь своей подпиской. Форкайте всё целиком.",
     downloadForMac: "Скачать для macOS",
     downloadForWindows: "Скачать для Windows",
     downloadForLinux: "Скачать для Linux",
@@ -38,7 +40,7 @@ export const ru: Messages = {
     readPost: "Читать пост {handle} в X",
     harnessTitle: "Со своей подпиской",
     harnessBody:
-      "Desk не перепродаёт токены. Подключайте Claude Code, Codex, Antigravity, OpenCode, Cursor или Grok с учётными данными, которые у вас уже есть. Мы управляем агентами, тариф остаётся вашим.",
+      "Desk не перепродаёт токены. Подключайте Claude Code, Codex, Antigravity, OpenCode, Grok Build или Muse Code с учётными данными, которые у вас уже есть. Мы управляем агентами, тариф остаётся вашим.",
     googleSignIn: "Вход через Google",
     harnessPoints: [
       "Никакой перепродажи ключей. Никаких лимитов.",
@@ -86,7 +88,8 @@ export const ru: Messages = {
     nightly: "Nightly",
     intelNote: "Mac на Intel? {link}.",
     intelLink: "Скачайте сборку x64",
-    armNote: "На ARM? Скачайте {deb} или {appimage} для arm64.",
+    linuxNote:
+      "Для обновления из приложения установите пакет .deb или запускайте файл AppImage напрямую. Распакованные копии не могут обновляться самостоятельно.",
     mobile: "Мобильные приложения",
     iphoneIpad: "iPhone и iPad",
     terminal: "Терминал",

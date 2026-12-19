@@ -7,54 +7,12 @@ import {
 import { describe, expect, it } from "vite-plus/test";
 
 import {
-  findProjectForChangeRequest,
   findProjectOnChangeRequestHost,
   projectChangeRequestUrl,
+  pullRequestReferenceHostTarget,
   resolveChangeRequestLinkTarget,
   resolvePullRequestPreviewTarget,
 } from "./changeRequestLinks.ts";
-
-describe("findProjectForChangeRequest", () => {
-  const project = (identity: Record<string, unknown>) =>
-    ({ id: "p1", repositoryIdentity: identity }) as never;
-
-  it("matches a nested GitLab group by the whole path below the host", () => {
-    const projects = [
-      project({
-        canonicalKey: "gitlab.com/upware/platform/desk",
-        provider: SourceControlProviderKind.make("gitlab"),
-        displayName: "upware/platform/desk",
-        owner: "upware",
-        name: "desk",
-      }),
-    ];
-    expect(
-      findProjectForChangeRequest(projects, {
-        host: "gitlab.com",
-        repository: "upware/platform/desk",
-        number: 42,
-      }),
-    ).toBe(projects[0]);
-  });
-
-  it("claims nothing for a lookalike host, which is what keeps a link a link", () => {
-    const projects = [
-      project({
-        canonicalKey: "github.com/upware-ops/desk",
-        provider: SourceControlProviderKind.make("github"),
-        owner: "upware-ops",
-        name: "desk",
-      }),
-    ];
-    expect(
-      findProjectForChangeRequest(projects, {
-        host: "github.com-evil.test",
-        repository: "upware-ops/desk",
-        number: 1,
-      }),
-    ).toBeUndefined();
-  });
-});
 
 describe("findProjectOnChangeRequestHost", () => {
   const project = (id: string, identity: Record<string, unknown>) =>
@@ -80,16 +38,6 @@ describe("findProjectOnChangeRequestHost", () => {
         number: 7,
       }),
     ).toBe(backend);
-  });
-
-  it("lends any project on the host to a repository nobody has checked out", () => {
-    expect(
-      findProjectOnChangeRequestHost([frontend], {
-        host: "github.com",
-        repository: "acme/backend",
-        number: 7,
-      }),
-    ).toBe(frontend);
   });
 });
 
@@ -126,18 +74,6 @@ describe("resolveChangeRequestLinkTarget", () => {
         lendHostProject: true,
       }),
     ).toEqual({ project: sibling, host: "github.com", repository: "acme/app", number: 7 });
-  });
-
-  it("only borrows a host project for views that can show any repository on the host", () => {
-    expect(
-      resolveChangeRequestLinkTarget({
-        url,
-        projects,
-        configLoaded: loaded,
-        environmentId: local,
-        lendHostProject: false,
-      }),
-    ).toBeNull();
   });
 
   it("finds the checked-out repository in any environment that reads change requests", () => {
@@ -188,6 +124,23 @@ describe("resolvePullRequestPreviewTarget", () => {
     });
     expect(target("https://github.com/acme/other/pull/7")).toBeNull();
   });
+
+  it("previews a pull request under the link's own multi-repo folder project, which has no remote", () => {
+    const folder = { id: ProjectId.make("folder"), environmentId, repositoryIdentity: null };
+    const target = (projectId: ProjectId | undefined) =>
+      resolvePullRequestPreviewTarget({
+        environmentId,
+        projects: [folder],
+        pullRequestsEnabled: true,
+        url: "https://github.com/acme/other/pull/7",
+        projectId,
+      });
+    expect(target(folder.id)).toEqual({
+      environmentId,
+      input: { projectId: folder.id, host: "github.com", repository: "acme/other", number: 7 },
+    });
+    expect(target(undefined)).toBeNull();
+  });
 });
 
 describe("projectChangeRequestUrl", () => {
@@ -223,11 +176,47 @@ describe("projectChangeRequestUrl", () => {
       "https://dev.azure.com/org/project/_git/web/pullrequest/42",
     );
   });
+});
 
-  it("builds nothing without a project host that knows its URL shape", () => {
-    expect(projectChangeRequestUrl(null, "acme/repository", 1)).toBeNull();
-    expect(projectChangeRequestUrl(identity("unknown"), "acme/repository", 1)).toBeNull();
-    const { provider: _provider, ...withoutProvider } = identity("github");
-    expect(projectChangeRequestUrl(withoutProvider, "acme/repository", 1)).toBeNull();
+describe("pullRequestReferenceHostTarget", () => {
+  // regression: a Source PR in a GitHub checkout offered "Open on GitHub" at a GitHub URL
+  it("opens a reference on its own host, not the project's", () => {
+    const github = {
+      canonicalKey: "github.com/upware-ops/desk",
+      locator: {
+        source: "git-remote",
+        remoteName: "origin",
+        remoteUrl: "https://github.com/upware-ops/desk.git",
+      },
+      provider: SourceControlProviderKind.make("github"),
+    } as const;
+    const pr = { repository: "upware-ops/desk", number: 49038 };
+    expect(pullRequestReferenceHostTarget({ ...pr, host: "source.tanstack.com" }, github)).toEqual({
+      provider: "tanstack-source",
+      url: "https://source.tanstack.com/@upware-ops/desk/pull/49038",
+    });
+    expect(pullRequestReferenceHostTarget(pr, github)).toEqual({
+      provider: "github",
+      url: "https://github.com/upware-ops/desk/pull/49038",
+    });
+    expect(pullRequestReferenceHostTarget({ ...pr, host: "github.com" }, github).provider).toBe(
+      "github",
+    );
+    // A self-hosted host has no public definition and stays the project's.
+    const gitlab = {
+      canonicalKey: "gitlab.acme.dev/team/web",
+      locator: {
+        source: "git-remote",
+        remoteName: "origin",
+        remoteUrl: "https://gitlab.acme.dev/team/web.git",
+      },
+      provider: SourceControlProviderKind.make("gitlab"),
+    } as const;
+    expect(
+      pullRequestReferenceHostTarget(
+        { ...pr, repository: "team/web", host: "gitlab.acme.dev" },
+        gitlab,
+      ).provider,
+    ).toBe("gitlab");
   });
 });

@@ -306,6 +306,80 @@ class ComposerPasteTest {
   }
 
   @Test
+  fun attachContextClipboardPreservesExistingRichHtml() {
+    val copied = "Bold [short](desk-context://v1/file/file_1)"
+    val canonical = "Bold [index.ts](desk-context://v1/file/file_1)"
+    val fragment =
+      """{"version":1,"source":{"environmentId":"env-1"},""" +
+        """"records":[{"contextId":"file_1","kind":"file","label":"index.ts"}]}"""
+    clipboard.setPrimaryClip(
+      ClipData.newHtmlText(
+        "EnrichedMarkdown",
+        copied,
+        "<html><body><b>Bold</b> <a href=\"desk-context://v1/file/file_1\">short</a></body></html>"
+      )
+    )
+
+    DeskComposerClipboard.attach(context, canonical, fragment, copied)
+
+    val item = clipboard.primaryClip?.getItemAt(0)
+    assertEquals(canonical, item?.text?.toString())
+    val html = item?.htmlText.orEmpty()
+    assertTrue(html.startsWith("<html data-desk-context-fragment=\""))
+    assertTrue(html.contains("<b>Bold</b>"))
+  }
+
+  @Test
+  fun attachContextClipboardAddsMetadataWhenBodyMentionsFragmentAttribute() {
+    val copied =
+      "Check data-desk-context-fragment=foo and [index.ts](desk-context://v1/file/file_1)"
+    val fragment =
+      """{"version":1,"source":{"environmentId":"env-1"},""" +
+        """"records":[{"contextId":"file_1","kind":"file","label":"index.ts"}]}"""
+    clipboard.setPrimaryClip(
+      ClipData.newHtmlText(
+        "EnrichedMarkdown",
+        copied,
+        "<html><body><p>Check data-desk-context-fragment=foo and index.ts</p></body></html>"
+      )
+    )
+
+    DeskComposerClipboard.attach(context, copied, fragment, copied)
+
+    val item = clipboard.primaryClip?.getItemAt(0)
+    val html = item?.htmlText.orEmpty()
+    assertTrue(html.startsWith("<html data-desk-context-fragment=\""))
+    assertTrue(html.contains("Check data-desk-context-fragment=foo"))
+
+    clipboard.setPrimaryClip(
+      ClipData.newHtmlText(
+        "Bridge",
+        copied,
+        "<p>Check data-desk-context-fragment=foo and index.ts</p>"
+      )
+    )
+    assertTrue(DeskComposerClipboard.read(context)["fragment"].orEmpty().contains("file_1"))
+  }
+
+  @Test
+  fun attachContextClipboardSkipsWhenClipboardAlreadyChanged() {
+    val fragment =
+      """{"version":1,"source":{"environmentId":"env-1"},""" +
+        """"records":[{"contextId":"file_1","kind":"file","label":"index.ts"}]}"""
+    clipboard.setPrimaryClip(ClipData.newPlainText("Other", "newer copy"))
+
+    DeskComposerClipboard.attach(
+      context,
+      "Bold [index.ts](desk-context://v1/file/file_1)",
+      fragment
+    )
+
+    val item = clipboard.primaryClip?.getItemAt(0)
+    assertEquals("newer copy", item?.text?.toString())
+    assertNull(item?.htmlText)
+  }
+
+  @Test
   fun autofillCannotWriteIntoTheDraft() {
     assertEquals(
       "Autofill services such as SMS verification codes must not target the composer",
@@ -429,10 +503,12 @@ class ComposerPasteTest {
 
   private class DropImageProvider : ContentProvider() {
     override fun onCreate() = true
+
     override fun getType(uri: Uri): String {
       if (uri.lastPathSegment == "denied.png") throw SecurityException("No image read grant")
       return if (uri.lastPathSegment?.endsWith(".jpg") == true) "image/jpeg" else "image/png"
     }
+
     override fun query(
       uri: Uri,
       projection: Array<out String>?,
@@ -440,8 +516,11 @@ class ComposerPasteTest {
       selectionArgs: Array<out String>?,
       sortOrder: String?
     ): Cursor? = null
+
     override fun insert(uri: Uri, values: ContentValues?): Uri? = null
+
     override fun delete(uri: Uri, selection: String?, selectionArgs: Array<out String>?) = 0
+
     override fun update(
       uri: Uri,
       values: ContentValues?,

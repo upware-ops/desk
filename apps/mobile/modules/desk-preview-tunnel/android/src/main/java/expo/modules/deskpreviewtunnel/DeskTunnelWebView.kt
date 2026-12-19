@@ -64,7 +64,9 @@ class DeskTunnelWebView(context: Context, appContext: AppContext) : ExpoView(con
     webView.settings.domStorageEnabled = true
     webView.webViewClient = object : WebViewClient() {
       override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) = report(true)
+
       override fun onPageFinished(view: WebView, url: String?) = report(false)
+
       override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) =
         report(null)
 
@@ -190,7 +192,9 @@ class DeskTunnelWebView(context: Context, appContext: AppContext) : ExpoView(con
   }
 
   fun goBack() = main.post { webView?.goBack() }
+
   fun goForward() = main.post { webView?.goForward() }
+
   fun reload() = main.post { webView?.reload() }
 
   private companion object {

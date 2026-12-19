@@ -12,9 +12,6 @@
       "import": "./src/TestSourceControlHost.ts"
     }
   },
-  "scripts": {
-    "typecheck": "effect-tsgo tsrs --noEmit"
-  },
   "dependencies": {
     "@desk/contracts": "workspace:*",
     "@desk/shared": "workspace:*",

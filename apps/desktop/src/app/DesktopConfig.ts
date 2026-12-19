@@ -39,6 +39,8 @@ export const DesktopConfig = Config.all({
   xdgDataHome: trimmedString("XDG_DATA_HOME"),
   deskHome: trimmedString("DESK_HOME"),
   devServerUrl: Config.URL("VITE_DEV_SERVER_URL").pipe(Config.option),
+  /** Development only: its own profile, so side-by-side dev windows don't share one or its lock. */
+  userDataDirectoryOverride: trimmedString("DESK_DESKTOP_USER_DATA_DIR"),
   appUserModelIdOverride: trimmedString("DESK_DESKTOP_APP_USER_MODEL_ID"),
   devRemoteDeskServerEntryPath: trimmedString("DESK_DEV_REMOTE_DESK_SERVER_ENTRY_PATH"),
   configuredBackendPort: Config.Port("DESK_PORT").pipe(Config.option),

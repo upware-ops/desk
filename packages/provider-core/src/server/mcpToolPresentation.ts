@@ -1,5 +1,8 @@
 import type { ToolActivityIcon, ToolActivitySource } from "@desk/contracts";
-import { resolveDeskMcpToolDefinition } from "@desk/shared/deskMcpToolPresentation";
+import {
+  isDeskMcpServerName,
+  resolveDeskMcpToolDefinition,
+} from "@desk/shared/deskMcpToolPresentation";
 
 export function normalizeMcpText(value: unknown, maxLength = 160): string | undefined {
   if (typeof value !== "string") return undefined;
@@ -42,7 +45,8 @@ export function mcpToolPresentation(input: {
   const title =
     normalizeMcpText(input.title) ??
     (server && tool ? normalizeMcpText(tool.replace(/[_-]+/gu, " ")) : undefined);
-  if (!server) return title ? { title } : {};
+  // Desk's own tools are never a third-party integration, even ones the summary registry lacks.
+  if (!server || isDeskMcpServerName(server)) return title ? { title } : {};
   const name =
     normalizeMcpText(input.serverDisplayName) ??
     normalizeMcpText(source && Reflect.get(source, "name")) ??

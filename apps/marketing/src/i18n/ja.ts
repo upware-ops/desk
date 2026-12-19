@@ -5,8 +5,10 @@ export const ja: Messages = {
     defaultTitle: "Desk",
     defaultDescription: "Desk。オープンソースのコーディングエージェント制御プレーン。",
     socialImageAlt:
-      "Desk：オープンソースのコーディングエージェント制御プレーン。Claude Code、Codex、Cursor、OpenCode、Grok、Antigravity に対応。",
+      "Desk：オープンソースのコーディングエージェント制御プレーン。Claude Code、Codex、OpenCode、Grok Build、Muse Code、Antigravity に対応。",
     homeLabel: "Desk ホーム",
+    docs: "ドキュメント",
+    webApp: "Webアプリ",
     download: "ダウンロード",
     starsLabel: "GitHub で Desk にスターを付ける（{stars} スター）",
     githubStars: "GitHub スター {stars}",
@@ -23,7 +25,7 @@ export const ja: Messages = {
     description: "Desk。オープンソースのコーディングエージェント制御プレーン。",
     heroTitle: ["オープンソースの", "コーディングエージェント", "制御プレーン。"],
     heroSub:
-      "Claude Code、Codex、Antigravity、OpenCode、Cursor、Grok をひとつの画面からオーケストレーション。サブスクリプションは手持ちのものをそのまま。まるごとフォークも自由です。",
+      "Claude Code、Codex、Antigravity、OpenCode、Grok Build、Muse Code をひとつの画面からオーケストレーション。サブスクリプションは手持ちのものをそのまま。まるごとフォークも自由です。",
     downloadForMac: "macOS 版をダウンロード",
     downloadForWindows: "Windows 版をダウンロード",
     downloadForLinux: "Linux 版をダウンロード",
@@ -38,7 +40,7 @@ export const ja: Messages = {
     readPost: "X で {handle} の投稿を読む",
     harnessTitle: "サブスクは持ち込みで",
     harnessBody:
-      "Desk はトークンの上乗せ販売を行いません。すでにお持ちの認証情報で、Claude Code、Codex、Antigravity、OpenCode、Cursor、Grok をつなぐだけ。Desk は制御プレーンのみを提供。プランは今のままで。",
+      "Desk はトークンの上乗せ販売を行いません。すでにお持ちの認証情報で、Claude Code、Codex、Antigravity、OpenCode、Grok Build、Muse Code をつなぐだけ。Desk は制御プレーンのみを提供。プランは今のままで。",
     googleSignIn: "Google でサインイン",
     harnessPoints: [
       "キーの再販なし。使用量の上限なし。",
@@ -89,7 +91,8 @@ export const ja: Messages = {
     nightly: "Nightly",
     intelNote: "Intel Mac をお使いですか？　{link}。",
     intelLink: "x64 版をダウンロード",
-    armNote: "ARM をお使いですか？　arm64 版の {deb} または {appimage} をダウンロード。",
+    linuxNote:
+      "アプリ内で更新するには、.deb をインストールするか、AppImage を直接実行してください。展開したコピーはアプリ内で更新できません。",
     mobile: "モバイル",
     iphoneIpad: "iPhone と iPad",
     terminal: "ターミナル",

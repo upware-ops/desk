@@ -1,0 +1,12 @@
+{
+  "environment": "bare",
+  "cxxNamespace": ["app", "deskhighlights"],
+  "apple": {
+    "moduleName": "DeskHighlights"
+  },
+  "android": {
+    "namespace": ["app", "deskhighlights"],
+    "cxxLibName": "DeskHighlights"
+  },
+  "ignorePaths": ["**/node_modules", "**/.build", "**/.swiftpm", "**/lexer"]
+}

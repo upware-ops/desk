@@ -51,7 +51,7 @@ export function RemoveDeskConnectEnvironmentDialog({
       <T>Desk Connect settings</T>
     </InlineButton>
   ) : (
-    gt("Desk Connect settings")
+    gt`Desk Connect settings`
   );
 
   return (
@@ -79,7 +79,7 @@ export function RemoveDeskConnectEnvironmentDialog({
                   <Var>{accountPageLink}</Var> to free it.
                 </T>
               ) : shown.registration === "unregistered" ? (
-                gt("It's no longer on your Desk Connect account.")
+                gt`It's no longer on your Desk Connect account.`
               ) : (
                 <T>
                   This doesn't change your Desk Connect account. To deregister it there, use{" "}

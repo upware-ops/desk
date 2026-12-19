@@ -1,0 +1,12 @@
+{
+  "environment": "bare",
+  "cxxNamespace": ["app", "deskmarkdown"],
+  "apple": {
+    "moduleName": "DeskMarkdown"
+  },
+  "android": {
+    "namespace": ["app", "deskmarkdown"],
+    "cxxLibName": "DeskMarkdown"
+  },
+  "ignorePaths": ["**/node_modules", "**/.build", "**/.swiftpm", "**/vendor"]
+}

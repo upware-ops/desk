@@ -5,10 +5,14 @@
 const PROVIDER_ENV_PREFIXES = ["ANTHROPIC_", "CLAUDE_", "CODEX_", "OPENAI_", "DESK_"];
 
 const KEPT_ENV = new Set([
-  // CI sets these so the transfer budget integration test writes its report for the job summary.
+  // CI sets these so the transfer budget and wire benchmark tests write reports for the job summary.
   "DESK_TRANSFER_BUDGET_REPORT_PATH",
   "DESK_TRANSFER_BUDGET_RESULT_PATH",
   "DESK_TRANSFER_BUDGET_SCENARIOS_PATH",
+  "DESK_WIRE_BENCHMARK_REPORT_PATH",
+  "DESK_WIRE_BENCHMARK_RESULT_PATH",
+  "DESK_CLIENT_WIRE_BENCHMARK_REPORT_PATH",
+  "DESK_CLIENT_WIRE_BENCHMARK_RESULT_PATH",
   // Opt-in: points the HtmlRender tests at a headless browser, which they skip without.
   "DESK_TEST_HEADLESS_SHELL",
 ]);

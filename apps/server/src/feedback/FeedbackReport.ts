@@ -48,10 +48,16 @@ export const FeedbackReport = Schema.Struct({
   trace: Schema.NullOr(FeedbackTrace),
 });
 
-/** What `desk_feedback` answers: the report, with only the size of what its trace attached. */
+export const automaticFeedbackNote = (sent: boolean) =>
+  sent
+    ? "Queued metadata for delivery, including kind and subject. The report text (expected, actual, workaround), threadId, id and createdAt stayed local. No conversation was sent."
+    : "Saved locally. Nothing was sent.";
+
+/** The local report and delivery status for automatic feedback. */
 export const FeedbackSubmitResult = Schema.Struct({
   ...reportFields,
   ...storedFields,
+  note: Schema.optionalKey(Schema.String),
   trace: Schema.NullOr(FeedbackTrace.mapFields(Struct.omit(["entries"]))),
 });
 
@@ -83,6 +89,10 @@ export type FeedbackSource = "mcp" | "cli";
 export const MAX_REPORTS_PER_TURN = 3;
 // Reports from no turn, such as `desk feedback`, have no turn to count in.
 export const MAX_REPORTS_OUTSIDE_TURNS_PER_HOUR = 10;
+
+// One machine sends a problem (a subject and the failed call it follows) once in this long, so a
+// day's reports of a problem count machines. Repeats are kept here and not sent.
+export const REPEAT_REPORT_WINDOW_HOURS = 24;
 
 export class FeedbackLimitError extends Schema.TaggedError<FeedbackLimitError>()(
   "FeedbackLimitError",
@@ -123,8 +133,8 @@ export class FeedbackStorageError extends Schema.TaggedError<FeedbackStorageErro
 /** The MCP client label `desk feedback` signs in with, so its reports count as `cli`. */
 export const FEEDBACK_CLI_CLIENT_LABEL = "desk feedback cli";
 
-/** Listed `desk` command paths a report may name. A CLI test keeps this in step with binCli. */
-export const DESK_CLI_COMMANDS: ReadonlyArray<string> = [
+/** Listed `desk` command paths a report may name. */
+const DESK_CLI_COMMANDS: ReadonlyArray<string> = [
   "desk",
   "desk help",
   "desk serve",
@@ -144,10 +154,14 @@ export const DESK_CLI_COMMANDS: ReadonlyArray<string> = [
   "desk auth session list",
   "desk auth session revoke",
   "desk environment",
+  "desk environment name",
   "desk environment link",
   "desk environment list",
   "desk environment unlink",
+  "desk mcp",
+  "desk mcp url",
   "desk browser",
+  "desk browser open",
   "desk browser setup",
   "desk project",
   "desk project add",
@@ -158,6 +172,7 @@ export const DESK_CLI_COMMANDS: ReadonlyArray<string> = [
   "desk thread start",
   "desk thread send",
   "desk thread show",
+  "desk thread configure",
   "desk feedback",
   "desk feedback list",
   "desk workflow",
@@ -203,6 +218,9 @@ export const DESK_CLI_COMMANDS: ReadonlyArray<string> = [
   "desk connect login",
   "desk connect logout",
   "desk connect publish",
+  "desk connect request",
+  "desk connect request status",
+  "desk connect request cancel",
   "desk connect status",
   "desk connect unlink",
 ];
@@ -210,12 +228,9 @@ export const DESK_CLI_COMMANDS: ReadonlyArray<string> = [
 export type FeedbackInput = typeof FeedbackInput.Type;
 export type FeedbackReport = typeof FeedbackReport.Type;
 
-export const FEEDBACK_SUBJECT_MESSAGE =
-  "Set subject to the exact Desk tool name, the desk command, or `general`.";
-
 // The shared resolver knows the presented tools; the prefix covers the rest, such as these.
 // Codex also registers `desk-direct` for Desk tools it keeps out of Code Mode.
-const DESK_PREFIX = /^(?:mcp__desk(?:[-_]direct)?__|desk(?:[-_]direct)?[.:/])/iu;
+const DESK_PREFIX = /^(?:mcp[-_]{1,2})?desk(?:[-_]direct)?(?:_{1,2}|[.:/])/iu;
 
 /** The bare name of a registered Desk tool however a provider prefixed it, else undefined. */
 export const resolveDeskToolName = (name: string, toolNames: ReadonlyArray<string>) => {
@@ -228,9 +243,13 @@ export const resolveDeskToolName = (name: string, toolNames: ReadonlyArray<strin
     .toSorted((a, b) => b.length - a.length)[0];
 };
 
-/** The stored subject, or undefined when the value names no Desk tool, `desk` command, or `general`. */
+/**
+ * The stored subject: a Desk tool, a `desk` command, or `general` for anything else. An agent names
+ * what it had trouble with, such as a bundled CLI; refusing that loses the report, and storing it
+ * would send its free text.
+ */
 export const resolveFeedbackSubject = (value: string, toolNames: ReadonlyArray<string>) => {
   const subject = value.trim();
-  if (subject === "general" || DESK_CLI_COMMANDS.includes(subject)) return subject;
-  return resolveDeskToolName(subject, toolNames);
+  if (DESK_CLI_COMMANDS.includes(subject)) return subject;
+  return resolveDeskToolName(subject, toolNames) ?? "general";
 };

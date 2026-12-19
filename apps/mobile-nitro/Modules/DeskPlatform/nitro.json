@@ -1,0 +1,12 @@
+{
+  "environment": "bare",
+  "cxxNamespace": ["app", "deskplatform"],
+  "apple": {
+    "moduleName": "DeskPlatform"
+  },
+  "android": {
+    "namespace": ["app", "deskplatform"],
+    "cxxLibName": "DeskPlatform"
+  },
+  "ignorePaths": ["**/node_modules", "**/.build", "**/.swiftpm"]
+}

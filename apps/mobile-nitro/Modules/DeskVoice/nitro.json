@@ -1,0 +1,12 @@
+{
+  "environment": "bare",
+  "cxxNamespace": ["app", "deskvoice"],
+  "apple": {
+    "moduleName": "DeskVoice"
+  },
+  "android": {
+    "namespace": ["app", "deskvoice"],
+    "cxxLibName": "DeskVoice"
+  },
+  "ignorePaths": ["**/node_modules", "**/.build", "**/.swiftpm"]
+}
