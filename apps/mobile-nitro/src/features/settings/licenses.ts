@@ -57,6 +57,14 @@ function oflNotice(copyright: string): string {
 
 export const NITRO_LICENSES: ReadonlyArray<LicenseEntry> = [
   {
+    key: "upstream",
+    name: "T3 Code",
+    version: "upstream",
+    license: "MIT",
+    source: "https://github.com/upware-ops/desk/blob/main/LICENSE",
+    noticeText: mitNotice("Copyright (c) 2026 T3 Tools Inc."),
+  },
+  {
     key: "nitro-ui@0.6.1",
     name: "NitroUI (renderer, runtime, navigation, networking, glass, CLI)",
     version: "0.6.1",

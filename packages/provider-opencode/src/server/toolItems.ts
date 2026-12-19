@@ -55,9 +55,9 @@ function openCodeToolProjectionKind(
 ): "command_execution" | "file_change" | "file_search" | "web_search" | "dynamic_tool" {
   if (toolName.startsWith("mcp__") || resolveDeskMcpToolId(toolName) !== null)
     return "dynamic_tool";
-  // OpenCode 2 registers the user's MCP servers as `desku-<digest>-<server>`, so their tool names
+  // OpenCode 2 registers the user's MCP servers as `dku-<digest>-<server>`, so their tool names
   // say nothing about what the tool does.
-  if (toolName.startsWith("desku-")) return "dynamic_tool";
+  if (toolName.startsWith("dku-")) return "dynamic_tool";
   const normalized = toolName.toLowerCase();
   if (normalized === "todowrite") {
     return "dynamic_tool";

@@ -1,7 +1,7 @@
 import type { DesktopBridge, DesktopUpdateState } from "@desk/contracts";
 
 const FALLBACK_TRIAGE_COMMAND = "npx @upware/desk triage";
-const DOWNLOAD_URL = "https://desk.invalid/download";
+const DOWNLOAD_URL = "https://github.com/upware-ops/desk/releases";
 const ISSUE_URL = "https://github.com/upware-ops/desk/issues/new";
 const LAST_FAILURE_KEY = "desk:boot-failed-at";
 const REPEAT_FAILURE_MS = 5 * 60_000;

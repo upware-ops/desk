@@ -657,7 +657,11 @@ function parseAgentSessionRecords(
   claudeFields: ClaudeFields,
   droppedMessageCount: number,
 ): AgentSessionThread | "empty" | null {
-  if (input.source === "claudeAgent" && claudeFields.customTitle === CLAUDE_COMPACTION_TITLE)
+  if (
+    input.source === "claudeAgent" &&
+    (claudeFields.customTitle === CLAUDE_COMPACTION_TITLE ||
+      claudeFields.customTitle === "T3 Code (background compaction)")
+  )
     return "empty";
   const fallbackTimestamp = DateTime.formatIso(DateTime.makeUnsafe(input.lastActiveAtMs));
   // Claude filenames are session IDs. Codex rollout filenames include extra

@@ -88,6 +88,7 @@ const withoutHostPaths = Effect.fnUntraced(function* <Fields extends Environment
 
 // Untraced: it runs inside each handler's own span.
 const withoutCatalogHostPaths = Effect.fnUntraced(function* (catalog: SpeechSynthesisCatalog) {
+  if (catalog.error) return { ...catalog, models: [] };
   const session = yield* EnvironmentAuthenticatedPrincipal;
   if (session.scopes.has(AuthFilesystemReadScope)) return catalog;
   return {
