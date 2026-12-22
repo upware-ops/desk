@@ -2163,6 +2163,8 @@ export const PASSTHROUGH: ReadonlyArray<string> = [
   "LICENSE",
   "pnpm-lock.yaml",
   "patches/**",
+  // Looks up drawables, a view tag and a notification by the names apps/mobile-nitro gives them.
+  "!patches/nitro-ui-navigation@*.patch",
   "t3.json",
   "apps/mobile/deps/**",
   "apps/web/deps/**",

@@ -216,8 +216,20 @@ export const auditLines = (before: string, after: string) => {
 // The checksum of the renamed .pnpmfile.cjs changes with it; it is reported, not audited.
 const PNPMFILE_CHECKSUM = /^pnpmfileChecksum: (.*)$/m;
 
+const sha256 = (text: string) => NodeCrypto.createHash("sha256").update(text).digest("hex");
+
+// pnpm names a patched package by the checksum of its patch, which phase A may have renamed.
+const withPatchChecksums = (work: Work, lockfile: string) =>
+  readTree(work.upstream)
+    .map(({ path }) => path)
+    .filter((path) => path.startsWith("patches/"))
+    .reduce((text, path) => {
+      const patch = NodeFS.readFileSync(NodePath.join(work.dir, renamePath(path)), "utf8");
+      return text.replaceAll(sha256(upstreamText(work, path)), sha256(patch));
+    }, lockfile);
+
 const auditPnpmLock = (work: Work) => {
-  const before = upstreamText(work, LOCKFILE);
+  const before = withPatchChecksums(work, upstreamText(work, LOCKFILE));
   const after = NodeFS.readFileSync(NodePath.join(work.dir, LOCKFILE), "utf8");
   const audit = auditLines(
     before.replace(PNPMFILE_CHECKSUM, ""),

@@ -124,10 +124,13 @@ const globPattern = (glob: string) => {
   return pattern;
 };
 
+// A pattern that starts with "!" takes back what the others match.
 export const matchesAny = (path: string, patterns: "*" | ReadonlyArray<string>) =>
-  patterns === "*" || patterns.some((glob) => globPattern(glob).test(path));
+  patterns === "*" ||
+  (patterns.some((glob) => !glob.startsWith("!") && globPattern(glob).test(path)) &&
+    !patterns.some((glob) => glob.startsWith("!") && globPattern(glob.slice(1)).test(path)));
 
-const isLiteralPath = (glob: string) => !/[*?{[]/.test(glob);
+const isLiteralPath = (glob: string) => !/^!|[*?{[]/.test(glob);
 
 const PATH_RULES = CONTENT_RULES.filter((rule) => rule.appliesToPaths);
 
