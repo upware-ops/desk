@@ -33,9 +33,14 @@ responses, file contents, authentication tokens, or conversation IDs.
 **Agent feedback** in **Settings > Labs** lets agents report problems they hit
 with Desk, such as a Desk tool that failed. It is off by default. A report you
 ask an agent for appears in the thread as a card and is saved only if you press
-**Send**; in **Automatic** mode, agents also save reports on their own. Saved
-reports stay on your machine, where `desk feedback list` shows them. A report
-also goes to your endpoint only if usage events are on when it is saved.
+**Send**; in **Automatic** mode, agents also save reports on their own, and the
+`desk feedback` command saves up to 10 an hour. Saved reports stay on your
+machine, where `desk feedback list` shows them.
+
+A report also goes to your endpoint only if usage events are on when it is
+saved. One that agents saved on their own goes there without its text or any
+conversation: only the kind of problem, the tool or command name and, when known,
+the error code, provider and model.
 
 <a id="export-diagnostics-to-your-own-receiver"></a>
 
@@ -45,15 +50,15 @@ To send traces, metrics, or logs to an OpenTelemetry receiver, open
 **Settings > Maintenance > Diagnostics**, select an environment, and enter each
 signal's OTLP HTTP endpoint under **OpenTelemetry export**. Save, then restart
 that environment's server. The receiver must be reachable from the server's
-machine. **Test** sends an empty export from the server to check an endpoint; to
-test a new endpoint that requires authentication, save it and restart the
-server first.
+machine. **Test** sends an empty export from the server to check an endpoint.
 
 `DESK_OTLP_*_URL` and standard `OTEL_EXPORTER_OTLP_*` environment variables
 override the saved settings. An overridden signal shows **Set by environment**
 and names the variable that set it. For endpoints saved here or set with
-`DESK_OTLP_*_URL`, set `DESK_OTLP_HEADERS` for receivers that need
-authentication and `DESK_OTLP_PROTOCOL=http/protobuf` for receivers that do not
-accept JSON. An endpoint set with `OTEL_EXPORTER_OTLP_*` takes its headers and
-protocol from `OTEL_EXPORTER_OTLP_HEADERS` and `OTEL_EXPORTER_OTLP_PROTOCOL`
-instead.
+`DESK_OTLP_*_URL`, set `DESK_OTLP_PROTOCOL=http/protobuf` for receivers that do
+not accept JSON.
+
+Desk sends no headers to an endpoint saved here. For a receiver that needs
+authentication, set `DESK_OTLP_*_URL` and `DESK_OTLP_HEADERS` instead. An endpoint
+set with `OTEL_EXPORTER_OTLP_*` takes its headers and protocol from
+`OTEL_EXPORTER_OTLP_HEADERS` and `OTEL_EXPORTER_OTLP_PROTOCOL`.
