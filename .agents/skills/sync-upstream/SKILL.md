@@ -58,7 +58,7 @@ git --version && cargo --version && ktlint --version && detekt --version && swif
 for lock in $(git ls-files '*Cargo.lock' ':!:.repos/*'); do cargo fetch --locked --manifest-path "${lock%.lock}.toml" || echo "FAILED $lock"; done
 ```
 
-- `node` and `pnpm` must print the pins, which `vp env exec` downloads if needed.
+- `node` and `pnpm` must print the pins, which `vp env exec` downloads if needed. Under the target's pins, `pnpm` still prints `<main>`'s version here, because it runs as the version that the `package.json` in its directory names. Phase B checks both itself.
 - cargo must be 1.85 or later, because the crates use edition 2024. Phase B runs `cargo update --offline` on the lockfiles of the commit it syncs, but the loop reads `<main>`'s, those of the last sync. It must print no `FAILED` line. For a sync with `--to`, run the same loop over the target's lockfiles too, exported with `git archive`:
 
   ```sh
