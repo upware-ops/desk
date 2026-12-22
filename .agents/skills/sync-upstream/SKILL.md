@@ -50,7 +50,7 @@ Read the pins:
 node -p 'const p = require("./package.json"); p.engines.node + " " + p.packageManager'
 ```
 
-The output is `<node> <pm>`, for example `26.13.1 pnpm@12.14.0`. Run every Node and pnpm command below through `vp env exec --node <node> --package-manager <pm>`, as written. Vite+ applies the pins by itself only when its shims run in managed mode, which depends on how it was installed. With both flags, the pinned `node` and `pnpm` come first on `PATH` for the command and for everything it starts, phase B included. Check the tools phase B needs:
+The output is `<node> <pm>`, for example `26.13.1 pnpm@12.14.0`. These are `<main>`'s pins, and phase B accepts only the target's. For a sync with `--to`, fetch the target now with `git fetch --no-tags <url> <target>` (`<url>` as in step 3), and if `git show <target>:package.json` has other pins, use those from here on. Run every Node and pnpm command below through `vp env exec --node <node> --package-manager <pm>`, as written. Vite+ applies the pins by itself only when its shims run in managed mode, which depends on how it was installed. With both flags, the pinned `node` and `pnpm` come first on `PATH` for the command and for everything it starts, phase B included. Check the tools phase B needs:
 
 ```sh
 vp env exec --node <node> --package-manager <pm> sh -c 'node --version && pnpm --version'
@@ -58,7 +58,7 @@ git --version && cargo --version && ktlint --version && detekt --version && swif
 for lock in $(git ls-files '*Cargo.lock' ':!:.repos/*'); do cargo fetch --locked --manifest-path "${lock%.lock}.toml" || echo "FAILED $lock"; done
 ```
 
-- `node` and `pnpm` must print the pins, which `vp env exec` downloads if needed. Phase B also checks that Node equals the synced commit's `engines.node`.
+- `node` and `pnpm` must print the pins, which `vp env exec` downloads if needed.
 - cargo must be 1.85 or later, because the crates use edition 2024. Phase B runs `cargo update --offline` on the lockfiles of the commit it syncs, but the loop reads `<main>`'s, those of the last sync. It must print no `FAILED` line. For a sync with `--to`, run the same loop over the target's lockfiles too, exported with `git archive`:
 
   ```sh
@@ -69,7 +69,8 @@ for lock in $(git ls-files '*Cargo.lock' ':!:.repos/*'); do cargo fetch --locked
 
   Without `--to`, expect the `cargo-locks` row of step 3 when upstream adds a crate.
 
-- ktlint and detekt need a Java runtime. `brew bundle install --file apps/mobile/Brewfile` installs both, and SwiftLint. Phase B refuses to start without any of them, and records the version of each tool it runs in `Toolchain` trailers of the mirror commit. Phase B's formatter runs ktlint over the renamed Kotlin files, so ktlint's version shapes the mirror. This skill was tested with ktlint 1.8.0, detekt 1.23.8, SwiftLint 0.65.1, cargo 1.98.1 and Git 2.55.
+- ktlint and detekt need a Java runtime. `brew bundle install --file apps/mobile/Brewfile` installs both, and SwiftLint. Phase B stops before its first regenerator if one of them is missing, and records the version of each tool it runs in `Toolchain` trailers of the mirror commit. This skill was tested with ktlint 2.0.0, detekt 1.23.8, SwiftLint 0.65.1, cargo 1.100.1 and Git 2.56.1.
+- Phase B's formatter runs ktlint over the renamed Kotlin files, so ktlint's version shapes the mirror and has to be the one upstream formats with. Before step 3, check a version that `<mirror>`'s trailers do not name: export `apps/mobile` of the target with `git archive` as above, and run `ktlint` there on every `.kt` and `.kts` file outside `nitrogen/`. It must find nothing.
 - Phase B needs the npm registry: its install fetches package metadata even when the pnpm store already holds every package, and the licence notices fetch SPDX texts they lack. Cargo, by contrast, runs offline, so the `cargo fetch` loop above must have cached every crate first.
 
 ## 3. Sync
@@ -79,6 +80,8 @@ vp env exec --node <node> --package-manager <pm> node scripts/fork-transform/cli
 ```
 
 It reads upstream's `main`, fetches it by URL without adding a remote, runs T and verify, and commits one mirror commit onto `<mirror>`. It never pushes. To sync to a given upstream commit instead of upstream's tip, add `--to <full commit id>`. That commit must be the one the mirror holds or descend from it. Given the one it holds, sync runs T again and commits `Re-mirror upstream <target10> with changed rules` only when the result differs from the mirror's tree; that is how a rule fix reaches a published mirror. Expect 3 to 8 minutes. On success it prints `committed <commit> on refs/heads/<mirror>` and the commit message.
+
+Rehearse first. With `--dry-run` the same command writes its report but moves no ref, and leaves the result checked out in `../desk-phaseb`. Add `<main>`'s files for the `FORK_OWNED` paths there, because the code imports some of them, and run `vp run check`, `vp run knip:check` and step 8's suites on that tree. They find rule mistakes that verify cannot see, such as a type error, an export nothing uses any more or a pinned hash over a renamed label. Until the mirror commit exists, fixing a rule costs another run, not a second mirror commit.
 
 To sync to an upstream release, pass `--to` the first field of `git ls-remote <url> refs/tags/<tag>`, with `UPSTREAM_URL` from `scripts/fork-transform/transform.ts` as `<url>`: it is the release's commit id, which sync needs because it fetches without tags. The pull request names both the version and the commit.
 
@@ -123,7 +126,8 @@ Both sides are already renamed, so a conflict is real divergence: the fork chang
 - Keep the fork's intent, and port upstream's change where it still applies.
 - To find the upstream commits behind a hunk, first get the previously merged upstream commit with `git log -1 --format='%(trailers:key=Upstream-Commit,valueonly)' "$(git merge-base HEAD <mirror>)"`. Then run `git log -p <previous>..<target> -- <upstream path>`.
 - A path T renamed has its upstream name in the report: `grep -B1 '"to": "<path>"' ../sync-report.json`.
-- A conflict in a generated file, such as a lockfile, a translation catalog, `agentContextBudget.json` or generated code, means a fork commit changed that file too. Stop and ask.
+- `pnpm-lock.yaml` conflicts because the fork adds packages of its own. Once every `package.json` is resolved, take the mirror's file with `git checkout --theirs pnpm-lock.yaml` and run `VP_GIT_HOOKS=0 vp env exec --node <node> --package-manager <pm> pnpm install --lockfile-only`. `git diff <mirror> -- pnpm-lock.yaml` must then show nothing but the fork's packages.
+- A conflict in any other generated file, such as a translation catalog, `agentContextBudget.json` or generated code, means a fork commit changed that file too. Stop and ask.
 
 Finish with `git add <files>` and `git commit --no-edit`. If the intent behind a conflict is unclear, stop and ask.
 
@@ -150,9 +154,9 @@ VP_GIT_HOOKS=0 vp env exec --node <node> --package-manager <pm> vp i --frozen-lo
 vp env exec --node <node> --package-manager <pm> vp run check:changed <main> --timeout 3600
 ```
 
-`VP_GIT_HOOKS=0` stops the install's `prepare` script, `vp config`, from writing `core.hooksPath` into the shared git configuration. Set it on every install, and change git configuration in no other way. Phase B's own installs set it already.
+`VP_GIT_HOOKS=0` stops the install's `prepare` script, `vp config`, from writing `core.hooksPath` into the shared git configuration. Set it on every install, and change git configuration in no other way. Phase B's own installs set it already. On macOS, start every test command of this step with `TMPDIR="$(realpath "$TMPDIR")"`: four server tests compare `/var` with `/private/var`.
 
-`check:changed` compares against the merge base with `<main>`, so it covers what the merge brought. It formats and lints the changed files, runs knip and the GraphQL checks, typechecks the affected packages, and runs the tests beside the changed files, the agent context budget test and React Compiler coverage. A sync merge touches far more files than a feature branch: expect about 15 minutes, nearly all of it the test step, which can run past the default 900-second step limit that `--timeout 3600` raises. A step reported as `TIMEOUT` was killed, not failed. The summary ends with `CI also runs:`, which names the jobs CI would have added. Run each one it names, with every Node and pnpm command again behind `vp env exec --node <node> --package-manager <pm>`:
+`check:changed` compares against the merge base with `<main>`, so it covers what the merge brought. It checks the format of the changed files, lints and type-checks the affected packages in one pass, and runs knip and the checks of the dependency patches, the GraphQL operations, the HTML preview assets, the translation catalogs and the marketing site. It also runs the tests beside the changed files, the agent context budget test and React Compiler coverage. A sync merge touches far more files than a feature branch: expect about 15 minutes, nearly all of it the test step, which can run past the default 900-second step limit that `--timeout 3600` raises. A step reported as `TIMEOUT` was killed, not failed. The summary ends with `CI also runs:`, which names the jobs CI would have added. Run each one it names, with every Node and pnpm command again behind `vp env exec --node <node> --package-manager <pm>`:
 
 | Named in `CI also runs:` | Commands                                                                                                                         |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
@@ -165,14 +169,14 @@ vp env exec --node <node> --package-manager <pm> vp run check:changed <main> --t
 The root `test` script stops at the first package that fails, so one failure that was already there would hide every package after it. Run the packages one by one instead:
 
 ```sh
-vp env exec --node <node> --package-manager <pm> sh -c 'for dir in apps/* evals infra/* oxlint-plugin-desk packages/* scripts; do grep -qs "\"test\":" "$dir/package.json" && { vp run --filter "./$dir" test >> ../full-tests.log 2>&1 || echo "FAILED $dir"; }; done'
+vp env exec --node <node> --package-manager <pm> sh -c 'for dir in apps/* evals infra/* oxlint-plugin-desk packages/* scripts; do { grep -qs "\"test\":" "$dir/package.json" || [ "$dir" = apps/mobile-nitro ]; } && { vp run --filter "./$dir" test >> ../full-tests.log 2>&1 || echo "FAILED $dir"; }; done'
 ```
 
-It prints one `FAILED` line per failing package, and `../full-tests.log` holds the output. Its exit status means nothing. The directories are the `packages` globs of `pnpm-workspace.yaml`. The full test suites take about an hour of machine time, most of it the server suite.
+It prints one `FAILED` line per failing package, and `../full-tests.log` holds the output. Its exit status means nothing. The directories are the `packages` globs of `pnpm-workspace.yaml`, without `apps/mobile-nitro/Modules/*`, which has no tests. `apps/mobile-nitro` is named in the loop because its `test` task is defined in `vite.config.ts`, not in `package.json`. The full test suites take about an hour of machine time, most of it the server suite. To finish sooner, leave `apps/server` out of the loop and run its suite at the same time in shards, `vp run --filter ./apps/server test --shard <i>/8`. Each shard keeps about 1.5 cores busy.
 
 Some checks fail on a given machine whatever the merge does, for example a test that needs Linux. To tell a failure the merge caused from one that was already there:
 
-1. Run the failing check again on its own: `vp test run <file> -t "<test name>"` for a test, `vp run --filter <package> typecheck`, `vp lint <files>`, `vp fmt --check <files>`, `vp run knip:check`, or the command from the table. If it passes, it was load or timing: note it and go on.
+1. Run the failing check again on its own: `vp test run <file> -t "<test name>"` for a test, `vp run check <files>` for lint and type errors (plain `vp lint` fails on the Effect rules), `vp fmt --check <files>`, `vp run knip:check`, `vp run i18n:check`, `vp run html-render:generate --check`, or the command from the table. If it passes, it was load or timing: note it and go on.
 2. If it fails again, run the same command at `<main>`: create a worktree with `git worktree add --detach ../desk-compare <main>`, read its pins as in step 2, and run the step-8 install command and then the failing command in it. If the test file does not exist at `<main>`, use `<target>` instead of `<main>`, with the file's upstream path.
 3. If the same test or error appears there too, it was already there: list it in the pull request.
 4. If it passes there, the merge caused it. Fix it on the sync branch with a port or a fork commit. If the transform caused it, stop and ask for a rule change.
