@@ -158,13 +158,15 @@ vp env exec --node <node> --package-manager <pm> vp run check:changed <main> --t
 
 `check:changed` compares against the merge base with `<main>`, so it covers what the merge brought. It checks the format of the changed files, lints and type-checks the affected packages in one pass, and runs knip and the checks of the dependency patches, the GraphQL operations, the HTML preview assets, the translation catalogs and the marketing site. It also runs the tests beside the changed files, the agent context budget test and React Compiler coverage. A sync merge touches far more files than a feature branch: expect about 15 minutes, nearly all of it the test step, which can run past the default 900-second step limit that `--timeout 3600` raises. A step reported as `TIMEOUT` was killed, not failed. The summary ends with `CI also runs:`, which names the jobs CI would have added. Run each one it names, with every Node and pnpm command again behind `vp env exec --node <node> --package-manager <pm>`:
 
-| Named in `CI also runs:` | Commands                                                                                                                         |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| `full test suites`       | The loop below                                                                                                                   |
-| `build`                  | `vp run build:desktop`                                                                                                           |
-| `rust`                   | For each `native/*/Cargo.toml`: `cargo fmt --manifest-path <toml> -- --check`, then `cargo test --locked --manifest-path <toml>` |
-| `mobile native lint`     | `vp run lint:mobile`                                                                                                             |
-| `release smoke`          | `vp run release:smoke`                                                                                                           |
+| Named in `CI also runs:` | Commands                                                                                                                                                                            |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `full test suites`       | The loop below                                                                                                                                                                      |
+| `build`                  | `vp run build:desktop`, then `node apps/desktop/scripts/verify-preload-bundle.mjs`, `node apps/web/scripts/verify-eager-chunks.ts` and `node apps/web/scripts/verify-built-boot.ts` |
+| `rust`                   | For each `native/*/Cargo.toml`: `cargo fmt --manifest-path <toml> -- --check`, then `cargo test --locked --manifest-path <toml>`                                                    |
+| `mobile native lint`     | `vp run lint:mobile`                                                                                                                                                                |
+| `release smoke`          | `vp run release:smoke`                                                                                                                                                              |
+
+The test suites, the tests in `check:changed` and the `build` commands need Electron and Playwright's Chromium, which CI installs with `vp run --filter @desk/desktop ensure:electron` and `node apps/web/node_modules/playwright/cli.js install --only-shell chromium`.
 
 The root `test` script stops at the first package that fails, so one failure that was already there would hide every package after it. Run the packages one by one instead:
 
