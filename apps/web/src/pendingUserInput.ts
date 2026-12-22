@@ -18,7 +18,7 @@ import {
   type PendingUserInputDraftAnswer,
 } from "@desk/client-runtime/state/pending-user-input";
 
-import { collectInlineContextIds } from "./lib/composerContextReferences";
+import { collectInlineContextIds } from "@desk/client-runtime/composer-editor/inline-context-references";
 import {
   previewAnnotationContextRecord,
   reviewCommentContextRecord,

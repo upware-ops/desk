@@ -5,8 +5,10 @@ export const ptBR: Messages = {
     defaultTitle: "Desk",
     defaultDescription: "Desk. O painel de controle open source para agentes de programação.",
     socialImageAlt:
-      "Desk: o painel de controle open source para agentes de programação, com Claude Code, Codex, Cursor, OpenCode, Grok e Antigravity.",
+      "Desk: o painel de controle open source para agentes de programação, com Claude Code, Codex, OpenCode, Grok Build, Muse Code e Antigravity.",
     homeLabel: "Página inicial do Desk",
+    docs: "Docs",
+    webApp: "App web",
     download: "Baixar",
     starsLabel: "Dê uma estrela ao Desk no GitHub, {stars} estrelas",
     githubStars: "{stars} estrelas no GitHub",
@@ -23,7 +25,7 @@ export const ptBR: Messages = {
     description: "Desk. O painel de controle open source para agentes de programação.",
     heroTitle: ["O painel de controle", "open source para", "agentes de código."],
     heroSub:
-      "Orquestre Claude Code, Codex, Antigravity, OpenCode, Cursor e Grok em um só lugar. Use a sua própria assinatura. Faça um fork do projeto inteiro.",
+      "Orquestre Claude Code, Codex, Antigravity, OpenCode, Grok Build e Muse Code em um só lugar. Use a sua própria assinatura. Faça um fork do projeto inteiro.",
     downloadForMac: "Baixar para macOS",
     downloadForWindows: "Baixar para Windows",
     downloadForLinux: "Baixar para Linux",
@@ -38,7 +40,7 @@ export const ptBR: Messages = {
     readPost: "Ler o post de {handle} no X",
     harnessTitle: "Traga sua própria assinatura",
     harnessBody:
-      "O Desk não revende tokens. Conecte Claude Code, Codex, Antigravity, OpenCode, Cursor ou Grok com as credenciais que você já tem. Nós orquestramos, você mantém seu plano.",
+      "O Desk não revende tokens. Conecte Claude Code, Codex, Antigravity, OpenCode, Grok Build ou Muse Code com as credenciais que você já tem. Nós orquestramos, você mantém seu plano.",
     googleSignIn: "Login com Google",
     harnessPoints: [
       "Sem revenda de chaves. Sem limite de cota.",
@@ -89,7 +91,8 @@ export const ptBR: Messages = {
     nightly: "Nightly",
     intelNote: "Tem um Mac com Intel? {link}.",
     intelLink: "Baixe a versão x64",
-    armNote: "Usa ARM? Baixe o {deb} ou o {appimage} para arm64.",
+    linuxNote:
+      "Para atualizar pelo aplicativo, instale o pacote .deb ou execute o AppImage diretamente. Cópias extraídas não podem se atualizar sozinhas.",
     mobile: "Mobile",
     iphoneIpad: "iPhone e iPad",
     terminal: "Terminal",

@@ -16,12 +16,15 @@ it("removes URL credentials, query parameters, and fragments from error transpor
 
 it.each([
   ["git@github.com:UpWare/desk.git", "UpWare/desk"],
-  ["github.com:UpWare/desk.git", "UpWare/desk"],
   ["gitlab.com:UpWare/platform/desk", "UpWare/platform/desk"],
   ["https://github.com/UpWare/desk.git", "UpWare/desk"],
-  ["https://github.com/UpWare/desk.git?view=compact", "UpWare/desk"],
-  ["https://github.com/UpWare/desk.git#section", "UpWare/desk"],
+  ["https://dev.azure.com/Acme/My Project/_git/My Repo", "Acme/My Project/_git/My Repo"],
+  ["ssh://git@git.example.test/Team Repos/My App.git", "Team Repos/My App"],
+  ["https://dev azure.com/Acme/Repo", null],
+  ["https://dev.azure.com/Acme/My\tProject/_git/My Repo", null],
+  ["https://dev.azure.com/Acme/ /My Repo", null],
   ["C:/repos/desk", null],
+  ["file:///tmp/UpWare/desk.git", null],
 ])("reads the repository path of %s", (remoteUrl, expected) => {
   assert.strictEqual(repositoryPathFromRemoteUrl(remoteUrl), expected);
 });

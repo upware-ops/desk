@@ -1,0 +1,12 @@
+{
+  "environment": "bare",
+  "cxxNamespace": ["app", "deskclerk"],
+  "apple": {
+    "moduleName": "DeskClerk"
+  },
+  "android": {
+    "namespace": ["app", "deskclerk"],
+    "cxxLibName": "DeskClerk"
+  },
+  "ignorePaths": ["**/node_modules", "**/.build", "**/.swiftpm"]
+}

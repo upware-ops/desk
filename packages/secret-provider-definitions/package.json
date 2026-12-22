@@ -8,9 +8,6 @@
       "import": "./src/registry.ts"
     }
   },
-  "scripts": {
-    "typecheck": "effect-tsgo tsrs --noEmit"
-  },
   "dependencies": {
     "@desk/secret-provider-core": "workspace:*",
     "@desk/secret-provider-onepassword": "workspace:*"

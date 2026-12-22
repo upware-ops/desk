@@ -22,5 +22,13 @@
       "package_name": "com.upware.desk.dev",
       "sha256_cert_fingerprints": [""]
     }
+  },
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.upware.nitrotrial",
+      "sha256_cert_fingerprints": [""]
+    }
   }
 ]

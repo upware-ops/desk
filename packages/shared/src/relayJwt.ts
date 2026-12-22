@@ -16,6 +16,7 @@ export const RELAY_HEALTH_RESPONSE_TYP = "desk-env-health+jwt";
 export const RELAY_ACTIVITY_PUBLISH_TYP = "desk-env-activity+jwt";
 export const RELAY_MANAGED_TUNNEL_RECOVERY_TYP = "desk-env-managed-tunnel-recovery+jwt";
 export const RELAY_HOOK_DELIVERY_TYP = "desk-relay-hook-delivery+jwt";
+export const RELAY_HOST_REQUEST_TYP = "desk-env-host-request+jwt";
 export const RELAY_HOOK_DELIVERY_HEADER = "x-desk-relay-delivery";
 
 export class RelayJwtError extends Schema.TaggedError<RelayJwtError>()("RelayJwtError", {

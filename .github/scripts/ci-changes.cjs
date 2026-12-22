@@ -26,9 +26,22 @@ const EXTRA_OWNERS = [
   [/^apps\/desktop\/gnome-extension\//, ["@desk/scripts"]],
   [/^native\/browser-secret\//, ["@desk/desktop"]],
   [/^native\/kde-snap-shot\//, ["@desk/desktop"]],
-  [/^native\/libghostty-vt\//, ["@desk/web"]],
+  [/^native\/libghostty-vt\//, ["@desk/web", "@desk/mobile-nitro"]],
   // apps/server/src/cloud/ConnectReachability.test.ts checks the guide's headings.
   [/^docs\/user\/desk-connect-troubleshooting\.md$/, ["desk"]],
+  // apps/mobile-nitro imports/bundles/symlinks shared catalogs, assets, browser streams, and native sources from apps/mobile.
+  [/^apps\/mobile\/gt\.config\.json$/, ["@desk/mobile-nitro"]],
+  [/^apps\/mobile\/src\/i18n\/translations\//, ["@desk/mobile-nitro"]],
+  [/^apps\/mobile\/assets\//, ["@desk/mobile-nitro"]],
+  [
+    /^apps\/mobile\/src\/features\/(browser\/preview-stream|devices\/device-stream)\.browser\.ts$/,
+    ["@desk/mobile-nitro"],
+  ],
+  [/^apps\/mobile\/modules\/(desk-highlights|desk-terminal)\//, ["@desk/mobile-nitro"]],
+  [
+    /^apps\/mobile\/modules\/desk-preview-tunnel\/ios\/DeskSocksListener\.swift$/,
+    ["@desk/mobile-nitro"],
+  ],
 ];
 const RUST = /^native\/(resource-monitor|kde-snap-shot|hyprland-snap-shot)\//;
 
@@ -43,7 +56,7 @@ const TEST_ONLY_DEPS = {
 const BUILD_ONLY_DEPS = { desk: ["@desk/web"] };
 
 const MOBILE_NATIVE =
-  /^apps\/mobile\/.*\.(swift|kt|kts)$|^apps\/mobile\/(\.swiftlint\.yml|detekt\.yml|\.editorconfig|Brewfile)$|^scripts\/mobile-native-static-check\.ts$|^package\.json$|^\.github\/workflows\/ci\.yml$|^\.github\/scripts\/ci-changes\.cjs$|^\.github\/actions\/ci-changes\//;
+  /^apps\/mobile\/.*\.(swift|kt|kts)$|^apps\/mobile\/(\.swiftlint\.yml|detekt\.yml|\.editorconfig|Brewfile)$|^scripts\/mobile-native-static-check\.ts$|^package\.json$|^\.github\/workflows\/ci\.yml$|^\.github\/scripts\/ci-changes\.cjs$|^\.github\/actions\/ci-changes\//s;
 
 // Startup, migration, settlement, and sidebar paths that decide whether an upgraded user's
 // threads show after launch. Build runs scripts/smoke-desktop-app.ts for them, so they do not
@@ -52,7 +65,7 @@ const DESKTOP_LAUNCH = [
   /^apps\/desktop\/src\/((main|boot|compileCache|serverCompileCache)\.ts$|(app|backend|window)\/)/,
   /^apps\/desktop\/src\/electron\/(ElectronApp|ElectronProtocol|ElectronWindow)\.ts$/,
   /^apps\/web\/src\/((main|AppRoot|appInit)\.tsx|(bootstrap|router)\.ts)$/,
-  /^apps\/web\/src\/.*sidebar/i,
+  /^apps\/web\/src\/.*sidebar/is,
   /^apps\/server\/src\/(bin|binMain|server|serverRuntimeStartup)\.ts$/,
   /^apps\/server\/src\/persistence\/Migrations/,
   /^apps\/server\/src\/orchestration-v2\/((ThreadSettlementService|ProjectionStore)\.ts$|legacy\/)/,
@@ -102,7 +115,7 @@ function readWorkspace() {
 }
 
 // [] means inert; null means unknown and requires every job.
-function ownersOf(file, packages) {
+function ownersOf(file, roots) {
   const extra = EXTRA_OWNERS.flatMap(([pattern, names]) => (pattern.test(file) ? names : []));
   if (INERT.some((pattern) => pattern.test(file))) return extra;
   // A manifest can change dependencies or versions other packages read.
@@ -111,22 +124,25 @@ function ownersOf(file, packages) {
   // scripts/build-desktop-artifact.test.ts reads the crates' sources.
   if (RUST.test(file)) return ["@desk/scripts", ...extra];
 
-  const owner = packages
-    .filter((pkg) => file.startsWith(`${pkg.dir}/`))
-    .sort((a, b) => b.dir.length - a.dir.length)[0];
-  if (owner) return [owner.name, ...extra];
+  let end = file.lastIndexOf("/");
+  while (end > 0) {
+    const owner = roots.get(file.slice(0, end));
+    if (owner) return [owner.name, ...extra];
+    end = file.lastIndexOf("/", end - 1);
+  }
   return extra.length > 0 ? extra : null;
 }
 
 function decide(files, packages, full) {
   const all = new Set(packages.map((pkg) => pkg.name));
+  const roots = new Map(packages.map((pkg) => [pkg.dir, pkg]));
   let affected = new Set();
   let everything = full || files === null;
   let rust = false;
 
   for (const file of files ?? []) {
     if (RUST.test(file)) rust = true;
-    const owners = ownersOf(file, packages);
+    const owners = ownersOf(file, roots);
     if (owners === null) {
       everything = true;
       console.error(`Runs everything: ${file}`);
@@ -169,7 +185,6 @@ function decide(files, packages, full) {
   return {
     affected: [...affected].sort(),
     outputs: {
-      typecheck: affected.size > 0,
       build: has("@desk/desktop") || has("desk") || has("@desk/web") || desktopLaunch,
       desktop_launch: desktopLaunch,
       test: tested.length > 0,
@@ -187,12 +202,13 @@ function decide(files, packages, full) {
 function main() {
   const args = process.argv.slice(2);
   const pathsIndex = args.indexOf("--paths");
+  // NUL-separated (`git diff -z`): newline-separated output quotes unusual paths.
   const files =
     pathsIndex === -1
       ? null
       : fs
           .readFileSync(args[pathsIndex + 1], "utf8")
-          .split("\n")
+          .split("\0")
           .filter(Boolean);
   const { affected, outputs } = decide(files, readWorkspace(), args.includes("--full"));
 
