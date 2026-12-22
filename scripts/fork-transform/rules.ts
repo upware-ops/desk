@@ -583,6 +583,40 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     purpose: "BINDING: drop the import telemetry-off-by-default leaves unused",
   },
   {
+    id: "telemetry-off-by-default-export",
+    kind: "binding",
+    pattern: /export (?=const isCiEnvironment = )/g,
+    replacement: "",
+    scope: ["packages/shared/src/otelEnvironment.ts"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "BINDING: telemetry-off-by-default leaves isCiEnvironment without a user outside its file, and knip:check refuses an export nothing imports",
+  },
+  {
+    id: "local-speech-off",
+    kind: "binding",
+    pattern: /\.\.\.\(unavailable \? \{ error: unavailable \} : \{\}\),/g,
+    replacement:
+      'error: unavailable ?? "Local speech models are off: Desk publishes no audio.cpp build yet.",',
+    scope: ["apps/server/src/speech/LocalSpeechSynthesis.ts"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "BINDING: local read-aloud models need the audio.cpp build upstream releases from its own repository, and repo-owner-pingdotgg points the download at one the fork has not published; read-aloud settings say so instead of blaming the connection",
+  },
+  {
+    id: "local-speech-off-word-timing",
+    kind: "binding",
+    pattern: /(?<=const wordTimingModel = )yield\* local\.wordTiming(?=;)/g,
+    replacement: "(yield* local.catalog).error ? undefined : yield* local.wordTiming",
+    scope: ["apps/server/src/speech/http.ts"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "BINDING: hosted voices do not offer the word timing model while local-speech-off holds: it runs on the same audio.cpp build",
+  },
+  {
     id: "mask-search-comment-words",
     kind: "protect",
     pattern: /(?<=")t3(?=c(?:o(?:de)?)?")/g,
@@ -1010,11 +1044,11 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     kind: "binding",
     pattern: /d763fcb8-d37c-41ea-a773-b54a0ab4a454/g,
     replacement: "00000000-0000-4000-8000-000000000000",
-    scope: ["**/*.test.*", "evals/**", ".github/scripts/**"],
+    scope: ["**/*.test.*", "evals/**", ".github/scripts/**", "infra/relay/stories/**"],
     anchored: false,
     appliesToPaths: false,
     purpose:
-      "BINDING: tests and CI scripts use the upstream Expo project id as a well-formed fixture; they get a nil-like UUID, shipped config gets an empty id (neutral-eas-project)",
+      "BINDING: tests, relay stories and CI scripts use the upstream Expo project id as a well-formed fixture; they get a nil-like UUID, shipped config gets an empty id (neutral-eas-project)",
   },
   {
     id: "neutral-env-clerk-key",
@@ -1048,6 +1082,63 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     purpose: "BINDING: blank upstream relay URL",
   },
   {
+    id: "neutral-nitro-clerk-key",
+    kind: "binding",
+    pattern: /^(export const CLERK_PUBLISHABLE_KEY)( = ")[^"]*(?=";$)/gm,
+    replacement: "$1: string$2",
+    scope: ["apps/mobile-nitro/src/cloud/config.ts"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "BINDING: the Nitro app hard-codes the upstream Clerk publishable key (base64 of clerk.t3.codes) instead of reading .env; the key becomes empty, typed string so that code may compare it. Remove the neutral-nitro-* rules when the fork configures its own",
+  },
+  {
+    id: "neutral-nitro-clerk-off",
+    kind: "binding",
+    pattern: / {2}ensureRetryOnActive\(\);(?=\n {2}started \?\?= restoreClerkSession\(\))/g,
+    replacement:
+      '  if (CLERK_PUBLISHABLE_KEY === "") return Promise.resolve();\n  ensureRetryOnActive();',
+    scope: ["apps/mobile-nitro/src/state/cloud.ts"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "BINDING: Clerk's native SDKs reject an empty key, which stops the iOS debug build at launch, so without a key Clerk is not started. The account then never loads, and the Welcome sheet, the account row and the notification switches that wait for it stay off",
+  },
+  {
+    id: "neutral-nitro-account-label",
+    kind: "binding",
+    pattern: /(?<=const accountLabel = !accountLoaded\n {4}\? m\()msg\("Checking"\)(?=\))/g,
+    replacement: "NOT_AVAILABLE_YET",
+    scope: ["apps/mobile-nitro/src/features/settings/SettingsScreen.tsx"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "BINDING: with neutral-nitro-clerk-off the disabled account row would read Checking for good",
+  },
+  {
+    id: "neutral-nitro-sign-in",
+    kind: "binding",
+    pattern: /(?<=const showSignIn = )!signedIn(?= && params\?\.mode !== "direct";)/g,
+    replacement: "loaded && !signedIn",
+    scope: ["apps/mobile-nitro/src/features/settings/AddEnvironmentScreen.tsx"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "BINDING: with neutral-nitro-clerk-off the sign-in button above the pairing form could never be used, so the form shows pairing only",
+  },
+  {
+    id: "neutral-nitro-notifications-note",
+    kind: "binding",
+    pattern: /( {6}\{!isSignedIn && accountLoaded \? \(\n)/g,
+    replacement:
+      '      {accountLoaded ? null : (\n        <Note>\n          {m(msg`Notifications require ${{ product: "Desk Connect" }} in this app build.`)}\n        </Note>\n      )}\n$1',
+    scope: ["apps/mobile-nitro/src/features/settings/NotificationsScreen.tsx"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "BINDING: with neutral-nitro-clerk-off the notification switches stay disabled; the screen says why with the sentence apps/mobile shows without a Connect configuration, which the shared catalogs already hold",
+  },
+  {
     id: "neutral-posthog-key",
     kind: "binding",
     pattern: /phc_XOWci4oZP4VvLiEyrFqkFjP4CZn55mjYYBMREK5Wd6m/g,
@@ -1079,6 +1170,17 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     appliesToPaths: false,
     purpose:
       "BINDING: with no Expo project id the update URL names no project, so over-the-air updates are off; matches only the URL neutral-eas-project emptied, so remove it when the fork configures its own project",
+  },
+  {
+    id: "neutral-apple-team-xcode",
+    kind: "binding",
+    pattern: /(?<=DEVELOPMENT_TEAM = )ARK85ZXQ4Z(?=;)/g,
+    replacement: '""',
+    scope: ["**/project.pbxproj"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "BINDING: as neutral-apple-team, in Xcode projects, whose format needs an empty value in quotes",
   },
   {
     id: "neutral-apple-team",
