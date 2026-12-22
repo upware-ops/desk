@@ -319,6 +319,8 @@ export const rewriteSnapshot = (commit: string) => {
   );
   const blobs = readBlobs(readable.map(({ sha }) => sha));
   const content = (sha: string) => blobs.get(sha) ?? Buffer.alloc(0);
+  const tracks = (target: string) =>
+    upstream.some(({ path }) => path === target || path.startsWith(`${target}/`));
 
   const rewrite = (text: string, path: string, into?: string) => {
     const result = applyRules(text, path);
@@ -357,13 +359,19 @@ export const rewriteSnapshot = (commit: string) => {
 
     if (entry.mode === "120000") {
       files.symlinks++;
-      const target = NodePath.posix.normalize(
-        NodePath.posix.join(NodePath.posix.dirname(entry.path), content(entry.sha).toString()),
-      );
-      if (!target.startsWith("../") && renamePath(target) !== target) {
-        throw new Error(`symlink ${entry.path} points at ${target}, which the path rules rename`);
+      const link = content(entry.sha).toString();
+      const reachedFrom = (place: string) =>
+        NodePath.posix.join(NodePath.posix.dirname(place), link);
+      const target = reachedFrom(entry.path);
+      const renamed = renamePath(target);
+      if (reachedFrom(path) === renamed) emit();
+      else if (tracks(target)) {
+        emit(Buffer.from(NodePath.posix.relative(NodePath.posix.dirname(path), renamed)));
+      } else {
+        throw new Error(
+          `symlink ${entry.path} points at ${link}, which the path rules rename but upstream does not track`,
+        );
       }
-      emit();
     } else if (entry.mode === "160000") {
       files.symlinks++;
       emit();
