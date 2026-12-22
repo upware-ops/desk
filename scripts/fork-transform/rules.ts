@@ -1079,6 +1079,18 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
       "FORK: every client's open-source licences page carries upstream's MIT notice (LICENSE, Copyright T3 Tools Inc.), which the packaged apps otherwise do not ship",
   },
   {
+    id: "fork-upstream-licence-notice-nitro",
+    kind: "fork",
+    pattern: /^(export const NITRO_LICENSES: ReadonlyArray<LicenseEntry> = \[\n)/gm,
+    replacement:
+      '$1  {\n    key: "upstream",\n    name: "\uF8F0 Code",\n    version: "upstream",\n    license: "MIT",\n    source: "https://github.com/upware-ops/desk/blob/main/LICENSE",\n    noticeText: mitNotice("Copyright (c) 2026 \uF8F0 Tools Inc."),\n  },\n',
+    scope: ["apps/mobile-nitro/src/features/settings/licenses.ts"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "FORK: as fork-upstream-licence-notice for the Nitro app, whose licence list is written by hand and never reads third-party-licenses.config.json",
+  },
+  {
     id: "fork-desktop-copyright",
     kind: "fork",
     pattern: /^( {4}productName: resolveDesktopProductName\(version\),\n)/gm,
@@ -2698,6 +2710,16 @@ export const RESIDUE_ALLOWLIST: ReadonlyArray<Allowance> = [
     text: '"name": "T3 Code"',
     scope: ["third-party-licenses.config.json"],
     reason: "output of fork-upstream-licence-notice",
+  },
+  {
+    text: 'name: "T3 Code"',
+    scope: ["apps/mobile-nitro/src/features/settings/licenses.ts"],
+    reason: "output of fork-upstream-licence-notice-nitro",
+  },
+  {
+    text: "Copyright (c) 2026 T3 Tools Inc.",
+    scope: ["apps/mobile-nitro/src/features/settings/licenses.ts"],
+    reason: "output of fork-upstream-licence-notice-nitro",
   },
   {
     text: "UpWare and T3 Tools Inc.",
