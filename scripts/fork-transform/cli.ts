@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - runs on a fresh checkout before `vp i`, so only Node built-ins exist.
+// oxlint-disable effecttsgo/node-builtin-import -- runs on a fresh checkout before `vp i`, so only Node built-ins exist.
 // The upstream-to-Desk transform: phase A rewrites git objects, phase B runs the toolchain's
 // regenerators in a worktree, verify checks a result, sync commits T(upstream) to the mirror branch.
 import * as NodeFS from "node:fs";

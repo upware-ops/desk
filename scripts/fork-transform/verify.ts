@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - runs on a fresh checkout before `vp i`, so only Node built-ins exist.
+// oxlint-disable effecttsgo/node-builtin-import -- runs on a fresh checkout before `vp i`, so only Node built-ins exist.
 import * as NodePath from "node:path";
 import * as NodeZlib from "node:zlib";
 

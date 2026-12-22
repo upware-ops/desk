@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - drives the repository's own tools from outside the tree it regenerates, before and around its install.
+// oxlint-disable effecttsgo/node-builtin-import -- drives the repository's own tools from outside the tree it regenerates, before and around its install.
 import * as NodeChildProcess from "node:child_process";
 import * as NodeCrypto from "node:crypto";
 import * as NodeFS from "node:fs";
