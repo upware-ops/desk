@@ -190,16 +190,6 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
       "KEEP the GitHub logins t3dotgg and t3dotcodes in test and eval fixtures; shipped files get no upstream handle",
   },
   {
-    id: "mask-wikipedia-t3",
-    kind: "protect",
-    pattern: /T3(?=_\(protocol\))/g,
-    replacement: "\uF8F0",
-    scope: "*",
-    anchored: false,
-    appliesToPaths: false,
-    purpose: "KEEP external URL wiki/T3_(protocol)",
-  },
-  {
     id: "mask-t3lo",
     kind: "protect",
     pattern: /t3(?=lo\.test)/g,
@@ -231,15 +221,15 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     purpose: 'KEEP "T3VT": comment naming the numeric snapshot magic 0x54563354',
   },
   {
-    id: "mask-ghostty-branch",
+    id: "mask-openai-key-marker",
     kind: "protect",
-    pattern: /t3(?=code[/-]custom-io-ordered-feed)/g,
-    replacement: "\uF8F1",
+    pattern: /T3(?=BlbkFJ)/g,
+    replacement: "\uF8F0",
     scope: "*",
     anchored: false,
     appliesToPaths: false,
     purpose:
-      "KEEP third-party branch Yash-Singh1/ghostty tree/t3code/custom-io-ordered-feed and the version string built from it",
+      'KEEP T3BlbkFJ, base64 for "OpenAI", which OpenAI API keys carry: the pasted-secret detector matches it',
   },
   {
     id: "mask-legacy-theme-ids",
@@ -261,7 +251,7 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     anchored: true,
     appliesToPaths: false,
     purpose:
-      "KEEP the 12 workflow guards github.repository == 'pingdotgg/t3code': renaming them switches upstream-only release, deploy and store automation on in the fork",
+      "KEEP the workflow guards github.repository == 'pingdotgg/t3code': renaming them switches upstream-only release, deploy and store automation on in the fork",
   },
   {
     id: "mask-ci-gate-script",
@@ -284,36 +274,6 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     appliesToPaths: false,
     purpose:
       "KEEP links to upstream history (workaround PR, tracking issue, eval case sources), plain or regex-escaped as in the eval test that checks them: the content exists only upstream",
-  },
-  {
-    id: "mask-monogram-web",
-    kind: "protect",
-    pattern: /(?<=\[")T3(?=", true\])/g,
-    replacement: "\uF8F0",
-    scope: ["apps/web/src/projectIconOptions.test.ts"],
-    anchored: true,
-    appliesToPaths: false,
-    purpose: 'KEEP two-character monogram fixture: "Desk" would flip the expected result',
-  },
-  {
-    id: "mask-monogram-mobile-title",
-    kind: "protect",
-    pattern: /(?<=\[")t3(?=code", "T3", "teal"\])/g,
-    replacement: "\uF8F1",
-    scope: ["apps/mobile/src/lib/projectIcon.test.ts"],
-    anchored: true,
-    appliesToPaths: false,
-    purpose: 'KEEP derived expectation ["t3code", "T3", "teal"]',
-  },
-  {
-    id: "mask-monogram-mobile-mark",
-    kind: "protect",
-    pattern: /(?<=code", ")T3(?=", "teal"\])/g,
-    replacement: "\uF8F0",
-    scope: ["apps/mobile/src/lib/projectIcon.test.ts"],
-    anchored: true,
-    appliesToPaths: false,
-    purpose: "second half of the same fixture",
   },
   {
     id: "mask-width-fixture",
@@ -381,24 +341,13 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
   {
     id: "mask-search-prefix-fixtures",
     kind: "protect",
-    pattern: /(?<=")t3(?=co(?:ed)?"|code perf audit")/g,
+    pattern: /(?<=")t3(?=coed"|code perf audit")/g,
     replacement: "\uF8F1",
     scope: ["packages/shared/src/paletteSearch.test.ts"],
     anchored: true,
     appliesToPaths: false,
     purpose:
-      'KEEP both sides of each fuzzy-search pair: "t3co" and "t3coed" are a prefix and a typo of the fixture word t3code, so the titles they rank keep it too',
-  },
-  {
-    id: "neutral-truncated-url-fixture",
-    kind: "binding",
-    pattern: /(?<=https:\/\/)t3\.code(?![a-z])/g,
-    replacement: "desk.invali",
-    scope: ["apps/web/src/terminal/ghostty/surface.test.ts"],
-    anchored: true,
-    appliesToPaths: false,
-    purpose:
-      "BINDING: the deliberately cut-off fixture URL stays a one-character-short prefix of the full URL, which host-t3.codes turns into https://desk.invalid",
+      'KEEP both sides of the fuzzy-search pair: "t3coed" is a typo of the fixture word t3code, so the titles it ranks keep it too',
   },
   {
     id: "mask-upstream-attribution",
@@ -414,24 +363,36 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
   {
     id: "mask-series-thread-id",
     kind: "protect",
-    pattern: /(?<=threads\/env-2\/|threadId === "|"env-2", ")t3(?=[)"])/g,
+    pattern: /(?<=threads\/env-2\/|threadId === "|"env-2", "|threadShell\("|turn\(")t3(?=[)"])/g,
     replacement: "\uF8F1",
-    scope: ["packages/shared/src/composerContextReferences.test.ts"],
+    scope: [
+      "packages/shared/src/composerContextReferences.test.ts",
+      "apps/mobile/src/features/threads/use-composer-command-menu.select.test.tsx",
+      "apps/server/src/orchestration-v2/BackgroundCompaction.test.ts",
+    ],
     anchored: true,
     appliesToPaths: false,
     purpose:
-      'KEEP a positional fixture id: thread ids "t1", "t2", "t3" in one test are a series, not the brand',
+      'KEEP a positional fixture id: thread or turn ids "t1", "t2", "t3" in one test are a series, not the brand',
   },
   {
-    id: "mask-series-review-thread",
+    id: "mask-series-variable",
     kind: "protect",
-    pattern: /(?<=thread\(")T3(?=", "c3"\))/g,
-    replacement: "\uF8F0",
-    scope: ["packages/source-control-github/src/server/GitHubPullRequestApi.test.ts"],
+    pattern: /(?<=[ ([])t3(?= =| \}|[.,)\]\n])/g,
+    replacement: "\uF8F1",
+    scope: [
+      "apps/server/src/orchestration-v2/Adapters/AcpAdapter.test.ts",
+      "apps/server/src/orchestration-v2/Adapters/CodexAdapter.test.ts",
+      "apps/server/src/orchestration-v2/ThreadStream.test.ts",
+      "apps/server/src/ws.test.ts",
+      "packages/client-runtime/src/state/threadHistoryMerge.test.ts",
+      "packages/client-runtime/src/state/threadStream.test.ts",
+      "packages/provider-opencode/src/server/adapter.test.ts",
+    ],
     anchored: true,
     appliesToPaths: false,
     purpose:
-      'KEEP a positional fixture id: review threads "T2", "T3" paired with comments "c2", "c3"',
+      "KEEP a positional test variable: turns, items and timestamps named t1, t2, t3 in one test are a series, not the brand",
   },
   {
     id: "mask-series-thread-link",
@@ -443,6 +404,28 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     appliesToPaths: false,
     purpose:
       'KEEP a positional fixture id: thread links name threads "t1", "t2", "t3"; the third is a series member, not the brand',
+  },
+  {
+    id: "mask-series-shortcut-thread",
+    kind: "protect",
+    pattern: /(?<=")t3(?=")/g,
+    replacement: "\uF8F1",
+    scope: ["apps/mobile-nitro/src/features/shortcuts/appShortcuts.test.ts"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      'KEEP a positional fixture id: recent threads "t1" to "t4" in one test are a series, not the brand',
+  },
+  {
+    id: "mask-odf-style-name",
+    kind: "protect",
+    pattern: /(?<=style[:-]name=")T3(?=")/g,
+    replacement: "\uF8F0",
+    scope: ["apps/web/src/components/files/FilePreviewPanel.test.ts"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "KEEP an OpenDocument style name: LibreOffice numbers automatic text styles T1, T2, T3",
   },
   {
     id: "mask-browse-fixture-t3",
@@ -596,16 +579,6 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     purpose: "BINDING: drop the import telemetry-off-by-default leaves unused",
   },
   {
-    id: "mask-search-title-fixture",
-    kind: "protect",
-    pattern: /T3(?= Code vs Gemini")/g,
-    replacement: "\uF8F0",
-    scope: ["packages/shared/src/paletteSearch.test.ts"],
-    anchored: true,
-    appliesToPaths: false,
-    purpose: 'KEEP the title "T3 Code vs Gemini" that the query "t3co" must rank',
-  },
-  {
     id: "mask-search-comment-words",
     kind: "protect",
     pattern: /(?<=")t3(?=c(?:o(?:de)?)?")/g,
@@ -613,19 +586,7 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     scope: ["packages/shared/src/paletteSearch.ts"],
     anchored: true,
     appliesToPaths: false,
-    purpose:
-      'KEEP the words the matcher comments use as examples ("t3c" is a prefix of "t3code", a word with a digit)',
-  },
-  {
-    id: "mask-series-review-comment",
-    kind: "protect",
-    pattern: /(?<=nodes: \[\{ id: ")t3(?=", createdAt: )/g,
-    replacement: "\uF8F1",
-    scope: ["packages/source-control-github/src/server/gitHubPullRequestJson.test.ts"],
-    anchored: true,
-    appliesToPaths: false,
-    purpose:
-      'KEEP a positional fixture id: review comments "t1", "t2", "t3" in one test are a series, not the brand',
+    purpose: 'KEEP the words the matcher comments use as examples ("t3c" is a prefix of "t3code")',
   },
   {
     id: "mask-scrub-fixtures",
@@ -649,18 +610,6 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     appliesToPaths: false,
     purpose:
       "HOST: t3code/<id> and t3code-<hex> are temporary branches of older host T3 Code versions; Desk has none of its own, so it does not treat them as temporary and never renames them",
-  },
-  {
-    id: "host-legacy-worktree-branch-tests",
-    kind: "host",
-    pattern:
-      /\n {2}it\("matches legacy t3code temporary worktree refs", \(\) => \{\n[\s\S]*?\n {2}\}\);\n\n {2}it\("rejects UUID-shaped refs that are not RFC 4122 v4", \(\) => \{\n[\s\S]*?\n {2}\}\);\n/g,
-    replacement: "",
-    scope: ["packages/shared/src/git.test.ts"],
-    anchored: true,
-    appliesToPaths: false,
-    purpose:
-      "HOST: removes the two tests of the legacy t3code branches that host-legacy-worktree-branches no longer treats as temporary",
   },
   {
     id: "fork-notice-agents",
@@ -1366,13 +1315,13 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
   {
     id: "pre-refresh-ref",
     kind: "collision",
-    pattern: /refs\/t3code\//g,
-    replacement: "refs/desk-keep/",
+    pattern: /refs\/t3code(?=[/"])/g,
+    replacement: "refs/desk-keep",
     scope: "*",
     anchored: true,
     appliesToPaths: false,
     purpose:
-      "COLLISION: refs/t3code/pre-refresh must stay outside the refs/t3/* checkpoint exclusion",
+      "COLLISION: refs/t3code/pre-refresh and refs/t3code/handoff must stay outside the refs/t3/* checkpoint exclusion",
   },
   {
     id: "launcher-release-base-url",
@@ -1384,6 +1333,17 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     appliesToPaths: false,
     purpose:
       "COLLISION: shell-local in the SSH launcher must not shadow the user-facing T3CODE_RELEASE_BASE_URL after both prefixes map to DESK_",
+  },
+  {
+    id: "relay-live-host-once",
+    kind: "collision",
+    pattern: /(\n +hostname === "relay\.desk\.invalid" \|\|)\1/g,
+    replacement: "$1",
+    scope: ["infra/relay/stories/LiveStage.e2e.test.ts"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "COLLISION: relay.t3.codes and relay.t3.gg are both relay.desk.invalid, and lint rejects the same comparison twice (oxc/const-comparisons)",
   },
   {
     id: "linux-executable-build",
@@ -1441,36 +1401,46 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     id: "mcp-acp-title-known-tool",
     kind: "collision",
     pattern:
-      /const match =\n(\s+)T3_MCP_TITLE_CALL\.exec\(name\) \?\?\n\s+T3_MCP_TITLE_SUFFIX_CALL\.exec\(name\) \?\?\n\s+T3_MCP_BARE_TITLE_CALL\.exec\(name\);\n\s+const candidateTool = match\?\.groups\?\.tool;/g,
+      /const match = qualifiedMatch \?\? T3_MCP_BARE_TITLE_CALL\.exec\(name\);\n(\s+)const candidateTool = match\?\.groups\?\.tool;/g,
     replacement:
-      "const candidateTool = [T3_MCP_TITLE_CALL, T3_MCP_TITLE_SUFFIX_CALL, T3_MCP_BARE_TITLE_CALL]\n$1.map((pattern) => pattern.exec(name)?.groups?.tool)\n$1.find((tool) => tool !== undefined && T3_MCP_TOOL_NAMES.has(tool));",
+      "const candidateTool = [\n$1  T3_MCP_TITLE_CALL,\n$1  T3_MCP_TITLE_SUFFIX_CALL,\n$1  T3_MCP_BARE_TITLE_CALL,\n$1  /^mcp__(?<tool>t3_\\w+)$/,\n$1]\n$1  .map((pattern) => pattern.exec(name)?.groups?.tool)\n$1  .find((tool) => tool !== undefined && T3_MCP_TOOL_NAMES.has(tool));",
     scope: ["packages/provider-acp/src/server/runtimeModel.ts"],
     anchored: true,
     appliesToPaths: false,
     purpose:
-      "COLLISION: as mcp-tool-name-before-prefix for ACP titles: the renamed server-prefix pattern also matches bare desk_* titles (glm, Kimi, Antigravity) and hid the bare-name pattern, so the first pattern naming a known tool wins",
+      "COLLISION: as mcp-tool-name-before-prefix for ACP titles: the renamed server-prefix pattern also matches bare desk_* titles (glm, Kimi, Antigravity) and hid the bare-name pattern, so the first pattern naming a known tool wins; for the last one see mcp-acp-dropped-server-prefix",
+  },
+  {
+    id: "mcp-acp-dropped-server-prefix",
+    kind: "collision",
+    pattern: /T3_MCP_TITLE_CALL\.exec\((.+)\)\?\.groups\?\.tool;/g,
+    replacement:
+      "[T3_MCP_TITLE_CALL.exec($1), /^mcp__(?<tool>t3_\\w+)$/.exec($1)]\n      .map((match) => match?.groups?.tool)\n      .find((tool) => tool !== undefined && T3_MCP_TOOL_NAMES.has(tool));",
+    scope: ["packages/provider-acp/src/server/runtimeModel.ts"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "COLLISION: OMP leaves out a server prefix the tool name already carries, so desk_queue on the server desk is mcp__desk_queue (upstream: mcp__t3_code_t3_queue), which the title pattern reads as the unknown tool queue",
   },
   {
     id: "opencode-thread-server-prefix",
     kind: "collision",
-    pattern: /t3-code-(?=thread_|web_|\*"|\$\{|[0-9a-f]{16}"|<thread>|\[A-Za-z0-9_-\]|\/i)/g,
+    pattern: /t3-code-(?!direct)/g,
     replacement: "desk-mcp-",
     scope: [
       "packages/provider-opencode/src/server/v2/adapter.ts",
       "packages/shared/src/t3McpToolPresentation.ts",
       "apps/server/src/feedback/FeedbackReport.ts",
-      "apps/server/src/orchestration-v2/Adapters/OpenCode2AdapterV2.test.ts",
-      "apps/server/src/orchestration-v2/OpenCode2OrchestratorV2.integration.test.ts",
-      "apps/server/src/orchestration-v2/ProjectionStore.test.ts",
-      "apps/server/src/orchestration-v2/testkit/fixtures/opencode2_fork/opencode_transcript.ndjson",
+      "apps/server/src/feedback/FeedbackReport.test.ts",
+      "apps/server/src/orchestration-v2/Adapters/OpenCode2Adapter.test.ts",
+      "apps/server/testkit/fixtures/opencode2_fork/opencode_transcript.ndjson",
       "apps/server/src/feedback/FeedbackService.test.ts",
       "packages/shared/src/htmlRender.test.ts",
-      "packages/shared/src/t3McpToolPresentation.test.ts",
     ],
     anchored: true,
     appliesToPaths: false,
     purpose:
-      "COLLISION: renamed, OpenCode's per-thread MCP servers would be desk-<thread>, and each session's deny rule and both name parsers would take any desk-* tool of the user's for Desk's; desk-mcp- is not a bare word. The tests and replay fixture follow",
+      "COLLISION: renamed, OpenCode's per-thread MCP servers would be desk-<thread>, and each session's deny rule and both name parsers would take any desk-* tool of the user's for Desk's; desk-mcp- is not a bare word. The tests and replay fixture follow; t3-code-direct is Codex's second server, not a thread's",
   },
   {
     id: "mcp-regex-fragment-a",
@@ -1549,6 +1519,18 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
       "COLLISION: without the four alias tools the modern-Pi bridge registers its four public tools only",
   },
   {
+    id: "pi-alias-test-gateway",
+    kind: "collision",
+    pattern:
+      /\n {4}const alias = "mcp__t3_code__preview_snapshot";\n {4}assert\.include\(bridge\.getActiveTools\(\), alias\);|\n {4}assert\.notInclude\(bridge\.getActiveTools\(\), alias\);\n {4}\/\/ Pi projects historical[^\n]*\n {4}assert\.deepEqual\(bridge\.projectDeclarations\(\[alias, "mcp__t3-code__preview_snapshot"\]\), \[\n {6}"mcp__t3-code__preview_snapshot",\n {4}\]\);/g,
+    replacement: "",
+    scope: ["packages/provider-pi/src/server/mcpExtensionSource.test.ts"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "COLLISION: the gateway test loses its expectations on the alias of a deferred tool, which pi-alias-registration no longer registers; the public tool is off where the alias was on",
+  },
+  {
     id: "pi-alias-test-canonical",
     kind: "collision",
     pattern:
@@ -1599,26 +1581,29 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
       'LENGTH: the guest-links SettingsRow description is reported to sit exactly at the 200-character lint limit; "Desk Connect" adds 2 characters and would trip max-settings-description-length. The same edit is applied to the JSX source and to every web catalog, so the English entry still equals what gt extracts and a locale that kept the English sentence still counts as untranslated. The sibling string "... Sign in to T3 Connect to use guest links." is not touched.',
   },
   {
-    id: "opencode-name-length-bound",
-    kind: "handEdit",
-    pattern: /(?<=\^desk-mcp-\[A-Za-z0-9_-\]\{1,)56(?=\})/g,
-    replacement: "55",
-    scope: ["apps/server/src/orchestration-v2/Adapters/OpenCode2AdapterV2.test.ts"],
-    anchored: true,
-    appliesToPaths: false,
-    purpose:
-      "LENGTH: the per-thread MCP server name keeps a 64-character limit; opencode-thread-server-prefix grows the prefix from 8 to 9 characters, so the suffix bound in the test shrinks from 56 to 55",
-  },
-  {
     id: "install-dir-fixture-space",
     kind: "handEdit",
     pattern: /(?<=\/opt\/)T3 Code(?=\/)/g,
     replacement: "Desk App",
-    scope: ["apps/desktop/src/**/*.test.ts"],
+    scope: ["apps/desktop/src/**/*.test.ts", "apps/server/src/terminal/browserCommand.test.ts"],
     anchored: true,
     appliesToPaths: false,
     purpose:
-      "SHAPE: the desktop tests install the app under a directory with a space, which the launcher must quote; Desk alone has no space",
+      "SHAPE: the tests install the app under a directory with a space, which the launcher must quote; Desk alone has no space",
+  },
+  {
+    id: "monogram-preview-samples",
+    kind: "handEdit",
+    pattern: /(?<=kind: "monogram", text: "|"preview-project-app", "t3code", ")T3(?=")/g,
+    replacement: "DK",
+    scope: [
+      "apps/mobile/src/features/settings/SettingsThreadRowsRouteScreen.tsx",
+      "packages/client-runtime/src/threadRowPreviewThreads.ts",
+    ],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "LENGTH: a project monogram has at most two letters; DK is what projectMonogram derives from the sample project's new title, desk",
   },
   {
     id: "sv-genitive",
@@ -2077,12 +2062,13 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
   {
     id: "lower-shell-vars",
     kind: "rename",
-    pattern: /(?<=__)t3(?=[fc](?![A-Za-z0-9_]))/g,
+    pattern: /(?<=__)t3(?=(?:[acefs]|ok)(?![A-Za-z0-9_]))/g,
     replacement: "desk",
     scope: "*",
     anchored: false,
     appliesToPaths: false,
-    purpose: "generated shell variables __t3f and __t3c in the project setup script runner",
+    purpose:
+      "generated shell variables ($__t3s, __t3f, $global:__t3ok) in the project setup script runner",
   },
   {
     id: "lower-regex-word-boundary",
@@ -2319,8 +2305,9 @@ export const TEXT_CHECKS: ReadonlyArray<ResidueCheck> = [
   },
   {
     id: "H3",
-    // Skips the URL parser fixture in GitManager.test.ts: verify allowlists only RESIDUE hits.
-    pattern: /source\.tanstack\.com\/@upware(?!-ops\/codething-mvp\/)/g,
+    // Skips the pull request and private companion URLs of test fixtures: verify allowlists only
+    // RESIDUE hits.
+    pattern: /source\.tanstack\.com\/@upware(?!-ops\/[\w-]+(?:\/pull\/\d|\.private\.git))/g,
     finds:
       "the fork's owner as a namespace on source.tanstack.com, upstream's forge mirror; the fork has no mirror",
   },
@@ -2398,7 +2385,11 @@ export const REVIEWED_HOSTS: ReadonlyArray<readonly [host: string, reason: strin
   ["com.upware.desk.preview.callback", "the same, preview build"],
   ["deskcontextchip.color", "Kotlin this@DeskContextChip.color, not a host"],
   ["desk-fixture-pinglabs.vercel.app", "deployment-output test fixture; nothing fetches it"],
-  ["desk.invali", "the cut-off fixture URL of neutral-truncated-url-fixture"],
+  ["desk.local", "base URL of a test request handed straight to its handler; nothing resolves it"],
+  [
+    "desk-test-project.iam.gserviceaccount.com",
+    "service account of a key the relay story tests generate; the test kit answers for Google",
+  ],
   ["upware.visualstudio.com", "Azure DevOps organisation URL in parser test fixtures"],
 ];
 export const HOST_SAMPLE = "see https://desk.tools/install";
@@ -2473,15 +2464,10 @@ export const RESIDUE_ALLOWLIST: ReadonlyArray<Allowance> = [
     reason: "output of fork-desktop-copyright and fork-marketing-copyright",
   },
   {
-    text: "T3 Code",
-    scope: ["apps/server/src/speech/SpeechService.test.ts"],
-    reason:
-      'kept by mask-speech-custom-word: the fixture says the custom word as "T 3 code", which no Desk spelling matches',
-  },
-  {
-    text: /(?<!\\)\\t3(?=m|[0-9])/g,
+    text: /(?<!\\)\\t3(?=m|[0-9]|\\t|")/g,
     scope: [
       "evals/mcp-tool-use/cases/*.ndjson",
+      "apps/server/src/provider/DocumentText.test.ts",
       "apps/server/src/provider/userInputAttachments.test.ts",
       "apps/web/src/components/files/AttachmentFilePreview.browser.test.tsx",
     ],
@@ -2525,6 +2511,10 @@ export const O3_RULES: ReadonlyArray<string> = ["lower-bare", "upper-bare"];
 export const O3_REVIEWED: ReadonlyArray<RegExp> = [
   // The CLI program name; the file also has an unrelated thread id "t1".
   /cloudEnabled: true \}\), "t3"\)\]/,
+  // The product's own disks and jobs; the file also has a "Samsung T7" disk.
+  /symlinked T3 storage|Primary T3 paths|keeps T3 pressure|job outside T3 /,
+  // A server's host name; the file also has unrelated thread ids "t1" and "t2".
+  /https:\/\/t3\.example\.com:/,
 ];
 
 // O4: contexts of renames beside base64-like data that a reviewer confirmed as the brand.
