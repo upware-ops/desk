@@ -2313,16 +2313,32 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     purpose: "t3Foo -> deskFoo",
   },
   {
+    id: "opencode-user-server-prefix",
+    kind: "rename",
+    pattern: /\bt3u-/g,
+    replacement: "dku-",
+    scope: [
+      "packages/provider-opencode/src/server/v2/adapter.ts",
+      "packages/provider-opencode/src/server/toolItems.ts",
+      "apps/server/src/orchestration-v2/Adapters/OpenCode2Adapter.test.ts",
+      "apps/server/testkit/fixtures/opencode2_fork/opencode_transcript.ndjson",
+    ],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "LENGTH: the prefix of a user's MCP servers on OpenCode 2 keeps its four characters: models refuse a tool name <server>_<tool> of more than 64, and adapter.ts counts on at most 61 for the server",
+  },
+  {
     id: "lower-flat",
     kind: "rename",
     pattern:
-      /(?<![A-Za-z0-9])t3(?=terminal|highlights|agentnotifications|clerk|composereditor|markdown|nativecontrols|nitro|platform|previewtunnel|reviewdiff|uikit|voice|widgetexpiry|env_|pdf_|dev(?![a-z])|u-|template|scoped|test(?![a-z])|connect\.example)/g,
+      /(?<![A-Za-z0-9])t3(?=terminal|highlights|agentnotifications|clerk|composereditor|markdown|nativecontrols|nitro|platform|previewtunnel|reviewdiff|uikit|voice|widgetexpiry|env_|pdf_|dev(?![a-z])|template|scoped|test(?![a-z])|connect\.example)/g,
     replacement: "desk",
     scope: "*",
     anchored: false,
     appliesToPaths: true,
     purpose:
-      "flat lower-case names with no separator: Kotlin packages, Nitro modules and namespaces, JNI symbols, CMake targets, the t3nitro URL scheme, t3env_ tokens, window.t3dev, the t3u- prefix of a user's MCP servers on OpenCode 2, git hooks in a test",
+      "flat lower-case names with no separator: Kotlin packages, Nitro modules and namespaces, JNI symbols, CMake targets, the t3nitro URL scheme, t3env_ tokens, window.t3dev, git hooks in a test",
   },
   {
     id: "lower-escaped",
