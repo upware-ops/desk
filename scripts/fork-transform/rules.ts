@@ -1040,6 +1040,33 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
       "FORK: the README Desk writes into each new named project lands in the user's repository, so it links to the fork's repository instead of a reserved name. Runs before host-t3.codes",
   },
   {
+    id: "custom-frontends-guide-link",
+    kind: "fork",
+    pattern: /https:\/\/t3\.codes\/docs\/custom-frontends(?=")/g,
+    replacement: "https://github.com/upware-ops/desk/blob/main/docs/user/custom-frontends.md",
+    scope: ["apps/desktop/src/window/DesktopFrontendPages.ts"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "FORK: the Custom frontend window links its guide on upstream's docs site; the fork has no docs site, but the page is in its repository. Runs before host-t3.codes",
+  },
+  {
+    id: "download-page-links",
+    kind: "fork",
+    pattern: /https:\/\/t3\.codes\/download(?![\w/-])/g,
+    replacement: "https://github.com/upware-ops/desk/releases",
+    scope: [
+      "packages/shared/src/cliRelease.ts",
+      "apps/web/src/lib/bootError.ts",
+      "apps/web/src/branding.ts",
+      "scripts/install.sh",
+    ],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "FORK: the apps and the installer send people to the download page on upstream's site, which the fork does not have; they open the fork's releases page instead, as the desktop app's startup recovery does. Runs before host-t3.codes",
+  },
+  {
     id: "fork-upstream-licence-notice",
     kind: "fork",
     pattern: /^( {2}"customNotices": \[\n)/gm,
