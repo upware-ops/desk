@@ -582,7 +582,7 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     anchored: true,
     appliesToPaths: false,
     purpose:
-      "HOST: the ref snapshot that tells clients to load their branch lists again leaves out the host T3 Code's refs as well as Desk's checkpoints, as upstream leaves out its own; in a repository both apps use, every turn in the host would change it",
+      "HOST: the ref snapshot that tells clients to load their branch lists again leaves out the host T3 Code's refs as well as Desk's checkpoints, as upstream leaves out its own; in a repository both apps use, every turn in the host would change it. Needs Git 2.45: with an older one Desk reads show-ref, where only its own checkpoints are left out",
   },
   {
     id: "host-provider-update-lock",
