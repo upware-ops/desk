@@ -257,20 +257,11 @@ const stable = (value: unknown): string | undefined => {
     });
   return `{${fields.join(",")}}`;
 };
-const isVariable = (node: Record<string, unknown>) => {
-  const keys = Object.keys(node);
-  return (
-    typeof node.k === "string" &&
-    (keys.length === 1 ||
-      (keys.length === 2 && (typeof node.i === "number" || typeof node.v === "string")) ||
-      (keys.length === 3 && typeof node.v === "string" && typeof node.i === "number"))
-  );
-};
 const sanitizeJsx = (children: unknown): unknown => {
   if (Array.isArray(children)) return children.map(sanitizeJsx);
   if (children === null || typeof children !== "object") return children;
   const node = children as Record<string, unknown>;
-  if (isVariable(node)) return { k: node.k, ...(node.v ? { v: node.v } : {}) };
+  if (typeof node.v === "string") return { ...(node.k ? { k: node.k } : {}), v: node.v };
   const branches = (node.d as { b?: Record<string, unknown>; t?: unknown } | undefined) ?? {};
   return {
     ...(node.c ? { c: sanitizeJsx(node.c) } : {}),
@@ -312,7 +303,7 @@ const rendered = (value: unknown): string => {
 };
 
 const CONTEXT =
-  /\$context\s*[:=]\s*(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)'|\{\s*"((?:[^"\\]|\\.)*)"\s*\})/g;
+  /\bcontext\s*[:=]\s*(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)'|\{\s*"((?:[^"\\]|\\.)*)"\s*\})/g;
 const contextsIn = (texts: Iterable<string>) => {
   const found = new Set<string>();
   for (const text of texts) {
@@ -329,7 +320,7 @@ const contextsIn = (texts: Iterable<string>) => {
   return found;
 };
 const recoverKey = (key: string, source: unknown, contexts: ReadonlySet<string>) => {
-  for (const format of ["ICU", "JSX"]) {
+  for (const format of ["MESSAGE_TREE", "JSX"]) {
     for (const context of [undefined, ...contexts]) {
       if (gtKey(source, format, context) === key) return { format, context };
     }
@@ -342,7 +333,7 @@ const sourceTexts = (tree: string, appDir: string) => {
     .map(({ path }) => path)
     .filter((path) => /\.tsx?$/.test(path) && !/\.test\.tsx?$/.test(path))
     .filter((path) =>
-      [appDir, "packages/client-runtime", "packages/shared"].some((dir) =>
+      [appDir, "apps/mobile-nitro", "packages/client-runtime", "packages/shared"].some((dir) =>
         path.startsWith(`${dir}/`),
       ),
     );
@@ -565,6 +556,11 @@ const REGENERATORS: ReadonlyArray<Regenerator> = [
       idempotent(work, () =>
         run(work, process.execPath, ["apps/desktop/scripts/build-preview-annotation-css.mjs"]),
       ),
+  },
+  {
+    name: "html-render",
+    run: (work) => script(work, ".", "html-render:generate"),
+    check: (work) => script(work, ".", "html-render:generate", ["--check"]),
   },
   {
     name: "agent-context-budget",
