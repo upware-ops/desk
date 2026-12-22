@@ -82,7 +82,7 @@ export function WizardSteps({
   const Step = onStepChange ? "button" : "div";
   return (
     <ol
-      className="grid auto-cols-fr grid-flow-col gap-1 rounded-xl bg-background p-1 ring-1 ring-black/5 dark:bg-white/4 dark:ring-white/5"
+      className="grid auto-cols-fr grid-flow-col gap-1 rounded-xl bg-muted p-1 ring-1 ring-black/5 dark:ring-white/5"
       role="list"
       aria-label={gt("Setup progress")}
     >
@@ -97,7 +97,7 @@ export function WizardSteps({
               onStepChange &&
                 "cursor-pointer hover:bg-card disabled:cursor-default disabled:hover:bg-transparent",
               index === currentStep &&
-                "bg-card text-foreground shadow-xs ring-1 ring-inset ring-black/5 hover:bg-card dark:shadow-none dark:ring-white/5",
+                "bg-card grain-xs text-foreground shadow-card ring-1 ring-inset ring-border hover:bg-card",
             )}
             aria-current={index === currentStep ? "step" : undefined}
             aria-label={

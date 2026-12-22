@@ -255,7 +255,7 @@ export function DeviceStreamView(props: {
     <div
       className={cn(
         "relative flex size-full min-h-0 min-w-0",
-        props.allowPhoneView ? "bg-background" : "bg-black/90",
+        props.allowPhoneView ? "bg-background grain-md" : "bg-black/90",
       )}
     >
       {props.renderControls ? (
@@ -401,7 +401,7 @@ export function DeviceStreamView(props: {
                   }}
                 >
                   {element.label ? (
-                    <span className="absolute -top-3.5 left-0 max-w-full truncate rounded-sm bg-info px-1 text-3xs leading-3.5 text-white">
+                    <span className="absolute -top-3.5 left-0 max-w-full truncate rounded-sm bg-info px-1 text-3xs leading-3.5 text-background">
                       {element.label}
                     </span>
                   ) : null}

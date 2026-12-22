@@ -6,14 +6,14 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"
     />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#151110" />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <script>
       (() => {
         const LIGHT_BACKGROUND = "#ffffff";
-        const DARK_BACKGROUND = "#000000";
+        const DARK_BACKGROUND = "#151110";
         const CUSTOM_THEMES_STORAGE_KEY = "desk:themes:v1";
         const ENVIRONMENT_THEMES_STORAGE_KEY = "desk:environment-themes:v1";
         const THEME_FOLLOW_SYSTEM_STORAGE_KEY = "desk:theme-follow-system";
@@ -22,13 +22,13 @@
         const SPLASH_COLORS = {
           light: {
             background: "#ffffff",
-            foreground: "#262626",
-            accent: "#4f46e5",
+            foreground: "#1c1917",
+            accent: "#3b82f6",
           },
           dark: {
-            background: "#000000",
-            foreground: "#f5f5f5",
-            accent: "#818cf8",
+            background: "#151110",
+            foreground: "#f5f4f2",
+            accent: "#60a5fa",
           },
         };
         // These are the runtime defaults used to complete a custom palette
@@ -402,56 +402,97 @@
       }
 
       body {
-        background: #ffffff;
-        color: #262626;
+        color: #1c1917;
         font-family:
           -apple-system, BlinkMacSystemFont, "Inter Variable", "Segoe UI", system-ui, sans-serif;
       }
 
       html.dark body {
-        background: #000000;
-        color: #f5f5f5;
+        color: #f5f4f2;
       }
 
       #boot-shell {
-        position: relative;
+        --boot-splash-ground: #ffffff;
+        --boot-splash-text: #1c1917;
+        --boot-splash-status: #625f5c;
+        --boot-splash-signal: #3b82f6;
+        --boot-splash-highlight: #0d9488;
+        position: fixed;
+        inset: 0;
         overflow: hidden;
         display: flex;
-        min-height: 100%;
         align-items: center;
         justify-content: center;
-        background: inherit;
-        color: inherit;
+        container-type: size;
+        background: var(--boot-splash-ground);
+        color: var(--boot-splash-text);
       }
 
-      html[data-theme-selected="true"] #boot-shell {
-        background: var(--boot-background);
-        color: var(--boot-foreground);
+      html.dark #boot-shell {
+        --boot-splash-ground: #090c12;
+        --boot-splash-text: #f1f3f7;
+        --boot-splash-status: #8995a8;
+        --boot-splash-signal: #a7adff;
+        --boot-splash-highlight: #9af0dc;
       }
 
-      #boot-shell-card {
+      html[data-theme-id] #boot-shell {
+        --boot-splash-ground: var(--boot-background);
+        --boot-splash-text: var(--boot-foreground);
+        --boot-splash-status: color-mix(in srgb, var(--boot-foreground) 60%, transparent);
+        --boot-splash-signal: var(--boot-accent);
+        --boot-splash-highlight: color-mix(in srgb, var(--boot-accent) 50%, var(--boot-foreground));
+      }
+
+      #boot-splash {
         position: relative;
-        z-index: 1;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 96px;
-        height: 96px;
+        width: min(1000px, 100cqw, 100cqh * 10 / 7);
+        aspect-ratio: 10 / 7;
       }
 
-      #boot-shell-logo {
-        width: 64px;
-        height: 64px;
-        object-fit: contain;
+      #boot-splash-canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+
+      #boot-splash-identity {
+        position: absolute;
+        top: calc(100% * 335 / 700);
+        left: 50%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 13px;
+        transform: translate(-50%, -50%);
+        white-space: nowrap;
+      }
+
+      #boot-splash-wordmark {
+        margin: 0;
+        font:
+          500 34px "Inter Variable",
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          system-ui,
+          sans-serif;
+        letter-spacing: -1.2px;
       }
 
       #boot-shell-progress {
-        position: absolute;
-        top: 100%;
-        width: min(360px, 80vw);
-        text-align: center;
-        font: 13px system-ui;
-        opacity: 0.7;
+        margin: 0;
+        color: var(--boot-splash-status);
+        font:
+          12px "Geist Mono Variable",
+          ui-monospace,
+          "SF Mono",
+          "SFMono-Regular",
+          Menlo,
+          Consolas,
+          "Liberation Mono",
+          monospace;
       }
 
       /* App CSS locks body and #root scrolling once main loads, so the error screen scrolls itself. */
@@ -462,8 +503,8 @@
       }
 
       #boot-error {
-        --boot-error-fg: #262626;
-        --boot-error-bg: #ffffff;
+        --boot-error-fg: var(--boot-splash-text);
+        --boot-error-bg: var(--boot-splash-ground);
         --boot-error-line: color-mix(in srgb, currentColor 12%, transparent);
         display: flex;
         flex-direction: column;
@@ -473,16 +514,6 @@
         padding: clamp(24px, 22vh, 220px) 0 24px;
         font-size: 13px;
         line-height: 20px;
-      }
-
-      html.dark #boot-error {
-        --boot-error-fg: #f5f5f5;
-        --boot-error-bg: #000000;
-      }
-
-      html[data-theme-selected="true"] #boot-error {
-        --boot-error-fg: var(--boot-foreground);
-        --boot-error-bg: var(--boot-background);
       }
 
       #boot-error h1 {
@@ -695,25 +726,222 @@
   <body>
     <div id="root">
       <div id="boot-shell">
-        <div id="boot-shell-card" aria-label="Desk splash screen">
-          <img id="boot-shell-logo" src="/apple-touch-icon.png" alt="Desk" />
-          <p id="boot-shell-progress" role="status" aria-live="polite"></p>
+        <div id="boot-splash">
+          <canvas id="boot-splash-canvas" aria-hidden="true"></canvas>
+          <div id="boot-splash-identity">
+            <p id="boot-splash-wordmark">Desk</p>
+            <p id="boot-shell-progress" role="status" aria-live="polite">Starting Desk…</p>
+          </div>
         </div>
       </div>
     </div>
     <script>
+      (() => {
+        const canvas = document.getElementById("boot-splash-canvas");
+        // The approved splash shader, verbatim except for the design tool's uniform annotations.
+        const SPLASH_SHADER = `#version 100
+precision highp float;
+
+uniform vec2 u_resolution;
+uniform float u_time;
+uniform vec3 u_ground;
+uniform vec3 u_signal;
+uniform vec3 u_highlight;
+uniform float u_motion;
+uniform float u_phase;
+uniform float u_period;
+uniform float u_pitch;
+
+float hash(vec2 p) {
+    vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
+    q += dot(q, q.yzx + 33.33);
+    return fract((q.x + q.y) * q.z);
+}
+
+float band(float d, float width) {
+    return exp(-d * d / (width * width));
+}
+
+void main() {
+    float t = u_phase + u_time * u_motion;
+    float phase = 6.2831853 * t / max(4.0, u_period);
+    float inhale = sin(phase);
+    vec2 pixel = gl_FragCoord.xy / u_resolution * vec2(1000.0, 700.0);
+    vec2 p = pixel - vec2(500.0, 356.0);
+    vec2 id = floor(p / u_pitch);
+    vec2 cell = (id + 0.5) * u_pitch;
+    vec2 local = p - cell;
+    float a = atan(cell.y, cell.x);
+    float r = length(cell);
+    float seed = hash(id + 71.8);
+    float warp = 10.0 * sin(a * 4.0 + 0.36 * sin(phase))
+               + 4.5 * sin(a * 7.0 - 0.23 * t)
+               + 2.5 * sin(a * 11.0 + 0.13 * t);
+    float body = 199.0 + 20.0 * inhale + warp;
+    float modulation = 0.66 + 0.22 * sin(a * 2.0 - t * 0.22)
+                             + 0.12 * sin(a * 5.0 + t * 0.19);
+    float primary = band(r - body, 12.0 + 5.5 * modulation);
+    float inner = band(r - (body - 29.0 - 3.5 * cos(phase + a)), 7.0);
+    float outer = band(r - (body + 34.0 + 4.0 * sin(phase - a)), 8.0);
+    float fringe = band(r - (body + 51.0 + 3.0 * sin(a * 4.0 + phase)), 8.0);
+    float cloud = band(r - body, 37.0) * 0.16;
+    float traveling = 0.68 + 0.32 * sin(a * 2.0 - t * 0.43 + r * 0.014);
+    float density = primary * 1.10 + inner * 0.71 + outer * 0.65 + fringe * 0.19 + cloud;
+    density *= modulation;
+    float active = smoothstep(seed - 0.12, seed + 0.10, density);
+    float energy = clamp(density * 0.85 + primary * 0.22, 0.0, 1.0);
+    float size = 0.65 + 1.50 * sqrt(energy) + 0.30 * seed;
+    float distanceToSquare = max(abs(local.x), abs(local.y)) - size;
+    float aa = 700.0 / u_resolution.y * 0.70;
+    float square = 1.0 - smoothstep(-aa, aa, distanceToSquare);
+    float quiet = smoothstep(139.0, 164.0, r);
+    float edge = 1.0 - smoothstep(266.0, 292.0, r);
+    float ink = square * active * (0.24 + 0.76 * energy) * traveling * quiet * edge;
+    float tint = smoothstep(-0.8, 0.9, sin(a - t * 0.16 + 0.5)) * 0.85;
+    vec3 emission = mix(u_signal, u_highlight, tint);
+    float halo = band(length(p) - body, 19.0) * 0.026 * quiet * edge;
+    float dust = (hash(floor(pixel)) - 0.5) * 0.003;
+    vec3 color = u_ground + dust + emission * halo;
+    color = mix(color, emission, clamp(ink, 0.0, 0.97));
+    gl_FragColor = vec4(color, 1.0);
+}
+`;
+
+        const start = () => {
+          if (!canvas.isConnected) return;
+          if (matchMedia("(forced-colors: active)").matches) return canvas.remove();
+          const gl = canvas.getContext("webgl", {
+            alpha: false,
+            antialias: false,
+            depth: false,
+            powerPreference: "low-power",
+          });
+          if (!gl) return canvas.remove();
+          const program = gl.createProgram();
+          for (const [type, source] of [
+            [
+              gl.VERTEX_SHADER,
+              "attribute vec2 p; void main() { gl_Position = vec4(p, 0.0, 1.0); }",
+            ],
+            [gl.FRAGMENT_SHADER, SPLASH_SHADER],
+          ]) {
+            const shader = gl.createShader(type);
+            gl.shaderSource(shader, source);
+            gl.compileShader(shader);
+            gl.attachShader(program, shader);
+          }
+          gl.bindAttribLocation(program, 0, "p");
+          gl.linkProgram(program);
+          if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return canvas.remove();
+          gl.useProgram(program);
+          gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+          gl.enableVertexAttribArray(0);
+          gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+          const uniform = (name) => gl.getUniformLocation(program, `u_${name}`);
+          // Painting a pixel turns any CSS color a theme can store (oklch, color-mix) into sRGB.
+          const sample = document.createElement("canvas").getContext("2d", {
+            willReadFrequently: true,
+          });
+          sample.globalCompositeOperation = "copy";
+          for (const name of ["ground", "signal", "highlight"]) {
+            canvas.style.color = `var(--boot-splash-${name})`;
+            sample.fillStyle = getComputedStyle(canvas).color;
+            sample.fillRect(0, 0, 1, 1);
+            const [red, green, blue] = sample.getImageData(0, 0, 1, 1).data;
+            gl.uniform3f(uniform(name), red / 255, green / 255, blue / 255);
+          }
+          canvas.style.removeProperty("color");
+          const motion = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1;
+          gl.uniform1f(uniform("motion"), motion);
+          gl.uniform1f(uniform("phase"), 0);
+          gl.uniform1f(uniform("period"), 5);
+          gl.uniform1f(uniform("pitch"), 6);
+
+          const resolution = uniform("resolution");
+          const time = uniform("time");
+          const resize = () => {
+            const scale = Math.min(window.devicePixelRatio, 2);
+            const width = Math.round(canvas.clientWidth * scale);
+            const height = Math.round(canvas.clientHeight * scale);
+            if (canvas.width === width && canvas.height === height) return false;
+            canvas.width = width;
+            canvas.height = height;
+            gl.viewport(0, 0, width, height);
+            gl.uniform2f(resolution, width, height);
+            return true;
+          };
+          const draw = (seconds) => {
+            gl.uniform1f(time, seconds);
+            gl.drawArrays(gl.TRIANGLES, 0, 3);
+          };
+          canvas.addEventListener("webglcontextlost", () => canvas.remove());
+          resize();
+          draw(0);
+
+          const startedAt = performance.now();
+          let drawnAt = startedAt;
+          let frame = 0;
+          const listeners = new AbortController();
+          const { signal } = listeners;
+          const stop = () => {
+            observer.disconnect();
+            cancelAnimationFrame(frame);
+            listeners.abort();
+            gl.getExtension("WEBGL_lose_context")?.loseContext();
+          };
+          const loop = (now) => {
+            frame = requestAnimationFrame(loop);
+            // 30 fps: frames of 60 and 120 Hz displays land 33.3 ms apart, give or take jitter.
+            if (now - drawnAt < 32) return;
+            drawnAt = now;
+            resize();
+            draw((now - startedAt) / 1000);
+          };
+          const resume = () => {
+            cancelAnimationFrame(frame);
+            if (!document.hidden) frame = requestAnimationFrame(loop);
+          };
+          const redraw = () => resize() && draw(0);
+          // devicePixelRatio has no change event; a query for the current ratio stops matching.
+          const watchRatio = () => {
+            redraw();
+            matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`).addEventListener(
+              "change",
+              watchRatio,
+              { once: true, signal },
+            );
+          };
+          // Catches React's mount or showBootError in a hidden tab, where no frame runs.
+          const observer = new MutationObserver(() => canvas.isConnected || stop());
+          observer.observe(document.body, { childList: true, subtree: true });
+          if (motion) {
+            document.addEventListener("visibilitychange", resume, { signal });
+            resume();
+          } else {
+            window.addEventListener("resize", redraw, { signal });
+            watchRatio();
+          }
+        };
+        // After the first paint, so the shell shows (and desktop reveals it) before GL starts.
+        requestAnimationFrame(() => setTimeout(start));
+      })();
+    </script>
+    <script>
       const migrationLabel = document.getElementById("boot-shell-progress");
       const readMigrationProgress = window.desktopBridge?.getDatabaseMigrationProgress;
       if (readMigrationProgress && migrationLabel) {
+        const startingLabel = migrationLabel.textContent;
         const updateMigrationProgress = async () => {
           if (!migrationLabel.isConnected) return;
           try {
             const progress = await readMigrationProgress();
             migrationLabel.textContent = progress
               ? `Upgrading database (${progress.current} of ${progress.total})`
-              : "";
+              : startingLabel;
           } catch {
-            migrationLabel.textContent = "";
+            migrationLabel.textContent = startingLabel;
           }
           if (migrationLabel.isConnected) setTimeout(updateMigrationProgress, 1000);
         };

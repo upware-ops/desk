@@ -6,9 +6,7 @@ import { cn } from "~/lib/utils";
 const HOVER_CARD_CLASS_NAME = "max-w-80 text-left whitespace-normal";
 
 export function ThreadHoverCardPopup({ className, ...props }: ComponentProps<typeof TooltipPopup>) {
-  return (
-    <TooltipPopup {...props} variant="glass" className={cn(HOVER_CARD_CLASS_NAME, className)} />
-  );
+  return <TooltipPopup {...props} className={cn(HOVER_CARD_CLASS_NAME, className)} />;
 }
 
 /** A thread hover card on `render`, drawn by the shared tooltip so a list of rows mounts none. */
@@ -28,7 +26,6 @@ export function ThreadHoverCardTrigger({
       side={side}
       align={align}
       sideOffset={sideOffset}
-      variant="glass"
       className={HOVER_CARD_CLASS_NAME}
     />
   );

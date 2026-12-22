@@ -157,3 +157,30 @@ Read the matching doc before changing code in that area; code review enforces th
 - No continuously repainting animations; they peg the GPU on high-refresh displays.
 - Security matters, but do not over-index on dev-mode or maintainer-only features. Read [SECURITY.md](SECURITY.md) before auditing or triaging reports.
 - If a rule here fights the task in front of you, say so loudly and get a human sign-off before breaking it.
+
+## Design
+
+`desk.pen` at the repository root is Desk's design source. Edit it only through the Pen tools, on the open document whose path is this checkout's `desk.pen`. The Pen agent and the coding agent share that one checkout and one branch per feature until the feature settles; if `main` is checked out, ask the owner for the feature branch first. Uncommitted `desk.pen` changes carry no note: before editing or applying, ask the owner what they are and commit them with one.
+
+**Changing the design** (an agent working in Pen):
+
+- Read the board `00 · Start here / How to work in this file` (`CDQIX`) before your first edit.
+- Your output is `desk.pen`; the code follows when the owner asks for the design to be applied.
+- Commit only what the owner approved; keep options uncommitted until they pick one. Before each commit, delete explorations, variant tests and scratch frames, and leave the approved work in its board, named and indexed as `CDQIX` describes.
+- Save, then commit `desk.pen` alone (`git commit desk.pen`) as `feat(design): …` or `fix(design): …` with this body:
+
+  ```
+  Intent: <why, as the owner put it>
+  Reach: <token, component and/or screen only>
+  Platforms: <web, mobile or both; desktop follows web>
+  Variables: <name> = <value, or dark / light> for every new or changed variable
+  Nodes: <board> › <node> (<id>) for every changed node, (removed) after deleted ones
+  ```
+
+**Applying the design** (asked to apply design changes to the code):
+
+1. Pending work is every commit that changed `desk.pen` after the newest commit with a `Design-Applied:` trailer: `git log $(git log -1 --format=%h --grep='^Design-Applied:')..HEAD -- :/desk.pen`. If the inner `git log` prints nothing, ask the owner.
+2. Read the listed variables and nodes through the Pen tools and build their current state: a later note supersedes an earlier one, and a `(removed)` node leaves the code too. The Code map board (`C0QOL`) and each board's CODE section name the source files.
+3. Platforms narrows component and screen changes; colour tokens are shared by web and mobile ([10_web-ui.md](docs/internals/10_web-ui.md)).
+4. Where the code cannot match the design, tell the owner why, change `desk.pen` to what shipped, save, and list those nodes in your commit body.
+5. Before committing, run step 1 again. Add the trailer `Design-Applied: <newest design commit>` only when you applied everything it lists; otherwise tell the owner what remains.

@@ -23,6 +23,20 @@ Style with Tailwind classes in the component that renders the element.
 - No `style={{ ... }}` or inline `<style>` for static values a class covers. Values computed at
   runtime are fine.
 - Theme-only rules use `@variant dark` and `@variant light`, not `.dark` selectors.
+- The stock look is plain CSS in `index.css` (`:root`, its dark variant and `[data-app-sidebar]`),
+  not a theme. `DESK_LIGHT_THEME_COLORS` and `DESK_DARK_THEME_COLORS` in `@desk/shared` carry the
+  same palette to mobile, HTML renders and the theme editor; regenerate mobile's themes after
+  changing them. `getStandardThemeColors` returns that palette with the dark roles web paints
+  lighter than mobile, and a browser test holds it to `index.css`.
+- Grain is a background image each surface paints for itself with a `grain-*` utility: a preset
+  (`grain-xs`, `-sm`, `-md`) or a region role (`grain-main`, `grain-left-sidebar`, …) that themes
+  retarget through its `--grain-*` variable or turn off by setting it to `none`. Never paint it as
+  an overlay, which re-blends every animated frame. An opaque surface needs its own grain or it
+  hides its parent's; a scrolling one adds `bg-local` to stay composited. A translucent child of a
+  grained surface takes none, except glass, whose blur smears the grain behind it: the glass
+  utilities carry their own as the first layer of their `background` shorthand, because a
+  shorthand that Tailwind emits after `grain-*` wipes a sibling grain class whatever the class
+  order.
 
 ## Composition
 
@@ -75,3 +89,10 @@ that calls no hook. Lint misses some bailouts, notably `try` with `finally` and
 compiles every file and fails on any skip. Async handlers rarely need `try`: an
 atom command settles into a result, so cleanup can follow the `await`. `useStableCallback` still
 marks handlers that leave a large component, as described above.
+
+## Boot splash
+
+The boot splash in [`index.html`](../../apps/web/index.html) is the one continuously animated
+surface, an exception the owner approved: its shader draws at most 30 frames a second at a device
+pixel ratio of at most 2, pauses while the page is hidden, draws one still frame under reduced
+motion, and stops for good when React mounts.

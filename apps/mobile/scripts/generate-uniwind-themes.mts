@@ -6,8 +6,6 @@ import tailwindColors from "tailwindcss/colors";
 import { BUILT_IN_THEME_IDS, type BuiltInThemeId } from "@desk/shared/themePalettes";
 
 import {
-  createMobileThemeVariables,
-  getMobileThemeColors,
   getMobileThemeVariables,
   DEFAULT_MOBILE_THEME_ID,
   type MobileThemeAppearance,
@@ -176,38 +174,51 @@ const variablesFor = (themeId: BuiltInThemeId, appearance: MobileThemeAppearance
 });
 
 // Profile pages must match Clerk's build-time palette even with a named app theme.
-const clerkColorsFor = (appearance: MobileThemeAppearance) => {
-  const variables = createMobileThemeVariables(
-    getMobileThemeColors(DEFAULT_MOBILE_THEME_ID, appearance),
-    appearance,
-  );
-  return {
-    primary: variables["--color-primary"],
-    background: variables["--color-sheet-solid"],
-    input: variables["--color-input"],
-    danger: variables["--color-danger-foreground"],
-    success: appearance === "dark" ? "#34d399" : "#059669",
-    warning: variables["--color-warning-foreground"],
-    foreground: variables["--color-foreground"],
-    mutedForeground: variables["--color-foreground-muted"],
-    primaryForeground: variables["--color-primary-foreground"],
-    inputForeground: variables["--color-foreground"],
-    neutral: variables["--color-secondary"],
-    border: variables["--color-border"],
-    ring: variables["--color-focus"],
-    muted: variables["--color-subtle"],
-    shadow: variables["--color-primary-shadow"],
-  };
-};
+const CLERK_COLORS = {
+  light: {
+    primary: "#1b4ed8",
+    background: "#fcfcfc",
+    input: "#ffffff",
+    danger: "#c10007",
+    success: "#059669",
+    warning: "#bb4d00",
+    foreground: "#27272a",
+    mutedForeground: "#71717b",
+    primaryForeground: "#ffffff",
+    inputForeground: "#27272a",
+    neutral: "#fafafa",
+    border: "#e4e4e7",
+    ring: "#1b4ed8",
+    muted: "#fafafa",
+    shadow: "#000000",
+  },
+  dark: {
+    primary: "#346bf1",
+    background: "#0a0a0a",
+    input: "#111111",
+    danger: "#ff6467",
+    success: "#34d399",
+    warning: "#ffb900",
+    foreground: "#f5f5f5",
+    mutedForeground: "#818181",
+    primaryForeground: "#ffffff",
+    inputForeground: "#f5f5f5",
+    neutral: "#111111",
+    border: "#191919",
+    ring: "#346bf1",
+    muted: "#111111",
+    shadow: "#000000",
+  },
+} as const;
 
 const clerkVariablesFor = (appearance: MobileThemeAppearance) => {
-  const colors = clerkColorsFor(appearance);
+  const colors = CLERK_COLORS[appearance];
   return {
-    "--color-clerk-page": colors.background.toLowerCase(),
-    "--color-clerk-foreground": colors.foreground.toLowerCase(),
-    "--color-clerk-foreground-muted": colors.mutedForeground.toLowerCase(),
+    "--color-clerk-page": colors.background,
+    "--color-clerk-foreground": colors.foreground,
+    "--color-clerk-foreground-muted": colors.mutedForeground,
     "--color-clerk-border": colors.border,
-    "--color-clerk-danger": colors.danger.toLowerCase(),
+    "--color-clerk-danger": colors.danger,
   };
 };
 
@@ -264,7 +275,7 @@ export const getGeneratedUniwindThemeOutputs = (): ReadonlyArray<
   [GENERATED_DEFAULT_VARIABLES_PATH, renderDefaultThemeVariablesJSON()],
   [
     GENERATED_CLERK_THEME_PATH,
-    `${JSON.stringify({ colors: clerkColorsFor("light"), darkColors: clerkColorsFor("dark"), design: { borderRadius: 18 } }, null, 2)}\n`,
+    `${JSON.stringify({ colors: CLERK_COLORS.light, darkColors: CLERK_COLORS.dark, design: { borderRadius: 18 } }, null, 2)}\n`,
   ],
 ];
 

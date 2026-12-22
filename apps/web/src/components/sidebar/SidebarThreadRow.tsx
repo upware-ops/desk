@@ -840,13 +840,13 @@ const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThreadRowP
           ? {
               label: gt("Approval", { $context: "thread status: needs approval" }),
               icon: "approval" as const,
-              className: "text-warning-foreground",
+              className: "text-info-foreground",
             }
           : status === "input"
             ? {
                 label: gt("Input", { $context: "thread status: needs user input" }),
                 icon: "input" as const,
-                className: "text-indigo-600 dark:text-indigo-300",
+                className: "text-info-foreground",
               }
             : status === "request"
               ? {
@@ -876,7 +876,7 @@ const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThreadRowP
                       ? {
                           label: gt("Done", { $context: "thread status" }),
                           icon: "done" as const,
-                          className: "text-success-foreground",
+                          className: "text-info-foreground",
                         }
                       : null;
   const isWokeStatus = topStatus?.icon === "woke";

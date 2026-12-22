@@ -31,7 +31,7 @@ interface SharedTooltipContent {
   readonly side?: "top" | "bottom" | "left" | "right";
   readonly align?: "start" | "center" | "end";
   readonly sideOffset?: number;
-  readonly variant?: "default" | "glass" | "code";
+  readonly variant?: "default" | "code";
   readonly className?: string;
 }
 

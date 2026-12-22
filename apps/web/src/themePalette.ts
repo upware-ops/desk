@@ -434,23 +434,20 @@ function legacyThemeMode(theme: ThemePreference): ThemeAppearance | null {
 
 export function getStandardThemeColors(appearance: ThemeAppearance): ThemeColors {
   if (appearance === "dark") {
+    // index.css paints these lighter than the shared palette mobile uses.
     return (standardDarkThemeColors ??= decodeThemeColors({
       ...DESK_DARK_THEME_COLORS,
-      canvas: "#000000",
+      toolbarControlHover: "#35312e",
+      messageSurface: "#2c2826",
+      sidebarRowActive: "#272523",
     }));
   }
   return (standardLightThemeColors ??= decodeThemeColors(DESK_LIGHT_THEME_COLORS));
 }
 
-// index.css paints the light bubble a step darker than the shared palette mobile uses.
-const STANDARD_WEB_PAINTED_COLORS: Record<ThemeAppearance, Partial<ThemeColors>> = {
-  light: { messageSurface: "#ebebed" },
-  dark: { canvas: "#000000", messageSurface: "#1e1e1e" },
-};
-
 /** The standard theme as index.css paints it, for solves that measure the page. */
 export function getStandardPaintedThemeColors(appearance: ThemeAppearance): ThemeColors {
-  return { ...getStandardThemeColors(appearance), ...STANDARD_WEB_PAINTED_COLORS[appearance] };
+  return getStandardThemeColors(appearance);
 }
 
 type ThemeRgbColor = {
@@ -778,6 +775,11 @@ function applyContextChipVariables(root: HTMLElement, colors: ThemeColors): void
   for (const [variable, value] of Object.entries(variables)) {
     root.style.setProperty(variable, value);
   }
+}
+
+function applyDestructiveFillVariable(root: HTMLElement, colors: ThemeColors): void {
+  const fill = readableThemeColorOn(colors.error, colors.messageActionForeground, 4.5);
+  if (isThemeColor(fill)) root.style.setProperty("--app-theme-destructive-fill", fill);
 }
 
 const STANDARD_STATUS_COLORS = {
@@ -1736,6 +1738,7 @@ export function applyThemeColorPreview(
     if (isThemeColor(value)) root.style.setProperty(APP_THEME_VARIABLES[role], value);
   }
   applyContextChipVariables(root, colors);
+  applyDestructiveFillVariable(root, colors);
   applyThemeCss(css);
   setThemePreviewAppearance(appearance);
 }
@@ -1759,6 +1762,7 @@ export function applyThemePalette(theme: ThemePreference, appearance?: ThemeAppe
       root.style.setProperty(APP_THEME_VARIABLES[role], value);
     }
     applyContextChipVariables(root, colors);
+    applyDestructiveFillVariable(root, colors);
     return;
   }
 

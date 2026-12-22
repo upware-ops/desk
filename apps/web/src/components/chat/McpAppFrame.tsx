@@ -429,7 +429,7 @@ export function McpAppFrame(props: {
 
   if (closed) {
     return (
-      <div className="flex items-center justify-between gap-2 rounded-lg border border-border px-3 py-2 text-muted-foreground text-xs">
+      <div className="flex items-center justify-between gap-2 rounded-xl border border-border bg-card grain-xs px-3 py-2 text-muted-foreground text-xs shadow-card">
         <span>
           <T>
             The <Var>{app.server}</Var> app was closed
@@ -453,7 +453,7 @@ export function McpAppFrame(props: {
   // Only a server that binds the app to its document gets a bridge; without one the app cannot run.
   if (bridgeMissing) {
     return (
-      <p className="rounded-lg border border-border px-3 py-2 text-muted-foreground text-xs">
+      <p className="rounded-xl border border-border bg-card grain-xs px-3 py-2 text-muted-foreground text-xs shadow-card">
         <T>
           The <Var>{app.server}</Var> app needs a newer <Var>{APP_BASE_NAME}</Var> server on this
           environment. Update the server to use it.
