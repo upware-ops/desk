@@ -720,18 +720,6 @@ export const regenerate = (
         `phase B needs Node ${engines} (the repository's engines.node); this is ${process.version}`,
       );
     }
-    const versions = toolchain(work);
-    const pnpm = /^pnpm@(\d+(?:\.\d+)+)/.exec(manifest.packageManager ?? "")?.[1];
-    if (pnpm !== undefined && versions.pnpm !== pnpm) {
-      throw new Error(
-        `phase B needs pnpm ${pnpm} (the repository's packageManager); this is ${versions.pnpm}`,
-      );
-    }
-    log(
-      `phase B toolchain: ${Object.entries(versions)
-        .map(([tool, version]) => `${tool} ${version}`)
-        .join(", ")}`,
-    );
 
     const dates = commitDates(upstream);
     step("checkout", () => {
@@ -748,6 +736,20 @@ export const regenerate = (
           `checking out ${phaseA} gives ${roundTrip}: ${changedPaths(phaseA, roundTrip).join(", ")}`,
         );
     });
+
+    // pnpm runs as the version the package.json in its directory names, so this follows the checkout.
+    const versions = toolchain(work);
+    const pnpm = /^pnpm@(\d+(?:\.\d+)+)/.exec(manifest.packageManager ?? "")?.[1];
+    if (pnpm !== undefined && versions.pnpm !== pnpm) {
+      throw new Error(
+        `phase B needs pnpm ${pnpm} (the repository's packageManager); this is ${versions.pnpm}`,
+      );
+    }
+    log(
+      `phase B toolchain: ${Object.entries(versions)
+        .map(([tool, version]) => `${tool} ${version}`)
+        .join(", ")}`,
+    );
 
     const results: Array<{ name: string; changed: Array<string>; result: unknown }> = [];
     let tree = phaseA;
