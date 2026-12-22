@@ -867,6 +867,19 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     purpose: "FORK: the word after the mark in the mobile header title",
   },
   {
+    id: "fork-lockup-nitro",
+    kind: "fork",
+    pattern: /(?<=wordmark \(15 pt tall\), "|\bstring: "|\btext = ")Code(?=")/g,
+    replacement: "Desk",
+    scope: [
+      "apps/mobile-nitro/Modules/T3UIKit/ios/HybridNavigationBarItems.swift",
+      "apps/mobile-nitro/Modules/T3UIKit/android/src/main/java/com/margelo/nitro/app/t3uikit/HybridNavigationBarItems.kt",
+    ],
+    anchored: true,
+    appliesToPaths: false,
+    purpose: "FORK: the word after the mark in the Nitro app's header title, as fork-lockup-mobile",
+  },
+  {
     id: "fork-lockup-marketing",
     kind: "fork",
     pattern: /(?<=<span class="nav-brand-name">)Code(?=<\/span>)/g,
@@ -875,6 +888,16 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     anchored: true,
     appliesToPaths: false,
     purpose: "FORK: the word after the marketing nav mark",
+  },
+  {
+    id: "fork-lockup-docs",
+    kind: "fork",
+    pattern: /(?<=logo: \{ image: "\/logo\.svg", text: ")Code(?=")/g,
+    replacement: "Desk",
+    scope: ["apps/docs/blume.config.ts"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose: "FORK: the word after the docs site's logo",
   },
   {
     id: "fork-banner-sh-top",
@@ -1031,13 +1054,17 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     id: "fork-marketing-copyright",
     kind: "fork",
     pattern:
-      /(?<=\{new Date\(\)\.getFullYear\(\)\} )T3 Tools Inc\.?(?= · \{t\.mitLicensed\}|<\/p>)/g,
+      /(?<=\{new Date\(\)\.getFullYear\(\)\} )T3 Tools Inc\.?(?= · \{t\.mitLicensed\}| · MIT licensed|<\/p>)/g,
     replacement: "UpWare and \uF8F0 Tools Inc.",
-    scope: ["apps/marketing/src/layouts/Layout.astro", "apps/marketing/src/pages/95.astro"],
+    scope: [
+      "apps/docs/blume.config.ts",
+      "apps/marketing/src/layouts/Layout.astro",
+      "apps/marketing/src/pages/95.astro",
+    ],
     anchored: true,
     appliesToPaths: false,
     purpose:
-      "FORK: the site's copyright lines name upstream's MIT copyright holder beside UpWare. Runs before publisher-display-inc",
+      "FORK: the marketing and docs sites' copyright lines name upstream's MIT copyright holder beside UpWare. Runs before publisher-display-inc",
   },
   {
     id: "neutral-eas-project-fixtures",
@@ -2352,16 +2379,26 @@ export const FORK_OWNED: ReadonlyArray<string> = [
   "assets/**",
   "apps/web/public/*.{png,ico}",
   "apps/marketing/public/*.{png,ico}",
+  "apps/docs/public/*.{png,ico,svg}",
   "apps/marketing/public/nightly-sky.svg",
   "apps/marketing/src/assets/*.webp",
   "apps/marketing/public/95/t3-code-concepts/**",
   "apps/mobile/assets/android-*.png",
+  "apps/mobile/assets/welcome.jpg",
+  "apps/mobile/assets/welcome-motion/{,light/}mark.png",
+  "apps/mobile/assets/splash/*.png",
   "apps/mobile/assets/widget/T3Mark.svg",
   "apps/mobile/modules/t3-agent-notifications/android/src/main/res/drawable/agent_activity_mark.xml",
+  "apps/mobile-nitro/ios/ReactNitro/AppIcon.icon/Assets/text.svg",
+  "apps/mobile-nitro/ios/ReactNitro/Assets.xcassets/T3Wordmark.imageset/wordmark.svg",
+  "apps/mobile-nitro/ios/ReactNitroWidgets/Assets.xcassets/T3Mark.imageset/T3Mark.svg",
+  "apps/mobile-nitro/android/app/src/main/res/drawable/{agent_activity_mark,ic_t3_wordmark}.xml",
+  "apps/mobile-nitro/android/app/src/main/res/drawable-nodpi/ic_launcher_foreground.png",
   "apps/web/src/components/T3Wordmark.tsx",
   "apps/mobile/src/components/T3Wordmark.tsx",
   "apps/desktop/resources/dmg/*.svg",
   ".github/readme/hero.webp",
+  "docs/user/images/*.webp",
   "docs/user/faq.md",
   "docs/user/install.md",
   "docs/user/telemetry.md",
@@ -2373,8 +2410,12 @@ export const FORK_OWNED: ReadonlyArray<string> = [
   "renovate.json",
 ];
 
-// Fork-owned upstream paths the fork gives no file on purpose: its tweets.ts names no avatar.
-export const FORK_OWNED_NOT_PROVIDED: ReadonlyArray<string> = ["apps/marketing/public/pfps/**"];
+// Fork-owned upstream paths the fork gives no file on purpose: its tweets.ts names no avatar, and
+// its launch screen shows assets/splash/{dark,light}.png.
+export const FORK_OWNED_NOT_PROVIDED: ReadonlyArray<string> = [
+  "apps/marketing/public/pfps/**",
+  "apps/mobile/assets/splash/welcome-{dark,light}.png",
+];
 
 // Kept at their upstream path: vendored references and the host's project file.
 export const UNRENAMED: ReadonlyArray<string> = [".repos/**", "t3.json"];
@@ -2623,6 +2664,7 @@ export const RESIDUE_ALLOWLIST: ReadonlyArray<Allowance> = [
     text: "UpWare and T3 Tools Inc.",
     scope: [
       "scripts/build-desktop-artifact.ts",
+      "apps/docs/blume.config.ts",
       "apps/marketing/src/layouts/Layout.astro",
       "apps/marketing/src/pages/95.astro",
     ],
