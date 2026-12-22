@@ -1,6 +1,6 @@
 # Desk
 
-Desk is a desktop, web, and mobile app for the coding agents you already use, such as Claude Code, Codex, Cursor, and OpenCode. A Desk server runs the agents on your machine, and every client connected to it shows the same threads.
+Desk is a desktop, web, and mobile app for the coding agents you already use, such as Claude Code, Codex, OpenCode, and Grok Build. A Desk server runs the agents on your machine, and every client connected to it shows the same threads.
 
 Desk is an unofficial fork based on the T3 Code source code. It is not affiliated with, endorsed by, or maintained by T3 Tools, Inc.
 

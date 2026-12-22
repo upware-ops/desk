@@ -39,12 +39,13 @@ const pocketPiEndpoint = {
 
 export const SHOWCASE_CONNECTED_CLOUD_ENVIRONMENTS: ReadonlyArray<ConnectedEnvironmentSummary> = [
   {
-    environmentId: EnvironmentId.make("showcase-aurora-gpu"),
+    environmentId: EnvironmentId.make("showcase-studio-gpu"),
     // oxlint-disable-next-line desk/no-untranslated-copy -- showcase fixture data
-    environmentLabel: "Aurora GPU Pod",
-    displayUrl: "https://aurora-gpu.desk.invalid",
+    environmentLabel: "Studio GPU Pod",
+    displayUrl: "https://studio-gpu.desk.invalid",
     isRelayManaged: true,
     isEnabled: true,
+    isPinned: false,
     connectionState: "connected",
     connectionError: null,
     connectionErrorTraceId: null,

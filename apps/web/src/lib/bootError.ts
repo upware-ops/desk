@@ -1,7 +1,7 @@
 import type { DesktopBridge, DesktopUpdateState } from "@desk/contracts";
 
 const FALLBACK_TRIAGE_COMMAND = "npx @upware/desk triage";
-const DOWNLOAD_URL = "https://desk.invalid/download";
+const DOWNLOAD_URL = "https://github.com/upware-ops/desk/releases";
 const ISSUE_URL = "https://github.com/upware-ops/desk/issues/new";
 const LAST_FAILURE_KEY = "desk:boot-failed-at";
 const REPEAT_FAILURE_MS = 5 * 60_000;
@@ -29,7 +29,10 @@ export async function resolveTriageCommand(bridge: DesktopBridge | undefined) {
     const state = await bridge?.cliCommand.getState();
     // Windows reports onPath from its PATH entry alone; only an existing launcher proves it runs.
     if (state?.launcherPath) {
-      return state.onPath ? "desk triage" : `${launcherCommand(state.launcherPath)} triage`;
+      // In WSL-only mode onPath describes the distro, not the host shell this command is pasted into.
+      return state.onPath && state.wslDistro === undefined
+        ? "desk triage"
+        : `${launcherCommand(state.launcherPath)} triage`;
     }
   } catch (error) {
     console.warn("Could not read the desktop CLI state.", error);
@@ -38,7 +41,7 @@ export async function resolveTriageCommand(bridge: DesktopBridge | undefined) {
 }
 
 /** The update button only appears when the desktop updater has a newer build to offer. */
-export function updateActionFor(state: DesktopUpdateState | null | undefined) {
+function updateActionFor(state: DesktopUpdateState | null | undefined) {
   switch (state?.status) {
     case "available":
       return { kind: "download" } as const;

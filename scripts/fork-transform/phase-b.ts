@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - drives the repository's own tools from outside the tree it regenerates, before and around its install.
+// oxlint-disable effecttsgo/node-builtin-import -- drives the repository's own tools from outside the tree it regenerates, before and around its install.
 import * as NodeChildProcess from "node:child_process";
 import * as NodeCrypto from "node:crypto";
 import * as NodeFS from "node:fs";
@@ -216,8 +216,20 @@ export const auditLines = (before: string, after: string) => {
 // The checksum of the renamed .pnpmfile.cjs changes with it; it is reported, not audited.
 const PNPMFILE_CHECKSUM = /^pnpmfileChecksum: (.*)$/m;
 
+const sha256 = (text: string) => NodeCrypto.createHash("sha256").update(text).digest("hex");
+
+// pnpm names a patched package by the checksum of its patch, which phase A may have renamed.
+const withPatchChecksums = (work: Work, lockfile: string) =>
+  readTree(work.upstream)
+    .map(({ path }) => path)
+    .filter((path) => path.startsWith("patches/"))
+    .reduce((text, path) => {
+      const patch = NodeFS.readFileSync(NodePath.join(work.dir, renamePath(path)), "utf8");
+      return text.replaceAll(sha256(upstreamText(work, path)), sha256(patch));
+    }, lockfile);
+
 const auditPnpmLock = (work: Work) => {
-  const before = upstreamText(work, LOCKFILE);
+  const before = withPatchChecksums(work, upstreamText(work, LOCKFILE));
   const after = NodeFS.readFileSync(NodePath.join(work.dir, LOCKFILE), "utf8");
   const audit = auditLines(
     before.replace(PNPMFILE_CHECKSUM, ""),
@@ -257,20 +269,11 @@ const stable = (value: unknown): string | undefined => {
     });
   return `{${fields.join(",")}}`;
 };
-const isVariable = (node: Record<string, unknown>) => {
-  const keys = Object.keys(node);
-  return (
-    typeof node.k === "string" &&
-    (keys.length === 1 ||
-      (keys.length === 2 && (typeof node.i === "number" || typeof node.v === "string")) ||
-      (keys.length === 3 && typeof node.v === "string" && typeof node.i === "number"))
-  );
-};
 const sanitizeJsx = (children: unknown): unknown => {
   if (Array.isArray(children)) return children.map(sanitizeJsx);
   if (children === null || typeof children !== "object") return children;
   const node = children as Record<string, unknown>;
-  if (isVariable(node)) return { k: node.k, ...(node.v ? { v: node.v } : {}) };
+  if (typeof node.v === "string") return { ...(node.k ? { k: node.k } : {}), v: node.v };
   const branches = (node.d as { b?: Record<string, unknown>; t?: unknown } | undefined) ?? {};
   return {
     ...(node.c ? { c: sanitizeJsx(node.c) } : {}),
@@ -312,7 +315,7 @@ const rendered = (value: unknown): string => {
 };
 
 const CONTEXT =
-  /\$context\s*[:=]\s*(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)'|\{\s*"((?:[^"\\]|\\.)*)"\s*\})/g;
+  /\bcontext\s*[:=]\s*(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)'|\{\s*"((?:[^"\\]|\\.)*)"\s*\})/g;
 const contextsIn = (texts: Iterable<string>) => {
   const found = new Set<string>();
   for (const text of texts) {
@@ -329,7 +332,7 @@ const contextsIn = (texts: Iterable<string>) => {
   return found;
 };
 const recoverKey = (key: string, source: unknown, contexts: ReadonlySet<string>) => {
-  for (const format of ["ICU", "JSX"]) {
+  for (const format of ["MESSAGE_TREE", "JSX"]) {
     for (const context of [undefined, ...contexts]) {
       if (gtKey(source, format, context) === key) return { format, context };
     }
@@ -342,7 +345,7 @@ const sourceTexts = (tree: string, appDir: string) => {
     .map(({ path }) => path)
     .filter((path) => /\.tsx?$/.test(path) && !/\.test\.tsx?$/.test(path))
     .filter((path) =>
-      [appDir, "packages/client-runtime", "packages/shared"].some((dir) =>
+      [appDir, "apps/mobile-nitro", "packages/client-runtime", "packages/shared"].some((dir) =>
         path.startsWith(`${dir}/`),
       ),
     );
@@ -567,6 +570,11 @@ const REGENERATORS: ReadonlyArray<Regenerator> = [
       ),
   },
   {
+    name: "html-render",
+    run: (work) => script(work, ".", "html-render:generate"),
+    check: (work) => script(work, ".", "html-render:generate", ["--check"]),
+  },
+  {
     name: "agent-context-budget",
     // The test prints the measured sizes as the received side of its diff.
     run: (work) => {
@@ -720,18 +728,6 @@ export const regenerate = (
         `phase B needs Node ${engines} (the repository's engines.node); this is ${process.version}`,
       );
     }
-    const versions = toolchain(work);
-    const pnpm = /^pnpm@(\d+(?:\.\d+)+)/.exec(manifest.packageManager ?? "")?.[1];
-    if (pnpm !== undefined && versions.pnpm !== pnpm) {
-      throw new Error(
-        `phase B needs pnpm ${pnpm} (the repository's packageManager); this is ${versions.pnpm}`,
-      );
-    }
-    log(
-      `phase B toolchain: ${Object.entries(versions)
-        .map(([tool, version]) => `${tool} ${version}`)
-        .join(", ")}`,
-    );
 
     const dates = commitDates(upstream);
     step("checkout", () => {
@@ -748,6 +744,20 @@ export const regenerate = (
           `checking out ${phaseA} gives ${roundTrip}: ${changedPaths(phaseA, roundTrip).join(", ")}`,
         );
     });
+
+    // pnpm runs as the version the package.json in its directory names, so this follows the checkout.
+    const versions = toolchain(work);
+    const pnpm = /^pnpm@(\d+(?:\.\d+)+)/.exec(manifest.packageManager ?? "")?.[1];
+    if (pnpm !== undefined && versions.pnpm !== pnpm) {
+      throw new Error(
+        `phase B needs pnpm ${pnpm} (the repository's packageManager); this is ${versions.pnpm}`,
+      );
+    }
+    log(
+      `phase B toolchain: ${Object.entries(versions)
+        .map(([tool, version]) => `${tool} ${version}`)
+        .join(", ")}`,
+    );
 
     const results: Array<{ name: string; changed: Array<string>; result: unknown }> = [];
     let tree = phaseA;

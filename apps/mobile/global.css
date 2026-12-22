@@ -17,9 +17,10 @@
 
 /* ─── Typography ────────────────────────────────────────────────────── */
 @theme {
-  /* Keep these native family names aligned with app.config.ts. */
+  /* Defaults only: the font preference swaps these at runtime (src/lib/fontFamilies.ts). */
   --font-sans: "DMSans-Regular";
   --font-medium: "DMSans-Medium";
+  --desk-font-semibold: "DMSans-Bold";
   --font-bold: "DMSans-Bold";
 
   /* Keep this scale aligned with src/lib/typography.ts for native style props. */
@@ -44,8 +45,19 @@
 }
 
 /* ─── Custom utilities ──────────────────────────────────────────────── */
+@utility font-desk-regular {
+  font-family: var(--font-sans);
+  font-weight: 400;
+}
+
 @utility font-desk-medium {
   font-family: var(--font-medium);
+  font-weight: 500;
+}
+
+@utility font-desk-semibold {
+  font-family: var(--desk-font-semibold);
+  font-weight: 600;
 }
 
 @utility font-desk-bold {

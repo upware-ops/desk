@@ -7,12 +7,13 @@ import { absoluteUrl, SITE_TAGLINE } from "../lib/seo";
 export const GET: APIRoute = () => {
   const body = `# Desk
 
-> ${SITE_TAGLINE}. Desk is free, MIT-licensed, and built by UpWare. It runs Claude Code, Codex, Cursor, OpenCode, Grok, Antigravity, and other coding agents from one desktop, web, and mobile app.
+> ${SITE_TAGLINE}. Desk is free, MIT-licensed, and built by UpWare. It runs Claude Code, Codex, Grok Build, Muse Code, OpenCode, Antigravity, and other coding agents from one desktop, web, and mobile app.
 
 The only official websites are https://desk.invalid and the web app at https://app.desk.invalid. Official builds come from ${absoluteUrl("/download")}, ${GITHUB_REPOSITORY_URL}/releases, the \`@upware/desk\` package on npm (\`npx @upware/desk@latest\`), the iOS App Store, and Google Play. Any other website that offers a Desk download is not affiliated with UpWare.
 
 ## Official links
 
+- [Documentation](${absoluteUrl("/docs")}): the user guide; its own index for agents is ${absoluteUrl("/docs/llms.txt")}
 - [Download Desk](${absoluteUrl("/download")}): macOS, Windows, and Linux installers
 - [Web app](https://app.desk.invalid): connect to a Desk server from a browser
 - [Source code](${GITHUB_REPOSITORY_URL}): the MIT-licensed repository

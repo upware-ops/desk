@@ -171,7 +171,7 @@ case "$(uname -m)" in
   *) fail "unsupported architecture $(uname -m)" ;;
 esac
 if [ "${platform}-${arch}" = darwin-x64 ]; then
-  fail "there is no desk CLI for Intel Macs. Install the desktop app from https://desk.invalid/download, or run a server from source: https://github.com/${repo}/blob/main/docs/user/install.md#intel-macs"
+  fail "there is no desk CLI for Intel Macs. Install the desktop app from https://github.com/upware-ops/desk/releases, or run a server from source: https://github.com/${repo}/blob/main/docs/user/install.md#intel-macs"
 fi
 command -v tar >/dev/null 2>&1 || fail "tar is required"
 if command -v sha256sum >/dev/null 2>&1; then
@@ -386,7 +386,8 @@ fi
 first_desk="$(command -v desk 2>/dev/null | tr -s / || true)"
 case "$first_desk" in "" | "${bin_dir}/desk") first_desk= ;; esac
 if [ -n "$first_desk" ]; then
-  printf '  Another desk at %s runs first, so run %s%s/desk%s to use this one.\n\n' "$first_desk" "$bold" "$bin_dir" "$reset"
+  shown="$(printf '%sx' "${bin_dir}/desk" | sed "s/'/'\\\\''/g")"
+  printf "  Another desk at %s runs first, so run %s'%s'%s to use this one.\\n\\n" "$first_desk" "$bold" "${shown%x}" "$reset"
 else
   case ":${PATH}:" in
     *":${bin_dir}:"* | *":${bin_dir}/:"*) printf '  Run %sdesk%s to use Desk here, or %sdesk up%s to use it from your other devices.\n\n' "$bold" "$reset" "$bold" "$reset" ;;

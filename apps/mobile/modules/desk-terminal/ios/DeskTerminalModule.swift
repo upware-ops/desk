@@ -32,6 +32,10 @@ public class DeskTerminalModule: Module {
         view.fontSize = CGFloat(fontSize)
       }
 
+      Prop("fontFamily") { (view: DeskTerminalView, fontFamily: String) in
+        view.fontFamily = fontFamily
+      }
+
       Prop("focusRequest") { (view: DeskTerminalView, focusRequest: Double) in
         view.focusRequest = focusRequest
       }

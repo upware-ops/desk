@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://desk.invalid/sitemap.xml
+Sitemap: https://desk.invalid/docs/sitemap.xml

@@ -34,6 +34,10 @@ class DeskTerminalModule : Module() {
         view.fontSize = fontSize.toFloat()
       }
 
+      Prop("fontFamily") { view: DeskTerminalView, fontFamily: String ->
+        view.fontFamily = fontFamily
+      }
+
       Prop("focusRequest") { view: DeskTerminalView, focusRequest: Double ->
         view.focusRequest = focusRequest
       }

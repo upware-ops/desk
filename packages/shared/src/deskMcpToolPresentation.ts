@@ -57,6 +57,12 @@ export type DeskMcpToolSummaryAction =
   | "environment-update"
   | "theme-read"
   | "theme-set"
+  | "widget-set"
+  | "widget-list"
+  | "widget-delete"
+  | "mcp-server-list"
+  | "mcp-server-update"
+  | "mcp-server-remove"
   | "attachment-prepare"
   | "attachment-discard"
   | "attachment-send"
@@ -77,6 +83,7 @@ export type DeskMcpToolSummaryAction =
   | "list-thread-issues"
   | "read-pr"
   | "list-repo-prs"
+  | "search-repo-prs"
   | "create-pr"
   | "update-pr"
   | "respond-pr"
@@ -88,7 +95,9 @@ export type DeskMcpToolSummaryAction =
   | "device"
   | "html-preview"
   | "html-render"
-  | "send-to-user";
+  | "send-to-user"
+  | "feedback"
+  | "tool-search";
 
 export interface DeskMcpToolDefinition {
   readonly displayName: string;
@@ -109,7 +118,19 @@ function tool(
 // Codex registers "desk-direct" for Desk tools kept out of Code Mode.
 const DESK_MCP_SERVER_ALIASES = new Set(["desk", "desk", "desk", "desk-direct", "desk_direct"]);
 
-const DESK_MCP_TOOLS: Readonly<Record<string, DeskMcpToolDefinition>> = {
+// `server: null` removes the server, so that call reads as a removal.
+const MCP_SERVER_REMOVE = tool(
+  ["Remove", "Removing", "Removed", "an MCP server"],
+  "mcp-server-remove",
+);
+
+const PULL_REQUEST_SEARCH = tool(
+  ["Search", "Searching", "Searched", "pull requests"],
+  "search-repo-prs",
+  "pull-request",
+);
+
+const DESK_MCP_TOOL_DEFINITIONS = {
   link_pull_request: tool(
     ["Link", "Linking", "Linked", "a pull request"],
     "link-pr",
@@ -235,6 +256,10 @@ const DESK_MCP_TOOLS: Readonly<Record<string, DeskMcpToolDefinition>> = {
     "background-wait",
   ),
   desk_thread_interrupt: tool(
+    ["Interrupt", "Interrupting", "Requested an interrupt of", "a Desk thread"],
+    "thread-interrupt",
+  ),
+  desk_thread_force_stop: tool(
     ["Interrupt", "Interrupting", "Requested an interrupt of", "a Desk thread"],
     "thread-interrupt",
   ),
@@ -402,6 +427,7 @@ const DESK_MCP_TOOLS: Readonly<Record<string, DeskMcpToolDefinition>> = {
     ["Organize", "Organizing", "Organized", "a thread"],
     "thread-organize",
   ),
+  desk_thread_group: tool(["Organize", "Organizing", "Organized", "a thread"], "thread-organize"),
   desk_thread_update: tool(
     ["Update", "Updating", "Updated", "Desk thread metadata"],
     "thread-update",
@@ -412,6 +438,10 @@ const DESK_MCP_TOOLS: Readonly<Record<string, DeskMcpToolDefinition>> = {
   desk_environment_read: tool(
     ["Read", "Reading", "Read", "environment preferences"],
     "environment-read",
+  ),
+  desk_thread_handoff: tool(
+    ["Ask", "Asking", "Asked", "to move this thread to another environment"],
+    "thread-update",
   ),
   desk_environment_links: tool(
     ["List", "Listing", "Listed", "linked environments"],
@@ -431,8 +461,23 @@ const DESK_MCP_TOOLS: Readonly<Record<string, DeskMcpToolDefinition>> = {
   ),
   desk_theme_read: tool(["Read", "Reading", "Read", "themes"], "theme-read"),
   desk_theme_set: tool(["Set", "Setting", "Set", "the theme"], "theme-set"),
+  desk_widget_set: tool(["Set", "Setting", "Set", "a Home Screen widget"], "widget-set"),
+  desk_widget_list: tool(["List", "Listing", "Listed", "Home Screen widgets"], "widget-list"),
+  desk_widget_delete: tool(
+    ["Delete", "Deleting", "Deleted", "a Home Screen widget"],
+    "widget-delete",
+  ),
+  desk_mcp_servers_read: tool(["List", "Listing", "Listed", "MCP servers"], "mcp-server-list"),
+  desk_mcp_server_update: tool(
+    ["Set up", "Setting up", "Set up", "an MCP server"],
+    "mcp-server-update",
+  ),
   desk_thread_launch: tool(
     ["Launch", "Launching", "Launched", "a project thread"],
+    "thread-create",
+  ),
+  desk_thread_import: tool(
+    ["Import", "Importing", "Imported", "a thread from another environment"],
     "thread-create",
   ),
   desk_project_list: tool(["List", "Listing", "Listed", "projects"], "project-list"),
@@ -456,7 +501,14 @@ const DESK_MCP_TOOLS: Readonly<Record<string, DeskMcpToolDefinition>> = {
   html_preview: tool(["Preview", "Previewing", "Previewed", "an HTML page"], "html-preview"),
   html_render: tool(["Render", "Rendering", "Rendered", "an HTML page"], "html-render"),
   send_to_user: tool(["Send", "Sending", "Sent", "a message"], "send-to-user"),
-};
+  desk_feedback: tool(["Write", "Writing", "Wrote", "Desk feedback"], "feedback"),
+  tool_search: tool(["Search", "Searching", "Searched", "Desk tools"], "tool-search"),
+} satisfies Record<string, DeskMcpToolDefinition>;
+
+/** Every Desk MCP tool with row and summary copy; the server type-checks its toolkits against it. */
+export type DeskMcpToolId = keyof typeof DESK_MCP_TOOL_DEFINITIONS;
+
+const DESK_MCP_TOOLS: Readonly<Record<string, DeskMcpToolDefinition>> = DESK_MCP_TOOL_DEFINITIONS;
 
 export const DESK_MCP_TOOL_NAMES: ReadonlySet<string> = new Set(Object.keys(DESK_MCP_TOOLS));
 
@@ -512,6 +564,10 @@ function parseDeskMcpToolName(value: string): string | null {
   return longest;
 }
 
+export function isDeskMcpServerName(server: string): boolean {
+  return DESK_MCP_SERVER_ALIASES.has(server.toLowerCase());
+}
+
 export function resolveDeskMcpToolId(toolName: string | null | undefined): string | null {
   const name = toolName == null ? null : resolveDeskMcpToolName(toolName);
   return name !== null && Object.hasOwn(DESK_MCP_TOOLS, name) ? name : null;
@@ -542,7 +598,13 @@ export function resolveDeskMcpToolDefinition(
 ): DeskMcpToolDefinition | null {
   const name = toolName == null ? null : resolveDeskMcpToolName(toolName);
   if (name === null || !Object.hasOwn(DESK_MCP_TOOLS, name)) return null;
-  const action = asSummaryInput(input)?.action;
+  const fields = asSummaryInput(input);
+  if (name === "pull_request_list") {
+    const query = fields?.query ?? asSummaryInput(fields?.args)?.query;
+    if (typeof query === "string" && query.trim() !== "") return PULL_REQUEST_SEARCH;
+  }
+  if (name === "desk_mcp_server_update" && fields?.server === null) return MCP_SERVER_REMOVE;
+  const action = fields?.action;
   const actionTool = typeof action === "string" ? ACTION_TOOLS[name]?.(action) : undefined;
   return actionTool !== undefined && Object.hasOwn(DESK_MCP_TOOLS, actionTool)
     ? DESK_MCP_TOOLS[actionTool]!

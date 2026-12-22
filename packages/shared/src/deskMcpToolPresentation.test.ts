@@ -3,7 +3,6 @@ import { describe, expect, it } from "vite-plus/test";
 import {
   DESK_MCP_TOOL_NAMES,
   resolveDeskMcpSummaryAction,
-  resolveDeskMcpToolDefinition,
   resolveDeskMcpToolPresentation,
 } from "./deskMcpToolPresentation.ts";
 
@@ -31,30 +30,6 @@ describe("resolveDeskMcpToolPresentation", () => {
       }
       expect(resolveDeskMcpToolPresentation(`mcp__another-server__${tool}`), tool).toBeNull();
     }
-  });
-
-  it("matches OpenCode 2's per-thread server names, whose thread ids hold underscores", () => {
-    expect(
-      resolveDeskMcpToolPresentation("desk-mcp-thread_opencode2-adapter_delegate_task")
-        ?.displayName,
-    ).toBe("Delegate a child task");
-    expect(
-      resolveDeskMcpToolPresentation("desk-mcp-thread_opencode2-adapter_not_a_tool"),
-    ).toBeNull();
-  });
-});
-
-describe("resolveDeskMcpToolDefinition", () => {
-  it("labels an action tool call as the action it ran", () => {
-    expect(
-      resolveDeskMcpToolDefinition("mcp__desk__preview_act", { action: "type" })?.labels,
-    ).toEqual(resolveDeskMcpToolDefinition("preview_type")?.labels);
-    expect(
-      resolveDeskMcpToolDefinition("desk_thread_transfer", { action: "fork" })?.displayName,
-    ).toBe(resolveDeskMcpToolDefinition("desk_thread_fork")?.displayName);
-    expect(resolveDeskMcpToolDefinition("preview_act", { action: "unknown" })?.labels[2]).toBe(
-      "Used",
-    );
   });
 });
 

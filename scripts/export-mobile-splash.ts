@@ -61,7 +61,7 @@ const photograph = Effect.fn("mobileSplash.photograph")(function* (
         await page.goto(`${ORIGIN}/`);
         await page.addStyleTag({
           content: `@font-face { font-family: "Inter Variable"; font-weight: 100 900; src: url("/inter.woff2") format("woff2"); }
-#boot-shell-progress { visibility: hidden; }`,
+#boot-splash-status { visibility: hidden; }`,
         });
         await page.evaluate(`document.fonts.load('500 34px "Inter Variable"')`);
         // The splash sizes the canvas buffer to the element's device pixels as it draws.
