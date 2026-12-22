@@ -352,13 +352,17 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
   {
     id: "mask-upstream-attribution",
     kind: "protect",
-    pattern: /T3(?= Code has substantially modified)/g,
+    pattern:
+      /T3(?= Code has substantially modified| Code contributors"| fork, native renderer only)/g,
     replacement: "\uF8F0",
-    scope: ["apps/mobile/modules/t3-source-text/UPSTREAM.md"],
+    scope: [
+      "apps/mobile/modules/t3-source-text/UPSTREAM.md",
+      "apps/mobile-nitro/src/features/settings/licenses.ts",
+    ],
     anchored: true,
     appliesToPaths: false,
     purpose:
-      'KEEP the provenance sentence "T3 Code has substantially modified and renamed the implementation": it records who changed the MIT-licensed upstream code',
+      'KEEP the sentences that record who changed MIT-licensed upstream code: "T3 Code has substantially modified and renamed the implementation", and the copyright line and name of the "T3 fork" of the markdown renderer in the licence list',
   },
   {
     id: "mask-series-thread-id",
@@ -1581,6 +1585,19 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
       'LENGTH: the guest-links SettingsRow description is reported to sit exactly at the 200-character lint limit; "Desk Connect" adds 2 characters and would trip max-settings-description-length. The same edit is applied to the JSX source and to every web catalog, so the English entry still equals what gt extracts and a locale that kept the English sentence still counts as untranslated. The sibling string "... Sign in to T3 Connect to use guest links." is not touched.',
   },
   {
+    id: "kotlin-line-length",
+    kind: "handEdit",
+    pattern: /(?<=val copied =) (?="Check data-)/g,
+    replacement: "\n      ",
+    scope: [
+      "apps/mobile/modules/t3-composer-editor/android/src/test/java/expo/modules/t3composereditor/ComposerPasteTest.kt",
+    ],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "LENGTH: the longer names make this line 101 characters; ktlint allows 100 and does not wrap a string itself, so phase B's formatter would stop",
+  },
+  {
     id: "install-dir-fixture-space",
     kind: "handEdit",
     pattern: /(?<=\/opt\/)T3 Code(?=\/)/g,
@@ -1606,6 +1623,17 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
       "LENGTH: a project monogram has at most two letters; DK is what projectMonogram derives from the sample project's new title, desk",
   },
   {
+    id: "host-request-code-fixture",
+    kind: "handEdit",
+    pattern: /(?<=expect\(code\)\.toBe\(")CYPP-M4EE(?="\))/g,
+    replacement: "MXEB-RG2J",
+    scope: ["packages/shared/src/hostRequest.test.ts"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "HASH: the test pins a code hashed over the label desk-host-request-code-v1; upstream pins the one of t3-host-request-code-v1",
+  },
+  {
     id: "sv-genitive",
     kind: "handEdit",
     pattern: /T3:s(?= systemavtryck")/g,
@@ -1626,6 +1654,16 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     appliesToPaths: false,
     purpose:
       "GRAMMAR: 데스크 ends in a vowel, so the subject particle after `desk` is 가, not the 이 upstream wrote after `t3`",
+  },
+  {
+    id: "fr-publisher-elision",
+    kind: "handEdit",
+    pattern: /\bde (?=T3 Tools)/g,
+    replacement: "d’",
+    scope: ["apps/desktop/src/i18n/translations/fr.json"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose: "GRAMMAR: French elides de before a vowel, d’UpWare",
   },
   {
     id: "npm-exec",
@@ -1861,6 +1899,16 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
       "T3CODE_*, __T3CODE_*__, VITE_T3CODE_*, T3_CODE_*, T3 CODE, T3CODE:// (no left boundary on purpose: catches \\nT3CODE_ and underscore-glued forms). The right guard keeps T3_CODEX_* for the T3_ prefix rule.",
   },
   {
+    id: "brand-upper-connect",
+    kind: "rename",
+    pattern: /T3(?= CONNECT(?![A-Za-z]))/g,
+    replacement: "DESK",
+    scope: "*",
+    anchored: false,
+    appliesToPaths: false,
+    purpose: "T3 Connect in a heading written in capitals",
+  },
+  {
     id: "brand-title",
     kind: "rename",
     pattern: /T3Code|T3[ _-]Code(?![a-rt-z])/g,
@@ -1916,13 +1964,24 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
   {
     id: "publisher-display-inc",
     kind: "rename",
-    pattern: /T3 Tools Inc(?:\.(?=[<"]))?/g,
+    pattern: /T3 Tools,? Inc(?:\.(?=[<"]| ·))?/g,
     replacement: "UpWare",
     scope: "*",
     anchored: false,
     appliesToPaths: false,
     purpose:
-      "publisher identity with a company suffix (AppStream developer name, JSON-LD organization, marketing footer, llms.txt)",
+      "publisher identity with a company suffix (AppStream developer name, JSON-LD organization, marketing footer, llms.txt, relay emails)",
+  },
+  {
+    id: "publisher-display-possessive",
+    kind: "rename",
+    pattern: /T3 Tools’(?=\s)/g,
+    replacement: "UpWare’s",
+    scope: "*",
+    anchored: false,
+    appliesToPaths: false,
+    purpose:
+      "publisher name in the possessive: only a name that ends in s, as T3 Tools does, takes a bare apostrophe",
   },
   {
     id: "publisher-display",
@@ -1959,12 +2018,13 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
   {
     id: "upper-glued",
     kind: "rename",
-    pattern: /(?<![A-Za-z0-9])T3(?=[A-Z]{2})/g,
+    pattern: /(?<![A-Za-z0-9])T3(?=[A-Z]{2,}(?![A-Za-z])|[A-Z]_)/g,
     replacement: "DESK",
     scope: "*",
     anchored: false,
     appliesToPaths: true,
-    purpose: "T3 glued to an upper-case word (BUILDING_T3HIGHLIGHTS_*, T3SECRET)",
+    purpose:
+      "T3 glued to an upper-case word or initial (BUILDING_T3HIGHLIGHTS_*, T3SECRET, T3H_LEXER)",
   },
   {
     id: "insight-marker",
@@ -1979,12 +2039,13 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
   {
     id: "pascal",
     kind: "rename",
-    pattern: /(?<![A-Za-z0-9])T3(?=[A-Z][a-z])/g,
+    pattern: /(?<![A-Za-z0-9])T3(?=[A-Z]+[a-z])/g,
     replacement: "Desk",
     scope: "*",
     anchored: false,
     appliesToPaths: true,
-    purpose: "T3Foo -> DeskFoo (classes, components, file names, GraphQL operations)",
+    purpose:
+      "T3Foo -> DeskFoo, T3UIKit -> DeskUIKit (classes, components, modules, file names, GraphQL operations)",
   },
   {
     id: "pascal-rct",
@@ -1999,12 +2060,12 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
   {
     id: "camel-infix",
     kind: "rename",
-    pattern: /(?<=[a-z])T3(?=[A-Z][a-z])/g,
+    pattern: /(?<=[a-z])T3(?=[A-Z]+[a-z])/g,
     replacement: "Desk",
     scope: "*",
     anchored: false,
     appliesToPaths: true,
-    purpose: "xT3Yy -> xDeskYy (hasT3Mcp, parseT3ProjectFile, HybridT3Highlights)",
+    purpose: "xT3Yy -> xDeskYy (hasT3Mcp, parseT3ProjectFile, HybridT3Highlights, HybridT3UIKit)",
   },
   {
     id: "camel-suffix",
@@ -2030,23 +2091,24 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
     id: "lower-flat",
     kind: "rename",
     pattern:
-      /(?<![A-Za-z0-9])t3(?=terminal|highlights|agentnotifications|composereditor|nativecontrols|previewtunnel|reviewdiff|voicetranscription|widgetexpiry|env_|dev(?![a-z])|connect\.example)/g,
+      /(?<![A-Za-z0-9])t3(?=terminal|highlights|agentnotifications|clerk|composereditor|markdown|nativecontrols|nitro|platform|previewtunnel|reviewdiff|uikit|voice|widgetexpiry|env_|pdf_|dev(?![a-z])|u-|template|scoped|test(?![a-z])|connect\.example)/g,
     replacement: "desk",
     scope: "*",
     anchored: false,
     appliesToPaths: true,
     purpose:
-      "flat lower-case names with no separator: Kotlin packages, JNI symbols, CMake targets, t3env_ tokens, window.t3dev",
+      "flat lower-case names with no separator: Kotlin packages, Nitro modules and namespaces, JNI symbols, CMake targets, the t3nitro URL scheme, t3env_ tokens, window.t3dev, the t3u- prefix of a user's MCP servers on OpenCode 2, git hooks in a test",
   },
   {
     id: "lower-escaped",
     kind: "rename",
-    pattern: /(?<=(?<!\\)\\[nrb]|%s|\[2K|%3A|%2F|%20)t3(?![a-z0-9])/g,
+    pattern: /(?<=(?<!\\)\\[nrb]|%s|\[[0-9;]+[A-Za-z]|%3A|%2F|%20)t3(?![a-z0-9])/g,
     replacement: "desk",
     scope: "*",
     anchored: false,
     appliesToPaths: false,
-    purpose: "bare t3 glued to an escape sequence (\\nt3, %st3%s, ANSI erase, percent-encoding)",
+    purpose:
+      "bare t3 glued to an escape sequence (\\nt3, %st3%s, ANSI erase and colour, percent-encoding)",
   },
   {
     id: "lower-bare",
@@ -2263,8 +2325,8 @@ export const RESIDUE: ReadonlyArray<ResidueCheck> = [
   },
   {
     id: "Z5",
-    pattern: /\\(?:[nrb]|u[0-9a-fA-F]{4})t3/g,
-    finds: "t3 glued to an escape letter or a unicode escape",
+    pattern: /(?:\\(?:[nrb]|u[0-9a-fA-F]{4})|\[[0-9;]+[A-Za-z])t3/g,
+    finds: "t3 glued to an escape letter, a unicode escape or an ANSI sequence",
   },
   { id: "Z6", pattern: /pingdotgg(?:\/|%2F)t3code/gi, finds: "the upstream repository slug" },
 ];
@@ -2318,7 +2380,7 @@ export const TEXT_CHECKS: ReadonlyArray<ResidueCheck> = [
   },
 ];
 
-// Inputs each text or identity check must report: its self-test.
+// Inputs each check must report: its self-test.
 export const CHECK_SAMPLES: ReadonlyArray<readonly [id: string, sample: string]> = [
   ["G1", "if: github.repository == 'upware-ops/desk'"],
   ["P1", "owner: pingdotgg for upware-ops/desk"],
@@ -2342,6 +2404,7 @@ export const CHECK_SAMPLES: ReadonlyArray<readonly [id: string, sample: string]>
   ["H3", "git remote set-url origin https://source.tanstack.com/@upware-ops/desk.git"],
   ["C1", 'copyright: "Copyright © 2026 UpWare",'],
   ["Z10", '<path d="M33.4509 93V47.56H15.5309V37H64.3309V47.56" />'],
+  ["Z5", "\\x1b[1mt3\\x1b[0m"],
 ];
 
 // Scanned without masks in every blob outside .repos: passthrough, binary and gzip content too.
@@ -2547,6 +2610,10 @@ export const REGRESSIONS: ReadonlyArray<readonly [input: string, output: string]
   ["t3-codex-home-", "desk-codex-home-"],
   ["t3_codepage", "desk_codepage"],
   ["visibleT3Tools", "visibleDeskTools"],
+  ["HybridT3UIKit T3UIKit", "HybridDeskUIKit DeskUIKit"],
+  ["T3HIGHLIGHTS_ON T3SECRET T3H_LEXER", "DESKHIGHLIGHTS_ON DESKSECRET DESKH_LEXER"],
+  ["T3 CONNECT", "DESK CONNECT"],
+  ["\\x1b[1mt3\\x1b[0m", "\\x1b[1mdesk\\x1b[0m"],
   ["\\t3m10s", "\\t3m10s"],
   ["npx t3@latest", "npx @upware/desk@latest"],
   ["npm install -g t3@1.2.3", "npm install -g @upware/desk@1.2.3"],
