@@ -114,7 +114,7 @@ const ev = (
 const mcpRules = [
   rule("desk-mcp-*", "*", "deny"),
   rule("desk-mcp-c26f2f1fb6fbbcc2_*", "*", "allow"),
-  rule("desku-*", "*", "deny"),
+  rule("dku-*", "*", "deny"),
 ];
 const deskRules = [rule("*", "*", "allow"), ...mcpRules];
 const buildPaths = [
@@ -2548,50 +2548,48 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
       }),
   );
 
-  it.effect.each([
-    "html_preview",
-    "mcp__acme__edit_document",
-    "desku-1a2b3c4d-github_search_issues",
-  ])("keeps MCP %s as a dynamic tool through its lifecycle", (toolName) =>
-    Effect.gen(function* () {
-      const name = toolName === "html_preview" ? `desk-mcp-web_${toolName}` : toolName;
-      const input = { html: "<p>Preview</p>" };
-      const { harness, thread } = yield* openResumed([
-        ...promptSeq(),
-        ...toolOk(
-          "call-wait",
-          name,
-          input,
+  it.effect.each(["html_preview", "mcp__acme__edit_document", "dku-1a2b3c4d-github_search_issues"])(
+    "keeps MCP %s as a dynamic tool through its lifecycle",
+    (toolName) =>
+      Effect.gen(function* () {
+        const name = toolName === "html_preview" ? `desk-mcp-web_${toolName}` : toolName;
+        const input = { html: "<p>Preview</p>" };
+        const { harness, thread } = yield* openResumed([
+          ...promptSeq(),
+          ...toolOk(
+            "call-wait",
+            name,
+            input,
+            [
+              { type: "text", text: "Reviewed" },
+              { type: "file", uri: "data:image/png;base64,iVBORw0KGgo=", mime: "image/png" },
+            ],
+            {},
+            true,
+          ),
+          execOk(),
+        ]);
+        yield* thread.turn("hi");
+        const items = harness
+          .eventsOf("turn_item.updated")
+          .flatMap((e) =>
+            e.turnItem.nativeItemRef?.nativeId?.endsWith("call-wait") ? [e.turnItem] : [],
+          );
+        assert.deepEqual(
+          items.map((i) => [i.type, i.status]),
           [
-            { type: "text", text: "Reviewed" },
-            { type: "file", uri: "data:image/png;base64,iVBORw0KGgo=", mime: "image/png" },
+            ["dynamic_tool", "running"],
+            ["dynamic_tool", "running"],
+            ["dynamic_tool", "completed"],
           ],
-          {},
-          true,
-        ),
-        execOk(),
-      ]);
-      yield* thread.turn("hi");
-      const items = harness
-        .eventsOf("turn_item.updated")
-        .flatMap((e) =>
-          e.turnItem.nativeItemRef?.nativeId?.endsWith("call-wait") ? [e.turnItem] : [],
         );
-      assert.deepEqual(
-        items.map((i) => [i.type, i.status]),
-        [
-          ["dynamic_tool", "running"],
-          ["dynamic_tool", "running"],
-          ["dynamic_tool", "completed"],
-        ],
-      );
-      const last = items.at(-1);
-      assert.equal(last?.type === "dynamic_tool" ? last.toolName : null, name);
-      assert.deepEqual(last?.type === "dynamic_tool" ? last.input : null, input);
-      assert.deepEqual(toolOutputImages(last?.type === "dynamic_tool" ? last.output : null), [
-        { mimeType: "image/png", data: "iVBORw0KGgo=" },
-      ]);
-    }),
+        const last = items.at(-1);
+        assert.equal(last?.type === "dynamic_tool" ? last.toolName : null, name);
+        assert.deepEqual(last?.type === "dynamic_tool" ? last.input : null, input);
+        assert.deepEqual(toolOutputImages(last?.type === "dynamic_tool" ? last.output : null), [
+          { mimeType: "image/png", data: "iVBORw0KGgo=" },
+        ]);
+      }),
   );
 
   it.effect.each(["completed", "error", "cancelled"] as const)(
@@ -2967,7 +2965,7 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
     Effect.gen(function* () {
       const mcp = yield* McpProviderSessions.McpProviderSessions;
       yield* Effect.addFinalizer(() => mcp.clear(threadId));
-      const uMcp = (s: string) => `desku-c26f2f1f-${s}`;
+      const uMcp = (s: string) => `dku-c26f2f1f-${s}`;
       const setTools = (servers: ReadonlyArray<string>, disabledSkills: ReadonlyArray<string>) =>
         setMcpSession(mcp, {
           servers: servers.map((name) => ({
@@ -3050,7 +3048,7 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
       Effect.gen(function* () {
         const mcp = yield* McpProviderSessions.McpProviderSessions;
         yield* Effect.addFinalizer(() => mcp.clear(threadId));
-        const uMcp = (s: string) => `desku-c26f2f1f-${s}`;
+        const uMcp = (s: string) => `dku-c26f2f1f-${s}`;
         const servers = ["alpha", "beta", "gamma", "delta"];
         yield* setMcpSession(mcp, {
           servers: servers.map((name) => ({
@@ -3817,7 +3815,7 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
               rule("*", "*", "allow"),
               rule("desk-mcp-*", "*", "deny"),
               rule("desk-mcp-7c81f4ba96860743_*", "*", "allow"),
-              rule("desku-*", "*", "deny"),
+              rule("dku-*", "*", "deny"),
             ],
           }),
           ...req("session.move", { sessionID: FORK, directory: target }),

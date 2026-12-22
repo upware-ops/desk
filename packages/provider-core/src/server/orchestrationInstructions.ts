@@ -150,13 +150,14 @@ export function deskAcpPromptWithInstructions(input: {
 }
 
 const DESK_PROMPT_INSTRUCTIONS_ENVELOPE =
-  /^<desk(?:_orchestration)?_instructions>[\s\S]*?<\/desk(?:_orchestration)?_instructions>\s*<user_request>(?:\r?\n([\s\S]*)\r?\n|([\s\S]*))<\/user_request>(?=\s*$|\s*<runtime_info>)/;
+  /^<(?:desk|t3_code)(?:_orchestration)?_instructions>[\s\S]*?<\/(?:desk|t3_code)(?:_orchestration)?_instructions>\s*<user_request>(?:\r?\n([\s\S]*)\r?\n|([\s\S]*))<\/user_request>(?=\s*$|\s*<runtime_info>)/;
 // buildRuntimeInstructions' block always opens with this and is always the prompt's last block.
-const DESK_RUNTIME_INSTRUCTIONS = /^\s*<runtime_info>In case you're asked: you are running in Desk/;
+const DESK_RUNTIME_INSTRUCTIONS =
+  /^\s*<runtime_info>In case you're asked: you are running in (?:Desk|T3 Code)/;
 
 /** Whether text opens like Desk's prompt envelope, before its end has been seen. */
 export function startsWithDeskPromptInstructions(text: string): boolean {
-  return /^<desk(?:_orchestration)?_instructions>/.test(text);
+  return /^<(?:desk|t3_code)(?:_orchestration)?_instructions>/.test(text);
 }
 
 /** Unwraps Desk's prompt envelope and drops its runtime block when a provider echoes or replays a user prompt. */

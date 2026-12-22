@@ -105,8 +105,8 @@ export function desktopUpdateChannelOf(version: string): "latest" | "nightly" {
 
 export function desktopDownloadPage(channel: "latest" | "nightly"): string {
   return channel === "nightly"
-    ? "https://desk.invalid/download?channel=nightly"
-    : "https://desk.invalid/download";
+    ? "https://github.com/upware-ops/desk/releases?channel=nightly"
+    : "https://github.com/upware-ops/desk/releases";
 }
 
 /**

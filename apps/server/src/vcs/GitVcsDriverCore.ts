@@ -3211,6 +3211,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
               "--include-root-refs",
               "--format=%(objectname) %(refname)",
               `--exclude=${CHECKPOINT_REFS_PREFIX_SLASH}**`,
+              "--exclude=refs/t3/",
               "HEAD",
               "refs/",
             ]
