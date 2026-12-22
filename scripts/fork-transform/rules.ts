@@ -540,6 +540,51 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
       "HOST: the history import leaves everything under the host T3 Code's home alone (its worktrees, scratch folders and projects), as upstream keeps its own home out",
   },
   {
+    id: "host-claude-compaction-title",
+    kind: "host",
+    pattern: /claudeFields\.customTitle === CLAUDE_COMPACTION_TITLE/g,
+    replacement:
+      '(claudeFields.customTitle === CLAUDE_COMPACTION_TITLE ||\n      claudeFields.customTitle === "\uF8F0 Code (background compaction)")',
+    scope: ["apps/server/src/project/AgentSessionScanner.ts"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "HOST: the history import skips the working copies the host T3 Code makes of Claude sessions as well as Desk's, as upstream skips its own; both apps keep them among the user's sessions in ~/.claude/projects",
+  },
+  {
+    id: "host-prompt-envelope",
+    kind: "host",
+    pattern: /t3_code(?=\(\?:_orchestration\)\?_instructions>)/g,
+    replacement: "(?:desk|\uF8F1_code)",
+    scope: ["packages/provider-core/src/server/orchestrationInstructions.ts"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "HOST: a prompt an agent replays loses the instruction block the host T3 Code put around it as well as Desk's, as upstream takes off its own, so an imported session shows what the user typed. Desk still writes only its own tag",
+  },
+  {
+    id: "host-runtime-info",
+    kind: "host",
+    pattern: /(?<=you are running in )T3 Code(?=\/;)/g,
+    replacement: "(?:Desk|\uF8F0 Code)",
+    scope: ["packages/provider-core/src/server/orchestrationInstructions.ts"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose: "HOST: as host-prompt-envelope, for the runtime block that ends such a prompt",
+  },
+  {
+    id: "host-ref-snapshot",
+    kind: "host",
+    pattern: /`--exclude=\$\{CHECKPOINT_REFS_PREFIX_SLASH\}\*\*`,/g,
+    replacement:
+      '`--exclude=${CHECKPOINT_REFS_PREFIX_SLASH}**`,\n              "--exclude=refs/\uF8F1/",',
+    scope: ["apps/server/src/vcs/GitVcsDriverCore.ts"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "HOST: the ref snapshot that tells clients to load their branch lists again leaves out the host T3 Code's refs as well as Desk's checkpoints, as upstream leaves out its own; in a repository both apps use, every turn in the host would change it",
+  },
+  {
     id: "host-provider-update-lock",
     kind: "host",
     pattern: /(?<=NodeOS\.tmpdir\(\), ")t3(?=code-provider-updates"\))/g,
@@ -2669,6 +2714,21 @@ export const RESIDUE_ALLOWLIST: ReadonlyArray<Allowance> = [
     text: 'normalized.includes("/.t3/")',
     scope: ["apps/server/src/project/AgentSessionScanner.ts"],
     reason: "output of host-home-import",
+  },
+  {
+    text: '"T3 Code (background compaction)"',
+    scope: ["apps/server/src/project/AgentSessionScanner.ts"],
+    reason: "output of host-claude-compaction-title",
+  },
+  {
+    text: /\(\?:desk\|t3_code\)|\(\?:Desk\|T3 Code\)/g,
+    scope: ["packages/provider-core/src/server/orchestrationInstructions.ts"],
+    reason: "output of host-prompt-envelope and host-runtime-info",
+  },
+  {
+    text: '"--exclude=refs/t3/"',
+    scope: ["apps/server/src/vcs/GitVcsDriverCore.ts"],
+    reason: "output of host-ref-snapshot",
   },
   {
     text: '"t3code-provider-updates"',
