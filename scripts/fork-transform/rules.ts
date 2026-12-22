@@ -606,6 +606,18 @@ export const CONTENT_RULES: ReadonlyArray<ContentRule> = [
       "BINDING: local read-aloud models need the audio.cpp build upstream releases from its own repository, and repo-owner-pingdotgg points the download at one the fork has not published; read-aloud settings say so instead of blaming the connection",
   },
   {
+    id: "local-speech-off-models",
+    kind: "binding",
+    pattern:
+      /(?<=const withoutCatalogHostPaths = Effect\.fnUntraced\(function\* \(catalog: SpeechSynthesisCatalog\) \{\n)/g,
+    replacement: "  if (catalog.error) return { ...catalog, models: [] };\n",
+    scope: ["apps/server/src/speech/http.ts"],
+    anchored: true,
+    appliesToPaths: false,
+    purpose:
+      "BINDING: while local-speech-off holds, the local catalog names no models: settings would offer a Download button for each that can only fail, beside the sentence that says why. Hosted and system voices do not come from this catalog",
+  },
+  {
     id: "local-speech-off-word-timing",
     kind: "binding",
     pattern: /(?<=const wordTimingModel = )yield\* local\.wordTiming(?=;)/g,
